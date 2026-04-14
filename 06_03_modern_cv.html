@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Computer Vision</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+  .back-link { font-size: 0.9rem; opacity: 0.7; }
+  .back-link:hover { opacity: 1; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--accent); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* 2-col card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  @media (max-width: 860px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .card p, .card li { font-size: 0.92rem; }
+  .card ul { padding-left: 1.2rem; margin-top: 0.5rem; }
+  .card li { margin-bottom: 0.3rem; }
+  .card .highlight {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Full-width card variant */
+  .card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  /* CSS Diagram */
+  .diagram {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.25rem;
+    margin: 1rem 0;
+    overflow-x: auto;
+  }
+  .diagram-flow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .diagram-box {
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8rem;
+    text-align: center;
+    min-width: 90px;
+    color: var(--text);
+  }
+  .diagram-box.accent {
+    background: rgba(88, 166, 255, 0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .diagram-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  /* Table styles */
+  .table-wrapper {
+    overflow-x: auto;
+    margin-top: 1rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 0.7rem 1rem;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+  th {
+    background: rgba(88, 166, 255, 0.1);
+    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  tr:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+  tr:hover { background: rgba(88, 166, 255, 0.05); }
+
+  /* KaTeX */
+  .katex { color: var(--text); }
+  .math-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  /* Plotly container */
+  .plot-container {
+    margin: 1rem 0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  /* Tag badges */
+  .tag {
+    display: inline-block;
+    background: rgba(88, 166, 255, 0.12);
+    color: var(--accent);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    margin: 0.15rem 0.15rem 0.15rem 0;
+    font-weight: 500;
+  }
+  .tag.green { background: rgba(63, 185, 80, 0.12); color: #3fb950; }
+  .tag.purple { background: rgba(188, 140, 255, 0.12); color: #bc8cff; }
+  .tag.orange { background: rgba(210, 153, 34, 0.12); color: #d29922; }
+
+  /* Sub-section titles */
+  .section-label {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    margin: 1rem 0 0.5rem;
+    font-weight: 600;
+  }
+  code {
+    background: rgba(88, 166, 255, 0.08);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    font-size: 0.85rem;
+    color: #79c0ff;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-link">&#8592; Back to Index</a>
+  <h1>Modern Computer Vision</h1>
+  <p style="opacity:0.6; font-size:0.9rem;">Vision Transformers, Foundation Models, and Data Augmentation</p>
+</header>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="transformers">Vision Transformers</button>
+  <button class="tab-btn" data-tab="foundation">Foundation Models</button>
+  <button class="tab-btn" data-tab="augmentation">Data Augmentation</button>
+  <button class="tab-btn" data-tab="comparison">Model Comparison</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: Vision Transformers -->
+<!-- ============================================================ -->
+<div id="transformers" class="tab-panel active">
+  <div class="card-grid">
+
+    <!-- ViT Card -->
+    <div class="card">
+      <h3>Vision Transformer (ViT)</h3>
+      <p>Introduced by Dosovitskiy et al. (2020), ViT applies the standard Transformer encoder
+         directly to sequences of image patches, demonstrating that pure attention-based architectures
+         can match or exceed CNNs on image classification when pre-trained on large datasets.</p>
+
+      <div class="section-label">Architecture Pipeline</div>
+      <div class="diagram">
+        <div class="diagram-flow">
+          <div class="diagram-box">Input Image<br><small>H x W x C</small></div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box accent">Split into<br>16 x 16 Patches</div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box">Flatten &amp;<br>Linear Projection</div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box accent">+ Position<br>Embeddings</div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box">Transformer<br>Encoder (L layers)</div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box accent">MLP<br>Head</div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box">Class<br>Prediction</div>
+        </div>
+      </div>
+
+      <div class="section-label">Key Details</div>
+      <ul>
+        <li>Image of size \(H \times W\) is split into \(N = \frac{H \times W}{P^2}\) patches where \(P = 16\)</li>
+        <li>Each patch is flattened to a vector of dimension \(P^2 \cdot C\) and linearly projected to \(D\) dimensions</li>
+        <li>A learnable <code>[CLS]</code> token is prepended; its final representation feeds the classification head</li>
+        <li>1D learnable positional embeddings are added (not 2D, surprisingly effective)</li>
+        <li>Pre-training on JFT-300M or ImageNet-21k is critical; ViT underperforms CNNs on small data</li>
+      </ul>
+
+      <div class="math-block">
+        \(\mathbf{z}_0 = [\mathbf{x}_{\text{class}};\; \mathbf{x}_1^p\mathbf{E};\; \mathbf{x}_2^p\mathbf{E};\; \dots;\; \mathbf{x}_N^p\mathbf{E}] + \mathbf{E}_{\text{pos}}\)
+      </div>
+
+      <p style="font-size:0.88rem; margin-top:0.75rem; background:rgba(88,166,255,0.08); border-left:3px solid var(--accent); padding:0.5rem 0.75rem; border-radius:0 4px 4px 0;">
+        <strong>Mnemonic — ViT Pipeline "SPLAT-C":</strong> Split patches, Project linearly, Learnable [CLS] token, Add positional embeddings, Transformer encode, Classify. Remember: "SPLATting images into Classes."
+      </p>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">Attention</span>
+        <span class="tag green">ImageNet-21k</span>
+        <span class="tag purple">ViT-B/16</span>
+        <span class="tag purple">ViT-L/16</span>
+        <span class="tag purple">ViT-H/14</span>
+      </div>
+    </div>
+
+    <!-- DeiT Card -->
+    <div class="card">
+      <h3>DeiT (Data-efficient Image Transformers)</h3>
+      <p>Touvron et al. (2021) showed that ViTs can be trained competitively on ImageNet-1K alone
+         (without JFT-300M) through knowledge distillation and strong data augmentation.</p>
+
+      <div class="section-label">Distillation Mechanism</div>
+      <ul>
+        <li>Adds a <span class="highlight">distillation token</span> alongside the <code>[CLS]</code> token</li>
+        <li>The distillation token learns to reproduce the teacher model's (e.g., RegNet) output</li>
+        <li>Hard-label distillation outperforms soft-label distillation in their experiments</li>
+        <li>Both tokens attend to each other through self-attention layers</li>
+      </ul>
+
+      <div class="section-label">Training Recipe</div>
+      <ul>
+        <li><span class="highlight">Data augmentation</span>: RandAugment, Mixup, CutMix, Random Erasing</li>
+        <li><span class="highlight">Regularization</span>: Stochastic Depth, Label Smoothing (0.1)</li>
+        <li><span class="highlight">Optimizer</span>: AdamW with cosine LR schedule</li>
+        <li>300 epochs on ImageNet-1K; no external data required</li>
+        <li>Achieves 83.1% top-1 on ImageNet with DeiT-B (distilled)</li>
+      </ul>
+
+      <div class="math-block">
+        \(\mathcal{L} = (1 - \lambda)\,\mathcal{L}_{\text{CE}}(y, \psi(Z_s^{\text{cls}})) + \lambda\,\mathcal{L}_{\text{CE}}(y_t, \psi(Z_s^{\text{dist}}))\)
+      </div>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">Distillation</span>
+        <span class="tag green">ImageNet-1K only</span>
+        <span class="tag orange">Data-Efficient</span>
+      </div>
+    </div>
+
+    <!-- Swin Transformer Card -->
+    <div class="card full-width">
+      <h3>Swin Transformer</h3>
+      <p>Liu et al. (2021) introduced a hierarchical vision transformer that computes self-attention
+         within shifted local windows, achieving linear computational complexity with respect to image
+         size and producing multi-scale feature maps suitable for dense prediction tasks.</p>
+
+      <div class="section-label">Shifted Window Approach</div>
+      <div class="diagram">
+        <div class="diagram-flow">
+          <div class="diagram-box">Input Image<br><small>H x W x 3</small></div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box accent">Patch Partition<br><small>4 x 4 patches</small></div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box">Stage 1<br><small>H/4 x W/4, C</small></div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box accent">Patch Merge<br><small>2x downsample</small></div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box">Stage 2<br><small>H/8 x W/8, 2C</small></div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box accent">Patch Merge</div>
+          <div class="diagram-arrow">&#8594;</div>
+          <div class="diagram-box">Stage 3-4<br><small>Hierarchical</small></div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:1rem;">
+        <div>
+          <div class="section-label">Window Self-Attention</div>
+          <ul>
+            <li>Self-attention computed within non-overlapping \(M \times M\) windows (default \(M=7\))</li>
+            <li>Complexity: \(\mathcal{O}(M^2 \cdot n)\) vs. \(\mathcal{O}(n^2)\) for global attention (\(n\) = total patches)</li>
+            <li>Shifted windows in alternating layers enable cross-window connections</li>
+            <li>Efficient batch computation with cyclic shifting and masking</li>
+          </ul>
+        </div>
+        <div>
+          <div class="section-label">Hierarchical Feature Maps</div>
+          <ul>
+            <li>Produces feature maps at 4 scales: 1/4, 1/8, 1/16, 1/32 of input resolution</li>
+            <li>Patch merging layers concatenate 2x2 neighboring patches and project to 2C channels</li>
+            <li>Directly usable as backbone for FPN, UNet, or Mask R-CNN</li>
+            <li>Relative position bias replaces absolute positional embeddings</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-label">Complexity Comparison</div>
+      <table>
+        <tr><th>Model</th><th>Self-Attention Complexity</th><th>Feature Maps</th></tr>
+        <tr><td>ViT</td><td>\(\mathcal{O}(n^2)\) — global</td><td>Single scale</td></tr>
+        <tr><td>Swin</td><td>\(\mathcal{O}(M^2 \cdot n)\) — local windows</td><td>Multi-scale (4 levels)</td></tr>
+        <tr><td>CNN (ResNet)</td><td>N/A (convolution)</td><td>Multi-scale (4 levels)</td></tr>
+      </table>
+
+      <div class="math-block">
+        \(\text{Attention}(Q, K, V) = \text{SoftMax}\!\left(\frac{QK^T}{\sqrt{d}} + B\right)V, \quad B \in \mathbb{R}^{M^2 \times M^2}\)
+      </div>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">Hierarchical</span>
+        <span class="tag green">Dense Prediction</span>
+        <span class="tag purple">Swin-T/S/B/L</span>
+        <span class="tag orange">O(n) Complexity</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: Foundation Models -->
+<!-- ============================================================ -->
+<div id="foundation" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- CLIP Card -->
+    <div class="card">
+      <h3>CLIP (Contrastive Language-Image Pre-training)</h3>
+      <p>Radford et al. (2021) trained dual encoders (image + text) on 400M image-text pairs from
+         the internet using a contrastive objective, enabling powerful zero-shot transfer to downstream
+         vision tasks via natural language prompts.</p>
+
+      <div class="section-label">Contrastive Learning</div>
+      <ul>
+        <li>Image encoder (ViT or ResNet) and text encoder (Transformer) trained jointly</li>
+        <li>Contrastive loss maximizes cosine similarity of matching (image, text) pairs while
+            minimizing similarity of non-matching pairs in each batch</li>
+        <li>Batch size of 32,768 creates a large N x N similarity matrix per step</li>
+      </ul>
+
+      <div class="math-block">
+        \(\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\left[\log\frac{\exp(\text{sim}(I_i, T_i)/\tau)}{\sum_{j=1}^{N}\exp(\text{sim}(I_i, T_j)/\tau)}\right]\)
+      </div>
+
+      <div class="section-label">Zero-Shot Classification</div>
+      <ul>
+        <li>Class names are converted to text prompts: <code>"a photo of a {class}"</code></li>
+        <li>Text embeddings for all classes are computed; image embedding is compared via cosine similarity</li>
+        <li>Matches or exceeds supervised ResNet-50 on ImageNet without any training on ImageNet</li>
+        <li>Robust to distribution shift; excels on out-of-domain benchmarks</li>
+      </ul>
+
+      <p style="font-size:0.88rem; margin-top:0.75rem; background:rgba(88,166,255,0.08); border-left:3px solid var(--accent); padding:0.5rem 0.75rem; border-radius:0 4px 4px 0;">
+        <strong>Interview tip:</strong> CLIP's zero-shot accuracy improves significantly with prompt engineering. Instead of "a photo of a {class}", use ensembles like "a photo of a big {class}", "a photo of a small {class}" and average the embeddings. This simple trick can boost accuracy by 3-5%.
+      </p>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">Contrastive</span>
+        <span class="tag green">Zero-Shot</span>
+        <span class="tag purple">400M Pairs</span>
+        <span class="tag orange">Multi-Modal</span>
+      </div>
+    </div>
+
+    <!-- SAM Card -->
+    <div class="card">
+      <h3>SAM (Segment Anything Model)</h3>
+      <p>Kirillov et al. (2023) introduced a promptable segmentation foundation model trained
+         on the SA-1B dataset (1 billion masks, 11 million images), capable of segmenting any
+         object given points, boxes, or text prompts.</p>
+
+      <div class="section-label">Architecture Components</div>
+      <ul>
+        <li><span class="highlight">Image Encoder</span>: ViT-H pre-computes image embeddings (runs once per image)</li>
+        <li><span class="highlight">Prompt Encoder</span>: Encodes sparse prompts (points, boxes) with positional
+            encodings and dense prompts (masks) with convolutions</li>
+        <li><span class="highlight">Mask Decoder</span>: Lightweight transformer decoder that fuses image and prompt
+            embeddings; predicts multiple valid masks with confidence scores</li>
+      </ul>
+
+      <div class="section-label">Key Innovations</div>
+      <ul>
+        <li>Ambiguity-aware: outputs 3 masks (whole, part, subpart) for ambiguous prompts</li>
+        <li>Data engine: model-in-the-loop annotation produced SA-1B dataset iteratively</li>
+        <li>Real-time mask generation: prompt encoder + decoder runs in ~50ms</li>
+        <li>SAM 2 (2024) extends to video with memory attention across frames</li>
+      </ul>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">Segmentation</span>
+        <span class="tag green">Promptable</span>
+        <span class="tag purple">SA-1B</span>
+        <span class="tag orange">1B Masks</span>
+      </div>
+    </div>
+
+    <!-- DINOv2 Card -->
+    <div class="card">
+      <h3>DINOv2 (Self-Supervised ViT)</h3>
+      <p>Oquab et al. (2023) scaled self-supervised pre-training of ViTs to produce general-purpose
+         visual features that work across image-level (classification) and pixel-level (segmentation,
+         depth estimation) tasks without fine-tuning.</p>
+
+      <div class="section-label">Self-Supervised Objectives</div>
+      <ul>
+        <li>Combines <span class="highlight">image-level</span> (DINO self-distillation with [CLS] token)
+            and <span class="highlight">patch-level</span> (iBOT masked image modeling) objectives</li>
+        <li>Student-teacher framework with EMA-updated teacher network</li>
+        <li>Centering and sharpening prevent mode collapse in the teacher's outputs</li>
+      </ul>
+
+      <div class="section-label">Data Curation</div>
+      <ul>
+        <li>LVD-142M: curated dataset of 142M images from diverse uncurated web sources</li>
+        <li>Automatic retrieval pipeline filters and deduplicates images</li>
+        <li>No labels used during pre-training; features emerge purely from self-supervision</li>
+        <li>ViT-g/14 produces features competitive with weakly-supervised models on all benchmarks</li>
+      </ul>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">Self-Supervised</span>
+        <span class="tag green">Universal Features</span>
+        <span class="tag purple">142M Images</span>
+      </div>
+    </div>
+
+    <!-- MAE Card -->
+    <div class="card">
+      <h3>MAE (Masked Autoencoders)</h3>
+      <p>He et al. (2022) showed that masking a high proportion (75%) of image patches and
+         reconstructing pixels creates a powerful self-supervised pre-training method for ViTs,
+         analogous to BERT's masked language modeling.</p>
+
+      <div class="section-label">Architecture Design</div>
+      <ul>
+        <li><span class="highlight">Asymmetric encoder-decoder</span>: encoder operates only on visible (25%) patches</li>
+        <li>Encoder: large ViT; Decoder: small/shallow transformer (e.g., 8 layers, 512-d)</li>
+        <li>Mask tokens are introduced only in the decoder, reducing encoder compute by 4x</li>
+        <li>Reconstruction target: normalized pixel values of each masked patch</li>
+      </ul>
+
+      <div class="math-block">
+        \(\mathcal{L}_{\text{MAE}} = \frac{1}{|\mathcal{M}|}\sum_{i \in \mathcal{M}} \|\hat{\mathbf{x}}_i - \mathbf{x}_i\|^2\)
+      </div>
+
+      <div class="section-label">Why 75% Masking?</div>
+      <ul>
+        <li>Images have high spatial redundancy; low mask ratios allow trivial interpolation</li>
+        <li>75% masking forces the model to learn high-level semantic understanding</li>
+        <li>Enables 3-4x training speedup due to shorter encoder sequences</li>
+        <li>Pre-trained MAE ViT-H achieves 87.8% top-1 on ImageNet with fine-tuning</li>
+      </ul>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">Masked Modeling</span>
+        <span class="tag green">75% Masking</span>
+        <span class="tag purple">Pixel Reconstruction</span>
+        <span class="tag orange">4x Speedup</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Plotly: CLIP-style similarity matrix visualization -->
+  <div class="card-grid" style="margin-top:1.5rem;">
+    <div class="card full-width">
+      <h3>CLIP Contrastive Similarity Matrix (Conceptual)</h3>
+      <p>In CLIP training, a batch of N image-text pairs produces an N x N similarity matrix.
+         The diagonal (matching pairs) should have high similarity while off-diagonal entries should be low.</p>
+      <div id="clip-heatmap" class="plot-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: Data Augmentation -->
+<!-- ============================================================ -->
+<div id="augmentation" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Geometric Augmentations -->
+    <div class="card">
+      <h3>Geometric Augmentations</h3>
+      <p>Spatial transformations that preserve semantic content while increasing positional and
+         orientational diversity in training data.</p>
+
+      <div class="section-label">Standard Transforms</div>
+      <ul>
+        <li><span class="highlight">Horizontal Flip</span>: mirror along vertical axis; universally applicable
+            except for text/digit recognition</li>
+        <li><span class="highlight">Random Rotation</span>: rotate by angle \(\theta \in [-\theta_{\max}, \theta_{\max}]\);
+            common range is +/-15 to +/-30 degrees</li>
+        <li><span class="highlight">Random Crop</span>: extract sub-region and resize; <code>RandomResizedCrop</code>
+            samples area ratio (0.08-1.0) and aspect ratio (3/4-4/3)</li>
+        <li><span class="highlight">Scale/Zoom</span>: resize by random factor; multi-scale training is standard
+            for detection models</li>
+        <li><span class="highlight">Translation</span>: shift image by random offset; often combined with padding</li>
+        <li><span class="highlight">Affine/Perspective</span>: general geometric warps combining rotation, scale,
+            shear, and translation</li>
+      </ul>
+
+      <div class="section-label">Implementation Note</div>
+      <p style="font-size:0.88rem; opacity:0.85;">For detection/segmentation, bounding boxes and masks must be
+         transformed alongside the image. Libraries like Albumentations handle this automatically.</p>
+    </div>
+
+    <!-- Color Augmentations -->
+    <div class="card">
+      <h3>Color Jitter &amp; Photometric Transforms</h3>
+      <p>Perturbations in color space that improve robustness to lighting variation, white balance
+         differences, and camera sensor characteristics.</p>
+
+      <div class="section-label">Color Jitter Parameters</div>
+      <ul>
+        <li><span class="highlight">Brightness</span>: multiply pixel values by factor \(\in [1-\delta, 1+\delta]\)</li>
+        <li><span class="highlight">Contrast</span>: interpolate toward mean gray; factor range \([1-\delta, 1+\delta]\)</li>
+        <li><span class="highlight">Saturation</span>: interpolate toward grayscale version of the image</li>
+        <li><span class="highlight">Hue</span>: shift hue channel; typically small range \(\in [-0.1, 0.1]\)</li>
+      </ul>
+
+      <div class="section-label">Additional Photometric Transforms</div>
+      <ul>
+        <li><span class="highlight">Grayscale</span>: randomly convert to grayscale (used heavily in contrastive learning)</li>
+        <li><span class="highlight">Gaussian Blur</span>: kernel-based smoothing; key augmentation in SimCLR/BYOL</li>
+        <li><span class="highlight">Solarization</span>: invert pixels above threshold; used in BYOL and DINO</li>
+        <li><span class="highlight">Normalization</span>: channel-wise mean/std normalization (ImageNet defaults:
+            \(\mu = [0.485, 0.456, 0.406]\), \(\sigma = [0.229, 0.224, 0.225]\))</li>
+      </ul>
+    </div>
+
+    <!-- Mixing Augmentations -->
+    <div class="card">
+      <h3>Mixup, CutMix, CutOut &amp; Mosaic</h3>
+      <p>Sample-mixing strategies that create novel training examples by combining multiple images
+         and/or masking regions, providing strong regularization.</p>
+
+      <div class="section-label">Mixup</div>
+      <p style="font-size:0.9rem;">Linearly interpolate two images and their labels:</p>
+      <div class="math-block">
+        \(\tilde{x} = \lambda x_i + (1-\lambda) x_j, \quad \tilde{y} = \lambda y_i + (1-\lambda) y_j, \quad \lambda \sim \text{Beta}(\alpha, \alpha)\)
+      </div>
+
+      <div class="section-label">CutMix</div>
+      <p style="font-size:0.9rem;">Replace a rectangular region of one image with a patch from another; label proportional to area:</p>
+      <div class="math-block">
+        \(\tilde{x} = \mathbf{M} \odot x_i + (1-\mathbf{M}) \odot x_j, \quad \tilde{y} = \lambda y_i + (1-\lambda) y_j\)
+      </div>
+
+      <div class="section-label">CutOut (Random Erasing)</div>
+      <ul>
+        <li>Mask a random rectangular region with zeros or random noise</li>
+        <li>Forces the model to use distributed features rather than relying on a single discriminative region</li>
+        <li>Label remains unchanged (only one image involved)</li>
+      </ul>
+
+      <div class="section-label">Mosaic (YOLOv4+)</div>
+      <ul>
+        <li>Combines 4 training images into a single mosaic tile</li>
+        <li>Each image occupies roughly one quadrant with random offsets</li>
+        <li>Dramatically increases object diversity and context variety per sample</li>
+        <li>Reduces the need for large batch sizes in object detection training</li>
+      </ul>
+
+      <div class="section-label">Comparison</div>
+      <table>
+        <tr><th>Method</th><th>Image Mixing</th><th>Label Mixing</th><th>Key Benefit</th></tr>
+        <tr><td>Mixup</td><td>Global blend</td><td>Yes (proportional)</td><td>Smooth decision boundaries</td></tr>
+        <tr><td>CutMix</td><td>Regional paste</td><td>Yes (area-proportional)</td><td>Localization + regularization</td></tr>
+        <tr><td>CutOut</td><td>Regional erase</td><td>No</td><td>Occlusion robustness</td></tr>
+        <tr><td>Mosaic (YOLOv4)</td><td>4-image grid</td><td>Per-region</td><td>Context diversity + small objects</td></tr>
+      </table>
+    </div>
+
+    <!-- Automated Augmentation -->
+    <div class="card">
+      <h3>Automated Augmentation Policies</h3>
+      <p>Methods that learn or define augmentation policies automatically, removing the need for
+         manual tuning of augmentation hyperparameters.</p>
+
+      <div class="section-label">AutoAugment</div>
+      <ul>
+        <li>Uses reinforcement learning (PPO) to search for optimal augmentation policies</li>
+        <li>Policy = 25 sub-policies, each with 2 operations (type, probability, magnitude)</li>
+        <li>Search cost: ~5000 GPU hours on ImageNet; transferable policies reduce cost</li>
+        <li>Found policies include ShearX, Rotate, Color, Posterize, Solarize, etc.</li>
+      </ul>
+
+      <div class="section-label">RandAugment</div>
+      <ul>
+        <li>Simplifies AutoAugment to just <span class="highlight">2 hyperparameters</span>: N (number of transforms) and M (magnitude)</li>
+        <li>Randomly selects N transforms from a fixed set, each applied with magnitude M</li>
+        <li>Grid search over (N, M) is fast and often matches AutoAugment performance</li>
+        <li>Default: N=2, M=9 works well across many tasks</li>
+      </ul>
+
+      <div class="section-label">TrivialAugment</div>
+      <ul>
+        <li>Even simpler: applies <span class="highlight">one random augmentation</span> with uniformly random magnitude per image</li>
+        <li>Zero hyperparameters to tune; no search required at all</li>
+        <li>Surprisingly matches or outperforms RandAugment on ImageNet, CIFAR, SVHN</li>
+        <li>Demonstrates that sophisticated search may be unnecessary for augmentation</li>
+      </ul>
+
+      <div style="margin-top:0.5rem;">
+        <span class="tag">AutoAugment</span>
+        <span class="tag green">RandAugment</span>
+        <span class="tag purple">TrivialAugment</span>
+        <span class="tag orange">No Hyperparams</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Plotly: augmentation strategy comparison -->
+  <div class="card-grid" style="margin-top:1.5rem;">
+    <div class="card full-width">
+      <h3>Augmentation Impact on ImageNet Top-1 Accuracy</h3>
+      <p>Approximate improvement (in percentage points) over a baseline ResNet-50 trained with only standard crop + flip.</p>
+      <div id="aug-chart" class="plot-container"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 4: Model Comparison -->
+<!-- ============================================================ -->
+<div id="comparison" class="tab-panel">
+  <div class="card-grid">
+    <div class="card full-width">
+      <h3>Modern Vision Model Comparison</h3>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Type</th>
+              <th>Pre-training</th>
+              <th>Key Innovation</th>
+              <th>Primary Use Case</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="highlight">ViT</span></td>
+              <td>Supervised Transformer</td>
+              <td>ImageNet-21k / JFT-300M</td>
+              <td>Pure attention on image patches; no convolutions</td>
+              <td>Image classification (large-scale)</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">DeiT</span></td>
+              <td>Distilled Transformer</td>
+              <td>ImageNet-1K + distillation</td>
+              <td>Distillation token; strong augmentation recipe</td>
+              <td>Data-efficient image classification</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">Swin</span></td>
+              <td>Hierarchical Transformer</td>
+              <td>ImageNet-1K / ImageNet-22K</td>
+              <td>Shifted windows; linear complexity; multi-scale</td>
+              <td>Detection, segmentation, classification</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">CLIP</span></td>
+              <td>Contrastive (Vision-Language)</td>
+              <td>400M web image-text pairs</td>
+              <td>Contrastive image-text alignment; zero-shot transfer</td>
+              <td>Zero-shot classification, retrieval, VLMs</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">SAM</span></td>
+              <td>Promptable Segmentation</td>
+              <td>SA-1B (1B masks, 11M images)</td>
+              <td>Promptable architecture; data engine loop</td>
+              <td>Universal image segmentation</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">DINOv2</span></td>
+              <td>Self-Supervised ViT</td>
+              <td>LVD-142M (curated, unlabeled)</td>
+              <td>Combined DINO + iBOT; no labels needed</td>
+              <td>Universal visual features (frozen backbone)</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">MAE</span></td>
+              <td>Masked Autoencoder</td>
+              <td>ImageNet-1K (self-supervised)</td>
+              <td>75% patch masking; asymmetric encoder-decoder</td>
+              <td>Pre-training for fine-tuning on downstream tasks</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">BEiT</span></td>
+              <td>Masked Image Modeling</td>
+              <td>ImageNet-1K (self-supervised)</td>
+              <td>Predicts discrete visual tokens (dVAE) instead of pixels</td>
+              <td>Self-supervised ViT pre-training</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">ConvNeXt</span></td>
+              <td>Modernized CNN</td>
+              <td>ImageNet-1K / ImageNet-22K</td>
+              <td>CNN design modernized with Transformer tricks</td>
+              <td>Drop-in replacement for ResNet backbones</td>
+            </tr>
+            <tr>
+              <td><span class="highlight">EVA-02</span></td>
+              <td>Large-Scale ViT</td>
+              <td>Merged datasets + MIM + CLIP</td>
+              <td>Combines MIM pre-training with CLIP alignment</td>
+              <td>State-of-the-art across vision benchmarks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Timeline card -->
+    <div class="card full-width">
+      <h3>Evolution Timeline</h3>
+      <div id="timeline-chart" class="plot-container"></div>
+    </div>
+
+    <!-- Scaling card -->
+    <div class="card">
+      <h3>Scaling Laws for Vision Transformers</h3>
+      <ul>
+        <li>ViT performance scales predictably with model size, dataset size, and compute</li>
+        <li>Larger models are more data-efficient: ViT-H needs fewer samples per accuracy point</li>
+        <li>JFT-300M pre-training closes the gap between ViT and CNNs even for small ViTs</li>
+        <li>Zhai et al. (2022) showed ViT-22B achieves 89.5% on ImageNet</li>
+      </ul>
+
+      <div class="section-label">Model Size Comparison</div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr><th>Variant</th><th>Layers</th><th>Hidden Dim</th><th>Heads</th><th>Params</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>ViT-B/16</td><td>12</td><td>768</td><td>12</td><td>86M</td></tr>
+            <tr><td>ViT-L/16</td><td>24</td><td>1024</td><td>16</td><td>307M</td></tr>
+            <tr><td>ViT-H/14</td><td>32</td><td>1280</td><td>16</td><td>632M</td></tr>
+            <tr><td>ViT-G/14</td><td>48</td><td>1664</td><td>16</td><td>1.8B</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Practical tips card -->
+    <div class="card">
+      <h3>Practical Guidance</h3>
+
+      <div class="section-label">When to Use What</div>
+      <ul>
+        <li><span class="highlight">Small dataset, classification</span>: DeiT or ConvNeXt with strong augmentation</li>
+        <li><span class="highlight">Large dataset, classification</span>: ViT or Swin pre-trained on ImageNet-22K</li>
+        <li><span class="highlight">Detection / segmentation</span>: Swin Transformer as backbone with FPN/Mask R-CNN</li>
+        <li><span class="highlight">Zero-shot / open-vocab</span>: CLIP embeddings + linear probe or retrieval</li>
+        <li><span class="highlight">General frozen features</span>: DINOv2 (best off-the-shelf features, no fine-tuning)</li>
+        <li><span class="highlight">Annotation tool</span>: SAM for interactive segmentation</li>
+        <li><span class="highlight">Self-supervised pre-training</span>: MAE (fast, simple) or DINOv2 (best quality)</li>
+      </ul>
+
+      <div class="section-label">Common Training Settings</div>
+      <ul>
+        <li>Optimizer: AdamW (\(\beta_1=0.9, \beta_2=0.999\), weight decay 0.05)</li>
+        <li>LR schedule: linear warmup (5-20 epochs) + cosine decay</li>
+        <li>Augmentation: RandAugment(N=2, M=9) + Mixup(0.8) + CutMix(1.0)</li>
+        <li>Regularization: stochastic depth (0.1-0.3), label smoothing (0.1)</li>
+      </ul>
+
+      <p style="font-size:0.88rem; margin-top:1rem; background:rgba(88,166,255,0.08); border-left:3px solid var(--accent); padding:0.5rem 0.75rem; border-radius:0 4px 4px 0;">
+        <strong>Interview decision tree:</strong> Need multi-scale features for detection/segmentation? → Swin. Need zero-shot transfer? → CLIP. Need universal frozen features? → DINOv2. Need efficient ViT pre-training? → MAE. Small dataset? → DeiT with distillation. Just classification with large data? → ViT.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true },
+      { left: '$$', right: '$$', display: true }
+    ],
+    throwOnError: false
+  });
+});
+
+// Plotly dark theme layout base
+const darkLayout = {
+  paper_bgcolor: '#161b22',
+  plot_bgcolor: '#0d1117',
+  font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif' },
+  margin: { t: 40, b: 60, l: 60, r: 30 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' }
+};
+
+// CLIP heatmap
+(function() {
+  const labels = ['dog photo', 'cat photo', 'car photo', 'sunset photo', 'pizza photo', 'mountain photo'];
+  const n = labels.length;
+  const z = [];
+  for (let i = 0; i < n; i++) {
+    const row = [];
+    for (let j = 0; j < n; j++) {
+      row.push(i === j ? 0.85 + Math.random() * 0.1 : 0.05 + Math.random() * 0.15);
+    }
+    z.push(row);
+  }
+  Plotly.newPlot('clip-heatmap', [{
+    z: z,
+    x: labels.map(l => 'Text: "' + l + '"'),
+    y: labels.map(l => 'Image: ' + l.replace(' photo', '')),
+    type: 'heatmap',
+    colorscale: [[0, '#0d1117'], [0.5, '#1f4e79'], [1, '#58a6ff']],
+    hoverongaps: false,
+    showscale: true,
+    colorbar: { title: 'Cosine Sim', titlefont: { color: '#e6edf3' }, tickfont: { color: '#e6edf3' } }
+  }], {
+    ...darkLayout,
+    title: { text: 'Contrastive Similarity Matrix (diagonal = matched pairs)', font: { size: 13, color: '#e6edf3' } },
+    height: 380,
+    xaxis: { ...darkLayout.xaxis, tickangle: -30 },
+    yaxis: { ...darkLayout.yaxis, autorange: 'reversed' }
+  }, { responsive: true, displayModeBar: false });
+})();
+
+// Augmentation bar chart
+(function() {
+  const methods = [
+    'Baseline\n(Crop+Flip)', 'Color Jitter', 'CutOut', 'Mixup',
+    'CutMix', 'AutoAugment', 'RandAugment', 'TrivialAugment',
+    'RandAug+Mixup\n+CutMix'
+  ];
+  const accuracy = [76.3, 77.1, 77.1, 77.4, 78.6, 77.6, 77.6, 77.8, 79.8];
+  const colors = accuracy.map(v => v === 76.3 ? '#30363d' : (v >= 79 ? '#58a6ff' : '#1f6feb'));
+
+  Plotly.newPlot('aug-chart', [{
+    x: methods,
+    y: accuracy,
+    type: 'bar',
+    marker: { color: colors, line: { color: '#58a6ff', width: 1 } },
+    text: accuracy.map(v => v.toFixed(1) + '%'),
+    textposition: 'outside',
+    textfont: { color: '#e6edf3', size: 11 },
+    hovertemplate: '%{x}<br>Top-1: %{y:.1f}%<extra></extra>'
+  }], {
+    ...darkLayout,
+    title: { text: 'ResNet-50 ImageNet Top-1 Accuracy by Augmentation Strategy', font: { size: 13, color: '#e6edf3' } },
+    height: 380,
+    yaxis: { ...darkLayout.yaxis, title: 'Top-1 Accuracy (%)', range: [74, 81] },
+    xaxis: { ...darkLayout.xaxis, tickangle: -25 },
+    bargap: 0.3
+  }, { responsive: true, displayModeBar: false });
+})();
+
+// Timeline scatter chart
+(function() {
+  const models = [
+    { name: 'ViT', year: 2020.8, impact: 9.0 },
+    { name: 'CLIP', year: 2021.1, impact: 9.5 },
+    { name: 'DeiT', year: 2021.0, impact: 7.5 },
+    { name: 'Swin', year: 2021.3, impact: 9.0 },
+    { name: 'MAE', year: 2021.9, impact: 8.0 },
+    { name: 'BEiT', year: 2021.6, impact: 7.0 },
+    { name: 'ConvNeXt', year: 2022.0, impact: 7.5 },
+    { name: 'SAM', year: 2023.3, impact: 9.5 },
+    { name: 'DINOv2', year: 2023.3, impact: 8.5 },
+    { name: 'EVA-02', year: 2023.0, impact: 7.5 },
+    { name: 'SAM 2', year: 2024.5, impact: 8.0 },
+    { name: 'SigLIP', year: 2023.6, impact: 7.0 }
+  ];
+
+  const typeColor = {
+    'ViT': '#58a6ff', 'DeiT': '#58a6ff', 'Swin': '#58a6ff',
+    'CLIP': '#bc8cff', 'SAM': '#3fb950', 'SAM 2': '#3fb950',
+    'DINOv2': '#d29922', 'MAE': '#d29922', 'BEiT': '#d29922',
+    'ConvNeXt': '#f47067', 'EVA-02': '#f47067', 'SigLIP': '#bc8cff'
+  };
+
+  Plotly.newPlot('timeline-chart', [{
+    x: models.map(m => m.year),
+    y: models.map(m => m.impact),
+    text: models.map(m => m.name),
+    mode: 'markers+text',
+    type: 'scatter',
+    textposition: 'top center',
+    textfont: { color: '#e6edf3', size: 11 },
+    marker: {
+      size: models.map(m => m.impact * 3),
+      color: models.map(m => typeColor[m.name]),
+      line: { color: '#e6edf3', width: 1 },
+      opacity: 0.85
+    },
+    hovertemplate: '%{text}<br>Year: %{x:.1f}<br>Impact Score: %{y:.1f}<extra></extra>'
+  }], {
+    ...darkLayout,
+    title: { text: 'Modern Vision Model Timeline & Relative Impact', font: { size: 13, color: '#e6edf3' } },
+    height: 360,
+    xaxis: { ...darkLayout.xaxis, title: 'Year', dtick: 0.5, range: [2020.4, 2025] },
+    yaxis: { ...darkLayout.yaxis, title: 'Impact Score', range: [6, 10.5] },
+    showlegend: false
+  }, { responsive: true, displayModeBar: false });
+})();
+</script>
+
+</body>
+</html>

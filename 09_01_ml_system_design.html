@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML System Design</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d;
+  --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+  --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; line-height: 1.6; }
+.container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+header { text-align: center; margin-bottom: 2rem; }
+header h1 { font-size: 2.2rem; color: var(--accent); margin-bottom: 0.3rem; }
+header p { color: var(--muted); font-size: 1.05rem; }
+.back-link { display: inline-block; color: var(--accent); text-decoration: none; margin-bottom: 1.5rem; font-size: 0.95rem; }
+.back-link:hover { text-decoration: underline; }
+/* Tabs */
+.tab-bar { display: flex; gap: 0; border-bottom: 2px solid var(--border); margin-bottom: 2rem; overflow-x: auto; }
+.tab-btn { background: none; border: none; color: var(--muted); padding: 0.75rem 1.25rem; cursor: pointer; font-size: 0.95rem; border-bottom: 2px solid transparent; margin-bottom: -2px; white-space: nowrap; transition: color 0.2s, border-color 0.2s; }
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+/* Cards */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 1.5rem; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; }
+.card h3 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.15rem; }
+.card h4 { color: var(--green); margin: 1rem 0 0.5rem; font-size: 1rem; }
+.card p, .card li { color: var(--text); font-size: 0.92rem; line-height: 1.7; }
+.card ul, .card ol { padding-left: 1.3rem; }
+.card li { margin-bottom: 0.3rem; }
+.card code { background: var(--bg); color: var(--orange); padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.88rem; }
+.card .math-block { margin: 0.75rem 0; text-align: center; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 0.55rem 0.75rem; text-align: left; }
+th { background: var(--bg); color: var(--accent); }
+td { color: var(--text); }
+.badge { display: inline-block; padding: 0.15em 0.55em; border-radius: 6px; font-size: 0.78rem; font-weight: 600; }
+.badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+.badge-green { background: rgba(63,185,80,0.15); color: var(--green); }
+.badge-orange { background: rgba(210,153,34,0.15); color: var(--orange); }
+.badge-red { background: rgba(248,81,73,0.15); color: var(--red); }
+.badge-purple { background: rgba(188,140,255,0.15); color: var(--purple); }
+/* CSS Pipeline Diagram */
+.pipeline { display: flex; align-items: center; gap: 0; flex-wrap: wrap; justify-content: center; margin: 1rem 0; }
+.pipeline-stage { background: var(--bg); border: 2px solid var(--accent); border-radius: 10px; padding: 0.6rem 1rem; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--accent); min-width: 110px; }
+.pipeline-arrow { color: var(--muted); font-size: 1.4rem; padding: 0 0.3rem; }
+.pipeline-stage.green { border-color: var(--green); color: var(--green); }
+.pipeline-stage.orange { border-color: var(--orange); color: var(--orange); }
+.pipeline-stage.purple { border-color: var(--purple); color: var(--purple); }
+.pipeline-stage.red { border-color: var(--red); color: var(--red); }
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { padding: 0.4rem 0; padding-left: 1.6rem; position: relative; }
+.checklist li::before { content: "\2610"; position: absolute; left: 0; color: var(--accent); font-size: 1.1rem; }
+.highlight-box { background: rgba(88,166,255,0.08); border-left: 3px solid var(--accent); padding: 0.75rem 1rem; border-radius: 0 8px 8px 0; margin: 0.75rem 0; }
+.highlight-box.warn { background: rgba(210,153,34,0.08); border-left-color: var(--orange); }
+.highlight-box.error { background: rgba(248,81,73,0.08); border-left-color: var(--red); }
+.plotly-chart { width: 100%; height: 350px; margin: 0.75rem 0; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+<a href="index.html" class="back-link">Back to Index</a>
+<header>
+  <h1>ML System Design</h1>
+  <p>End-to-end frameworks for designing production ML systems</p>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(event, 'tab1')">Problem Framing</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab2')">Retrieval & Ranking</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab3')">Common Designs</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab4')">Interview Checklist</button>
+</div>
+
+<!-- TAB 1 -->
+<div id="tab1" class="tab-panel active">
+<div class="grid">
+  <div class="card">
+    <h3>Problem Framing</h3>
+    <p>The most critical step: translating a business problem into an ML problem.</p>
+    <h4>Step 1 &mdash; Clarify Objectives</h4>
+    <ul>
+      <li>What is the business metric we want to improve? (revenue, engagement, retention)</li>
+      <li>Who are the end users? What are the failure modes?</li>
+      <li>What are the latency, throughput, and cost constraints?</li>
+      <li>Is this a prediction, ranking, generation, or detection problem?</li>
+    </ul>
+    <h4>Step 2 &mdash; Define the ML Task</h4>
+    <table>
+      <tr><th>Business Goal</th><th>ML Task</th><th>Output</th></tr>
+      <tr><td>Show relevant posts</td><td>Ranking</td><td>Ordered list of items</td></tr>
+      <tr><td>Detect spam emails</td><td>Binary classification</td><td>Spam / Not spam</td></tr>
+      <tr><td>Estimate delivery time</td><td>Regression</td><td>Continuous value (minutes)</td></tr>
+      <tr><td>Group similar products</td><td>Clustering</td><td>Cluster assignments</td></tr>
+      <tr><td>Auto-complete queries</td><td>Sequence generation</td><td>Token sequence</td></tr>
+    </table>
+    <h4>Step 3 &mdash; Define the Label</h4>
+    <ul>
+      <li><strong>Explicit labels:</strong> user ratings, annotator labels</li>
+      <li><strong>Implicit labels:</strong> clicks, dwell time, conversions, skips</li>
+      <li><strong>Proxy labels:</strong> approximate the true signal (e.g., click-through as proxy for relevance)</li>
+    </ul>
+    <div class="highlight-box warn">
+      <strong>Label leakage:</strong> Features correlated with the label only because of how/when data was collected, not because of a causal relationship. Always check temporal ordering.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Online vs. Offline Metrics</h3>
+    <p>A well-designed system aligns offline evaluation with online business impact.</p>
+    <h4>Offline Metrics</h4>
+    <table>
+      <tr><th>Task</th><th>Common Metrics</th></tr>
+      <tr><td>Classification</td><td>AUC-ROC, AUC-PR, F1, Log Loss</td></tr>
+      <tr><td>Ranking</td><td>NDCG@k, MAP@k, MRR</td></tr>
+      <tr><td>Regression</td><td>RMSE, MAE, MAPE</td></tr>
+      <tr><td>Retrieval</td><td>Recall@k, Precision@k, Hit Rate</td></tr>
+      <tr><td>Generation</td><td>BLEU, ROUGE, Perplexity</td></tr>
+    </table>
+    <div class="math-block">$$\text{NDCG@k} = \frac{\text{DCG@k}}{\text{IDCG@k}}, \quad \text{DCG@k} = \sum_{i=1}^{k} \frac{2^{rel_i} - 1}{\log_2(i+1)}$$</div>
+    <h4>Online Metrics</h4>
+    <ul>
+      <li><strong>Engagement:</strong> CTR, dwell time, session length, DAU/MAU</li>
+      <li><strong>Revenue:</strong> RPM, ARPU, conversion rate, GMV</li>
+      <li><strong>Quality:</strong> user satisfaction surveys, reported issues</li>
+      <li><strong>Guardrail:</strong> latency P50/P99, error rate, fairness metrics</li>
+    </ul>
+    <h4>Offline vs Online: Key Distinctions</h4>
+    <table>
+      <tr><th>Aspect</th><th>Offline Metrics</th><th>Online Metrics</th></tr>
+      <tr><td>When measured</td><td>Before deployment (on held-out data)</td><td>After deployment (on live traffic)</td></tr>
+      <tr><td>Data source</td><td>Historical labeled dataset</td><td>Real user interactions</td></tr>
+      <tr><td>Feedback delay</td><td>None (labels available)</td><td>Minutes to weeks (delayed conversions)</td></tr>
+      <tr><td>Cost of error</td><td>Low (no user impact)</td><td>High (affects real users &amp; revenue)</td></tr>
+      <tr><td>Iteration speed</td><td>Fast (run many experiments)</td><td>Slow (need sufficient traffic)</td></tr>
+      <tr><td>Example</td><td>AUC = 0.92 on test set</td><td>CTR +1.5% in A/B test</td></tr>
+    </table>
+    <h4>Offline-Online Gap</h4>
+    <div class="highlight-box">
+      Common causes of offline-online metric divergence:
+      <ul>
+        <li>Position bias in training data</li>
+        <li>Distribution shift between train and serve</li>
+        <li>Feedback loops amplifying model biases</li>
+        <li>Missing features at serving time</li>
+      </ul>
+    </div>
+    <div id="metrics-chart" class="plotly-chart"></div>
+  </div>
+
+  <div class="card">
+    <h3>Data Requirements</h3>
+    <h4>Training Data</h4>
+    <ul>
+      <li><strong>Volume:</strong> How much labeled data exists? Can we bootstrap with weak supervision?</li>
+      <li><strong>Quality:</strong> Inter-annotator agreement, label noise rate</li>
+      <li><strong>Freshness:</strong> How quickly does the data distribution shift?</li>
+      <li><strong>Class balance:</strong> Severe imbalance requires special handling (SMOTE, focal loss, stratified sampling)</li>
+    </ul>
+    <h4>Feature Engineering Strategy</h4>
+    <table>
+      <tr><th>Feature Type</th><th>Examples</th><th>Staleness Risk</th></tr>
+      <tr><td>Static</td><td>User age, item category</td><td>Low</td></tr>
+      <tr><td>Slowly changing</td><td>User preferences, avg rating</td><td>Medium</td></tr>
+      <tr><td>Real-time</td><td>Current session actions, time-of-day</td><td>High</td></tr>
+      <tr><td>Cross features</td><td>User-item interaction history</td><td>Medium</td></tr>
+    </table>
+    <h4>Data Pipeline Considerations</h4>
+    <ul>
+      <li>Train/serve skew: ensure feature computation is identical in both paths</li>
+      <li>Backfill capability for new features</li>
+      <li>Point-in-time correctness for temporal features</li>
+    </ul>
+    <div class="highlight-box">
+      <strong>Feature Store:</strong> A centralized repository that provides consistent feature computation for both training and serving. Key benefits: <strong>reuse</strong> (teams share features), <strong>consistency</strong> (same code path for train &amp; serve), and <strong>point-in-time correctness</strong> (prevent data leakage by respecting event timestamps). Popular tools: Feast (OSS), Tecton, Hopsworks.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Constraints & Trade-offs</h3>
+    <h4>Latency Budget</h4>
+    <div class="pipeline">
+      <div class="pipeline-stage">Network<br><small>10ms</small></div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage green">Feature<br>Lookup<br><small>15ms</small></div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage orange">Model<br>Inference<br><small>20ms</small></div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage purple">Post-<br>Processing<br><small>5ms</small></div>
+    </div>
+    <p style="text-align:center;color:var(--muted);font-size:0.85rem;">Total P99 target: ~50ms for real-time serving</p>
+    <h4>Key Trade-offs</h4>
+    <table>
+      <tr><th>Dimension</th><th>Trade-off</th></tr>
+      <tr><td>Model complexity</td><td>Accuracy vs. latency/cost</td></tr>
+      <tr><td>Feature freshness</td><td>Recency vs. infrastructure complexity</td></tr>
+      <tr><td>Exploration</td><td>Short-term reward vs. long-term learning</td></tr>
+      <tr><td>Fairness</td><td>Group fairness vs. individual utility</td></tr>
+      <tr><td>Personalization</td><td>User relevance vs. cold-start coverage</td></tr>
+    </table>
+    <div class="highlight-box warn">
+      <strong>Rule of thumb:</strong> Start simple. A logistic regression with well-engineered features often beats a complex model with poor features. Iterate from there.
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TAB 2 -->
+<div id="tab2" class="tab-panel">
+<div class="grid">
+  <div class="card" style="grid-column: 1 / -1;">
+    <h3>Candidate Generation &rarr; Ranking &rarr; Re-ranking Pipeline</h3>
+    <p>The standard multi-stage architecture for large-scale recommendation and search systems.</p>
+    <div class="pipeline">
+      <div class="pipeline-stage" style="min-width:160px;">
+        <strong>Corpus</strong><br>
+        <small>Billions of items</small>
+      </div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage green" style="min-width:160px;">
+        <strong>Candidate Gen</strong><br>
+        <small>~1000 items</small><br>
+        <small>ANN / Two-tower</small>
+      </div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage orange" style="min-width:160px;">
+        <strong>Ranking</strong><br>
+        <small>~100 items</small><br>
+        <small>Deep model / GBDT</small>
+      </div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage purple" style="min-width:160px;">
+        <strong>Re-ranking</strong><br>
+        <small>~10-30 items</small><br>
+        <small>Business rules / Diversity</small>
+      </div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage red" style="min-width:130px;">
+        <strong>User</strong><br>
+        <small>Final results</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Stage 1: Candidate Generation</h3>
+    <p>Retrieve a manageable set from billions of items with sub-linear cost.</p>
+    <h4>Approaches</h4>
+    <ul>
+      <li><strong>Two-Tower (DSSM):</strong> Encode user and item into separate embedding spaces; retrieve via ANN (FAISS, ScaNN)</li>
+      <li><strong>Collaborative Filtering:</strong> Item-based or user-based nearest neighbors</li>
+      <li><strong>Graph-based:</strong> Random walks on user-item interaction graphs (PinSage, GraphSAGE)</li>
+      <li><strong>Inverted Index:</strong> Classic TF-IDF / BM25 for text-based retrieval</li>
+    </ul>
+    <div class="math-block">$$\text{score}(u, i) = \langle \mathbf{e}_u, \mathbf{e}_i \rangle = \mathbf{e}_u^\top \mathbf{e}_i$$</div>
+    <h4>Multi-Source Retrieval</h4>
+    <p>In practice, systems combine multiple candidate sources (collaborative, content-based, trending, recent) and deduplicate before ranking.</p>
+    <div class="highlight-box">
+      <strong>ANN Trade-off:</strong> Recall vs. latency. HNSW gives ~95% recall at sub-ms latency for millions of vectors. IVF-PQ trades some recall for memory efficiency at billion scale.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Stage 2: Ranking</h3>
+    <p>Score each candidate with a more expressive model that uses rich features.</p>
+    <h4>Model Architectures</h4>
+    <ul>
+      <li><strong>Wide & Deep:</strong> Memorization (wide) + generalization (deep)</li>
+      <li><strong>DeepFM / DCN:</strong> Explicit feature crosses + deep layers</li>
+      <li><strong>Multi-task:</strong> Predict multiple objectives (click, conversion, satisfaction) jointly</li>
+      <li><strong>Transformer-based:</strong> Attention over user history sequences (BST, SASRec)</li>
+    </ul>
+    <h4>Multi-Objective Optimization</h4>
+    <div class="math-block">$$\text{Final Score} = w_1 \cdot P(\text{click}) + w_2 \cdot P(\text{engage}) + w_3 \cdot P(\text{convert}) - w_4 \cdot P(\text{report})$$</div>
+    <p>Weights are tuned via online experiments. Some systems learn a scalarization function instead of fixed weights.</p>
+    <h4>Features at Ranking Stage</h4>
+    <table>
+      <tr><th>Category</th><th>Examples</th></tr>
+      <tr><td>User features</td><td>Demographics, historical stats, embeddings</td></tr>
+      <tr><td>Item features</td><td>Age, category, popularity, freshness</td></tr>
+      <tr><td>Cross features</td><td>User-item interaction count, co-click patterns</td></tr>
+      <tr><td>Context</td><td>Time of day, device, location, session depth</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Stage 3: Re-ranking</h3>
+    <p>Apply business logic, diversity, and fairness constraints on top of model scores.</p>
+    <h4>Common Re-ranking Objectives</h4>
+    <ul>
+      <li><strong>Diversity:</strong> MMR (Maximal Marginal Relevance) to avoid repetitive results</li>
+      <li><strong>Freshness boost:</strong> Promote recent content to prevent stale feeds</li>
+      <li><strong>Business rules:</strong> Guaranteed placements, inventory constraints, ad load limits</li>
+      <li><strong>Fairness:</strong> Exposure fairness across content creators or categories</li>
+      <li><strong>Context-aware:</strong> Avoid showing similar items in adjacent positions</li>
+    </ul>
+    <div class="math-block">$$\text{MMR} = \arg\max_{d_i \in R \setminus S} \Big[\lambda \cdot \text{Sim}(d_i, q) - (1 - \lambda) \cdot \max_{d_j \in S} \text{Sim}(d_i, d_j)\Big]$$</div>
+    <h4>Listwise Re-ranking</h4>
+    <p>Modern approaches use sequence-to-sequence models (PRM, SetRank) that consider the entire list context rather than pointwise scoring. These can capture inter-item dependencies and position effects.</p>
+  </div>
+
+  <div class="card">
+    <h3>Feedback Loops</h3>
+    <p>Models that influence what users see create self-reinforcing cycles.</p>
+    <h4>Types of Feedback Loops</h4>
+    <ul>
+      <li><strong>Positive feedback loop:</strong> Popular items get more exposure, more clicks, become more popular (rich-get-richer)</li>
+      <li><strong>Filter bubble:</strong> Model narrows user interests over time by only showing similar content</li>
+      <li><strong>Label bias:</strong> Users can only interact with items the model shows them (missing-not-at-random)</li>
+    </ul>
+    <h4>Mitigation Strategies</h4>
+    <table>
+      <tr><th>Strategy</th><th>Mechanism</th></tr>
+      <tr><td>Exploration (epsilon-greedy)</td><td>Random items injected with probability &epsilon;</td></tr>
+      <tr><td>Thompson Sampling</td><td>Sample from posterior to balance explore/exploit</td></tr>
+      <tr><td>Inverse Propensity Weighting</td><td>Correct for selection bias in training</td></tr>
+      <tr><td>Position debiasing</td><td>Model position as a feature, remove at serving</td></tr>
+      <tr><td>Counterfactual evaluation</td><td>Off-policy estimators (IPS, DR, SNIPS)</td></tr>
+    </table>
+    <div class="highlight-box error">
+      <strong>Critical:</strong> Without feedback loop mitigation, model performance metrics can look great while user experience silently degrades. Monitor diversity metrics alongside accuracy.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Online / Offline Consistency</h3>
+    <p>Ensuring the model behaves identically in training and serving is a top operational challenge.</p>
+    <h4>Sources of Train-Serve Skew</h4>
+    <ul>
+      <li><strong>Feature computation:</strong> Different codepaths for batch (training) vs. real-time (serving)</li>
+      <li><strong>Data leakage:</strong> Future information available during training but not serving</li>
+      <li><strong>Preprocessing bugs:</strong> Normalization parameters, missing value handling differ</li>
+      <li><strong>Feature freshness:</strong> Stale cached features at serving time</li>
+    </ul>
+    <h4>Solutions</h4>
+    <ul>
+      <li><strong>Feature Store:</strong> Single source of truth for feature definitions and computation (Feast, Tecton)</li>
+      <li><strong>Log-and-join:</strong> Log serving-time features, join with labels for training</li>
+      <li><strong>Shadow mode:</strong> Run new model alongside production, compare outputs</li>
+      <li><strong>Feature monitoring:</strong> Alert on distribution shifts between training and serving features</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<!-- TAB 3 -->
+<div id="tab3" class="tab-panel">
+<div class="grid">
+  <div class="card">
+    <h3>Design: News Feed Ranking</h3>
+    <p><span class="badge badge-blue">Ranking</span> <span class="badge badge-green">Multi-objective</span></p>
+    <h4>System Overview</h4>
+    <div class="pipeline">
+      <div class="pipeline-stage">Social<br>Graph</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage green">Candidate<br>Gen</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage orange">Heavy<br>Ranker</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage purple">Integrity<br>Filter</div>
+    </div>
+    <h4>Key Decisions</h4>
+    <ul>
+      <li><strong>Label:</strong> Weighted combination &mdash; like (1x), comment (5x), share (10x), long-dwell (3x), hide (-10x)</li>
+      <li><strong>Candidate sources:</strong> Friends' posts, group posts, pages, ads, recommendations</li>
+      <li><strong>Multi-task model:</strong> Joint prediction of P(click), P(like), P(comment), P(share), P(hide)</li>
+      <li><strong>Re-ranking:</strong> Content type diversity, author diversity, freshness decay</li>
+    </ul>
+    <h4>Challenges</h4>
+    <ul>
+      <li>Cold-start for new users (few connections) and new content (no engagement signal)</li>
+      <li>Balancing engagement optimization vs. well-being (misinformation, outrage bait)</li>
+      <li>Real-time feature updates as user scrolls through feed</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Design: Search Ranking</h3>
+    <p><span class="badge badge-blue">Retrieval</span> <span class="badge badge-orange">Learning-to-Rank</span></p>
+    <h4>System Overview</h4>
+    <div class="pipeline">
+      <div class="pipeline-stage">Query<br>Understanding</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage green">Retrieval<br>(BM25+Dense)</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage orange">L1 Ranker<br>(Light)</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage purple">L2 Ranker<br>(Heavy)</div>
+    </div>
+    <h4>Key Components</h4>
+    <ul>
+      <li><strong>Query understanding:</strong> Intent classification, query expansion, spell correction, entity recognition</li>
+      <li><strong>Hybrid retrieval:</strong> BM25 (lexical) + dense retrieval (semantic) combined</li>
+      <li><strong>L1 ranker:</strong> Lightweight model (logistic regression / small NN) to prune from 1000 to ~100</li>
+      <li><strong>L2 ranker:</strong> Cross-encoder or transformer model for fine-grained relevance scoring</li>
+    </ul>
+    <h4>Relevance Signals</h4>
+    <table>
+      <tr><th>Signal Type</th><th>Examples</th></tr>
+      <tr><td>Text match</td><td>BM25, exact match, phrase match</td></tr>
+      <tr><td>Semantic</td><td>Dense embeddings (BERT/ColBERT), entity match</td></tr>
+      <tr><td>Behavioral</td><td>Click-through rate, dwell time, pogo-sticking rate</td></tr>
+      <tr><td>Authority</td><td>PageRank, domain authority, freshness</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Design: Fraud Detection</h3>
+    <p><span class="badge badge-red">Classification</span> <span class="badge badge-purple">Anomaly Detection</span></p>
+    <h4>System Overview</h4>
+    <div class="pipeline">
+      <div class="pipeline-stage">Transaction<br>Event</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage green">Rule<br>Engine</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage orange">ML<br>Scorer</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage red">Decision<br>Engine</div>
+    </div>
+    <h4>Key Challenges</h4>
+    <ul>
+      <li><strong>Extreme class imbalance:</strong> Fraud rate ~0.1%. Use focal loss, class weights, or anomaly detection</li>
+      <li><strong>Adversarial adaptation:</strong> Fraudsters evolve tactics; model must retrain frequently</li>
+      <li><strong>Latency:</strong> Decision must be made in &lt;100ms for real-time transactions</li>
+      <li><strong>Explainability:</strong> Regulatory requirement to explain why a transaction was flagged</li>
+    </ul>
+    <h4>Feature Engineering</h4>
+    <table>
+      <tr><th>Feature Category</th><th>Examples</th></tr>
+      <tr><td>Transaction</td><td>Amount, currency, merchant category, time</td></tr>
+      <tr><td>Velocity</td><td>Txns in last 1h/24h, distinct merchants, amount sum</td></tr>
+      <tr><td>Device / IP</td><td>Device fingerprint, IP geolocation, VPN detection</td></tr>
+      <tr><td>Graph</td><td>Shared devices/IPs across accounts, ring detection</td></tr>
+    </table>
+    <h4>Evaluation</h4>
+    <div class="math-block">$$\text{Cost} = \text{FN} \times \text{avg\_fraud\_amount} + \text{FP} \times \text{friction\_cost}$$</div>
+    <p>Optimize for the cost-sensitive objective, not just accuracy or AUC. A single missed fraud (FN) is typically 10-100x more costly than a false alarm (FP).</p>
+  </div>
+
+  <div class="card">
+    <h3>Design: Ad Click Prediction</h3>
+    <p><span class="badge badge-orange">Classification</span> <span class="badge badge-green">Revenue</span></p>
+    <h4>System Overview</h4>
+    <div class="pipeline">
+      <div class="pipeline-stage">Ad<br>Request</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage green">Ad<br>Retrieval</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage orange">pCTR<br>Model</div>
+      <div class="pipeline-arrow">&rarr;</div>
+      <div class="pipeline-stage purple">Auction<br>&amp; Pricing</div>
+    </div>
+    <h4>Key Components</h4>
+    <ul>
+      <li><strong>pCTR model:</strong> Predict probability of click given (user, ad, context). Calibration is critical for auction pricing</li>
+      <li><strong>Auction:</strong> <code>rank_score = bid * pCTR</code> (second-price / VCG)</li>
+      <li><strong>Feature interactions:</strong> Deep & Cross Network, DLRM for massive categorical features</li>
+      <li><strong>Cold-start ads:</strong> Explore with Thompson Sampling or UCB</li>
+    </ul>
+    <h4>Calibration</h4>
+    <div class="math-block">$$\text{Expected Cost} = \text{bid} \times P(\text{click})$$</div>
+    <p>If pCTR is miscalibrated, the auction selects wrong ads and revenue is suboptimal. Use Platt scaling or isotonic regression for post-hoc calibration.</p>
+  </div>
+</div>
+</div>
+
+<!-- TAB 4 -->
+<div id="tab4" class="tab-panel">
+<div class="grid">
+  <div class="card" style="grid-column: 1 / -1;">
+    <h3>ML System Design Interview Checklist</h3>
+    <p>A structured approach for the ~45-minute system design interview. Spend roughly the indicated time on each section.</p>
+    <div class="highlight-box">
+      <strong>🧠 Mnemonic: "FRAME"</strong> — <strong>F</strong>eatures &amp; data, <strong>R</strong>equirements &amp; metrics, <strong>A</strong>rchitecture &amp; model, <strong>M</strong>onitoring &amp; ops, <strong>E</strong>xperiment &amp; iterate. Use this to structure every system design answer.
+    </div>
+    <div class="highlight-box">
+      <strong>🧠 Alternate Mnemonic: "FRAME-D"</strong> — <strong>F</strong>unctional requirements, <strong>R</strong>equirements (non-functional: latency, scale, cost), <strong>A</strong>rchitecture (system diagram), <strong>M</strong>odel choice (baseline → production), <strong>E</strong>valuation metrics (offline + online), <strong>D</strong>eployment (serving, monitoring, iteration). This version emphasizes the deployment phase that candidates often skip.
+    </div>
+    <div class="highlight-box warn">
+      <strong>💡 Interview Tip:</strong> Also remember the full pipeline: <em>Problem → Metrics → Data → Model → Serving → Monitoring</em>. Start by framing the problem and end with how you'd know the system is working. Interviewers reward end-to-end thinking over jumping to model architecture.
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Phase 1: Requirements (5 min)</h3>
+    <ul class="checklist">
+      <li>Clarify the business objective and success metrics</li>
+      <li>Identify users and scale (QPS, data volume, latency SLA)</li>
+      <li>Ask about constraints: budget, team size, existing infrastructure</li>
+      <li>Determine if this needs real-time or batch predictions</li>
+      <li>Ask about cold-start scenarios and edge cases</li>
+      <li>Clarify fairness, privacy, and regulatory requirements</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Phase 2: Metrics (5 min)</h3>
+    <ul class="checklist">
+      <li>Define offline metrics aligned with the business goal</li>
+      <li>Define online metrics (A/B test success criteria)</li>
+      <li>Establish guardrail metrics (latency, errors, fairness)</li>
+      <li>Discuss metric trade-offs (precision vs. recall, relevance vs. diversity)</li>
+      <li>Define the evaluation protocol (train/val/test split strategy)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Phase 3: Data & Features (8 min)</h3>
+    <ul class="checklist">
+      <li>Identify data sources and label generation strategy</li>
+      <li>Design feature categories (user, item, context, cross)</li>
+      <li>Discuss feature freshness and real-time vs. batch features</li>
+      <li>Address data quality: missing values, noise, bias</li>
+      <li>Plan feature store integration for train-serve consistency</li>
+      <li>Consider privacy constraints (PII, anonymization)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Phase 4: Model Architecture (10 min)</h3>
+    <ul class="checklist">
+      <li>Start with a simple baseline (logistic regression, heuristic)</li>
+      <li>Propose the production model with justification</li>
+      <li>For ranking: describe the multi-stage pipeline</li>
+      <li>Discuss multi-task learning if multiple objectives exist</li>
+      <li>Address cold-start and exploration strategies</li>
+      <li>Mention embedding strategies for categorical features</li>
+      <li>Discuss model calibration if probabilities are used downstream</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Phase 5: System Architecture (10 min)</h3>
+    <ul class="checklist">
+      <li>Draw high-level architecture (data pipeline &rarr; training &rarr; serving)</li>
+      <li>Specify training infrastructure (batch/online, frequency)</li>
+      <li>Design the serving path (feature lookup &rarr; inference &rarr; post-processing)</li>
+      <li>Discuss caching strategies and latency optimization</li>
+      <li>Plan logging for model monitoring and retraining</li>
+      <li>Describe the feature store and data pipeline</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Phase 6: Iteration & Operations (7 min)</h3>
+    <ul class="checklist">
+      <li>Describe the A/B testing framework and rollout strategy</li>
+      <li>Plan monitoring: data drift, model degradation, latency</li>
+      <li>Define retraining cadence and triggers</li>
+      <li>Discuss feedback loops and mitigation</li>
+      <li>Address failure modes and fallback strategies</li>
+      <li>Propose future improvements and scaling plan</li>
+    </ul>
+  </div>
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <h3>Common Pitfalls to Avoid</h3>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+      <div class="highlight-box error">
+        <strong>Jumping to model choice</strong><br>
+        Don't start with "I'll use a transformer." Start with problem framing and data.
+      </div>
+      <div class="highlight-box error">
+        <strong>Ignoring scale</strong><br>
+        A solution for 1K items/day is very different from 1B items/day.
+      </div>
+      <div class="highlight-box error">
+        <strong>No baseline</strong><br>
+        Always propose a simple baseline first. It shows engineering maturity.
+      </div>
+      <div class="highlight-box error">
+        <strong>Forgetting serving</strong><br>
+        A model that can't serve at the required latency is useless in production.
+      </div>
+      <div class="highlight-box warn">
+        <strong>Skipping metrics</strong><br>
+        Define how you'll know the system is working before designing it.
+      </div>
+      <div class="highlight-box warn">
+        <strong>No iteration plan</strong><br>
+        Production ML is never "done." Show you think about the full lifecycle.
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+
+<script>
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+
+  // Metrics correlation chart
+  Plotly.newPlot('metrics-chart', [{
+    x: ['AUC-ROC', 'NDCG@10', 'Log Loss', 'Precision@5', 'Recall@100'],
+    y: [0.85, 0.72, 0.65, 0.58, 0.91],
+    type: 'bar',
+    name: 'Offline-Online Correlation',
+    marker: { color: ['#58a6ff', '#3fb950', '#d29922', '#bc8cff', '#f85149'] }
+  }], {
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#161b22',
+    font: { color: '#e6edf3', size: 12 },
+    title: { text: 'Typical Offline-Online Metric Correlation', font: { size: 14 } },
+    xaxis: { gridcolor: '#30363d' },
+    yaxis: { gridcolor: '#30363d', title: 'Correlation with Online Metric', range: [0, 1] },
+    margin: { t: 40, b: 40, l: 50, r: 20 }
+  }, { responsive: true });
+});
+</script>
+</body>
+</html>

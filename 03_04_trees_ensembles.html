@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trees &amp; Ensemble Methods - #03.04</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 120px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+
+  /* Tree diagram styles */
+  .tree-diagram { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 20px 10px; }
+  .tree-level { display: flex; justify-content: center; gap: 16px; position: relative; width: 100%; }
+  .tree-node { position: relative; padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center; min-width: 90px; z-index: 1; }
+  .tree-node.decision { background: rgba(88,166,255,0.12); border: 2px solid var(--accent); color: var(--accent); }
+  .tree-node.leaf-yes { background: rgba(63,185,80,0.15); border: 2px solid var(--green); color: var(--green); }
+  .tree-node.leaf-no { background: rgba(248,81,73,0.15); border: 2px solid var(--red); color: var(--red); }
+  .tree-edges { display: flex; justify-content: center; width: 100%; padding: 4px 0; }
+  .tree-edges svg { overflow: visible; }
+  .tree-edge-label { font-size: 10px; font-weight: 600; }
+
+  /* Flow diagram styles */
+  .flow-diagram { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 20px 10px; flex-wrap: wrap; }
+  .flow-box { padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center; }
+  .flow-arrow { color: var(--muted); font-size: 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a> &middot; &sect;3 ML Models</div>
+  <h1>Trees &amp; Ensemble Methods</h1>
+  <p>From single trees to gradient-boosted forests &mdash; the workhorses of tabular ML</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="trees">Decision Trees</div>
+  <div class="tab" data-tab="bagging">Bagging &amp; Random Forests</div>
+  <div class="tab" data-tab="boosting">Boosting</div>
+  <div class="tab" data-tab="stacking">Stacking &amp; Comparison</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: DECISION TREES ===== -->
+<div class="section active" id="sec-trees">
+  <div class="grid-2">
+
+    <!-- 1. Decision Tree Basics -->
+    <div class="card">
+      <div class="card-header"><h3>1. Decision Tree Basics</h3></div>
+      <div class="card-body" style="padding:0;">
+        <div class="tree-diagram">
+          <div class="tree-level">
+            <div class="tree-node decision">Age &gt; 30?</div>
+          </div>
+          <div class="tree-edges">
+            <svg width="340" height="36">
+              <line x1="170" y1="0" x2="85" y2="36" stroke="var(--green)" stroke-width="1.5"/>
+              <line x1="170" y1="0" x2="255" y2="36" stroke="var(--red)" stroke-width="1.5"/>
+              <text x="105" y="16" fill="var(--green)" class="tree-edge-label">Yes</text>
+              <text x="230" y="16" fill="var(--red)" class="tree-edge-label">No</text>
+            </svg>
+          </div>
+          <div class="tree-level">
+            <div class="tree-node decision">Income &gt; 50K?</div>
+            <div class="tree-node decision">Student?</div>
+          </div>
+          <div class="tree-edges">
+            <svg width="420" height="36">
+              <line x1="120" y1="0" x2="60" y2="36" stroke="var(--green)" stroke-width="1.5"/>
+              <line x1="120" y1="0" x2="180" y2="36" stroke="var(--red)" stroke-width="1.5"/>
+              <line x1="300" y1="0" x2="240" y2="36" stroke="var(--green)" stroke-width="1.5"/>
+              <line x1="300" y1="0" x2="360" y2="36" stroke="var(--red)" stroke-width="1.5"/>
+              <text x="68" y="16" fill="var(--green)" class="tree-edge-label">Yes</text>
+              <text x="155" y="16" fill="var(--red)" class="tree-edge-label">No</text>
+              <text x="248" y="16" fill="var(--green)" class="tree-edge-label">Yes</text>
+              <text x="337" y="16" fill="var(--red)" class="tree-edge-label">No</text>
+            </svg>
+          </div>
+          <div class="tree-level">
+            <div class="tree-node leaf-yes">Buy</div>
+            <div class="tree-node leaf-no">Don't Buy</div>
+            <div class="tree-node leaf-yes">Buy</div>
+            <div class="tree-node leaf-no">Don't Buy</div>
+          </div>
+        </div>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>How it works</h4>
+        <ul>
+          <li><strong>Recursive binary partitioning</strong> &mdash; each internal node is a feature threshold test</li>
+          <li>Each leaf node = prediction (class label for classification, mean value for regression)</li>
+          <li>Can handle <strong>numeric and categorical</strong> features natively</li>
+          <li>Naturally handles <strong>feature interactions</strong> (splits compound)</li>
+          <li><strong>No need for feature scaling</strong> &mdash; splits are rank-based comparisons</li>
+          <li>Highly <strong>interpretable</strong> &mdash; produces "if-then" rules that humans can audit</li>
+        </ul>
+        <div class="highlight">Decision trees are the building block of all ensemble methods. Understanding a single tree is critical before studying forests and boosting.</div>
+        <div class="highlight"><strong>🧠 Mnemonic — "Trees = Greedy 20 Questions":</strong> A decision tree plays 20 questions with your data — at each node it asks the single best yes/no question (greedy, not globally optimal). Leaves are the final answers. No feature scaling needed because splits are just comparisons.</div>
+        <div class="tags">
+          <span class="tag tag-prop">Interpretable</span>
+          <span class="tag tag-prop">No scaling needed</span>
+          <span class="tag tag-use">Handles interactions</span>
+          <span class="tag tag-warn">Prone to overfitting</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 2. Splitting Criteria -->
+    <div class="card">
+      <div class="card-header"><h3>2. Splitting Criteria</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Gini Impurity</span><span>$$G = 1 - \sum_{k=1}^{K} p_k^2$$</span></div>
+        <div><span class="eq-name">Entropy</span><span>$$H = -\sum_{k=1}^{K} p_k \log_2 p_k$$</span></div>
+        <div><span class="eq-name">Information Gain</span><span>$$IG = H(\text{parent}) - \sum_j \frac{n_j}{n} H(\text{child}_j)$$</span></div>
+        <div><span class="eq-name">Variance Reduction</span><span>$$VR = \text{Var}(\text{parent}) - \sum_j \frac{n_j}{n} \text{Var}(\text{child}_j)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-split-criteria" class="plot"></div>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>How splits are chosen</h4>
+        <ul>
+          <li>At each node, <strong>try all features and thresholds</strong>, pick the split that maximizes information gain (or minimizes Gini)</li>
+          <li><strong>Gini</strong> is the default in sklearn &mdash; faster to compute (no logarithm)</li>
+          <li><strong>Entropy</strong> is theoretically motivated (information theory)</li>
+          <li>They are very similar in practice &mdash; Gini is slightly faster</li>
+          <li>For <strong>regression</strong>: minimize MSE or MAE (variance reduction)</li>
+        </ul>
+        <div class="highlight"><strong>🧠 Mnemonic — Gini vs Entropy:</strong> <strong>G</strong>ini = <strong>G</strong>ood and fast (no logarithm, sklearn default). <strong>E</strong>ntropy = from information theory (uses log). Both maximize at $p = 0.5$ (maximum uncertainty) and equal 0 at pure nodes. They disagree on fewer than 2% of splits in practice.</div>
+        <div class="tags">
+          <span class="tag tag-use">Gini (default sklearn)</span>
+          <span class="tag tag-prop">Entropy (info theory)</span>
+          <span class="tag tag-warn">Greedy algorithm</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 3. Pruning & Overfitting -->
+    <div class="card">
+      <div class="card-header"><h3>3. Pruning &amp; Overfitting</h3></div>
+      <div class="card-body">
+        <div id="plot-pruning" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>max_depth: <input type="range" id="prune-depth" min="1" max="20" value="10" step="1"> <span class="val" id="prune-depth-val">10</span></label>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>The problem</h4>
+        <ul>
+          <li>Unpruned trees will <strong>perfectly fit training data</strong> (0 training error, memorizes noise)</li>
+          <li>Deep trees have <strong>high variance</strong> &mdash; small changes in data produce very different trees</li>
+          <li>A depth-\(d\) tree can have up to \(2^d\) leaves &mdash; exponential capacity growth</li>
+        </ul>
+        <h4>Pre-pruning (stop growing early)</h4>
+        <ul>
+          <li><code>max_depth</code> &mdash; limit tree depth (most important hyperparameter)</li>
+          <li><code>min_samples_split</code> &mdash; minimum samples required to split a node</li>
+          <li><code>min_samples_leaf</code> &mdash; minimum samples in each leaf</li>
+          <li><code>max_features</code> &mdash; number of features to consider at each split</li>
+        </ul>
+        <h4>Post-pruning (grow full tree, then trim)</h4>
+        <ul>
+          <li>Grow the full tree, then <strong>remove branches</strong> that don't improve validation error</li>
+          <li><strong>Cost-complexity pruning</strong>: minimize \(\text{error}(T) + \alpha \cdot |T|\) where \(|T|\) = number of leaves</li>
+          <li>In sklearn: <code>ccp_alpha</code> parameter for post-pruning</li>
+        </ul>
+        <div class="warning"><strong>Interview tip:</strong> Always mention that a single decision tree overfits easily. This is the core motivation for ensemble methods (bagging reduces variance, boosting reduces bias).</div>
+        <div class="highlight"><strong>🧠 Mnemonic — Pre vs Post Pruning:</strong> <strong>Pre-pruning</strong> = "stop early" (set max_depth, min_samples). <strong>Post-pruning</strong> = "grow then trim" (cost-complexity pruning with ccp_alpha). Pre-pruning is faster but may miss good late splits; post-pruning is more thorough but slower.</div>
+        <div class="tags">
+          <span class="tag tag-use">max_depth (most important)</span>
+          <span class="tag tag-use">min_samples_leaf</span>
+          <span class="tag tag-fw">ccp_alpha (post-pruning)</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Bias-Variance with Tree Depth -->
+    <div class="card">
+      <div class="card-header"><h3>Bias-Variance Tradeoff in Trees</h3></div>
+      <div class="card-body">
+        <div id="plot-bias-variance" class="plot"></div>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>How depth affects bias and variance</h4>
+        <ul>
+          <li><strong>Shallow trees</strong> (low depth): high bias, low variance &mdash; underfitting</li>
+          <li><strong>Deep trees</strong> (high depth): low bias, high variance &mdash; overfitting</li>
+          <li><strong>Sweet spot</strong>: intermediate depth where total error is minimized</li>
+        </ul>
+        <h4>Why this matters for ensembles</h4>
+        <ul>
+          <li><strong>Bagging</strong> (Random Forest): uses deep trees (high variance) and reduces variance by averaging</li>
+          <li><strong>Boosting</strong>: uses shallow trees (high bias) and reduces bias by iterative correction</li>
+          <li>This is why RF default trees are deep and GBM default trees are shallow (depth 3-8)</li>
+        </ul>
+        <div class="highlight"><strong>Key insight</strong>: ensemble methods don't magic away the bias-variance tradeoff &mdash; they exploit it strategically. RF starts with low-bias, high-variance trees and fixes variance. Boosting starts with high-bias, low-variance trees and fixes bias.</div>
+        <div class="tags">
+          <span class="tag tag-prop">Shallow = high bias</span>
+          <span class="tag tag-prop">Deep = high variance</span>
+          <span class="tag tag-use">Foundation of ensemble design</span>
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 2: BAGGING & RANDOM FORESTS ===== -->
+<div class="section" id="sec-bagging">
+  <div class="grid-2">
+
+    <!-- 4. Bagging -->
+    <div class="card">
+      <div class="card-header"><h3>4. Bagging (Bootstrap Aggregating)</h3></div>
+      <div class="card-body" style="padding:0;">
+        <div class="flow-diagram" style="flex-direction:column;gap:14px;">
+          <div class="flow-box" style="background:rgba(88,166,255,0.12);border:1px solid var(--accent);color:var(--accent);width:200px;">Training Data (N samples)</div>
+          <div class="flow-arrow" style="font-size:14px;">&#9660; bootstrap sample with replacement</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <div class="flow-box" style="background:rgba(188,140,255,0.12);border:1px solid var(--purple);color:var(--purple);">Sample 1</div>
+            <div class="flow-box" style="background:rgba(188,140,255,0.12);border:1px solid var(--purple);color:var(--purple);">Sample 2</div>
+            <div class="flow-box" style="background:rgba(188,140,255,0.12);border:1px solid var(--purple);color:var(--purple);">Sample 3</div>
+            <div class="flow-box" style="background:rgba(188,140,255,0.12);border:1px solid var(--purple);color:var(--purple);">Sample K</div>
+          </div>
+          <div class="flow-arrow" style="font-size:14px;">&#9660; train independently</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+            <div class="flow-box" style="background:rgba(63,185,80,0.12);border:1px solid var(--green);color:var(--green);">Tree 1</div>
+            <div class="flow-box" style="background:rgba(63,185,80,0.12);border:1px solid var(--green);color:var(--green);">Tree 2</div>
+            <div class="flow-box" style="background:rgba(63,185,80,0.12);border:1px solid var(--green);color:var(--green);">Tree 3</div>
+            <div class="flow-box" style="background:rgba(63,185,80,0.12);border:1px solid var(--green);color:var(--green);">Tree K</div>
+          </div>
+          <div class="flow-arrow" style="font-size:14px;">&#9660; aggregate</div>
+          <div class="flow-box" style="background:rgba(210,153,34,0.12);border:1px solid var(--orange);color:var(--orange);width:240px;">Majority Vote / Average</div>
+        </div>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>How it works</h4>
+        <ul>
+          <li>Train multiple models on different <strong>bootstrap samples</strong> (sample with replacement, same size as original)</li>
+          <li>Aggregate predictions: <strong>majority vote</strong> (classification) or <strong>average</strong> (regression)</li>
+          <li><strong>Reduces variance</strong> without increasing bias</li>
+        </ul>
+        <h4>Why it works</h4>
+        <ul>
+          <li>Individual models have high variance but <strong>different errors</strong></li>
+          <li>Averaging uncorrelated errors reduces total variance by factor of \(1/K\)</li>
+        </ul>
+        <h4>Out-of-Bag (OOB) error</h4>
+        <ul>
+          <li>Each bootstrap sample leaves out ~37% of data points (not selected)</li>
+          <li>Use these OOB samples as <strong>free validation</strong> &mdash; no need for separate holdout</li>
+          <li>OOB error is a good approximation of test error</li>
+        </ul>
+        <div class="highlight"><strong>🧠 Mnemonic — "Bagging = Variance Buster":</strong> <strong>B</strong>agging <strong>a</strong>verages to reduce <strong>V</strong>ariance. Think: many noisy opinions → average them out → stable answer. Each tree overfits differently, so averaging cancels out the noise. Mathematically: $\text{Var}(\bar{X}) = \frac{\sigma^2}{K}$ for $K$ uncorrelated models.</div>
+        <h4>OOB Derivation: Why ~37%?</h4>
+        <ul>
+          <li>Bootstrap draws \(n\) samples with replacement from \(n\) data points</li>
+          <li>Probability a specific point is NOT chosen in one draw: \(\frac{n-1}{n}\)</li>
+          <li>Probability not chosen in any of \(n\) draws: \(\left(\frac{n-1}{n}\right)^n = \left(1 - \frac{1}{n}\right)^n\)</li>
+          <li>As \(n \to \infty\): \(\left(1 - \frac{1}{n}\right)^n \to e^{-1} \approx 0.368\)</li>
+          <li>So each tree sees about <strong>63.2% unique samples</strong>, and <strong>36.8% are OOB</strong> &mdash; this is the "free" validation set for each tree</li>
+        </ul>
+        <div class="tags">
+          <span class="tag tag-prop">Reduces variance</span>
+          <span class="tag tag-use">Bootstrap + aggregate</span>
+          <span class="tag tag-prop">~37% OOB samples</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 5. Random Forest -->
+    <div class="card">
+      <div class="card-header"><h3>5. Random Forest</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Feature subset (clf)</span><span>$$m = \lfloor\sqrt{d}\rfloor \text{ features per split}$$</span></div>
+        <div><span class="eq-name">Feature subset (reg)</span><span>$$m = \lfloor d/3 \rfloor \text{ features per split}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-rf-error" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>n_estimators: <input type="range" id="rf-n-trees" min="1" max="200" value="100" step="1"> <span class="val" id="rf-n-trees-val">100</span></label>
+        <label>noise: <input type="range" id="rf-noise" min="0.1" max="1.0" value="0.3" step="0.05"> <span class="val" id="rf-noise-val">0.30</span></label>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>Bagging + random feature subsampling</h4>
+        <ul>
+          <li>For each tree: (1) bootstrap sample of data, (2) at each split, consider only a <strong>random subset of features</strong></li>
+          <li>This <strong>decorrelates trees</strong> &mdash; reduces correlation between models, leading to more variance reduction</li>
+        </ul>
+        <h4>Practical guidelines</h4>
+        <ul>
+          <li>Set <code>n_estimators</code> high (100-500) &mdash; <strong>more trees never hurts</strong>, just slower</li>
+          <li>Tune: <code>max_depth</code>, <code>min_samples_leaf</code>, <code>max_features</code></li>
+          <li><strong>Embarrassingly parallel</strong> &mdash; trees are independent, train on separate cores</li>
+          <li><strong>Feature importance</strong>: mean decrease in impurity (MDI) or permutation importance</li>
+        </ul>
+        <h4>Feature Importance Bias (MDI)</h4>
+        <ul>
+          <li><strong>High-cardinality features</strong> (many unique values) get more split opportunities and are <strong>systematically overestimated</strong> by MDI importance</li>
+          <li>A random ID column with \(n\) unique values will appear highly important under MDI even though it has zero predictive value</li>
+          <li><strong>Fix</strong>: use <strong>permutation importance</strong> (model-agnostic, unbiased) or <strong>SHAP values</strong> instead of MDI for feature selection</li>
+          <li>In sklearn, <code>feature_importances_</code> is MDI; use <code>sklearn.inspection.permutation_importance</code> for the unbiased alternative</li>
+        </ul>
+        <h4>SHAP Values (SHapley Additive exPlanations)</h4>
+        <ul>
+          <li>Game-theoretic approach: each feature's contribution is its <strong>Shapley value</strong> — the average marginal contribution across all possible feature orderings</li>
+          <li><strong>SHAP = the gold standard</strong> for feature importance: consistent, locally accurate, and fairly distributes credit</li>
+          <li><code>shap.TreeExplainer</code> computes exact SHAP values in polynomial time for tree models (much faster than generic KernelSHAP)</li>
+          <li>SHAP summary plots show both <strong>feature importance ranking</strong> and <strong>direction of effect</strong> (positive/negative influence)</li>
+        </ul>
+        <div class="highlight">Random Forest is often the <strong>first model to try</strong> on tabular data. It requires minimal tuning, handles missing values (with imputation), and gives strong baselines.</div>
+        <div class="tags">
+          <span class="tag tag-use">sqrt(d) features per split</span>
+          <span class="tag tag-prop">More trees never hurts</span>
+          <span class="tag tag-prop">Embarrassingly parallel</span>
+          <span class="tag tag-use">OOB error ~ CV error</span>
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 3: BOOSTING ===== -->
+<div class="section" id="sec-boosting">
+  <div class="grid-2">
+
+    <!-- 6. AdaBoost -->
+    <div class="card">
+      <div class="card-header"><h3>6. AdaBoost</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Weight update</span><span>$$w_i^{(t+1)} = w_i^{(t)} \exp\!\big(\alpha_t \cdot \mathbb{1}[\hat{y}_i \neq y_i]\big)$$</span></div>
+        <div><span class="eq-name">Model weight</span><span>$$\alpha_t = \frac{1}{2}\ln\frac{1 - \epsilon_t}{\epsilon_t}$$</span></div>
+      </div></div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>How it works</h4>
+        <ul>
+          <li>Train <strong>weak learners sequentially</strong> &mdash; each focuses on misclassified examples from previous round</li>
+          <li><strong>Increase weights</strong> of misclassified points, decrease weights of correctly classified</li>
+          <li>Final model = <strong>weighted sum</strong> of weak learners: \(F(x) = \text{sign}\big(\sum_t \alpha_t h_t(x)\big)\)</li>
+        </ul>
+        <h4>Key properties</h4>
+        <ul>
+          <li>Weak learners are typically <strong>shallow trees (stumps)</strong> &mdash; depth-1 trees</li>
+          <li><strong>Sensitive to outliers</strong> &mdash; keeps increasing their weight exponentially</li>
+          <li>Can be shown to minimize <strong>exponential loss</strong></li>
+        </ul>
+        <div class="warning"><strong>Outlier sensitivity</strong>: because AdaBoost exponentially upweights misclassified points, outliers and noisy labels get enormous weight. Gradient boosting with a robust loss (Huber, quantile) handles this better.</div>
+        <div class="highlight"><strong>🧠 Mnemonic — "AdaBoost = Adaptive Boss":</strong> The boss (algorithm) keeps yelling at weak employees (learners) about what they got wrong. Each round, mistakes get <strong>amplified</strong> (higher weight) so the next learner focuses on the hard cases. Final answer = weighted vote of all employees. Problem: the boss never forgives outliers.</div>
+        <div class="tags">
+          <span class="tag tag-use">Sequential</span>
+          <span class="tag tag-prop">Reweights mistakes</span>
+          <span class="tag tag-warn">Sensitive to outliers</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 7. Gradient Boosting -->
+    <div class="card">
+      <div class="card-header"><h3>7. Gradient Boosting</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Update rule</span><span>$$F_m(x) = F_{m-1}(x) + \eta \cdot h_m(x)$$</span></div>
+        <div><span class="eq-name">Fit residuals</span><span>$$h_m = \arg\min_h \sum_i L\big(y_i,\; F_{m-1}(x_i) + h(x_i)\big)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-gb-steps" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Learning rate \(\eta\): <input type="range" id="gb-lr" min="0.01" max="1.0" value="0.3" step="0.01"> <span class="val" id="gb-lr-val">0.30</span></label>
+        <label>Iterations: <input type="range" id="gb-iters" min="1" max="100" value="20" step="1"> <span class="val" id="gb-iters-val">20</span></label>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>How it works</h4>
+        <ul>
+          <li>Fits each tree to the <strong>negative gradient of the loss</strong> (pseudo-residuals)</li>
+          <li>For MSE loss, pseudo-residuals = actual residuals: \(r_i = y_i - F_{m-1}(x_i)\)</li>
+          <li><strong>Generalizes to any differentiable loss</strong> &mdash; log-loss, Huber, quantile, etc.</li>
+        </ul>
+        <h4>Regularization</h4>
+        <ul>
+          <li><strong>Learning rate \(\eta\)</strong> shrinks each tree's contribution (most important regularizer)</li>
+          <li>Tradeoff: <strong>\(\eta \times\) n_trees</strong> &mdash; lower \(\eta\) needs more trees but generalizes better</li>
+          <li><code>subsample</code> &lt; 1.0: <strong>stochastic gradient boosting</strong> (use random subset of data per tree)</li>
+        </ul>
+        <h4>Key hyperparameters</h4>
+        <ul>
+          <li><code>n_estimators</code>: number of boosting rounds (100-1000)</li>
+          <li><code>learning_rate</code>: \(\eta\), typically 0.01-0.3</li>
+          <li><code>max_depth</code>: 3-8 is typical (shallow trees as weak learners)</li>
+          <li><code>subsample</code>: fraction of data per tree</li>
+        </ul>
+        <div class="highlight"><strong>🧠 Mnemonic — "Gradient Boosting = GPS Correcting":</strong> Like a GPS recalculating: each new tree corrects the <strong>residual error</strong> (negative gradient) of the current ensemble. The learning rate $\eta$ controls step size — small steps = more precise convergence. Unlike AdaBoost which reweights <em>samples</em>, gradient boosting fits the <em>gradient of the loss</em> directly.</div>
+        <div class="tags">
+          <span class="tag tag-use">Fits residuals</span>
+          <span class="tag tag-prop">Any differentiable loss</span>
+          <span class="tag tag-warn">&eta; x n_trees tradeoff</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 8. XGBoost -->
+    <div class="card">
+      <div class="card-header"><h3>8. XGBoost</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Regularized obj.</span><span>$$\mathcal{L} = \sum_i l(y_i, \hat{y}_i) + \sum_k \Big[\gamma T_k + \tfrac{1}{2}\lambda \|w_k\|^2\Big]$$</span></div>
+        <div><span class="eq-name">Split gain</span><span>$$\text{Gain} = \frac{1}{2}\left[\frac{G_L^2}{H_L + \lambda} + \frac{G_R^2}{H_R + \lambda} - \frac{(G_L + G_R)^2}{H_L + H_R + \lambda}\right] - \gamma$$</span></div>
+      </div></div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>What makes XGBoost special</h4>
+        <ul>
+          <li><strong>Regularized gradient boosting</strong> with L1/L2 regularization on leaf weights</li>
+          <li><strong>Tree complexity penalty</strong>: \(\gamma\) per leaf &mdash; encourages simpler trees</li>
+          <li><strong>Histogram-based splitting</strong> (approximate, much faster than exact)</li>
+          <li><strong>Handles missing values natively</strong> &mdash; learns optimal direction for missing at each split</li>
+          <li><strong>Column subsampling</strong> (like Random Forest) &mdash; decorrelates trees</li>
+          <li><strong>Built-in cross-validation</strong> via <code>xgb.cv()</code></li>
+          <li><strong>Weighted quantile sketch</strong> for approximate split finding</li>
+        </ul>
+        <h4>Key parameters</h4>
+        <ul>
+          <li>\(\lambda\): L2 regularization on leaf weights</li>
+          <li>\(\alpha\): L1 regularization on leaf weights</li>
+          <li>\(\gamma\): minimum loss reduction to make a split</li>
+          <li>\(G\), \(H\): sum of first and second order gradients of the loss</li>
+        </ul>
+        <div class="highlight">XGBoost uses a <strong>second-order Taylor expansion</strong> of the loss function, which is why it needs both gradients (\(G\)) and hessians (\(H\)). This gives it better convergence than first-order gradient boosting.</div>
+        <div class="tags">
+          <span class="tag tag-use">L1+L2 regularization</span>
+          <span class="tag tag-prop">Handles missing values</span>
+          <span class="tag tag-prop">Histogram-based</span>
+          <span class="tag tag-use">GPU support</span>
+          <span class="tag tag-fw">xgboost.XGBClassifier</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 9. LightGBM -->
+    <div class="card">
+      <div class="card-header"><h3>9. LightGBM</h3></div>
+      <div class="card-body" style="padding:0;">
+        <div style="display:flex;gap:24px;padding:20px;flex-wrap:wrap;justify-content:center;">
+          <!-- Level-wise diagram -->
+          <div style="text-align:center;">
+            <div style="color:var(--muted);font-size:12px;font-weight:600;margin-bottom:10px;">Level-wise (XGBoost)</div>
+            <svg width="200" height="120" viewBox="0 0 200 120">
+              <rect x="85" y="5" width="30" height="20" rx="4" fill="rgba(88,166,255,0.2)" stroke="var(--accent)" stroke-width="1.5"/>
+              <line x1="100" y1="25" x2="55" y2="45" stroke="var(--border)" stroke-width="1"/>
+              <line x1="100" y1="25" x2="145" y2="45" stroke="var(--border)" stroke-width="1"/>
+              <rect x="40" y="45" width="30" height="20" rx="4" fill="rgba(88,166,255,0.2)" stroke="var(--accent)" stroke-width="1.5"/>
+              <rect x="130" y="45" width="30" height="20" rx="4" fill="rgba(88,166,255,0.2)" stroke="var(--accent)" stroke-width="1.5"/>
+              <line x1="55" y1="65" x2="30" y2="85" stroke="var(--border)" stroke-width="1"/>
+              <line x1="55" y1="65" x2="80" y2="85" stroke="var(--border)" stroke-width="1"/>
+              <line x1="145" y1="65" x2="120" y2="85" stroke="var(--border)" stroke-width="1"/>
+              <line x1="145" y1="65" x2="170" y2="85" stroke="var(--border)" stroke-width="1"/>
+              <rect x="15" y="85" width="30" height="20" rx="4" fill="rgba(88,166,255,0.2)" stroke="var(--accent)" stroke-width="1.5"/>
+              <rect x="65" y="85" width="30" height="20" rx="4" fill="rgba(88,166,255,0.2)" stroke="var(--accent)" stroke-width="1.5"/>
+              <rect x="105" y="85" width="30" height="20" rx="4" fill="rgba(88,166,255,0.2)" stroke="var(--accent)" stroke-width="1.5"/>
+              <rect x="155" y="85" width="30" height="20" rx="4" fill="rgba(88,166,255,0.2)" stroke="var(--accent)" stroke-width="1.5"/>
+              <text x="100" y="115" fill="var(--muted)" font-size="10" text-anchor="middle">All nodes at each level</text>
+            </svg>
+          </div>
+          <!-- Leaf-wise diagram -->
+          <div style="text-align:center;">
+            <div style="color:var(--green);font-size:12px;font-weight:600;margin-bottom:10px;">Leaf-wise (LightGBM)</div>
+            <svg width="200" height="120" viewBox="0 0 200 120">
+              <rect x="85" y="5" width="30" height="20" rx="4" fill="rgba(63,185,80,0.2)" stroke="var(--green)" stroke-width="1.5"/>
+              <line x1="100" y1="25" x2="55" y2="45" stroke="var(--border)" stroke-width="1"/>
+              <line x1="100" y1="25" x2="145" y2="45" stroke="var(--border)" stroke-width="1"/>
+              <rect x="40" y="45" width="30" height="20" rx="4" fill="rgba(63,185,80,0.2)" stroke="var(--green)" stroke-width="1.5"/>
+              <rect x="130" y="45" width="30" height="20" rx="4" fill="rgba(63,185,80,0.1)" stroke="var(--border)" stroke-width="1" stroke-dasharray="3"/>
+              <line x1="55" y1="65" x2="30" y2="85" stroke="var(--border)" stroke-width="1"/>
+              <line x1="55" y1="65" x2="80" y2="85" stroke="var(--border)" stroke-width="1"/>
+              <rect x="15" y="85" width="30" height="20" rx="4" fill="rgba(63,185,80,0.2)" stroke="var(--green)" stroke-width="1.5"/>
+              <rect x="65" y="85" width="30" height="20" rx="4" fill="rgba(63,185,80,0.1)" stroke="var(--border)" stroke-width="1" stroke-dasharray="3"/>
+              <line x1="30" y1="105" x2="10" y2="115" stroke="var(--green)" stroke-width="1"/>
+              <text x="100" y="115" fill="var(--muted)" font-size="10" text-anchor="middle">Grows max-loss leaf only</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>Key innovations</h4>
+        <ul>
+          <li><strong>Leaf-wise growth</strong> (vs XGBoost's level-wise) &mdash; grows the leaf with max loss reduction</li>
+          <li>Faster convergence for same number of leaves, but can overfit on small data</li>
+          <li><strong>GOSS</strong> (Gradient-based One-Side Sampling): keeps all high-gradient samples, randomly samples low-gradient ones</li>
+          <li><strong>EFB</strong> (Exclusive Feature Bundling): bundles mutually exclusive features together, reducing effective dimensionality</li>
+        </ul>
+        <h4>Practical advantages</h4>
+        <ul>
+          <li><strong>Faster than XGBoost</strong> on large datasets (often 10-20x)</li>
+          <li><strong>Native categorical feature support</strong> &mdash; no need for one-hot encoding</li>
+          <li>Lower memory usage due to histogram binning</li>
+        </ul>
+        <div class="warning"><strong>Leaf-wise vs level-wise</strong>: leaf-wise can overfit on small datasets because it grows deep, asymmetric trees. Use <code>num_leaves</code> (not <code>max_depth</code>) as primary regularizer. Rule of thumb: <code>num_leaves &lt; 2^max_depth</code>.</div>
+        <div class="tags">
+          <span class="tag tag-use">Leaf-wise growth</span>
+          <span class="tag tag-prop">GOSS</span>
+          <span class="tag tag-prop">Faster than XGBoost</span>
+          <span class="tag tag-use">Native categorical support</span>
+          <span class="tag tag-fw">lightgbm.LGBMClassifier</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- XGBoost vs LightGBM Practical Comparison -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>XGBoost vs LightGBM: When to Use Which</h3></div>
+      <div class="card-body" style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr>
+              <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Criterion</th>
+              <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">XGBoost</th>
+              <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(63,185,80,0.08);color:var(--text);font-weight:600;">LightGBM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Dataset size</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Small to medium (&lt;100K rows) &mdash; level-wise is safer</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Large (&gt;100K rows) &mdash; GOSS + histogram = 10-20x faster</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Overfitting risk</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Lower on small data (level-wise is more conservative)</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Higher on small data (leaf-wise can create deep asymmetric trees)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Categoricals</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Requires manual encoding (one-hot or label)</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Native categorical support (optimal split finding)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Missing values</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Native handling (learns optimal direction)</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Native handling (bins missing into one bin)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Primary regularizer</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);"><code>max_depth</code> (depth-based)</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);"><code>num_leaves</code> (leaf-count based, set &lt; 2^max_depth)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">GPU support</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Yes (gpu_hist tree method)</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Yes (gpu_use_dp for double precision)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Kaggle track record</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Dominant 2015-2017</td>
+              <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Dominant 2018+ (faster iteration = more tuning)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Decision heuristic</summary>
+        <div class="highlight"><strong>Default to LightGBM</strong> for most tabular tasks. Its speed advantage enables more hyperparameter search in the same wall-clock time. Switch to <strong>XGBoost</strong> when: (a) dataset is small (&lt;10K rows) and you worry about overfitting, (b) you need exact tree method for very precise splits, or (c) your team already has XGBoost infrastructure.</div>
+        <div class="warning"><strong>Interview tip:</strong> If asked "XGBoost or LightGBM?", don't just say one is better. Explain the tradeoff: LightGBM is faster (GOSS, EFB, leaf-wise) but requires more careful regularization via <code>num_leaves</code>. XGBoost is slower but more robust out-of-the-box for small datasets.</div>
+      </details>
+    </div>
+
+    <!-- Early Stopping in Boosting -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Early Stopping in Gradient Boosting</h3></div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>Why early stopping is essential for boosting</h4>
+        <ul>
+          <li>Unlike Random Forest (where more trees never hurts), <strong>boosting can and does overfit</strong> with too many iterations</li>
+          <li>Each new tree fits the residuals, eventually fitting noise in the training data</li>
+          <li>Early stopping monitors validation loss and stops adding trees when performance plateaus or degrades</li>
+        </ul>
+        <h4>Implementation pattern</h4>
+        <ul>
+          <li><strong>XGBoost:</strong> <code>xgb.train(params, dtrain, num_boost_round=1000, evals=[(dval, 'val')], early_stopping_rounds=50)</code></li>
+          <li><strong>LightGBM:</strong> <code>lgb.train(params, dtrain, num_boost_round=1000, valid_sets=[dval], callbacks=[lgb.early_stopping(50)])</code></li>
+          <li><strong>sklearn GBM:</strong> <code>GradientBoostingClassifier(n_estimators=1000, validation_fraction=0.1, n_iter_no_change=50)</code></li>
+        </ul>
+        <h4>Hyperparameter tuning guide for gradient boosting</h4>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <tr><th style="padding:8px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Step</th><th style="padding:8px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Parameters</th><th style="padding:8px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Strategy</th></tr>
+          <tr><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">1. Fix learning rate</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);"><code>learning_rate=0.1</code></td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Start moderate; use early stopping to find optimal n_estimators</td></tr>
+          <tr><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">2. Tree structure</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);"><code>max_depth</code> (3-10), <code>num_leaves</code> (LightGBM: 20-150)</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Grid or Bayesian search; deeper = more complex interactions</td></tr>
+          <tr><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">3. Sampling</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);"><code>subsample</code> (0.6-0.9), <code>colsample_bytree</code> (0.6-0.9)</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Stochastic boosting; reduces variance and training time</td></tr>
+          <tr><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">4. Regularization</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);"><code>reg_lambda</code> (L2), <code>reg_alpha</code> (L1), <code>min_child_weight</code></td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Increase if overfitting; min_child_weight is like min_samples_leaf</td></tr>
+          <tr><td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">5. Final tuning</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);"><code>learning_rate</code> &darr; 0.01-0.05, <code>n_estimators</code> &uarr;</td><td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Lower LR + more trees = better generalization (with early stopping)</td></tr>
+        </table>
+        <div class="highlight"><strong>The fundamental identity:</strong> \(\text{learning\_rate} \times \text{n\_estimators} \approx \text{constant}\) for similar performance. Halving the learning rate roughly doubles the required number of trees. Lower learning rates generalize better but train slower.</div>
+        <div class="tags">
+          <span class="tag tag-use">Always use early stopping</span>
+          <span class="tag tag-prop">Patience = 50 is a safe default</span>
+          <span class="tag tag-warn">Boosting overfits with too many rounds</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 10. CatBoost -->
+    <div class="card">
+      <div class="card-header"><h3>10. CatBoost</h3></div>
+      <div class="card-body" style="padding:0;">
+        <div style="display:flex;gap:24px;padding:20px;flex-wrap:wrap;justify-content:center;">
+          <!-- Ordered boosting diagram -->
+          <div style="text-align:center;flex:1;min-width:200px;">
+            <div style="color:var(--cyan);font-size:12px;font-weight:600;margin-bottom:10px;">Ordered Boosting</div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:center;">
+              <div class="flow-box" style="background:rgba(57,210,192,0.12);border:1px solid var(--cyan);color:var(--cyan);font-size:11px;width:180px;">Permutation 1: x3, x1, x5, x2, x4</div>
+              <div style="color:var(--muted);font-size:10px;">Model for x2 only sees x3, x1, x5</div>
+              <div class="flow-box" style="background:rgba(57,210,192,0.12);border:1px solid var(--cyan);color:var(--cyan);font-size:11px;width:180px;">Permutation 2: x5, x2, x4, x3, x1</div>
+              <div style="color:var(--muted);font-size:10px;">Prevents target leakage</div>
+            </div>
+          </div>
+          <!-- Symmetric tree diagram -->
+          <div style="text-align:center;flex:1;min-width:200px;">
+            <div style="color:var(--orange);font-size:12px;font-weight:600;margin-bottom:10px;">Symmetric (Oblivious) Trees</div>
+            <svg width="200" height="100" viewBox="0 0 200 100">
+              <rect x="85" y="2" width="30" height="18" rx="4" fill="rgba(210,153,34,0.2)" stroke="var(--orange)" stroke-width="1.5"/>
+              <text x="100" y="14" fill="var(--orange)" font-size="8" text-anchor="middle">f1&gt;0.5</text>
+              <line x1="100" y1="20" x2="55" y2="38" stroke="var(--border)" stroke-width="1"/>
+              <line x1="100" y1="20" x2="145" y2="38" stroke="var(--border)" stroke-width="1"/>
+              <rect x="40" y="38" width="30" height="18" rx="4" fill="rgba(210,153,34,0.2)" stroke="var(--orange)" stroke-width="1.5"/>
+              <text x="55" y="50" fill="var(--orange)" font-size="8" text-anchor="middle">f2&gt;0.3</text>
+              <rect x="130" y="38" width="30" height="18" rx="4" fill="rgba(210,153,34,0.2)" stroke="var(--orange)" stroke-width="1.5"/>
+              <text x="145" y="50" fill="var(--orange)" font-size="8" text-anchor="middle">f2&gt;0.3</text>
+              <line x1="55" y1="56" x2="30" y2="72" stroke="var(--border)" stroke-width="1"/>
+              <line x1="55" y1="56" x2="80" y2="72" stroke="var(--border)" stroke-width="1"/>
+              <line x1="145" y1="56" x2="120" y2="72" stroke="var(--border)" stroke-width="1"/>
+              <line x1="145" y1="56" x2="170" y2="72" stroke="var(--border)" stroke-width="1"/>
+              <rect x="17" y="72" width="26" height="16" rx="3" fill="rgba(63,185,80,0.2)" stroke="var(--green)" stroke-width="1"/>
+              <rect x="67" y="72" width="26" height="16" rx="3" fill="rgba(248,81,73,0.2)" stroke="var(--red)" stroke-width="1"/>
+              <rect x="107" y="72" width="26" height="16" rx="3" fill="rgba(63,185,80,0.2)" stroke="var(--green)" stroke-width="1"/>
+              <rect x="157" y="72" width="26" height="16" rx="3" fill="rgba(248,81,73,0.2)" stroke="var(--red)" stroke-width="1"/>
+              <text x="100" y="98" fill="var(--muted)" font-size="9" text-anchor="middle">Same split at same depth</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>Key innovations</h4>
+        <ul>
+          <li><strong>Ordered boosting</strong> &mdash; prevents target leakage by training on different permutations of data, computing residuals only from models that haven't seen the current example</li>
+          <li><strong>Native categorical feature handling</strong> &mdash; uses ordered target statistics (no one-hot encoding needed)</li>
+          <li><strong>Symmetric trees</strong> &mdash; same split condition at every node of the same depth (oblivious decision trees) &mdash; faster prediction via bitwise operations</li>
+        </ul>
+        <h4>Practical advantages</h4>
+        <ul>
+          <li><strong>Default hyperparameters work well</strong> out-of-the-box (least tuning among XGBoost/LightGBM/CatBoost)</li>
+          <li>Handles categorical features <strong>better than XGBoost and LightGBM</strong></li>
+          <li>Built-in handling of <strong>text and embedding</strong> features</li>
+          <li>Good for datasets with many categorical columns (e.g., user IDs, product categories)</li>
+        </ul>
+        <div class="highlight"><strong>When to pick CatBoost</strong>: if your dataset is heavily categorical (user attributes, product types, geo codes), CatBoost will typically outperform XGBoost/LightGBM with less feature engineering effort.</div>
+        <div class="tags">
+          <span class="tag tag-use">Best for categorical features</span>
+          <span class="tag tag-prop">Ordered boosting</span>
+          <span class="tag tag-prop">Good defaults</span>
+          <span class="tag tag-fw">catboost.CatBoostClassifier</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Learning Rate Comparison -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Learning Rate &amp; n_estimators Tradeoff</h3></div>
+      <div class="card-body">
+        <div id="plot-lr-comparison" class="plot"></div>
+      </div>
+      <details class="desc" open>
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>The fundamental boosting tradeoff</h4>
+        <ul>
+          <li><strong>High learning rate</strong> (\(\eta = 1.0\)): fast convergence but <strong>overfits quickly</strong></li>
+          <li><strong>Low learning rate</strong> (\(\eta = 0.01\)): slow convergence but <strong>better generalization</strong></li>
+          <li><strong>Rule of thumb</strong>: set \(\eta\) small (0.01-0.1) and increase <code>n_estimators</code> until validation error plateaus</li>
+          <li>Use <strong>early stopping</strong> to find the optimal number of iterations</li>
+        </ul>
+        <h4>Practical workflow</h4>
+        <ul>
+          <li>Start with \(\eta = 0.1\), <code>n_estimators = 1000</code>, <code>early_stopping_rounds = 50</code></li>
+          <li>After finding optimal n_estimators, try reducing \(\eta\) by half and doubling n_estimators</li>
+          <li>Then tune tree-specific params: <code>max_depth</code>, <code>min_child_weight</code>, <code>subsample</code></li>
+        </ul>
+        <div class="tags">
+          <span class="tag tag-use">Early stopping is essential</span>
+          <span class="tag tag-warn">Lower eta needs more trees</span>
+          <span class="tag tag-prop">eta=0.01-0.1 typical</span>
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 4: STACKING & COMPARISON ===== -->
+<div class="section" id="sec-stacking">
+
+  <!-- 11. Stacking -->
+  <div class="card">
+    <div class="card-header"><h3>11. Stacking (Meta-learning)</h3></div>
+    <div class="card-body" style="padding:0;">
+      <div class="flow-diagram" style="flex-direction:column;gap:14px;padding:24px 20px;">
+        <div style="color:var(--muted);font-size:12px;font-weight:600;">LEVEL 0: Base Models (trained via cross-validation)</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <div class="flow-box" style="background:rgba(88,166,255,0.12);border:1px solid var(--accent);color:var(--accent);">Random Forest</div>
+          <div class="flow-box" style="background:rgba(63,185,80,0.12);border:1px solid var(--green);color:var(--green);">XGBoost</div>
+          <div class="flow-box" style="background:rgba(188,140,255,0.12);border:1px solid var(--purple);color:var(--purple);">LightGBM</div>
+          <div class="flow-box" style="background:rgba(247,120,186,0.12);border:1px solid var(--pink);color:var(--pink);">Logistic Reg.</div>
+        </div>
+        <div class="flow-arrow" style="font-size:14px;">&#9660; out-of-fold predictions become features</div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
+          <div class="flow-box" style="background:rgba(57,210,192,0.12);border:1px solid var(--cyan);color:var(--cyan);">RF pred</div>
+          <div class="flow-box" style="background:rgba(57,210,192,0.12);border:1px solid var(--cyan);color:var(--cyan);">XGB pred</div>
+          <div class="flow-box" style="background:rgba(57,210,192,0.12);border:1px solid var(--cyan);color:var(--cyan);">LGBM pred</div>
+          <div class="flow-box" style="background:rgba(57,210,192,0.12);border:1px solid var(--cyan);color:var(--cyan);">LR pred</div>
+        </div>
+        <div class="flow-arrow" style="font-size:14px;">&#9660; meta-model trains on these</div>
+        <div style="color:var(--muted);font-size:12px;font-weight:600;">LEVEL 1: Meta-Model</div>
+        <div class="flow-box" style="background:rgba(210,153,34,0.12);border:1px solid var(--orange);color:var(--orange);width:260px;">Logistic Regression / Ridge</div>
+        <div class="flow-arrow" style="font-size:14px;">&#9660;</div>
+        <div class="flow-box" style="background:rgba(248,81,73,0.12);border:1px solid var(--red);color:var(--red);width:200px;">Final Prediction</div>
+      </div>
+    </div>
+    <details class="desc" open>
+      <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+      <h4>How it works</h4>
+      <ul>
+        <li>Train <strong>diverse base models</strong> (RF, XGBoost, LR, etc.)</li>
+        <li>Use their predictions as <strong>features for a meta-model</strong></li>
+        <li>Meta-model learns <strong>how to optimally combine</strong> base model outputs</li>
+        <li>Use <strong>cross-validation</strong> to generate base model predictions (prevents overfitting)</li>
+        <li>Common meta-model: <strong>logistic regression</strong> or simple average (blending)</li>
+      </ul>
+      <div class="highlight"><strong>Kaggle wisdom</strong>: stacking almost always improves over the best single model, but the gains are typically small (0.1-0.5%). In production, the complexity is often not worth it. Use stacking for competitions, not for the first production model.</div>
+      <div class="tags">
+        <span class="tag tag-use">Competition winning strategy</span>
+        <span class="tag tag-prop">Diversity is key</span>
+        <span class="tag tag-warn">Added complexity</span>
+        <span class="tag tag-fw">sklearn.ensemble.StackingClassifier</span>
+      </div>
+    </details>
+  </div>
+
+  <!-- 12. Comparison Table -->
+  <div class="card">
+    <div class="card-header"><h3>12. Comparison Table</h3></div>
+    <div class="card-body" style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Method</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Type</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Reduces</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Trees</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Key Feature</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Speed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Decision Tree</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Single</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--red);">Variance high</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">1</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Interpretable</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Fast</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Random Forest</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Bagging</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Variance</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">100-500</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Feature subsampling</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Parallel</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">AdaBoost</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Boosting</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Bias</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">50-200</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Reweights samples</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--orange);">Sequential</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Gradient Boost</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Boosting</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Bias</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">100-1000</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Fits residuals</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--orange);">Sequential</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">XGBoost</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Boosting</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Bias+Variance</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">100-1000</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Regularization</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Fast (histogram)</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">LightGBM</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Boosting</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Bias+Variance</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">100-1000</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Leaf-wise</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Fastest</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">CatBoost</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Boosting</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Bias+Variance</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">100-1000</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Categoricals</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--orange);">Moderate</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="desc" open>
+      <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Decision Guide</summary>
+      <h4>Quick heuristic for interviews and practice</h4>
+      <ul>
+        <li><strong>Need interpretability?</strong> &rarr; Single decision tree (or SHAP on an ensemble)</li>
+        <li><strong>First baseline on tabular data?</strong> &rarr; Random Forest (minimal tuning)</li>
+        <li><strong>Maximum performance, willing to tune?</strong> &rarr; XGBoost or LightGBM</li>
+        <li><strong>Many categorical features?</strong> &rarr; CatBoost</li>
+        <li><strong>Large dataset, need speed?</strong> &rarr; LightGBM</li>
+        <li><strong>Competition / marginal gains?</strong> &rarr; Stack all three boosted methods</li>
+      </ul>
+      <div class="highlight"><strong>Bias-Variance summary</strong>: Bagging (RF) reduces <strong>variance</strong> by averaging independent noisy models. Boosting reduces <strong>bias</strong> by iteratively correcting errors. Modern boosters (XGBoost, LightGBM, CatBoost) also reduce variance via regularization.</div>
+      <div class="highlight"><strong>🧠 Mnemonic — "BV Rule":</strong> <strong>B</strong>agging averages to reduce <strong>V</strong>ariance. <strong>B</strong>oosting corrects to reduce <strong>B</strong>ias. Remember: "Bag the Variance, Boost the Bias away." RF uses <em>deep</em> trees (low bias, high variance to average out). GBM uses <em>shallow</em> trees (high bias, low variance to correct iteratively).</div>
+    </details>
+  </div>
+
+</div>
+
+</div><!-- content -->
+
+<script>
+// ========== Tab switching ==========
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
+// ========== Plotly dark layout ==========
+const darkLayout = {
+  paper_bgcolor: 'rgba(0,0,0,0)',
+  plot_bgcolor: 'rgba(0,0,0,0)',
+  font: { color: '#8b949e', family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif", size: 12 },
+  margin: { l: 50, r: 30, t: 40, b: 45 },
+  xaxis: { gridcolor: '#21262d', zerolinecolor: '#30363d', tickcolor: '#30363d' },
+  yaxis: { gridcolor: '#21262d', zerolinecolor: '#30363d', tickcolor: '#30363d' },
+  legend: { bgcolor: 'rgba(0,0,0,0)', font: { color: '#8b949e' } }
+};
+const plotConfig = { responsive: true, displayModeBar: false };
+
+function linspace(a, b, n) {
+  const arr = [];
+  const step = (b - a) / (n - 1);
+  for (let i = 0; i < n; i++) arr.push(a + i * step);
+  return arr;
+}
+
+// ========== 3. Pruning: Train vs Test Error by Depth ==========
+function plotPruning() {
+  const maxD = parseInt(document.getElementById('prune-depth').value);
+  document.getElementById('prune-depth-val').textContent = maxD;
+
+  const depths = [];
+  const trainErr = [];
+  const testErr = [];
+
+  for (let d = 1; d <= 20; d++) {
+    depths.push(d);
+    // Training error: decreases monotonically with depth
+    trainErr.push(0.45 * Math.exp(-0.35 * d) + 0.005);
+    // Test error: U-shaped — decreases then increases
+    testErr.push(0.35 * Math.exp(-0.3 * d) + 0.04 + 0.008 * Math.pow(Math.max(0, d - 6), 1.5));
+  }
+
+  const traces = [
+    { x: depths, y: trainErr, mode: 'lines+markers', name: 'Training Error',
+      line: { color: '#58a6ff', width: 2.5 }, marker: { size: 5 } },
+    { x: depths, y: testErr, mode: 'lines+markers', name: 'Test Error',
+      line: { color: '#f85149', width: 2.5 }, marker: { size: 5 } }
+  ];
+
+  // Vertical line at selected depth
+  traces.push({
+    x: [maxD, maxD], y: [0, 0.5], mode: 'lines',
+    name: 'max_depth = ' + maxD,
+    line: { color: '#bc8cff', width: 2, dash: 'dot' }
+  });
+
+  // Find optimal depth (min test error)
+  const minTestErr = Math.min(...testErr);
+  const optDepth = depths[testErr.indexOf(minTestErr)];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Pruning: Train vs Test Error by Tree Depth', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'max_depth', dtick: 2 },
+    yaxis: { ...darkLayout.yaxis, title: 'Error', range: [0, 0.5] },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.55, y: 0.98 },
+    annotations: [{
+      x: optDepth, y: minTestErr - 0.03,
+      text: 'Optimal depth ~ ' + optDepth,
+      showarrow: true, arrowhead: 2, arrowcolor: '#3fb950',
+      ax: 30, ay: -30, font: { color: '#3fb950', size: 11 }
+    }]
+  };
+
+  Plotly.newPlot('plot-pruning', traces, layout, plotConfig);
+}
+
+document.getElementById('prune-depth').addEventListener('input', plotPruning);
+
+// ========== Bias-Variance Tradeoff ==========
+function plotBiasVariance() {
+  const depths = linspace(1, 20, 40);
+  const bias2 = depths.map(d => 0.4 * Math.exp(-0.3 * d) + 0.01);
+  const variance = depths.map(d => 0.02 + 0.005 * Math.pow(d, 1.4));
+  const noise = depths.map(() => 0.04);
+  const total = depths.map((_, i) => bias2[i] + variance[i] + noise[i]);
+
+  const traces = [
+    { x: depths, y: bias2, mode: 'lines', name: 'Bias\u00B2',
+      line: { color: '#58a6ff', width: 2.5 }, fill: 'tozeroy', fillcolor: 'rgba(88,166,255,0.08)' },
+    { x: depths, y: variance, mode: 'lines', name: 'Variance',
+      line: { color: '#f85149', width: 2.5 }, fill: 'tozeroy', fillcolor: 'rgba(248,81,73,0.08)' },
+    { x: depths, y: noise, mode: 'lines', name: 'Irreducible Noise',
+      line: { color: '#d29922', width: 1.5, dash: 'dash' } },
+    { x: depths, y: total, mode: 'lines', name: 'Total Error',
+      line: { color: '#e6edf3', width: 2.5 } }
+  ];
+
+  // Find min total error
+  const minTotal = Math.min(...total);
+  const optIdx = total.indexOf(minTotal);
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Bias-Variance Tradeoff vs Tree Depth', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'Tree Depth (complexity)' },
+    yaxis: { ...darkLayout.yaxis, title: 'Error', range: [0, 0.6] },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.55, y: 0.98 },
+    annotations: [
+      { x: 3, y: 0.35, text: 'Underfitting\n(high bias)', showarrow: false,
+        font: { color: '#58a6ff', size: 11 }, align: 'center' },
+      { x: 17, y: 0.45, text: 'Overfitting\n(high variance)', showarrow: false,
+        font: { color: '#f85149', size: 11 }, align: 'center' },
+      { x: depths[optIdx], y: minTotal - 0.03, text: 'Sweet spot',
+        showarrow: true, arrowhead: 2, arrowcolor: '#3fb950',
+        ax: 0, ay: -25, font: { color: '#3fb950', size: 12, weight: 'bold' } }
+    ]
+  };
+
+  Plotly.newPlot('plot-bias-variance', traces, layout, plotConfig);
+}
+
+// ========== 2. Splitting Criteria Plot: Gini vs Entropy ==========
+function plotSplitCriteria() {
+  const p = linspace(0.001, 0.999, 300);
+  const gini = p.map(pp => 2 * pp * (1 - pp));  // scaled: 2*p*(1-p) for binary Gini
+  const giniRaw = p.map(pp => 1 - pp * pp - (1 - pp) * (1 - pp));
+  const entropy = p.map(pp => -(pp * Math.log2(pp) + (1 - pp) * Math.log2(1 - pp)));
+  // Misclassification error
+  const misclass = p.map(pp => 1 - Math.max(pp, 1 - pp));
+
+  const traces = [
+    { x: p, y: entropy, mode: 'lines', name: 'Entropy H(p)', line: { color: '#58a6ff', width: 2.5 } },
+    { x: p, y: giniRaw, mode: 'lines', name: 'Gini Impurity', line: { color: '#3fb950', width: 2.5 } },
+    { x: p, y: misclass, mode: 'lines', name: 'Misclassification Error', line: { color: '#d29922', width: 2, dash: 'dash' } }
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Splitting Criteria for Binary Classification', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'p (probability of class 1)', range: [0, 1] },
+    yaxis: { ...darkLayout.yaxis, title: 'Impurity', range: [0, 1.15] },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.02, y: 0.98 },
+    annotations: [{
+      x: 0.5, y: 1.08, text: 'Max impurity at p = 0.5',
+      showarrow: true, arrowhead: 2, arrowcolor: '#8b949e',
+      ax: 40, ay: -25, font: { color: '#8b949e', size: 11 }
+    }]
+  };
+
+  Plotly.newPlot('plot-split-criteria', traces, layout, plotConfig);
+}
+
+// ========== 5. Random Forest Error vs n_trees ==========
+function plotRFError() {
+  const nTrees = parseInt(document.getElementById('rf-n-trees').value);
+  const noise = parseFloat(document.getElementById('rf-noise').value);
+  document.getElementById('rf-n-trees-val').textContent = nTrees;
+  document.getElementById('rf-noise-val').textContent = noise.toFixed(2);
+
+  // Simulate error curves
+  const trees = [];
+  const trainErr = [];
+  const oobErr = [];
+  const irreducible = noise * noise * 0.5;
+
+  for (let t = 1; t <= 200; t++) {
+    trees.push(t);
+    // Training error: drops rapidly, approaches 0
+    trainErr.push(0.5 * Math.exp(-0.08 * t) * noise + 0.001);
+    // OOB error: drops then plateaus at irreducible noise level
+    const varReduction = 1 / Math.sqrt(t);
+    oobErr.push(irreducible + 0.4 * varReduction * noise + 0.02 * noise);
+  }
+
+  const traces = [
+    {
+      x: trees, y: trainErr, mode: 'lines', name: 'Training Error',
+      line: { color: '#58a6ff', width: 2.5 }
+    },
+    {
+      x: trees, y: oobErr, mode: 'lines', name: 'OOB Error',
+      line: { color: '#f85149', width: 2.5 }
+    },
+    {
+      x: [1, 200], y: [irreducible, irreducible], mode: 'lines', name: 'Irreducible Error',
+      line: { color: '#d29922', width: 1.5, dash: 'dash' }
+    }
+  ];
+
+  // Add vertical line at current n_estimators
+  if (nTrees <= 200) {
+    traces.push({
+      x: [nTrees, nTrees], y: [0, Math.max(...oobErr)], mode: 'lines',
+      name: 'n_estimators = ' + nTrees,
+      line: { color: '#bc8cff', width: 2, dash: 'dot' }
+    });
+  }
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Random Forest: Error vs Number of Trees', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'Number of Trees', range: [1, 200] },
+    yaxis: { ...darkLayout.yaxis, title: 'Error', range: [0, Math.max(0.5, noise * 0.6)] },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.55, y: 0.98 },
+    annotations: [{
+      x: 150, y: irreducible + 0.02,
+      text: 'More trees never hurts!',
+      showarrow: false, font: { color: '#3fb950', size: 11 }
+    }]
+  };
+
+  Plotly.newPlot('plot-rf-error', traces, layout, plotConfig);
+}
+
+document.getElementById('rf-n-trees').addEventListener('input', plotRFError);
+document.getElementById('rf-noise').addEventListener('input', plotRFError);
+
+// ========== 7. Gradient Boosting Steps ==========
+function plotGBSteps() {
+  const lr = parseFloat(document.getElementById('gb-lr').value);
+  const maxIter = parseInt(document.getElementById('gb-iters').value);
+  document.getElementById('gb-lr-val').textContent = lr.toFixed(2);
+  document.getElementById('gb-iters-val').textContent = maxIter;
+
+  // Generate a true function: sin curve with some variation
+  const xData = linspace(0, 6, 80);
+  const yTrue = xData.map(x => Math.sin(x) + 0.3 * Math.sin(3 * x));
+
+  // Simulate gradient boosting step by step
+  // Start with mean prediction
+  const mean = yTrue.reduce((s, v) => s + v, 0) / yTrue.length;
+  let pred = xData.map(() => mean);
+
+  // Simple weak learner: for each iteration, fit a step function to residuals
+  function fitStump(residuals, xs) {
+    // Find the best single split
+    let bestSplit = 0, bestGain = -Infinity;
+    for (let i = 5; i < xs.length - 5; i += 3) {
+      const leftMean = residuals.slice(0, i).reduce((s, v) => s + v, 0) / i;
+      const rightMean = residuals.slice(i).reduce((s, v) => s + v, 0) / (residuals.length - i);
+      const totalVar = residuals.reduce((s, v) => s + v * v, 0);
+      const leftVar = residuals.slice(0, i).reduce((s, v) => s + (v - leftMean) ** 2, 0);
+      const rightVar = residuals.slice(i).reduce((s, v) => s + (v - rightMean) ** 2, 0);
+      const gain = totalVar - leftVar - rightVar;
+      if (gain > bestGain) { bestGain = gain; bestSplit = i; }
+    }
+    const leftVal = residuals.slice(0, bestSplit).reduce((s, v) => s + v, 0) / bestSplit;
+    const rightVal = residuals.slice(bestSplit).reduce((s, v) => s + v, 0) / (residuals.length - bestSplit);
+    return xs.map((_, i) => i < bestSplit ? leftVal : rightVal);
+  }
+
+  // Track errors
+  const iters = [];
+  const trainErrors = [];
+
+  for (let m = 1; m <= 100; m++) {
+    const residuals = yTrue.map((y, i) => y - pred[i]);
+    const stump = fitStump(residuals, xData);
+    pred = pred.map((p, i) => p + lr * stump[i]);
+
+    const mse = yTrue.reduce((s, y, i) => s + (y - pred[i]) ** 2, 0) / yTrue.length;
+    iters.push(m);
+    trainErrors.push(mse);
+  }
+
+  // Show the error curve
+  const traces = [
+    {
+      x: iters, y: trainErrors, mode: 'lines', name: 'Training MSE',
+      line: { color: '#58a6ff', width: 2.5 },
+      fill: 'tozeroy', fillcolor: 'rgba(88,166,255,0.08)'
+    }
+  ];
+
+  // Add vertical line at current iteration count
+  if (maxIter <= 100) {
+    const errAtIter = trainErrors[maxIter - 1] || trainErrors[trainErrors.length - 1];
+    traces.push({
+      x: [maxIter, maxIter], y: [0, Math.max(...trainErrors)], mode: 'lines',
+      name: 'iter = ' + maxIter + ' (MSE: ' + errAtIter.toFixed(4) + ')',
+      line: { color: '#f85149', width: 2, dash: 'dot' }
+    });
+    traces.push({
+      x: [maxIter], y: [errAtIter], mode: 'markers',
+      marker: { color: '#f85149', size: 8, symbol: 'diamond' }, showlegend: false
+    });
+  }
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Gradient Boosting: MSE vs Iterations (\u03B7 = ' + lr.toFixed(2) + ')', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'Boosting Iteration', range: [1, 100] },
+    yaxis: { ...darkLayout.yaxis, title: 'Mean Squared Error' },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.55, y: 0.98 },
+    annotations: [{
+      x: 50, y: trainErrors[20] || 0.1,
+      text: 'Lower \u03B7 = slower convergence\nbut better generalization',
+      showarrow: false, font: { color: '#d29922', size: 11 },
+      align: 'center'
+    }]
+  };
+
+  Plotly.newPlot('plot-gb-steps', traces, layout, plotConfig);
+}
+
+document.getElementById('gb-lr').addEventListener('input', plotGBSteps);
+document.getElementById('gb-iters').addEventListener('input', plotGBSteps);
+
+// ========== Learning Rate Comparison Plot ==========
+function plotLRComparison() {
+  const iters = [];
+  for (let i = 1; i <= 500; i++) iters.push(i);
+
+  function simError(lr, iters) {
+    return iters.map(t => {
+      const train = 0.5 * Math.exp(-lr * t * 0.05) + 0.02;
+      const overfit = 0.001 * lr * lr * Math.pow(Math.max(0, t - 100 / lr), 1.3);
+      return Math.max(train + overfit + 0.05, 0.05);
+    });
+  }
+
+  const traces = [
+    { x: iters, y: simError(1.0, iters), name: 'eta=1.0 (val)', line: { color: '#f85149', width: 2 }, mode: 'lines' },
+    { x: iters, y: simError(0.3, iters), name: 'eta=0.3 (val)', line: { color: '#d29922', width: 2 }, mode: 'lines' },
+    { x: iters, y: simError(0.1, iters), name: 'eta=0.1 (val)', line: { color: '#3fb950', width: 2 }, mode: 'lines' },
+    { x: iters, y: simError(0.01, iters), name: 'eta=0.01 (val)', line: { color: '#58a6ff', width: 2 }, mode: 'lines' }
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Validation Error: Learning Rate vs Iterations', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'Boosting Iterations', range: [1, 500] },
+    yaxis: { ...darkLayout.yaxis, title: 'Validation Error' },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.55, y: 0.98 }
+  };
+
+  Plotly.newPlot('plot-lr-comparison', traces, layout, plotConfig);
+}
+
+// ========== KaTeX auto-render and plot initialization ==========
+document.addEventListener('DOMContentLoaded', () => {
+  const katexReady = setInterval(() => {
+    if (typeof renderMathInElement !== 'undefined') {
+      clearInterval(katexReady);
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false
+      });
+      // Initialize all plots
+      plotPruning();
+      plotBiasVariance();
+      plotSplitCriteria();
+      plotRFError();
+      plotGBSteps();
+      plotLRComparison();
+    }
+  }, 50);
+});
+</script>
+
+</body>
+</html>

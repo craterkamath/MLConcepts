@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Convolutional Neural Networks - ML Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 0 20px 40px;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 0 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  header a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: border-color 0.2s;
+  }
+  header a:hover { border-color: var(--accent); }
+
+  header h1 { font-size: 1.6rem; font-weight: 600; }
+
+  .tabs {
+    max-width: 1200px;
+    margin: 24px auto 0;
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; max-width: 1200px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card.full-width { grid-column: 1 / -1; }
+
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-core      { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-math      { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .tag-arch      { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-modern    { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-perf      { background: rgba(248,81,73,0.15); color: var(--red); }
+
+  .katex-display { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+
+  .desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+
+  details {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+  details summary:hover { text-decoration: underline; }
+  details .desc { margin-top: 8px; }
+
+  .plot-container { width: 100%; margin: 12px 0; }
+
+  ul.bullet {
+    list-style: disc;
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  ul.bullet li { margin-bottom: 4px; }
+  ul.bullet li strong { color: var(--text); }
+
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.85rem;
+  }
+  table.comp th, table.comp td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  table.comp th {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  table.comp td { color: var(--muted); }
+  table.comp tr:hover td { background: rgba(88,166,255,0.04); }
+
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 16px 0;
+    font-size: 0.82rem;
+  }
+  .diagram .block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 18px;
+    text-align: center;
+    color: var(--text);
+    min-width: 220px;
+  }
+  .diagram .block.accent { border-color: var(--accent); color: var(--accent); }
+  .diagram .block.green  { border-color: var(--green); color: var(--green); }
+  .diagram .block.orange { border-color: var(--orange); color: var(--orange); }
+  .diagram .block.purple { border-color: var(--purple); color: var(--purple); }
+  .diagram .block.red    { border-color: var(--red); color: var(--red); }
+  .diagram .arrow {
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 2px 0;
+  }
+  .diagram .repeat-label {
+    color: var(--orange);
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin: 4px 0 2px;
+  }
+
+  .diagram-horiz {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 16px 0;
+    font-size: 0.82rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .diagram-horiz .block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    text-align: center;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .diagram-horiz .block.accent { border-color: var(--accent); color: var(--accent); }
+  .diagram-horiz .block.green  { border-color: var(--green); color: var(--green); }
+  .diagram-horiz .block.orange { border-color: var(--orange); color: var(--orange); }
+  .diagram-horiz .block.purple { border-color: var(--purple); color: var(--purple); }
+  .diagram-horiz .block.red    { border-color: var(--red); color: var(--red); }
+  .diagram-horiz .arrow {
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 0 4px;
+  }
+
+  .controls {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .controls label {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .controls input[type="range"] {
+    width: 120px;
+    accent-color: var(--accent);
+  }
+  .controls select {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+  }
+  .controls .value {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+    min-width: 30px;
+  }
+
+  code {
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--accent);
+  }
+
+  .fpn-container {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .fpn-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .fpn-col .label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+  .fpn-block {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    text-align: center;
+    font-size: 0.8rem;
+    background: var(--bg);
+    color: var(--text);
+    min-width: 90px;
+  }
+  .fpn-arrow {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1;
+    padding: 2px 0;
+  }
+  .fpn-lateral {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--orange);
+    margin: 4px 0;
+  }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .tabs { gap: 0; }
+    .tab-btn { padding: 8px 12px; font-size: 0.85rem; }
+  }
+
+  /* Highlight boxes for mnemonics and interview tips */
+  .highlight {
+    background: rgba(210,153,34,0.08);
+    border-left: 3px solid var(--orange);
+    padding: 0.6rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .highlight-blue {
+    background: rgba(88,166,255,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html">Back to Index</a>
+  <h1>Convolutional Neural Networks</h1>
+</header>
+
+<!-- ========== TABS ========== -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(event, 'tab-core')">Core Ops</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-arch')">Architectures</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-fpn')">FPN</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-comparison')">Comparison</button>
+</div>
+
+<!-- ================================================================
+     TAB 1 -- Core Ops
+     ================================================================ -->
+<div id="tab-core" class="tab-content active">
+  <div class="grid">
+
+    <!-- Convolution Operation -->
+    <div class="card">
+      <h3>Convolution Operation <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">A convolution slides a learned kernel (filter) across the input, computing dot products at each position to produce a feature map.</p>
+      <div class="katex-display">$$(f * g)(i, j) = \sum_{m}\sum_{n} f(m, n)\, g(i - m,\; j - n)$$</div>
+      <p class="desc" style="margin-top:4px;">For a 2D convolution layer with input channels \(C_{in}\), output channels \(C_{out}\), and kernel size \(k\):</p>
+      <div class="katex-display">$$\text{out}(c_o, i, j) = b_{c_o} + \sum_{c_i=0}^{C_{in}-1}\sum_{m=0}^{k-1}\sum_{n=0}^{k-1} W(c_o, c_i, m, n) \cdot \text{in}(c_i,\; i\!\cdot\!s + m,\; j\!\cdot\!s + n)$$</div>
+      <ul class="bullet">
+        <li><strong>Weight sharing</strong>: same kernel applied at every spatial position &mdash; translation equivariance</li>
+        <li><strong>Local connectivity</strong>: each output neuron depends only on a \(k \times k\) local region</li>
+        <li><strong>Parameters</strong>: \(C_{out} \times (C_{in} \times k \times k + 1)\) ("+1" for bias)</li>
+      </ul>
+      <details>
+        <summary>Convolution vs cross-correlation</summary>
+        <p class="desc">
+          Technically, deep learning "convolution" is actually <strong>cross-correlation</strong> (no kernel flip).
+          True convolution flips the kernel along both axes before sliding. Since kernels are learned, the flip
+          is absorbed into the weights and the distinction is irrelevant in practice.
+        </p>
+      </details>
+    </div>
+
+    <!-- Output Size Formula + Heatmap -->
+    <div class="card">
+      <h3>Output Size Formula <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">The spatial dimensions of the output feature map are determined by input size, kernel, stride, and padding.</p>
+      <div class="katex-display">$$n_{out} = \left\lfloor \frac{n_{in} + 2p - k}{s} \right\rfloor + 1$$</div>
+      <ul class="bullet">
+        <li>\(n_{in}\) = input spatial dimension</li>
+        <li>\(k\) = kernel size</li>
+        <li>\(p\) = padding (zero-padding on each side)</li>
+        <li>\(s\) = stride</li>
+      </ul>
+      <div id="plot-conv-heatmap" class="plot-container"></div>
+      <div class="controls">
+        <label>Kernel: <span class="value" id="val-k">3</span></label>
+        <input type="range" id="ctrl-k" min="1" max="7" step="2" value="3">
+        <label>Stride: <span class="value" id="val-s">1</span></label>
+        <input type="range" id="ctrl-s" min="1" max="3" value="1">
+        <label>Padding: <span class="value" id="val-p">0</span></label>
+        <input type="range" id="ctrl-p" min="0" max="3" value="0">
+      </div>
+      <p class="desc" id="output-size-text" style="margin-top:8px; color:var(--green);">Output size: 6 x 6</p>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; "Whole Kitchen, 2 Pans, Stir + 1":</strong> \(O = \lfloor\frac{W - K + 2P}{S}\rfloor + 1\). <strong>W</strong>hole input minus <strong>K</strong>ernel plus <strong>2&times;P</strong>adding, divide by <strong>S</strong>tride, plus <strong>1</strong>. Practice: 224 input, 7&times;7 kernel, no padding, stride 2 &rarr; \(\lfloor(224-7)/2\rfloor + 1 = 109\).</div>
+      <details>
+        <summary>"Same" vs "Valid" padding <span class="tag tag-core" style="margin-left:6px;">Core</span></summary>
+        <p class="desc">
+          <strong>Valid</strong>: \(p = 0\) &mdash; output shrinks. <strong>Same</strong>: \(p = \lfloor k/2 \rfloor\) with \(s = 1\) &mdash; output has same spatial dimensions as input.
+          For "same" padding with stride > 1, the formula still applies but output size is \(\lceil n_{in} / s \rceil\).
+        </p>
+      </details>
+    </div>
+
+    <!-- Stride, Padding, Dilation -->
+    <div class="card">
+      <h3>Stride, Padding & Dilation <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Three hyperparameters that control how the kernel interacts with the input.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Stride</h4>
+      <ul class="bullet">
+        <li>Step size for kernel movement; \(s > 1\) downsamples the feature map</li>
+        <li>Stride-2 convolutions often replace pooling layers in modern architectures</li>
+        <li>Reduces spatial dimensions by factor of \(s\)</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Padding</h4>
+      <ul class="bullet">
+        <li><strong>Zero padding</strong>: surround input with zeros to control output size</li>
+        <li><strong>Reflection padding</strong>: mirror border pixels (avoids zero artifacts)</li>
+        <li><strong>Circular padding</strong>: wrap around (useful for periodic signals)</li>
+      </ul>
+
+      <h4 style="color:var(--orange); margin-top:12px; font-size:0.9rem;">Dilation</h4>
+      <p class="desc">Inserts gaps between kernel elements, expanding the receptive field without increasing parameters.</p>
+      <div class="katex-display">$$k_{\text{eff}} = k + (k - 1)(d - 1)$$</div>
+      <ul class="bullet">
+        <li>\(d = 1\) is standard convolution; \(d = 2\) skips every other position</li>
+        <li>Effective output size: \(\lfloor (n_{in} + 2p - k_{\text{eff}}) / s \rfloor + 1\)</li>
+        <li>Used heavily in semantic segmentation (DeepLab) and audio (WaveNet)</li>
+      </ul>
+
+      <details>
+        <summary>When to use dilation vs larger kernels</summary>
+        <p class="desc">
+          A \(3 \times 3\) kernel with dilation 2 covers the same receptive field as a \(5 \times 5\) kernel
+          but with only 9 parameters instead of 25. However, dilated convolutions can produce "gridding"
+          artifacts (checkerboard patterns in the receptive field). Hybrid dilation strategies (HDC) alternate
+          dilation rates to mitigate this.
+        </p>
+      </details>
+    </div>
+
+    <!-- Pooling -->
+    <div class="card">
+      <h3>Pooling Layers <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Pooling reduces spatial dimensions, providing translation invariance and reducing computation.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Max Pooling</h4>
+      <ul class="bullet">
+        <li>Takes the maximum value in each \(k \times k\) window</li>
+        <li>Preserves the strongest activations (edges, textures)</li>
+        <li>Standard: \(2 \times 2\) with stride 2 &mdash; halves spatial dimensions</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Average Pooling</h4>
+      <ul class="bullet">
+        <li>Computes the mean of each window</li>
+        <li>Smoother downsampling; less common in intermediate layers</li>
+        <li>Sometimes used in early layers or for anti-aliased downsampling</li>
+      </ul>
+
+      <h4 style="color:var(--purple); margin-top:12px; font-size:0.9rem;">Global Average Pooling (GAP)</h4>
+      <ul class="bullet">
+        <li>Averages each channel over the entire spatial extent to a single value</li>
+        <li>Output shape: \((C, 1, 1)\) &mdash; replaces the fully connected classifier head</li>
+        <li>Introduced in Network-in-Network, standard in ResNet+ architectures</li>
+        <li>Reduces parameters and overfitting dramatically vs FC layers</li>
+      </ul>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; Pooling hierarchy:</strong> <strong>Max pool</strong> = "what's the strongest signal here?" (preserves edges/textures). <strong>Avg pool</strong> = "what's the average response?" (smoother). <strong>GAP</strong> = "summarize each channel in one number" (replaces FC, used in all modern classifiers).</div>
+
+      <details>
+        <summary>Pooling vs strided convolution <span class="tag tag-modern" style="margin-left:6px;">Modern</span></summary>
+        <p class="desc">
+          "Striving for Simplicity" (2014) showed strided convolutions can replace pooling with no accuracy loss
+          and sometimes improve performance. Modern networks (ResNet-D, ConvNeXt) prefer strided convolutions
+          because they are learnable. However, anti-aliased pooling (Zhang 2019) adds a blur filter before
+          strided operations to restore shift equivariance.
+        </p>
+      </details>
+    </div>
+
+    <!-- Receptive Field -->
+    <div class="card">
+      <h3>Receptive Field <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">The region in the input image that influences a particular output neuron. Grows with depth.</p>
+      <div class="katex-display">$$r_l = r_{l-1} + (k_l - 1) \cdot \prod_{i=1}^{l-1} s_i$$</div>
+      <ul class="bullet">
+        <li>\(r_l\) = receptive field after layer \(l\), starting with \(r_0 = 1\)</li>
+        <li>Stacking three \(3 \times 3\) layers gives the same RF as one \(7 \times 7\) kernel</li>
+        <li>With fewer parameters: \(3 \times (3^2 C^2) = 27C^2\) vs \(7^2 C^2 = 49C^2\)</li>
+        <li>Dilated convolutions expand RF without increasing depth or parameters</li>
+      </ul>
+      <div class="highlight-blue"><strong>&#x1F4A1; Interview Tip:</strong> "Why stack three 3&times;3 convolutions instead of one 7&times;7?" &mdash; Same receptive field (7), but 3 non-linearities instead of 1, and 27C&sup2; vs 49C&sup2; parameters. More depth + fewer params = better features + less overfitting. This is the VGG insight that still holds today.</div>
+      <details>
+        <summary>Effective receptive field</summary>
+        <p class="desc">
+          The theoretical receptive field grows linearly or exponentially with depth, but the
+          <strong>effective receptive field</strong> (ERF) &mdash; the region that actually contributes
+          significantly &mdash; is much smaller, roughly Gaussian-shaped. ERF grows as \(O(\sqrt{n})\)
+          for standard convolutions but faster with residual connections and attention.
+        </p>
+      </details>
+    </div>
+
+    <!-- Special Convolutions -->
+    <div class="card">
+      <h3>Special Convolutions <span class="tag tag-core">Core</span> <span class="tag tag-modern">Modern</span></h3>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">1x1 Convolution</h4>
+      <ul class="bullet">
+        <li>Acts as a per-pixel fully connected layer across channels</li>
+        <li>Changes channel depth without altering spatial dimensions</li>
+        <li>Used for channel mixing, dimensionality reduction (bottleneck), and cross-channel interaction</li>
+        <li>Parameters: \(C_{in} \times C_{out}\) (per spatial position)</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Depthwise Separable Convolution</h4>
+      <p class="desc">Factorizes a standard convolution into two steps:</p>
+      <ul class="bullet">
+        <li><strong>Depthwise</strong>: one \(k \times k\) filter per input channel &mdash; spatial filtering only</li>
+        <li><strong>Pointwise</strong>: \(1 \times 1\) convolution to mix channels</li>
+        <li>Parameters: \(C_{in} \cdot k^2 + C_{in} \cdot C_{out}\) vs standard \(C_{in} \cdot C_{out} \cdot k^2\)</li>
+        <li>Reduction factor: \(\approx 1/C_{out} + 1/k^2\) &mdash; roughly \(8{-}9\times\) fewer parameters for \(k=3\)</li>
+        <li>Used in MobileNet, EfficientNet, Xception</li>
+      </ul>
+
+      <h4 style="color:var(--orange); margin-top:12px; font-size:0.9rem;">Transposed Convolution (Deconvolution)</h4>
+      <ul class="bullet">
+        <li>Upsamples feature maps by inserting zeros between input elements, then convolving</li>
+        <li>Output size: \(n_{out} = (n_{in} - 1) \cdot s - 2p + k\)</li>
+        <li>Used in decoder paths (U-Net, GANs) for spatial upsampling</li>
+        <li>Can produce checkerboard artifacts &mdash; alternative: bilinear upsample + regular conv</li>
+      </ul>
+
+      <div class="highlight-blue"><strong>&#x1F4A1; Interview Tip &mdash; 1&times;1 convolutions:</strong> Think of 1&times;1 convs as a fully-connected layer applied independently at each spatial position. They are the cheapest way to change channel depth and are the backbone of bottleneck designs (Inception, ResNet, MobileNet). "1&times;1 convs = cross-channel mixing without spatial interaction."</div>
+
+      <details>
+        <summary>Grouped convolution <span class="tag tag-arch" style="margin-left:6px;">Arch</span></summary>
+        <p class="desc">
+          Splits input channels into \(g\) groups, each processed independently. Standard conv is \(g=1\),
+          depthwise is \(g=C_{in}\). AlexNet originally used \(g=2\) for multi-GPU splitting. ResNeXt uses
+          \(g=32\) ("cardinality") showing that more groups with the same total parameters improves accuracy.
+          Parameters: \(C_{in}/g \times C_{out}/g \times k^2 \times g\).
+        </p>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 2 -- Architectures
+     ================================================================ -->
+<div id="tab-arch" class="tab-content">
+  <div class="grid">
+
+    <!-- LeNet -> AlexNet -> VGG -->
+    <div class="card full-width">
+      <h3>Early Architectures: LeNet to VGG <span class="tag tag-arch">Arch</span></h3>
+      <p class="desc">The foundational progression from shallow to deep convolutional networks.</p>
+
+      <div class="diagram-horiz" style="margin-bottom:8px;">
+        <div class="block accent">LeNet-5 (1998)</div>
+        <div class="arrow">&#8594;</div>
+        <div class="block green">AlexNet (2012)</div>
+        <div class="arrow">&#8594;</div>
+        <div class="block purple">VGGNet (2014)</div>
+      </div>
+
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>LeNet-5</th>
+            <th>AlexNet</th>
+            <th>VGG-16</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Input</strong></td>
+            <td>32x32 grayscale</td>
+            <td>227x227 RGB</td>
+            <td>224x224 RGB</td>
+          </tr>
+          <tr>
+            <td><strong>Depth</strong></td>
+            <td>5 layers (2 conv + 3 FC)</td>
+            <td>8 layers (5 conv + 3 FC)</td>
+            <td>16 weight layers (13 conv + 3 FC)</td>
+          </tr>
+          <tr>
+            <td><strong>Parameters</strong></td>
+            <td>~60K</td>
+            <td>~60M</td>
+            <td>~138M</td>
+          </tr>
+          <tr>
+            <td><strong>Activation</strong></td>
+            <td>Tanh / Sigmoid</td>
+            <td>ReLU</td>
+            <td>ReLU</td>
+          </tr>
+          <tr>
+            <td><strong>Key innovation</strong></td>
+            <td>First successful CNN</td>
+            <td>GPU training, dropout, data aug</td>
+            <td>Uniform 3x3 kernels, depth matters</td>
+          </tr>
+          <tr>
+            <td><strong>Top-5 error (ImageNet)</strong></td>
+            <td>&mdash;</td>
+            <td>15.3%</td>
+            <td>7.3%</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <details>
+        <summary>VGG insight: why 3x3 everywhere?</summary>
+        <p class="desc">
+          Two stacked 3x3 conv layers have the same receptive field as one 5x5 layer, but with fewer
+          parameters (\(2 \times 9 = 18\) vs \(25\)) and two non-linearities instead of one. Three 3x3 layers
+          match a 7x7 RF. This "small filters, more depth" principle remains foundational.
+        </p>
+      </details>
+    </div>
+
+    <!-- Inception -->
+    <div class="card">
+      <h3>Inception (GoogLeNet) <span class="tag tag-arch">Arch</span></h3>
+      <p class="desc">Processes input at multiple scales in parallel within each layer using different kernel sizes.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Inception Module</h4>
+      <div class="diagram">
+        <div class="block" style="min-width:300px;">Input feature map</div>
+        <div class="arrow">&#8595;</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <div class="block accent" style="min-width:auto; padding:6px 10px;">1x1 conv</div>
+          <div class="block green" style="min-width:auto; padding:6px 10px;">1x1 + 3x3 conv</div>
+          <div class="block orange" style="min-width:auto; padding:6px 10px;">1x1 + 5x5 conv</div>
+          <div class="block purple" style="min-width:auto; padding:6px 10px;">3x3 pool + 1x1</div>
+        </div>
+        <div class="arrow">&#8595;</div>
+        <div class="block" style="min-width:300px;">Filter concatenation</div>
+      </div>
+
+      <ul class="bullet">
+        <li><strong>1x1 bottleneck</strong> before 3x3 and 5x5 reduces channel count, cutting compute by ~10x</li>
+        <li>22 layers deep, only ~5M parameters (vs VGG's 138M)</li>
+        <li>Auxiliary classifiers at intermediate layers to combat vanishing gradients</li>
+        <li><strong>Inception v2/v3</strong>: factored 5x5 into two 3x3; factored nxn into 1xn + nx1</li>
+        <li><strong>Inception v4</strong>: combined with residual connections</li>
+      </ul>
+
+      <details>
+        <summary>Interview insight</summary>
+        <p class="desc">
+          Inception's key idea is that the optimal kernel size varies spatially &mdash; some regions need
+          fine-grained (1x1) and others coarse (5x5) features. Rather than choosing one size, it computes
+          all and lets the network learn to weight them via the channel concatenation.
+        </p>
+      </details>
+    </div>
+
+    <!-- ResNet -->
+    <div class="card">
+      <h3>ResNet (Residual Networks) <span class="tag tag-arch">Arch</span> <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Introduced skip connections enabling training of very deep networks (100+ layers) by learning residual mappings.</p>
+
+      <div class="katex-display">$$\mathbf{y} = \mathcal{F}(\mathbf{x}, \{W_i\}) + \mathbf{x}$$</div>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Residual Block</h4>
+      <div style="display:flex; gap:20px; align-items:stretch; margin:16px 0; justify-content:center;">
+        <div class="diagram" style="margin:0;">
+          <div class="block accent" style="min-width:180px;">x (input)</div>
+          <div class="arrow">&#8595;</div>
+          <div class="block purple" style="min-width:180px;">Conv 3x3 + BN + ReLU</div>
+          <div class="arrow">&#8595;</div>
+          <div class="block purple" style="min-width:180px;">Conv 3x3 + BN</div>
+          <div class="arrow">&#8595;</div>
+          <div class="block green" style="min-width:180px;">Add (F(x) + x)</div>
+          <div class="arrow">&#8595;</div>
+          <div class="block accent" style="min-width:180px;">ReLU</div>
+        </div>
+        <div style="display:flex; flex-direction:column; justify-content:center; align-items:center;">
+          <div style="width:2px; flex:1; background:var(--orange);"></div>
+          <div style="color:var(--orange); font-size:0.75rem; padding:4px 8px; white-space:nowrap;">skip connection (identity)</div>
+          <div style="width:2px; flex:1; background:var(--orange);"></div>
+        </div>
+      </div>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Bottleneck Block (ResNet-50+)</h4>
+      <ul class="bullet">
+        <li>1x1 conv (reduce) &rarr; 3x3 conv &rarr; 1x1 conv (expand) + skip</li>
+        <li>4x fewer FLOPs than basic block at same width</li>
+        <li>ResNet-50: 25.6M params, 3.8 GFLOPs &mdash; Top-5: 5.25%</li>
+      </ul>
+
+      <ul class="bullet" style="margin-top:10px;">
+        <li><strong>Why it works</strong>: learning \(\mathcal{F}(\mathbf{x}) = 0\) (identity) is easier than learning \(\mathcal{H}(\mathbf{x}) = \mathbf{x}\) directly</li>
+        <li>Gradient flows through the skip: \(\frac{\partial \mathcal{L}}{\partial \mathbf{x}} = \frac{\partial \mathcal{L}}{\partial \mathbf{y}} \left(1 + \frac{\partial \mathcal{F}}{\partial \mathbf{x}}\right)\)</li>
+        <li>The "1+" term ensures gradients never fully vanish</li>
+      </ul>
+
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; ResNet's key equation:</strong> \(H(x) = F(x) + x\). "The network only needs to learn the <strong>residual</strong> (what's <em>different</em> from the input), not the full mapping. Learning 'nothing changed' (F=0) is trivial &mdash; so extra depth can never hurt."</div>
+
+      <details>
+        <summary>Pre-activation ResNet <span class="tag tag-modern" style="margin-left:6px;">Modern</span></summary>
+        <p class="desc">
+          He et al. (2016) showed BN-ReLU-Conv ordering (pre-activation) outperforms Conv-BN-ReLU (post-activation)
+          because the skip connection carries a clean, untransformed signal. Pre-activation creates a direct path
+          for both forward signals and gradients, enabling training of 1001-layer networks.
+        </p>
+      </details>
+    </div>
+
+    <!-- DenseNet / EfficientNet / ConvNeXt -->
+    <div class="card">
+      <h3>DenseNet, EfficientNet & ConvNeXt <span class="tag tag-arch">Arch</span> <span class="tag tag-modern">Modern</span></h3>
+
+      <h4 style="color:var(--accent); margin-top:8px; font-size:0.9rem;">DenseNet (2017)</h4>
+      <ul class="bullet">
+        <li>Every layer connects to every subsequent layer via <strong>concatenation</strong> (not addition)</li>
+        <li>\(\mathbf{x}_l = H_l([\mathbf{x}_0, \mathbf{x}_1, \dots, \mathbf{x}_{l-1}])\) &mdash; dense connectivity</li>
+        <li>Growth rate \(k\): each layer adds \(k\) channels; transition layers (1x1 conv + pool) reduce dimensions</li>
+        <li>Strong feature reuse, fewer parameters than ResNet at similar accuracy</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:14px; font-size:0.9rem;">EfficientNet (2019)</h4>
+      <ul class="bullet">
+        <li>Neural Architecture Search (NAS) baseline + compound scaling</li>
+        <li><strong>Compound scaling</strong>: jointly scale depth (\(\alpha\)), width (\(\beta\)), resolution (\(\gamma\))</li>
+        <li>\(d = \alpha^\phi,\; w = \beta^\phi,\; r = \gamma^\phi\) subject to \(\alpha \cdot \beta^2 \cdot \gamma^2 \approx 2\)</li>
+        <li>EfficientNet-B7: 66M params, 84.3% top-1 on ImageNet</li>
+        <li>MBConv blocks: inverted residuals + squeeze-and-excitation + depthwise separable</li>
+      </ul>
+
+      <h4 style="color:var(--orange); margin-top:14px; font-size:0.9rem;">ConvNeXt (2022)</h4>
+      <ul class="bullet">
+        <li>"Modernized" ResNet by adopting Transformer design principles for pure CNNs</li>
+        <li>Key changes: patchify stem (4x4 stride-4), 7x7 depthwise conv, fewer activation/norm layers, GELU, LayerNorm</li>
+        <li>Inverted bottleneck: expand channels 4x in middle (like Transformer FFN)</li>
+        <li>Matches or exceeds Swin Transformer accuracy at all scales</li>
+        <li>Demonstrates CNNs are not inherently inferior &mdash; modernization bridges the gap</li>
+      </ul>
+
+      <details>
+        <summary>Key takeaway for interviews</summary>
+        <p class="desc">
+          ConvNeXt proves that the Transformer's advantage over CNNs was largely due to training recipes
+          and macro/micro design decisions, not the attention mechanism per se. The "Transformer era" improvements
+          (larger kernels, fewer activations, modern normalization) transfer directly to CNNs.
+        </p>
+      </details>
+    </div>
+
+    <!-- Transfer Learning -->
+    <div class="card full-width">
+      <h3>Transfer Learning <span class="tag tag-core">Core</span> <span class="tag tag-modern">Modern</span></h3>
+      <p class="desc">Reusing a model pretrained on a large dataset (e.g., ImageNet) for a new, often smaller target task. The two main strategies:</p>
+
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Feature Extraction</th>
+            <th>Fine-Tuning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>What changes</strong></td>
+            <td>Only the new classifier head is trained; backbone weights are <strong>frozen</strong></td>
+            <td>Entire network (or top-N layers) is trained with a <strong>small LR</strong></td>
+          </tr>
+          <tr>
+            <td><strong>When to use</strong></td>
+            <td>Very small target dataset (&lt; 1K images); similar domain to pretraining</td>
+            <td>Moderate dataset (1K&ndash;100K); or domain shift from pretraining</td>
+          </tr>
+          <tr>
+            <td><strong>Risk</strong></td>
+            <td>Underfitting if domains differ significantly</td>
+            <td>Overfitting if target dataset is too small</td>
+          </tr>
+          <tr>
+            <td><strong>Training speed</strong></td>
+            <td>Very fast (few parameters to optimize)</td>
+            <td>Slower; requires careful LR scheduling</td>
+          </tr>
+          <tr>
+            <td><strong>Typical LR</strong></td>
+            <td>\(10^{-3}\) for new head</td>
+            <td>\(10^{-4}\) to \(10^{-5}\) for backbone; \(10^{-3}\) for head (discriminative LR)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p class="desc" style="margin-top:10px;"><strong>Practical recipe for fine-tuning:</strong></p>
+      <ul class="bullet">
+        <li><strong>Step 1:</strong> Replace the final classifier head (match new number of classes)</li>
+        <li><strong>Step 2:</strong> Freeze backbone, train only the head for a few epochs</li>
+        <li><strong>Step 3:</strong> Unfreeze backbone, train end-to-end with a lower LR for the backbone (discriminative LR)</li>
+        <li><strong>Step 4:</strong> Use aggressive data augmentation to prevent overfitting</li>
+      </ul>
+
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; "Freeze, Fit, Free, Fine":</strong> <strong>Freeze</strong> the backbone &rarr; <strong>Fit</strong> the new head &rarr; <strong>Free</strong> the backbone &rarr; <strong>Fine</strong>-tune everything with low LR. This 4-step recipe works for nearly any transfer learning task.</div>
+      <div class="highlight-blue"><strong>&#x1F4A1; Interview Tip:</strong> "Why does transfer learning work?" &mdash; Early CNN layers learn universal features (edges, textures, corners) that transfer across tasks. Later layers learn task-specific features. This hierarchical feature learning is why freezing early layers and fine-tuning later ones is so effective. A ResNet-50 pretrained on ImageNet is essentially a general-purpose visual feature extractor.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 3 -- Feature Pyramid Network
+     ================================================================ -->
+<div id="tab-fpn" class="tab-content">
+  <div class="grid">
+
+    <div class="card full-width">
+      <h3>Feature Pyramid Network (FPN) <span class="tag tag-arch">Arch</span> <span class="tag tag-core">Core</span></h3>
+      <p class="desc">FPN builds a multi-scale feature pyramid with strong semantics at all levels by combining a bottom-up backbone, a top-down pathway, and lateral connections.</p>
+
+      <!-- FPN CSS Diagram -->
+      <div style="display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:10px; align-items:center; margin:24px 0; max-width:900px; margin-left:auto; margin-right:auto;">
+
+        <!-- Bottom-Up Column -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:0;">
+          <div style="color:var(--accent); font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">Bottom-Up (Backbone)</div>
+          <div class="fpn-block" style="width:140px; height:36px; border-color:var(--accent); color:var(--accent);">C2 (256ch, H/4)</div>
+          <div class="fpn-arrow">&#8593;</div>
+          <div class="fpn-block" style="width:120px; height:36px; border-color:var(--accent); color:var(--accent);">C3 (512ch, H/8)</div>
+          <div class="fpn-arrow">&#8593;</div>
+          <div class="fpn-block" style="width:100px; height:36px; border-color:var(--accent); color:var(--accent);">C4 (1024ch, H/16)</div>
+          <div class="fpn-arrow">&#8593;</div>
+          <div class="fpn-block" style="width:80px; height:36px; border-color:var(--accent); color:var(--accent);">C5 (2048ch, H/32)</div>
+        </div>
+
+        <!-- Lateral Arrows Column -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:0; justify-content:space-between; height:100%;">
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--orange); font-size:0.85rem;">&#8594; 1x1 &#8594;</span></div>
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--orange); font-size:0.85rem;">&#8594; 1x1 &#8594;</span></div>
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--orange); font-size:0.85rem;">&#8594; 1x1 &#8594;</span></div>
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--orange); font-size:0.85rem;">&#8594; 1x1 &#8594;</span></div>
+        </div>
+
+        <!-- Top-Down + Merge Column -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:0;">
+          <div style="color:var(--green); font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">Top-Down + Merge</div>
+          <div class="fpn-block" style="width:140px; height:36px; border-color:var(--green); color:var(--green);">M2 (add + 2x up)</div>
+          <div class="fpn-arrow" style="color:var(--green);">&#8593; 2x upsample</div>
+          <div class="fpn-block" style="width:120px; height:36px; border-color:var(--green); color:var(--green);">M3 (add + 2x up)</div>
+          <div class="fpn-arrow" style="color:var(--green);">&#8593; 2x upsample</div>
+          <div class="fpn-block" style="width:100px; height:36px; border-color:var(--green); color:var(--green);">M4 (add + 2x up)</div>
+          <div class="fpn-arrow" style="color:var(--green);">&#8593; 2x upsample</div>
+          <div class="fpn-block" style="width:80px; height:36px; border-color:var(--green); color:var(--green);">M5 (start)</div>
+        </div>
+
+        <!-- 3x3 conv arrows -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:0; justify-content:space-between; height:100%;">
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--purple); font-size:0.85rem;">&#8594; 3x3 &#8594;</span></div>
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--purple); font-size:0.85rem;">&#8594; 3x3 &#8594;</span></div>
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--purple); font-size:0.85rem;">&#8594; 3x3 &#8594;</span></div>
+          <div style="flex:1; display:flex; align-items:center;"><span style="color:var(--purple); font-size:0.85rem;">&#8594; 3x3 &#8594;</span></div>
+        </div>
+
+        <!-- Output Column -->
+        <div style="display:flex; flex-direction:column; align-items:center; gap:0;">
+          <div style="color:var(--purple); font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:10px;">Outputs</div>
+          <div class="fpn-block" style="width:100px; height:36px; border-color:var(--purple); color:var(--purple);">P2</div>
+          <div style="height:20px;"></div>
+          <div class="fpn-block" style="width:100px; height:36px; border-color:var(--purple); color:var(--purple);">P3</div>
+          <div style="height:20px;"></div>
+          <div class="fpn-block" style="width:100px; height:36px; border-color:var(--purple); color:var(--purple);">P4</div>
+          <div style="height:20px;"></div>
+          <div class="fpn-block" style="width:100px; height:36px; border-color:var(--purple); color:var(--purple);">P5</div>
+        </div>
+      </div>
+
+      <ul class="bullet" style="margin-top:16px;">
+        <li><strong>Bottom-up</strong>: standard backbone (ResNet) producing feature maps at strides 4, 8, 16, 32</li>
+        <li><strong>Lateral connections</strong>: 1x1 convolutions project each level to 256 channels</li>
+        <li><strong>Top-down</strong>: 2x nearest-neighbor upsampling + element-wise addition with lateral features</li>
+        <li><strong>Output</strong>: 3x3 convolution on each merged map to reduce aliasing artifacts</li>
+        <li>All output levels (P2-P5) have 256 channels &mdash; same predictor head can be shared</li>
+      </ul>
+
+      <details>
+        <summary>Why FPN is critical for detection <span class="tag tag-core" style="margin-left:6px;">Core</span></summary>
+        <p class="desc">
+          Object detection must handle objects at vastly different scales. Without FPN, detectors either use
+          only the top-level feature map (strong semantics but poor resolution for small objects) or image
+          pyramids (accurate but computationally expensive). FPN gives strong semantics at every resolution level
+          with minimal extra cost (~marginal overhead over the backbone alone). It is the standard feature
+          extraction backbone in Faster R-CNN, Mask R-CNN, RetinaNet, and DETR variants.
+        </p>
+      </details>
+    </div>
+
+    <!-- FPN Variants -->
+    <div class="card">
+      <h3>FPN Variants <span class="tag tag-arch">Arch</span> <span class="tag tag-modern">Modern</span></h3>
+
+      <h4 style="color:var(--accent); margin-top:8px; font-size:0.9rem;">PANet (Path Aggregation Network)</h4>
+      <ul class="bullet">
+        <li>Adds a second bottom-up path after FPN's top-down path</li>
+        <li>Shortens information path from low-level to high-level features</li>
+        <li>Used in YOLOv4, Mask R-CNN (Detectron2 default)</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">BiFPN (Bidirectional FPN)</h4>
+      <ul class="bullet">
+        <li>Weighted bidirectional cross-scale connections</li>
+        <li>Learnable weights for each input to a fusion node</li>
+        <li>Fast normalized fusion: \(O_i = \frac{\sum w_i \cdot I_i}{\epsilon + \sum w_j}\)</li>
+        <li>Core of EfficientDet; repeated multiple times for deeper fusion</li>
+      </ul>
+
+      <h4 style="color:var(--orange); margin-top:12px; font-size:0.9rem;">NAS-FPN</h4>
+      <ul class="bullet">
+        <li>Neural Architecture Search discovers optimal cross-scale connection topology</li>
+        <li>Irregular, non-intuitive connections that outperform hand-designed FPNs</li>
+        <li>Computationally expensive to search; results don't always transfer across backbones</li>
+      </ul>
+
+      <details>
+        <summary>Choosing an FPN variant</summary>
+        <p class="desc">
+          Standard FPN is sufficient for most detection/segmentation tasks. PANet adds ~10% compute for
+          ~1-2% AP improvement. BiFPN is preferred when repeated stacking is affordable (EfficientDet).
+          For practical use, start with FPN and only upgrade if the accuracy-compute trade-off justifies it.
+        </p>
+      </details>
+    </div>
+
+    <!-- Multi-Scale Detection -->
+    <div class="card">
+      <h3>Multi-Scale Detection with FPN <span class="tag tag-core">Core</span></h3>
+      <p class="desc">How FPN levels map to anchor sizes and object scales in detection frameworks.</p>
+
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>FPN Level</th>
+            <th>Stride</th>
+            <th>Resolution (224 input)</th>
+            <th>Anchor Scale</th>
+            <th>Object Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>P2</strong></td>
+            <td>4</td>
+            <td>56 x 56</td>
+            <td>32</td>
+            <td>Small objects</td>
+          </tr>
+          <tr>
+            <td><strong>P3</strong></td>
+            <td>8</td>
+            <td>28 x 28</td>
+            <td>64</td>
+            <td>Small-medium</td>
+          </tr>
+          <tr>
+            <td><strong>P4</strong></td>
+            <td>16</td>
+            <td>14 x 14</td>
+            <td>128</td>
+            <td>Medium</td>
+          </tr>
+          <tr>
+            <td><strong>P5</strong></td>
+            <td>32</td>
+            <td>7 x 7</td>
+            <td>256</td>
+            <td>Large</td>
+          </tr>
+          <tr>
+            <td><strong>P6</strong></td>
+            <td>64</td>
+            <td>4 x 4</td>
+            <td>512</td>
+            <td>Very large</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ul class="bullet" style="margin-top:10px;">
+        <li>P6 (and sometimes P7) are generated by stride-2 convolution on P5</li>
+        <li>Each level uses 3 aspect ratios: {1:2, 1:1, 2:1}</li>
+        <li>Objects are assigned to the FPN level where \(\lfloor k_0 + \log_2(\sqrt{wh}/224) \rfloor\) falls</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 4 -- Comparison
+     ================================================================ -->
+<div id="tab-comparison" class="tab-content">
+  <div class="grid">
+
+    <div class="card full-width">
+      <h3>CNN Architecture Evolution <span class="tag tag-arch">Arch</span></h3>
+      <p class="desc">How CNN design has evolved from hand-crafted architectures to NAS-optimized and Transformer-inspired designs.</p>
+
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Year</th>
+            <th>Depth</th>
+            <th>Params</th>
+            <th>Top-1 (ImageNet)</th>
+            <th>Key Innovation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LeNet-5</strong></td>
+            <td>1998</td>
+            <td>5</td>
+            <td>60K</td>
+            <td>&mdash;</td>
+            <td>First successful CNN (digit recognition)</td>
+          </tr>
+          <tr>
+            <td><strong>AlexNet</strong></td>
+            <td>2012</td>
+            <td>8</td>
+            <td>60M</td>
+            <td>63.3%</td>
+            <td>GPU training, ReLU, dropout</td>
+          </tr>
+          <tr>
+            <td><strong>VGG-16</strong></td>
+            <td>2014</td>
+            <td>16</td>
+            <td>138M</td>
+            <td>71.5%</td>
+            <td>Uniform 3x3, deeper is better</td>
+          </tr>
+          <tr>
+            <td><strong>GoogLeNet</strong></td>
+            <td>2014</td>
+            <td>22</td>
+            <td>5M</td>
+            <td>74.8%</td>
+            <td>Inception module, multi-scale</td>
+          </tr>
+          <tr>
+            <td><strong>ResNet-50</strong></td>
+            <td>2015</td>
+            <td>50</td>
+            <td>25.6M</td>
+            <td>76.0%</td>
+            <td>Residual connections (skip)</td>
+          </tr>
+          <tr>
+            <td><strong>ResNet-152</strong></td>
+            <td>2015</td>
+            <td>152</td>
+            <td>60.2M</td>
+            <td>78.3%</td>
+            <td>Very deep residual learning</td>
+          </tr>
+          <tr>
+            <td><strong>DenseNet-201</strong></td>
+            <td>2017</td>
+            <td>201</td>
+            <td>20M</td>
+            <td>77.4%</td>
+            <td>Dense connections, feature reuse</td>
+          </tr>
+          <tr>
+            <td><strong>ResNeXt-101</strong></td>
+            <td>2017</td>
+            <td>101</td>
+            <td>44M</td>
+            <td>79.3%</td>
+            <td>Grouped convolution (cardinality)</td>
+          </tr>
+          <tr>
+            <td><strong>MobileNetV2</strong></td>
+            <td>2018</td>
+            <td>53</td>
+            <td>3.4M</td>
+            <td>72.0%</td>
+            <td>Inverted residuals, depthwise sep</td>
+          </tr>
+          <tr>
+            <td><strong>EfficientNet-B0</strong></td>
+            <td>2019</td>
+            <td>&mdash;</td>
+            <td>5.3M</td>
+            <td>77.1%</td>
+            <td>NAS + compound scaling</td>
+          </tr>
+          <tr>
+            <td><strong>EfficientNet-B7</strong></td>
+            <td>2019</td>
+            <td>&mdash;</td>
+            <td>66M</td>
+            <td>84.3%</td>
+            <td>Scaled-up EfficientNet</td>
+          </tr>
+          <tr>
+            <td><strong>ConvNeXt-T</strong></td>
+            <td>2022</td>
+            <td>&mdash;</td>
+            <td>28.6M</td>
+            <td>82.1%</td>
+            <td>Modernized ResNet (Transformer ideas)</td>
+          </tr>
+          <tr>
+            <td><strong>ConvNeXt-L</strong></td>
+            <td>2022</td>
+            <td>&mdash;</td>
+            <td>198M</td>
+            <td>84.3%</td>
+            <td>CNN matching ViT at scale</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <details>
+        <summary>Trends and interview talking points</summary>
+        <p class="desc">
+          <strong>1. Depth matters</strong> (VGG, ResNet) but skip connections are essential beyond ~20 layers.<br>
+          <strong>2. Width/resolution matter too</strong> &mdash; EfficientNet's compound scaling shows all three dimensions should grow together.<br>
+          <strong>3. Efficiency gains</strong>: depthwise separable convolutions (MobileNet), grouped convolutions (ResNeXt), and NAS (EfficientNet) dramatically reduce parameters without proportional accuracy loss.<br>
+          <strong>4. CNNs vs Transformers</strong>: ConvNeXt showed the gap is about training recipes and design, not fundamental architecture differences. Both converge when given the same modernizations.<br>
+          <strong>5. Inductive biases</strong>: CNNs have translation equivariance and locality built in; Transformers learn these from data. CNNs are more data-efficient at small scale; Transformers win with large data.
+        </p>
+      </details>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; CNN evolution in one sentence:</strong> "<strong>L</strong>eNet showed it works, <strong>A</strong>lexNet scaled it up, <strong>V</strong>GG went deep with 3&times;3s, <strong>I</strong>nception went wide with multi-scale, <strong>R</strong>esNet went <em>really</em> deep with skip connections, <strong>E</strong>fficientNet scaled all three, <strong>C</strong>onvNeXt modernized everything." &mdash; <strong>LAVIREC</strong>.</div>
+    </div>
+
+    <div class="card">
+      <h3>CNN vs Vision Transformer <span class="tag tag-arch">Arch</span> <span class="tag tag-modern">Modern</span></h3>
+      <p class="desc">Direct comparison of pure CNN and ViT-style architectures.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>CNN</th>
+            <th>Vision Transformer</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Inductive bias</strong></td>
+            <td>Translation equivariance, locality</td>
+            <td>Minimal (permutation equivariance only)</td>
+          </tr>
+          <tr>
+            <td><strong>Receptive field</strong></td>
+            <td>Local, grows with depth</td>
+            <td>Global from layer 1</td>
+          </tr>
+          <tr>
+            <td><strong>Data efficiency</strong></td>
+            <td>Better with limited data</td>
+            <td>Requires large datasets (or pretrained)</td>
+          </tr>
+          <tr>
+            <td><strong>Compute scaling</strong></td>
+            <td>Linear in resolution</td>
+            <td>Quadratic in resolution (patches)</td>
+          </tr>
+          <tr>
+            <td><strong>Multi-scale</strong></td>
+            <td>Built-in via pooling/stride</td>
+            <td>Needs explicit design (Swin, PVT)</td>
+          </tr>
+          <tr>
+            <td><strong>Serving speed</strong></td>
+            <td>Highly optimized (TensorRT, ONNX)</td>
+            <td>Catching up; attention overhead</td>
+          </tr>
+          <tr>
+            <td><strong>Best models</strong></td>
+            <td>ConvNeXt, EfficientNetV2</td>
+            <td>ViT-22B, DINOv2, SigLIP</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <details>
+        <summary>Hybrid approaches</summary>
+        <p class="desc">
+          Many state-of-the-art models are hybrids: CNN stems with Transformer bodies (CoAtNet, EfficientFormer),
+          or CNN backbones with attention-based detection heads (DETR + ResNet). Swin Transformer uses
+          shifted windows that mimic CNN locality. The field is converging toward architectures that combine
+          the best of both worlds.
+        </p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>Computational Comparison <span class="tag tag-perf">Perf</span></h3>
+      <div id="plot-flops-comparison" class="plot-container"></div>
+      <details>
+        <summary>How to read this chart</summary>
+        <p class="desc">
+          The scatter plot shows the trade-off between model complexity (parameters) and accuracy (ImageNet top-1).
+          Ideal models are in the upper-left corner (high accuracy, few parameters). The Pareto frontier represents
+          the best achievable accuracy for a given parameter budget.
+        </p>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== SCRIPTS ========== -->
+<script>
+// Tab switching
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+
+  // ---- Plotly: Convolution Heatmap (interactive) ----
+  function buildConvHeatmap(k, s, p) {
+    var inputSize = 8;
+    var padded = inputSize + 2 * p;
+    var outSize = Math.floor((padded - k) / s) + 1;
+
+    // Build a padded input matrix
+    var matrix = [];
+    for (var i = 0; i < padded; i++) {
+      var row = [];
+      for (var j = 0; j < padded; j++) {
+        var inI = i - p;
+        var inJ = j - p;
+        if (inI >= 0 && inI < inputSize && inJ >= 0 && inJ < inputSize) {
+          row.push(((inI * inputSize + inJ) % 10) + 1);
+        } else {
+          row.push(0); // padding
+        }
+      }
+      matrix.push(row);
+    }
+
+    // Highlight kernel position (top-left corner)
+    var highlight = [];
+    for (var i = 0; i < padded; i++) {
+      var row = [];
+      for (var j = 0; j < padded; j++) {
+        if (i < k && j < k) {
+          row.push(1);
+        } else {
+          row.push(0);
+        }
+      }
+      highlight.push(row);
+    }
+
+    var data = [{
+      z: matrix,
+      type: 'heatmap',
+      colorscale: [
+        [0, '#161b22'],
+        [0.1, '#1a2332'],
+        [0.5, '#2a4a6a'],
+        [1, '#58a6ff']
+      ],
+      showscale: false,
+      hovertemplate: 'Row: %{y}<br>Col: %{x}<br>Value: %{z}<extra></extra>'
+    }];
+
+    // Add kernel position as shape annotations
+    var shapes = [{
+      type: 'rect',
+      x0: -0.5, y0: -0.5,
+      x1: k - 0.5, y1: k - 0.5,
+      line: { color: '#f85149', width: 2.5, dash: 'solid' },
+      fillcolor: 'rgba(248,81,73,0.1)'
+    }];
+
+    Plotly.newPlot('plot-conv-heatmap', data, {
+      title: { text: 'Input (' + padded + 'x' + padded + ' padded) with ' + k + 'x' + k + ' kernel', font: { color: '#e6edf3', size: 13 } },
+      xaxis: { color: '#8b949e', tickfont: { color: '#8b949e' }, showgrid: false },
+      yaxis: { color: '#8b949e', tickfont: { color: '#8b949e' }, autorange: 'reversed', showgrid: false },
+      paper_bgcolor: '#0d1117',
+      plot_bgcolor: '#0d1117',
+      margin: { t: 40, r: 20, b: 30, l: 40 },
+      height: 280,
+      shapes: shapes
+    }, { responsive: true, displayModeBar: false });
+
+    document.getElementById('output-size-text').textContent = 'Output size: ' + outSize + ' x ' + outSize;
+  }
+
+  buildConvHeatmap(3, 1, 0);
+
+  // Controls
+  var ctrlK = document.getElementById('ctrl-k');
+  var ctrlS = document.getElementById('ctrl-s');
+  var ctrlP = document.getElementById('ctrl-p');
+
+  function updateConv() {
+    var k = parseInt(ctrlK.value);
+    var s = parseInt(ctrlS.value);
+    var p = parseInt(ctrlP.value);
+    document.getElementById('val-k').textContent = k;
+    document.getElementById('val-s').textContent = s;
+    document.getElementById('val-p').textContent = p;
+    buildConvHeatmap(k, s, p);
+  }
+
+  ctrlK.addEventListener('input', updateConv);
+  ctrlS.addEventListener('input', updateConv);
+  ctrlP.addEventListener('input', updateConv);
+
+  // ---- Plotly: FLOPs vs Accuracy Scatter ----
+  var models = [
+    { name: 'AlexNet', params: 60, acc: 63.3, color: '#8b949e' },
+    { name: 'VGG-16', params: 138, acc: 71.5, color: '#8b949e' },
+    { name: 'GoogLeNet', params: 5, acc: 74.8, color: '#d29922' },
+    { name: 'ResNet-50', params: 25.6, acc: 76.0, color: '#58a6ff' },
+    { name: 'ResNet-152', params: 60.2, acc: 78.3, color: '#58a6ff' },
+    { name: 'DenseNet-201', params: 20, acc: 77.4, color: '#3fb950' },
+    { name: 'ResNeXt-101', params: 44, acc: 79.3, color: '#58a6ff' },
+    { name: 'MobileNetV2', params: 3.4, acc: 72.0, color: '#f85149' },
+    { name: 'EfficientNet-B0', params: 5.3, acc: 77.1, color: '#bc8cff' },
+    { name: 'EfficientNet-B7', params: 66, acc: 84.3, color: '#bc8cff' },
+    { name: 'ConvNeXt-T', params: 28.6, acc: 82.1, color: '#d29922' },
+    { name: 'ConvNeXt-L', params: 198, acc: 84.3, color: '#d29922' }
+  ];
+
+  Plotly.newPlot('plot-flops-comparison', [{
+    x: models.map(function(m) { return m.params; }),
+    y: models.map(function(m) { return m.acc; }),
+    text: models.map(function(m) { return m.name; }),
+    mode: 'markers+text',
+    type: 'scatter',
+    marker: {
+      size: 12,
+      color: models.map(function(m) { return m.color; }),
+      line: { width: 1, color: '#30363d' }
+    },
+    textposition: 'top center',
+    textfont: { color: '#8b949e', size: 10 },
+    hovertemplate: '%{text}<br>Params: %{x}M<br>Top-1: %{y}%<extra></extra>'
+  }], {
+    title: { text: 'Parameters vs ImageNet Top-1 Accuracy', font: { color: '#e6edf3', size: 13 } },
+    xaxis: {
+      title: 'Parameters (Millions)',
+      type: 'log',
+      color: '#8b949e',
+      tickfont: { color: '#8b949e' },
+      gridcolor: '#30363d'
+    },
+    yaxis: {
+      title: 'Top-1 Accuracy (%)',
+      color: '#8b949e',
+      tickfont: { color: '#8b949e' },
+      gridcolor: '#30363d',
+      range: [60, 86]
+    },
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#0d1117',
+    margin: { t: 40, r: 20, b: 60, l: 60 },
+    height: 380
+  }, { responsive: true, displayModeBar: false });
+});
+</script>
+
+</body>
+</html>

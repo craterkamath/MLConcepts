@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Network Fundamentals</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+    --accent-dim: #1f6feb;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --cyan: #39d2c0;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+  }
+  .page-header h1 { font-size: 2rem; font-weight: 600; }
+  .back-link { font-size: 0.9rem; opacity: 0.8; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 2rem;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    opacity: 0.7;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; background: rgba(88,166,255,0.05); }
+  .tab-btn.active {
+    opacity: 1;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Card Grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  @media (max-width: 900px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent-dim); }
+  .card.full-width { grid-column: 1 / -1; }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card p, .card li { font-size: 0.92rem; line-height: 1.7; }
+  .card ul, .card ol { padding-left: 1.2rem; margin: 0.5rem 0; }
+  .card li { margin-bottom: 0.3rem; }
+
+  /* Equation blocks */
+  .eq-block {
+    background: rgba(88,166,255,0.06);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 0 6px 6px 0;
+    overflow-x: auto;
+  }
+
+  /* Code blocks */
+  code {
+    background: rgba(110,118,129,0.15);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  }
+
+  /* CSS Network Diagram */
+  .network-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 1.5rem 0;
+    position: relative;
+    min-height: 220px;
+  }
+  .layer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 2;
+  }
+  .layer-label {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+  .neuron {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: rgba(88,166,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--accent);
+    transition: all 0.3s;
+  }
+  .neuron:hover {
+    background: rgba(88,166,255,0.3);
+    transform: scale(1.15);
+    box-shadow: 0 0 12px rgba(88,166,255,0.4);
+  }
+  .neuron.hidden { border-color: var(--purple); color: var(--purple); background: rgba(188,140,255,0.12); }
+  .neuron.hidden:hover { background: rgba(188,140,255,0.3); box-shadow: 0 0 12px rgba(188,140,255,0.4); }
+  .neuron.output { border-color: var(--green); color: var(--green); background: rgba(63,185,80,0.12); }
+  .neuron.output:hover { background: rgba(63,185,80,0.3); box-shadow: 0 0 12px rgba(63,185,80,0.4); }
+
+  .connections-svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .connections-svg line {
+    stroke: var(--border);
+    stroke-width: 1;
+    opacity: 0.5;
+  }
+
+  /* Normalization diagram */
+  .norm-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+  .norm-box {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem;
+    text-align: center;
+    position: relative;
+  }
+  .norm-box .norm-title {
+    font-weight: 600;
+    font-size: 0.82rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+  }
+  .norm-tensor {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin: 0 auto;
+    width: fit-content;
+  }
+  .norm-cell {
+    width: 18px;
+    height: 18px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+  }
+  .norm-cell.active-bn { background: rgba(88,166,255,0.5); border-color: var(--accent); }
+  .norm-cell.active-ln { background: rgba(188,140,255,0.5); border-color: var(--purple); }
+  .norm-cell.active-in { background: rgba(63,185,80,0.5); border-color: var(--green); }
+  .norm-cell.active-gn { background: rgba(210,153,34,0.5); border-color: var(--orange); }
+  .norm-cell.dim { opacity: 0.25; }
+  .norm-caption {
+    font-size: 0.72rem;
+    color: #8b949e;
+    margin-top: 0.4rem;
+  }
+
+  /* Residual block diagram */
+  .residual-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 0;
+    flex-wrap: wrap;
+  }
+  .res-block {
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-align: center;
+    min-width: 70px;
+  }
+  .res-input { background: rgba(88,166,255,0.15); border: 1px solid var(--accent); color: var(--accent); }
+  .res-fn { background: rgba(188,140,255,0.15); border: 1px solid var(--purple); color: var(--purple); }
+  .res-add { background: rgba(63,185,80,0.15); border: 1px solid var(--green); color: var(--green); border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; min-width: 40px; }
+  .res-output { background: rgba(210,153,34,0.15); border: 1px solid var(--orange); color: var(--orange); }
+  .res-arrow { color: var(--border); font-size: 1.3rem; }
+  .res-skip {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-top: -0.5rem;
+  }
+  .res-skip-label {
+    font-size: 0.75rem;
+    color: #8b949e;
+    font-style: italic;
+  }
+
+  /* Summary table */
+  table.summary {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  table.summary th, table.summary td {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  table.summary th {
+    background: rgba(88,166,255,0.08);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  table.summary tr:nth-child(even) { background: rgba(255,255,255,0.02); }
+  table.summary tr:hover { background: rgba(88,166,255,0.04); }
+
+  /* Plotly container */
+  .plotly-chart { width: 100%; min-height: 350px; }
+
+  /* Tag / badge */
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 10px;
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+  .badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .badge-green { background: rgba(63,185,80,0.15); color: var(--green); }
+  .badge-purple { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .badge-orange { background: rgba(210,153,34,0.15); color: var(--orange); }
+
+  /* Computation graph */
+  .comp-graph {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1rem 0;
+  }
+  .comp-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .comp-node {
+    padding: 0.4rem 0.9rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .comp-node.op { border-color: var(--purple); color: var(--purple); }
+  .comp-node.var { border-color: var(--accent); color: var(--accent); }
+  .comp-node.loss { border-color: var(--red); color: var(--red); }
+  .comp-arrow-down { color: var(--border); font-size: 1rem; }
+
+  /* Highlight boxes for mnemonics and interview tips */
+  .highlight {
+    background: rgba(210,153,34,0.08);
+    border-left: 3px solid var(--orange);
+    padding: 0.6rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .highlight-blue {
+    background: rgba(88,166,255,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <h1>Neural Network Fundamentals</h1>
+  <a href="index.html" class="back-link">&#8592; Back to Index</a>
+</header>
+
+<nav class="tab-bar" role="tablist">
+  <button class="tab-btn active" data-tab="architecture" role="tab">Architecture</button>
+  <button class="tab-btn" data-tab="training" role="tab">Training</button>
+  <button class="tab-btn" data-tab="advanced" role="tab">Advanced</button>
+  <button class="tab-btn" data-tab="summary" role="tab">Summary</button>
+</nav>
+
+<!-- ============================================================ -->
+<!-- TAB 1: ARCHITECTURE                                          -->
+<!-- ============================================================ -->
+<section id="tab-architecture" class="tab-panel active">
+  <div class="card-grid">
+
+    <!-- Card: Perceptron -->
+    <div class="card">
+      <h3>The Perceptron</h3>
+      <p>The simplest neural network unit. It takes multiple weighted inputs, sums them with a bias, and passes the result through an activation function.</p>
+      <div class="eq-block">
+        $$y = \sigma\!\left(\sum_{i=1}^{n} w_i x_i + b\right)$$
+      </div>
+      <ul>
+        <li><strong>Inputs</strong> \(x_1, x_2, \ldots, x_n\) are feature values</li>
+        <li><strong>Weights</strong> \(w_i\) control the influence of each input</li>
+        <li><strong>Bias</strong> \(b\) shifts the decision boundary</li>
+        <li><strong>Activation</strong> \(\sigma\) introduces non-linearity (e.g., step function, sigmoid)</li>
+      </ul>
+      <p style="margin-top:0.75rem;"><span class="badge badge-orange">Limitation</span> A single perceptron can only learn linearly separable functions (cannot solve XOR).</p>
+    </div>
+
+    <!-- Card: MLP -->
+    <div class="card">
+      <h3>Multi-Layer Perceptron (MLP)</h3>
+      <p>Stacking layers of neurons creates an MLP that can approximate any continuous function (Universal Approximation Theorem).</p>
+      <div class="eq-block" style="margin-bottom:0.75rem;">
+        <strong>Universal Approximation Theorem (Formal):</strong> A feedforward network with a single hidden layer containing a finite number of neurons can approximate any continuous function on compact subsets of \(\mathbb{R}^n\), given a suitable activation function (Cybenko 1989, Hornik 1991).
+      </div>
+      <ul style="margin-bottom:0.75rem;">
+        <li><strong>Width vs Depth:</strong> The theorem guarantees existence but the required width may be exponentially large. Depth provides exponential efficiency &mdash; functions expressible by a depth-\(k\) network of polynomial width may require exponential width at depth \(k-1\) (Eldan &amp; Shamir, 2016).</li>
+        <li><strong>Limitation:</strong> The theorem is non-constructive &mdash; it says nothing about <em>learnability</em> (whether SGD will find the right weights) or <em>sample complexity</em>.</li>
+        <li><span class="badge badge-purple">Interview tip</span> "Width gives expressiveness in theory; depth gives it in practice. Deep networks learn hierarchical features that compose simple patterns into complex ones."</li>
+      </ul>
+      <div class="network-diagram" id="mlp-diagram">
+        <div class="layer">
+          <span class="layer-label">Input</span>
+          <div class="neuron" data-layer="0" data-idx="0">x<sub>1</sub></div>
+          <div class="neuron" data-layer="0" data-idx="1">x<sub>2</sub></div>
+          <div class="neuron" data-layer="0" data-idx="2">x<sub>3</sub></div>
+        </div>
+        <div class="layer">
+          <span class="layer-label">Hidden 1</span>
+          <div class="neuron hidden" data-layer="1" data-idx="0">h<sub>1</sub></div>
+          <div class="neuron hidden" data-layer="1" data-idx="1">h<sub>2</sub></div>
+          <div class="neuron hidden" data-layer="1" data-idx="2">h<sub>3</sub></div>
+          <div class="neuron hidden" data-layer="1" data-idx="3">h<sub>4</sub></div>
+        </div>
+        <div class="layer">
+          <span class="layer-label">Hidden 2</span>
+          <div class="neuron hidden" data-layer="2" data-idx="0">h<sub>5</sub></div>
+          <div class="neuron hidden" data-layer="2" data-idx="1">h<sub>6</sub></div>
+          <div class="neuron hidden" data-layer="2" data-idx="2">h<sub>7</sub></div>
+        </div>
+        <div class="layer">
+          <span class="layer-label">Output</span>
+          <div class="neuron output" data-layer="3" data-idx="0">y<sub>1</sub></div>
+          <div class="neuron output" data-layer="3" data-idx="1">y<sub>2</sub></div>
+        </div>
+      </div>
+      <p style="font-size:0.8rem;color:#8b949e;text-align:center;">Hover over neurons to highlight connections</p>
+    </div>
+
+    <!-- Card: Forward Propagation -->
+    <div class="card">
+      <h3>Forward Propagation</h3>
+      <p>Data flows from input to output through successive transformations. For each layer \(\ell\):</p>
+      <div class="eq-block">
+        $$\mathbf{z}^{[\ell]} = \mathbf{W}^{[\ell]}\,\mathbf{a}^{[\ell-1]} + \mathbf{b}^{[\ell]}$$
+      </div>
+      <div class="eq-block">
+        $$\mathbf{a}^{[\ell]} = f\!\left(\mathbf{z}^{[\ell]}\right)$$
+      </div>
+      <p>where:</p>
+      <ul>
+        <li>\(\mathbf{W}^{[\ell]} \in \mathbb{R}^{n_\ell \times n_{\ell-1}}\) is the weight matrix</li>
+        <li>\(\mathbf{b}^{[\ell]} \in \mathbb{R}^{n_\ell}\) is the bias vector</li>
+        <li>\(f\) is a non-linear activation function</li>
+        <li>\(\mathbf{a}^{[0]} = \mathbf{x}\) (input features)</li>
+      </ul>
+      <p style="margin-top:0.75rem;"><span class="badge badge-blue">Common activations</span> ReLU: \(f(z)=\max(0,z)\), Sigmoid: \(f(z)=\frac{1}{1+e^{-z}}\), Tanh: \(f(z)=\tanh(z)\)</p>
+      <p style="margin-top:0.75rem;"><span class="badge badge-orange">Dying ReLU Problem</span> If a neuron's pre-activation \(z\) is always negative, its gradient is permanently zero and the neuron stops learning. In practice, <strong>10-40% of neurons can die</strong> in deep ReLU networks, especially with high learning rates or poor initialization. Mitigations: Leaky ReLU (\(f(z)=\max(0.01z, z)\)), ELU, GELU, or careful He initialization.</p>
+    </div>
+
+    <!-- Card: Activation Function Comparison -->
+    <div class="card full-width">
+      <h3>Activation Function Comparison</h3>
+      <p>Choosing the right activation function affects gradient flow, training speed, and final accuracy.</p>
+      <table class="summary">
+        <thead>
+          <tr>
+            <th>Activation</th>
+            <th>Formula</th>
+            <th>Range</th>
+            <th>Pros</th>
+            <th>Cons</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Sigmoid</strong></td>
+            <td>\(\frac{1}{1+e^{-z}}\)</td>
+            <td>(0, 1)</td>
+            <td>Smooth, probabilistic output</td>
+            <td>Vanishing gradients, not zero-centered</td>
+          </tr>
+          <tr>
+            <td><strong>Tanh</strong></td>
+            <td>\(\frac{e^z - e^{-z}}{e^z + e^{-z}}\)</td>
+            <td>(-1, 1)</td>
+            <td>Zero-centered, stronger gradients than sigmoid</td>
+            <td>Still saturates at extremes</td>
+          </tr>
+          <tr>
+            <td><strong>ReLU</strong></td>
+            <td>\(\max(0, z)\)</td>
+            <td>[0, &infin;)</td>
+            <td>Simple, fast, no saturation for \(z > 0\)</td>
+            <td>Dying neurons (zero gradient for \(z &lt; 0\))</td>
+          </tr>
+          <tr>
+            <td><strong>Leaky ReLU</strong></td>
+            <td>\(\max(\alpha z, z)\), \(\alpha = 0.01\)</td>
+            <td>(-&infin;, &infin;)</td>
+            <td>No dying neurons</td>
+            <td>\(\alpha\) is a hyperparameter; marginal gains</td>
+          </tr>
+          <tr>
+            <td><strong>GELU</strong></td>
+            <td>\(z \cdot \Phi(z)\)</td>
+            <td>&asymp;(-0.17, &infin;)</td>
+            <td>Smooth, stochastic regularization effect; default in Transformers (BERT, GPT)</td>
+            <td>Slightly more compute than ReLU</td>
+          </tr>
+          <tr>
+            <td><strong>SiLU / Swish</strong></td>
+            <td>\(z \cdot \sigma(z)\)</td>
+            <td>&asymp;(-0.28, &infin;)</td>
+            <td>Self-gated, smooth; used in EfficientNet, ConvNeXt</td>
+            <td>More compute; similar gains to GELU</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; "When in doubt, ReLU it out":</strong> Use <strong>ReLU</strong> as default for CNNs, <strong>GELU</strong> for Transformers, <strong>SiLU/Swish</strong> for EfficientNet-style models. Only use sigmoid/tanh in output layers (binary classification / bounded outputs).</div>
+      <div class="highlight-blue"><strong>&#x1F4A1; Interview Tip:</strong> GELU &asymp; \(z \cdot \Phi(z)\) where \(\Phi\) is the Gaussian CDF. Unlike ReLU's hard threshold, GELU smoothly gates values &mdash; small negative inputs get a small non-zero output, providing a soft version of dropout. This is why it's preferred in Transformers where smooth gradients matter.</div>
+    </div>
+
+    <!-- Card: Backpropagation -->
+    <div class="card">
+      <h3>Backpropagation &amp; Chain Rule</h3>
+      <p>Gradients of the loss \(\mathcal{L}\) with respect to each parameter are computed by recursively applying the chain rule from output to input.</p>
+      <div class="eq-block">
+        $$\frac{\partial \mathcal{L}}{\partial \mathbf{W}^{[\ell]}} = \frac{\partial \mathcal{L}}{\partial \mathbf{z}^{[\ell]}} \cdot \left(\mathbf{a}^{[\ell-1]}\right)^T$$
+      </div>
+      <div class="eq-block">
+        $$\frac{\partial \mathcal{L}}{\partial \mathbf{z}^{[\ell]}} = \left(\mathbf{W}^{[\ell+1]}\right)^T \frac{\partial \mathcal{L}}{\partial \mathbf{z}^{[\ell+1]}} \odot f'\!\left(\mathbf{z}^{[\ell]}\right)$$
+      </div>
+      <p style="margin-top:0.75rem;">The parameter update rule (SGD):</p>
+      <div class="eq-block">
+        $$\mathbf{W}^{[\ell]} \leftarrow \mathbf{W}^{[\ell]} - \eta \frac{\partial \mathcal{L}}{\partial \mathbf{W}^{[\ell]}}$$
+      </div>
+      <p style="margin-top:0.75rem;"><strong>Gradient Checking (Debugging):</strong> Verify backprop correctness by comparing analytic gradients to numerical approximations using the two-sided finite difference:</p>
+      <div class="eq-block">
+        $$\frac{\partial \mathcal{L}}{\partial \theta_i} \approx \frac{\mathcal{L}(\theta_i + h) - \mathcal{L}(\theta_i - h)}{2h}, \quad h \approx 10^{-5}$$
+      </div>
+      <p>Check that the relative error is small: \(\frac{|\nabla_{\text{analytic}} - \nabla_{\text{numerical}}|}{|\nabla_{\text{analytic}}| + |\nabla_{\text{numerical}}|} < 10^{-5}\). Use only during debugging (very slow).</p>
+    </div>
+
+    <!-- Card: Computation Graph -->
+    <div class="card full-width">
+      <h3>Computation Graph</h3>
+      <p>Neural networks can be expressed as directed acyclic graphs (DAGs). Each node is an operation; edges represent data flow. Backpropagation traverses this graph in reverse to accumulate gradients.</p>
+      <div class="comp-graph">
+        <div class="comp-row">
+          <div class="comp-node var">x</div>
+          <div class="comp-node var">W</div>
+          <div class="comp-node var">b</div>
+        </div>
+        <div class="comp-arrow-down">&#8595;</div>
+        <div class="comp-row">
+          <div class="comp-node op">z = Wx + b</div>
+        </div>
+        <div class="comp-arrow-down">&#8595;</div>
+        <div class="comp-row">
+          <div class="comp-node op">a = f(z)</div>
+        </div>
+        <div class="comp-arrow-down">&#8595;</div>
+        <div class="comp-row">
+          <div class="comp-node loss">L(a, y)</div>
+        </div>
+        <p style="font-size:0.82rem; margin-top:0.5rem;">
+          <span style="color:var(--accent);">Forward pass &#8595;</span> computes outputs;
+          <span style="color:var(--red);">Backward pass &#8593;</span> computes gradients via chain rule:
+          \(\frac{\partial L}{\partial W} = \frac{\partial L}{\partial a}\cdot\frac{\partial a}{\partial z}\cdot\frac{\partial z}{\partial W}\)
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 2: TRAINING                                              -->
+<!-- ============================================================ -->
+<section id="tab-training" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Card: Vanishing / Exploding Gradients -->
+    <div class="card full-width">
+      <h3>Vanishing &amp; Exploding Gradients</h3>
+      <p>In deep networks, gradients can shrink exponentially (vanish) or grow exponentially (explode) as they propagate through layers. If each layer multiplies the gradient by a factor \(\gamma\):</p>
+      <div class="eq-block">
+        $$\left\|\frac{\partial \mathcal{L}}{\partial \mathbf{W}^{[1]}}\right\| \approx \gamma^{L-1} \left\|\frac{\partial \mathcal{L}}{\partial \mathbf{W}^{[L]}}\right\|$$
+      </div>
+      <ul>
+        <li><strong>Vanishing</strong> (\(\gamma &lt; 1\)): Early layers learn extremely slowly. Common with sigmoid/tanh activations.</li>
+        <li><strong>Exploding</strong> (\(\gamma &gt; 1\)): Gradients blow up causing unstable training. Mitigated by gradient clipping.</li>
+      </ul>
+      <p style="margin-top:0.75rem;"><strong>Solutions Toolkit:</strong></p>
+      <ul>
+        <li><strong>Vanishing:</strong> ReLU activations, residual/skip connections, proper initialization (He/Xavier), LSTM/GRU gating</li>
+        <li><strong>Exploding:</strong> Gradient clipping (\(\|\nabla\| \leq \tau\), typically \(\tau = 1.0\)), proper initialization, lower learning rate</li>
+        <li><strong>Both:</strong> Batch/Layer normalization, careful architecture design</li>
+      </ul>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; "RING" for gradient fixes:</strong> <strong>R</strong>eLU activations, <strong>I</strong>nitialization (He/Xavier), <strong>N</strong>ormalization (BN/LN), <strong>G</strong>radient clipping. Apply in this order of importance.</div>
+      <div id="gradient-plot" class="plotly-chart"></div>
+    </div>
+
+    <!-- Card: Weight Initialization - Xavier -->
+    <div class="card">
+      <h3>Xavier / Glorot Initialization</h3>
+      <p>Designed for sigmoid and tanh activations. Maintains variance of activations and gradients across layers.</p>
+      <div class="eq-block">
+        $$W \sim \mathcal{N}\!\left(0,\; \frac{2}{n_{\text{in}} + n_{\text{out}}}\right)$$
+      </div>
+      <p>Or using a uniform distribution:</p>
+      <div class="eq-block">
+        $$W \sim \mathcal{U}\!\left(-\sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}},\; \sqrt{\frac{6}{n_{\text{in}}+n_{\text{out}}}}\right)$$
+      </div>
+      <ul>
+        <li>\(n_{\text{in}}\) = number of input units (fan-in)</li>
+        <li>\(n_{\text{out}}\) = number of output units (fan-out)</li>
+      </ul>
+      <p style="margin-top:0.5rem;"><span class="badge badge-blue">Use with</span> Sigmoid, Tanh, Softmax</p>
+    </div>
+
+    <!-- Card: Weight Initialization - He -->
+    <div class="card">
+      <h3>He / Kaiming Initialization</h3>
+      <p>Designed for ReLU-family activations, which zero out half the signal. Compensates by doubling the variance compared to Xavier.</p>
+      <div class="eq-block">
+        $$W \sim \mathcal{N}\!\left(0,\; \frac{2}{n_{\text{in}}}\right)$$
+      </div>
+      <p>Key insight: ReLU kills roughly half the neurons per layer, so we need \(\text{Var}(W) = \frac{2}{n_{\text{in}}}\) to maintain signal variance.</p>
+      <ul>
+        <li><strong>He Normal</strong>: \(W \sim \mathcal{N}(0, \frac{2}{n_{\text{in}}})\)</li>
+        <li><strong>He Uniform</strong>: \(W \sim \mathcal{U}(-\sqrt{\frac{6}{n_{\text{in}}}}, \sqrt{\frac{6}{n_{\text{in}}}})\)</li>
+      </ul>
+      <p style="margin-top:0.5rem;"><span class="badge badge-green">Use with</span> ReLU, Leaky ReLU, ELU, GELU</p>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; "He for half, Xavier for all":</strong> ReLU kills <strong>half</strong> the neurons &rarr; use <strong>He</strong> (factor of 2). Sigmoid/Tanh use <strong>all</strong> neurons &rarr; use <strong>Xavier</strong> (averages fan-in and fan-out). Wrong init = training diverges or stalls in the first few epochs.</div>
+      <div class="highlight-blue"><strong>&#x1F4A1; Interview Tip:</strong> If asked "why does initialization matter?" &mdash; answer with the variance propagation argument: each layer multiplies the signal variance by \(n \cdot \text{Var}(W)\). If this product &ne; 1, signals either vanish or explode exponentially with depth. He/Xavier set \(\text{Var}(W)\) so this product is exactly 1.</div>
+    </div>
+
+    <!-- Card: Normalization Techniques -->
+    <div class="card full-width">
+      <h3>Normalization Techniques</h3>
+      <p>Normalization layers stabilize training by reducing internal covariate shift. They normalize activations to zero mean and unit variance, then apply a learned affine transform:</p>
+      <div class="eq-block">
+        $$\hat{x}_i = \frac{x_i - \mu}{\sqrt{\sigma^2 + \epsilon}}, \qquad y_i = \gamma\,\hat{x}_i + \beta$$
+      </div>
+      <p>The difference between types lies in <strong>which dimensions are normalized over</strong>. Consider a 4D tensor with shape <code>(N, C, H, W)</code> representing batch, channel, height, width:</p>
+
+      <div class="norm-grid">
+        <!-- Batch Norm -->
+        <div class="norm-box">
+          <div class="norm-title">Batch Norm (BN)</div>
+          <div class="norm-tensor">
+            <div class="norm-cell active-bn"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+            <div class="norm-cell active-bn"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+            <div class="norm-cell active-bn"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+          </div>
+          <div class="norm-caption">Over (N, H, W)<br>per channel</div>
+        </div>
+        <!-- Layer Norm -->
+        <div class="norm-box">
+          <div class="norm-title">Layer Norm (LN)</div>
+          <div class="norm-tensor">
+            <div class="norm-cell active-ln"></div><div class="norm-cell active-ln"></div><div class="norm-cell active-ln"></div>
+            <div class="norm-cell dim"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+            <div class="norm-cell dim"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+          </div>
+          <div class="norm-caption">Over (C, H, W)<br>per sample</div>
+        </div>
+        <!-- Instance Norm -->
+        <div class="norm-box">
+          <div class="norm-title">Instance Norm (IN)</div>
+          <div class="norm-tensor">
+            <div class="norm-cell active-in"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+            <div class="norm-cell dim"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+            <div class="norm-cell dim"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+          </div>
+          <div class="norm-caption">Over (H, W)<br>per sample, per channel</div>
+        </div>
+        <!-- Group Norm -->
+        <div class="norm-box">
+          <div class="norm-title">Group Norm (GN)</div>
+          <div class="norm-tensor">
+            <div class="norm-cell active-gn"></div><div class="norm-cell active-gn"></div><div class="norm-cell dim"></div>
+            <div class="norm-cell dim"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+            <div class="norm-cell dim"></div><div class="norm-cell dim"></div><div class="norm-cell dim"></div>
+          </div>
+          <div class="norm-caption">Over (G channels, H, W)<br>per sample, per group</div>
+        </div>
+      </div>
+
+      <ul>
+        <li><strong>BN</strong>: Best for CNNs with large batches. Statistics depend on batch size; problematic for small batches or RNNs.</li>
+        <li><strong>LN</strong>: Default for Transformers and RNNs. Independent of batch size.</li>
+        <li><strong>IN</strong>: Popular in style transfer. Normalizes each spatial feature map independently.</li>
+        <li><strong>GN</strong>: Divides channels into groups (e.g., 32). Works well when batch size is small (detection, segmentation).</li>
+      </ul>
+    </div>
+
+    <!-- Card: Learning Rate Finder -->
+    <div class="card">
+      <h3>Learning Rate Finder Technique</h3>
+      <p>Smith (2017) proposed a systematic method to find the optimal learning rate range before full training:</p>
+      <ol>
+        <li>Start with a very small LR (e.g., \(10^{-7}\))</li>
+        <li>Increase LR exponentially after each mini-batch (e.g., multiply by 1.1)</li>
+        <li>Record the loss at each step</li>
+        <li>Plot loss vs. LR on a log scale</li>
+      </ol>
+      <p style="margin-top:0.5rem;"><strong>How to read the plot:</strong></p>
+      <ul>
+        <li>The optimal LR is roughly one order of magnitude before the loss starts exploding</li>
+        <li>For cyclical LR schedules, use the range where loss is decreasing as \([\text{LR}_{\min}, \text{LR}_{\max}]\)</li>
+        <li>Implemented in PyTorch Lightning (<code>Trainer.tune()</code>) and fastai (<code>lr_find()</code>)</li>
+      </ul>
+      <p style="margin-top:0.5rem;"><span class="badge badge-green">Practical</span> Always run LR finder when starting a new project. A 10x wrong LR can waste days of compute.</p>
+    </div>
+
+    <!-- Card: Weight Tying -->
+    <div class="card">
+      <h3>Weight Tying</h3>
+      <p>Weight tying shares the same parameter matrix between two or more layers, reducing model size and acting as a regularizer.</p>
+      <p style="margin-top:0.5rem;"><strong>Common use cases:</strong></p>
+      <ul>
+        <li><strong>Language models (LLMs):</strong> Tie the input embedding matrix \(E \in \mathbb{R}^{V \times d}\) with the output projection \(W_{\text{out}} \in \mathbb{R}^{d \times V}\), so \(W_{\text{out}} = E^T\). Used in GPT-2, BERT, T5, and most modern LLMs.</li>
+        <li><strong>Seq2Seq:</strong> Share the encoder and decoder embeddings (and optionally the output projection) when source/target share the same vocabulary.</li>
+        <li><strong>Autoencoders:</strong> Tie encoder and decoder weights so \(W_{\text{dec}} = W_{\text{enc}}^T\).</li>
+      </ul>
+      <p style="margin-top:0.5rem;"><strong>Benefits:</strong></p>
+      <ul>
+        <li>Reduces parameters significantly (embedding layers can be 30%+ of total params in small models)</li>
+        <li>Improves generalization by constraining the model</li>
+        <li>The shared embedding space forces input and output semantics to align</li>
+      </ul>
+    </div>
+
+    <!-- Card: Optimizers -->
+    <div class="card full-width">
+      <h3>Optimizer Comparison</h3>
+      <p>Optimizers determine how gradients are used to update weights. The choice of optimizer significantly affects convergence speed, generalization, and final accuracy.</p>
+      <table class="summary">
+        <thead>
+          <tr>
+            <th>Optimizer</th>
+            <th>Update Rule</th>
+            <th>Key Properties</th>
+            <th>Best For</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>SGD</strong></td>
+            <td>\(\theta \leftarrow \theta - \eta \nabla_\theta \mathcal{L}\)</td>
+            <td>Simple, noisy updates; good generalization</td>
+            <td>Baseline; rarely used alone</td>
+          </tr>
+          <tr>
+            <td><strong>SGD + Momentum</strong></td>
+            <td>\(v \leftarrow \beta v + \nabla\mathcal{L}\)<br>\(\theta \leftarrow \theta - \eta v\)</td>
+            <td>Accelerates convergence, dampens oscillations; \(\beta \approx 0.9\)</td>
+            <td>SOTA vision models (ResNet, ConvNeXt)</td>
+          </tr>
+          <tr>
+            <td><strong>RMSProp</strong></td>
+            <td>\(s \leftarrow \beta s + (1-\beta)(\nabla\mathcal{L})^2\)<br>\(\theta \leftarrow \theta - \frac{\eta}{\sqrt{s + \epsilon}} \nabla\mathcal{L}\)</td>
+            <td>Adapts per-parameter LR; handles non-stationary objectives</td>
+            <td>RNNs, reinforcement learning</td>
+          </tr>
+          <tr>
+            <td><strong>Adam</strong></td>
+            <td>\(m \leftarrow \beta_1 m + (1-\beta_1)\nabla\mathcal{L}\)<br>\(v \leftarrow \beta_2 v + (1-\beta_2)(\nabla\mathcal{L})^2\)<br>\(\theta \leftarrow \theta - \frac{\eta \hat{m}}{\sqrt{\hat{v}} + \epsilon}\)</td>
+            <td>Combines momentum + RMSProp; bias-corrected; \(\beta_1=0.9, \beta_2=0.999\)</td>
+            <td>Fast prototyping, NLP, Transformers</td>
+          </tr>
+          <tr>
+            <td><strong>AdamW</strong></td>
+            <td>Adam + <strong>decoupled</strong> weight decay:<br>\(\theta \leftarrow \theta - \eta(\frac{\hat{m}}{\sqrt{\hat{v}}+\epsilon} + \lambda\theta)\)</td>
+            <td>Fixes Adam's L2 regularization issue; better generalization</td>
+            <td>Transformers (BERT, GPT, ViT); default for most modern training</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; Optimizer selection:</strong> "<strong>Adam for quick starts, SGD+momentum for SOTA fine-tuning.</strong>" Adam converges faster early but SGD+momentum often finds flatter minima with better generalization. AdamW is the sweet spot for Transformers.</div>
+      <div class="highlight-blue"><strong>&#x1F4A1; Interview Tip:</strong> Adam's key insight is maintaining <em>two</em> running averages: first moment (mean of gradients = momentum) and second moment (mean of squared gradients = adaptive LR). Bias correction handles the zero-initialization: \(\hat{m} = \frac{m}{1-\beta_1^t}\), \(\hat{v} = \frac{v}{1-\beta_2^t}\).</div>
+    </div>
+
+    <!-- Card: Learning Rate Schedules -->
+    <div class="card">
+      <h3>Learning Rate Schedules</h3>
+      <p>The learning rate is the single most important hyperparameter. Schedules adjust it during training for better convergence.</p>
+      <ul>
+        <li><strong>Step Decay:</strong> Multiply LR by \(\gamma\) (e.g., 0.1) every \(N\) epochs. Simple but requires tuning milestones. Common: drop at 30, 60, 90 epochs.</li>
+        <li><strong>Cosine Annealing:</strong> \(\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max} - \eta_{\min})(1 + \cos(\frac{t \pi}{T}))\). Smooth decay; widely used in modern training. Optionally restart (cosine annealing with warm restarts, SGDR).</li>
+        <li><strong>Linear Warmup:</strong> Start from near-zero LR and linearly increase to target LR over the first \(k\) steps (typically 1-5% of training). Essential for Adam/AdamW and large batches to avoid early instability.</li>
+        <li><strong>One-Cycle Policy (Smith 2018):</strong> Ramp LR from low &rarr; high &rarr; low across training, with momentum inversely scaled. Often achieves superconvergence (faster training + better accuracy).</li>
+      </ul>
+      <div class="eq-block">
+        <strong>Most common modern recipe:</strong> Linear warmup (first 5-10% of steps) + cosine decay to ~0
+      </div>
+      <div class="highlight"><strong>&#x1F9E0; Mnemonic &mdash; "WCOS" (Warm-up + COSine):</strong> The go-to LR schedule for almost any modern model. Transformers especially need warmup &mdash; without it, Adam's bias-corrected estimates are unstable and training diverges.</div>
+    </div>
+
+    <!-- Card: Batch Size Effects & Gradient Accumulation -->
+    <div class="card">
+      <h3>Batch Size Effects &amp; Gradient Accumulation</h3>
+      <p><strong>Batch size trade-offs:</strong></p>
+      <ul>
+        <li><strong>Large batch</strong> (\(\geq\) 1024): Faster wall-clock time (GPU utilization), but tends to converge to <em>sharp minima</em> that generalize worse. Requires LR scaling (linear scaling rule: \(\eta \propto B\)).</li>
+        <li><strong>Small batch</strong> (32-128): More gradient noise acts as implicit regularization, often finding <em>flatter minima</em> with better generalization. Slower per-epoch but can converge in fewer total updates.</li>
+        <li><strong>Very small batch</strong> (&lt; 16): Batch Norm statistics become unreliable. Use Group Norm or Layer Norm instead.</li>
+      </ul>
+      <div class="eq-block">
+        <strong>Linear Scaling Rule (Goyal et al., 2017):</strong> When multiplying batch size by \(k\), multiply learning rate by \(k\). With warmup at the start.
+      </div>
+
+      <p style="margin-top:1rem;"><strong>Gradient Accumulation:</strong></p>
+      <p>Simulates a larger effective batch size on limited GPU memory by accumulating gradients over \(N\) micro-batches before updating:</p>
+      <div class="eq-block">
+        $$\nabla_{\text{eff}} = \frac{1}{N}\sum_{i=1}^{N} \nabla_{\text{micro}_i}\mathcal{L}$$
+      </div>
+      <ul>
+        <li>Effective batch size = micro-batch size &times; \(N\) &times; number of GPUs</li>
+        <li>Memory usage equals the micro-batch size, not the effective batch</li>
+        <li>Trade-off: \(N\)&times; slower per step, but enables training with effective batch sizes of 1K+ on a single GPU</li>
+      </ul>
+      <div class="highlight-blue"><strong>&#x1F4A1; Interview Tip:</strong> "Why not just use the largest batch that fits?" &mdash; Because generalization degrades. The gradient noise from small batches helps escape sharp minima. If you <em>must</em> use large batches (distributed training), use LARS/LAMB optimizers, warmup, and LR scaling to compensate.</div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 3: ADVANCED                                              -->
+<!-- ============================================================ -->
+<section id="tab-advanced" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Card: Residual Connections -->
+    <div class="card">
+      <h3>Residual Connections (Skip Connections)</h3>
+      <p>Introduced in ResNet (He et al., 2015). Instead of learning a direct mapping \(\mathcal{H}(\mathbf{x})\), residual blocks learn the <em>residual</em> \(\mathcal{F}(\mathbf{x})\):</p>
+      <div class="eq-block">
+        $$\mathbf{y} = \mathcal{F}(\mathbf{x},\, \{W_i\}) + \mathbf{x}$$
+      </div>
+
+      <div class="residual-diagram">
+        <div class="res-block res-input">x</div>
+        <div class="res-arrow">&#8594;</div>
+        <div class="res-block res-fn">F(x)</div>
+        <div class="res-arrow">&#8594;</div>
+        <div class="res-add">+</div>
+        <div class="res-arrow">&#8594;</div>
+        <div class="res-block res-fn">ReLU</div>
+        <div class="res-arrow">&#8594;</div>
+        <div class="res-block res-output">y</div>
+      </div>
+      <p style="font-size:0.82rem;color:#8b949e;text-align:center;">The skip connection adds x directly to F(x) before the final activation</p>
+
+      <p style="margin-top:1rem;"><strong>Why it works:</strong></p>
+      <ul>
+        <li><strong>Gradient flow</strong>: The identity path provides a direct gradient highway, mitigating vanishing gradients</li>
+        <li><strong>Easier optimization</strong>: Learning \(\mathcal{F}(\mathbf{x}) = 0\) (identity mapping) is trivial; any extra depth is "free"</li>
+        <li><strong>Gradient at layer \(\ell\)</strong>:
+          <div class="eq-block">
+            $$\frac{\partial \mathcal{L}}{\partial \mathbf{x}_\ell} = \frac{\partial \mathcal{L}}{\partial \mathbf{x}_L}\left(1 + \frac{\partial}{\partial \mathbf{x}_\ell}\sum_{i=\ell}^{L-1}\mathcal{F}_i\right)$$
+          </div>
+          The "1" ensures gradients never fully vanish.
+        </li>
+        <li><strong>Dimension mismatch</strong>: When \(\mathbf{x}\) and \(\mathcal{F}(\mathbf{x})\) differ in dimension, use a projection: \(\mathbf{y} = \mathcal{F}(\mathbf{x}) + W_s\mathbf{x}\)</li>
+      </ul>
+    </div>
+
+    <!-- Card: Residual Variants -->
+    <div class="card">
+      <h3>Residual Block Variants</h3>
+
+      <p><strong>Pre-Activation ResNet</strong> (He et al., 2016):</p>
+      <div class="eq-block">
+        $$\mathbf{y} = \mathbf{x} + \mathcal{F}\!\bigl(\text{BN}(\text{ReLU}(\mathbf{x}))\bigr)$$
+      </div>
+      <p>Moves BN and ReLU before the convolution. Empirically better for very deep networks (1000+ layers).</p>
+
+      <p style="margin-top:1rem;"><strong>Bottleneck Block</strong>:</p>
+      <ul>
+        <li>1x1 conv (reduce channels) &#8594; 3x3 conv &#8594; 1x1 conv (restore channels)</li>
+        <li>Reduces computation while maintaining representational power</li>
+        <li>Used in ResNet-50, ResNet-101, ResNet-152</li>
+      </ul>
+
+      <p style="margin-top:1rem;"><strong>DenseNet Connections</strong>:</p>
+      <div class="eq-block">
+        $$\mathbf{x}_\ell = H_\ell\!\left([\mathbf{x}_0,\, \mathbf{x}_1,\, \ldots,\, \mathbf{x}_{\ell-1}]\right)$$
+      </div>
+      <p>Concatenates <em>all</em> preceding feature maps rather than adding. Maximizes feature reuse and gradient flow.</p>
+
+      <p style="margin-top:1rem;"><strong>Residuals in Transformers</strong>:</p>
+      <div class="eq-block">
+        $$\mathbf{x} = \mathbf{x} + \text{MultiHeadAttn}(\text{LN}(\mathbf{x}))$$
+        $$\mathbf{x} = \mathbf{x} + \text{FFN}(\text{LN}(\mathbf{x}))$$
+      </div>
+      <p>Every Transformer block uses two residual connections (around attention and feed-forward), enabling training of models with 100+ layers.</p>
+    </div>
+
+    <!-- Card: Mixed Precision Training -->
+    <div class="card">
+      <h3>Mixed Precision Training</h3>
+      <p>Uses both FP16 (half precision) and FP32 (full precision) to accelerate training while maintaining accuracy.</p>
+
+      <p style="margin-top:0.75rem;"><strong>Key components:</strong></p>
+      <ul>
+        <li><strong>FP16 forward &amp; backward pass</strong>: Reduces memory by ~50%, enables larger batches, leverages Tensor Cores (2-8x speedup on modern GPUs)</li>
+        <li><strong>FP32 master weights</strong>: Accumulated gradients are applied to FP32 copies to preserve precision in small updates</li>
+        <li><strong>Loss scaling</strong>: Multiplies the loss by a scale factor before backprop to prevent FP16 underflow, then divides gradients by the same factor</li>
+      </ul>
+
+      <div class="eq-block">
+        $$\text{scaled\_loss} = \text{loss} \times S, \quad \nabla_{\text{FP16}} = \frac{1}{S}\nabla(\text{scaled\_loss})$$
+      </div>
+
+      <p style="margin-top:0.75rem;"><strong>Numeric formats:</strong></p>
+      <ul>
+        <li><strong>FP32</strong>: 1 sign + 8 exponent + 23 mantissa bits. Range: \(\pm 3.4 \times 10^{38}\)</li>
+        <li><strong>FP16</strong>: 1 sign + 5 exponent + 10 mantissa bits. Range: \(\pm 6.5 \times 10^4\)</li>
+        <li><strong>BF16</strong>: 1 sign + 8 exponent + 7 mantissa bits. Same range as FP32 but lower precision. Preferred for training stability.</li>
+        <li><strong>FP8</strong> (E4M3/E5M2): Emerging format for next-gen hardware (H100+). ~2x throughput over FP16.</li>
+      </ul>
+    </div>
+
+    <!-- Card: Mixed Precision Workflow -->
+    <div class="card">
+      <h3>Mixed Precision Workflow</h3>
+      <p>Typical training loop with automatic mixed precision (AMP):</p>
+
+      <ol>
+        <li><strong>Cast inputs to FP16/BF16</strong> for the forward pass</li>
+        <li><strong>Compute loss in FP32</strong> (critical for numerical stability)</li>
+        <li><strong>Scale the loss</strong> and backpropagate in FP16</li>
+        <li><strong>Unscale gradients</strong> and check for infs/NaNs</li>
+        <li><strong>Update FP32 master weights</strong> with the valid gradients</li>
+        <li><strong>Adjust loss scale</strong> dynamically (increase if no overflow, decrease if overflow detected)</li>
+      </ol>
+
+      <p style="margin-top:1rem;"><strong>Operations that should stay in FP32:</strong></p>
+      <ul>
+        <li>Softmax (numerical stability)</li>
+        <li>Loss computation (cross-entropy, etc.)</li>
+        <li>Layer normalization (small variance values)</li>
+        <li>Weight updates (small gradient magnitudes)</li>
+      </ul>
+
+      <p style="margin-top:1rem;"><strong>Memory savings example</strong> (1B parameter model):</p>
+      <ul>
+        <li>FP32 only: ~4 GB (weights) + ~4 GB (gradients) + ~4 GB (optimizer) = ~12 GB</li>
+        <li>Mixed precision: ~2 GB (FP16 weights) + ~2 GB (FP16 grads) + ~4 GB (FP32 master) + ~4 GB (optimizer) = ~12 GB stored, but ~50% less memory for activations</li>
+      </ul>
+      <p><span class="badge badge-green">Speedup</span> Typically 1.5-3x on Volta/Ampere/Hopper GPUs with Tensor Cores</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- TAB 4: SUMMARY                                               -->
+<!-- ============================================================ -->
+<section id="tab-summary" class="tab-panel">
+  <div class="card-grid">
+    <div class="card full-width">
+      <h3>Summary Reference Table</h3>
+      <table class="summary">
+        <thead>
+          <tr>
+            <th>Concept</th>
+            <th>Key Equation / Idea</th>
+            <th>When to Use</th>
+            <th>Watch Out For</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Perceptron</strong></td>
+            <td>\(y = \sigma(\mathbf{w}^T\mathbf{x} + b)\)</td>
+            <td>Conceptual building block</td>
+            <td>Cannot learn non-linear boundaries</td>
+          </tr>
+          <tr>
+            <td><strong>MLP</strong></td>
+            <td>Stacked dense layers with non-linear activations</td>
+            <td>Tabular data, general function approximation</td>
+            <td>Scales poorly to high-dimensional inputs (images, sequences)</td>
+          </tr>
+          <tr>
+            <td><strong>Forward Prop</strong></td>
+            <td>\(\mathbf{z} = W\mathbf{a} + \mathbf{b},\; \mathbf{a} = f(\mathbf{z})\)</td>
+            <td>Every neural network evaluation</td>
+            <td>Activation memory grows with depth and batch size</td>
+          </tr>
+          <tr>
+            <td><strong>Backpropagation</strong></td>
+            <td>Chain rule through computation graph</td>
+            <td>All gradient-based training</td>
+            <td>Vanishing/exploding gradients in deep networks</td>
+          </tr>
+          <tr>
+            <td><strong>Xavier Init</strong></td>
+            <td>\(\text{Var}(W) = \frac{2}{n_{\text{in}}+n_{\text{out}}}\)</td>
+            <td>Sigmoid, Tanh activations</td>
+            <td>Breaks down with ReLU (dead neurons)</td>
+          </tr>
+          <tr>
+            <td><strong>He Init</strong></td>
+            <td>\(\text{Var}(W) = \frac{2}{n_{\text{in}}}\)</td>
+            <td>ReLU-family activations</td>
+            <td>Assumes zero-centered inputs per layer</td>
+          </tr>
+          <tr>
+            <td><strong>Batch Norm</strong></td>
+            <td>Normalize over \((N, H, W)\) per channel</td>
+            <td>CNNs with large batch sizes</td>
+            <td>Performance degrades with small batches; train/eval mismatch</td>
+          </tr>
+          <tr>
+            <td><strong>Layer Norm</strong></td>
+            <td>Normalize over \((C, H, W)\) per sample</td>
+            <td>Transformers, RNNs, small-batch settings</td>
+            <td>Slightly more compute per sample vs BN</td>
+          </tr>
+          <tr>
+            <td><strong>Group Norm</strong></td>
+            <td>Normalize over groups of channels per sample</td>
+            <td>Detection/segmentation with small batches</td>
+            <td>Group size is a hyperparameter to tune</td>
+          </tr>
+          <tr>
+            <td><strong>Instance Norm</strong></td>
+            <td>Normalize over \((H, W)\) per sample per channel</td>
+            <td>Style transfer, generative models</td>
+            <td>Discards useful inter-channel information</td>
+          </tr>
+          <tr>
+            <td><strong>Residual Connections</strong></td>
+            <td>\(\mathbf{y} = \mathcal{F}(\mathbf{x}) + \mathbf{x}\)</td>
+            <td>Any deep network (ResNets, Transformers)</td>
+            <td>Dimension matching may require projection layers</td>
+          </tr>
+          <tr>
+            <td><strong>Optimizers</strong></td>
+            <td>Adam: momentum + adaptive LR; AdamW: + decoupled weight decay</td>
+            <td>Adam/AdamW for Transformers &amp; quick prototyping; SGD+momentum for SOTA vision</td>
+            <td>Adam can overfit with small datasets; SGD needs careful LR tuning</td>
+          </tr>
+          <tr>
+            <td><strong>LR Schedule</strong></td>
+            <td>Warmup + cosine annealing is the modern default</td>
+            <td>All training runs &mdash; warmup is critical for Adam/large batches</td>
+            <td>Too short warmup &rarr; divergence; too long &rarr; wasted compute</td>
+          </tr>
+          <tr>
+            <td><strong>Batch Size</strong></td>
+            <td>Small batch &rarr; flatter minima; large batch &rarr; sharper minima</td>
+            <td>32-256 typical; gradient accumulation for larger effective batches</td>
+            <td>Large batch needs LR scaling + warmup; BN degrades with batch &lt; 16</td>
+          </tr>
+          <tr>
+            <td><strong>Mixed Precision</strong></td>
+            <td>FP16 compute + FP32 master weights + loss scaling</td>
+            <td>Any GPU training with Tensor Cores</td>
+            <td>Some operations must remain FP32 (softmax, loss, LN)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+// ---- Tab switching ----
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+
+    // Reflow Plotly charts when switching to their tab
+    if (btn.dataset.tab === 'training') {
+      setTimeout(() => { Plotly.Plots.resize('gradient-plot'); }, 50);
+    }
+  });
+});
+
+// ---- KaTeX rendering ----
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+});
+
+// ---- MLP Network Diagram SVG Connections ----
+function drawConnections() {
+  const diagram = document.getElementById('mlp-diagram');
+  if (!diagram) return;
+
+  // Remove any existing SVG
+  const oldSvg = diagram.querySelector('.connections-svg');
+  if (oldSvg) oldSvg.remove();
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.classList.add('connections-svg');
+  diagram.insertBefore(svg, diagram.firstChild);
+
+  const rect = diagram.getBoundingClientRect();
+  svg.setAttribute('width', rect.width);
+  svg.setAttribute('height', rect.height);
+
+  const layers = diagram.querySelectorAll('.layer');
+  for (let i = 0; i < layers.length - 1; i++) {
+    const fromNeurons = layers[i].querySelectorAll('.neuron');
+    const toNeurons = layers[i + 1].querySelectorAll('.neuron');
+    fromNeurons.forEach(fn => {
+      const fr = fn.getBoundingClientRect();
+      toNeurons.forEach(tn => {
+        const tr = tn.getBoundingClientRect();
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', fr.left + fr.width / 2 - rect.left);
+        line.setAttribute('y1', fr.top + fr.height / 2 - rect.top);
+        line.setAttribute('x2', tr.left + tr.width / 2 - rect.left);
+        line.setAttribute('y2', tr.top + tr.height / 2 - rect.top);
+        line.dataset.fromLayer = fn.dataset.layer;
+        line.dataset.fromIdx = fn.dataset.idx;
+        line.dataset.toLayer = tn.dataset.layer;
+        line.dataset.toIdx = tn.dataset.idx;
+        svg.appendChild(line);
+      });
+    });
+  }
+}
+
+// Hover highlight for neurons
+document.getElementById('mlp-diagram').addEventListener('mouseover', e => {
+  const neuron = e.target.closest('.neuron');
+  if (!neuron) return;
+  const layer = neuron.dataset.layer;
+  const idx = neuron.dataset.idx;
+  document.querySelectorAll('#mlp-diagram .connections-svg line').forEach(line => {
+    const match = (line.dataset.fromLayer === layer && line.dataset.fromIdx === idx) ||
+                  (line.dataset.toLayer === layer && line.dataset.toIdx === idx);
+    line.style.stroke = match ? 'var(--accent)' : 'var(--border)';
+    line.style.opacity = match ? '1' : '0.15';
+    line.style.strokeWidth = match ? '2' : '1';
+  });
+});
+
+document.getElementById('mlp-diagram').addEventListener('mouseout', () => {
+  document.querySelectorAll('#mlp-diagram .connections-svg line').forEach(line => {
+    line.style.stroke = 'var(--border)';
+    line.style.opacity = '0.5';
+    line.style.strokeWidth = '1';
+  });
+});
+
+window.addEventListener('load', drawConnections);
+window.addEventListener('resize', drawConnections);
+
+// ---- Plotly: Gradient magnitude vs layers ----
+function renderGradientPlot() {
+  const layers = Array.from({ length: 20 }, (_, i) => i + 1);
+  const gamma_vanish = 0.7;
+  const gamma_stable = 1.0;
+  const gamma_explode = 1.4;
+
+  const vanishing = layers.map(l => Math.pow(gamma_vanish, l));
+  const stable = layers.map(l => Math.pow(gamma_stable, l));
+  const exploding = layers.map(l => Math.pow(gamma_explode, l));
+
+  const traceVanish = {
+    x: layers, y: vanishing,
+    mode: 'lines+markers',
+    name: 'Vanishing (gamma=0.7)',
+    line: { color: '#58a6ff', width: 2.5 },
+    marker: { size: 5 }
+  };
+  const traceStable = {
+    x: layers, y: stable,
+    mode: 'lines+markers',
+    name: 'Stable (gamma=1.0)',
+    line: { color: '#3fb950', width: 2.5, dash: 'dash' },
+    marker: { size: 5 }
+  };
+  const traceExplode = {
+    x: layers, y: exploding,
+    mode: 'lines+markers',
+    name: 'Exploding (gamma=1.4)',
+    line: { color: '#f85149', width: 2.5 },
+    marker: { size: 5 }
+  };
+
+  const layout = {
+    title: { text: 'Gradient Magnitude vs. Network Depth', font: { color: '#e6edf3', size: 15 } },
+    xaxis: {
+      title: { text: 'Layer (from output)', font: { color: '#8b949e' } },
+      color: '#8b949e', gridcolor: '#21262d', zerolinecolor: '#30363d'
+    },
+    yaxis: {
+      title: { text: 'Relative Gradient Magnitude', font: { color: '#8b949e' } },
+      type: 'log',
+      color: '#8b949e', gridcolor: '#21262d', zerolinecolor: '#30363d'
+    },
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    legend: { font: { color: '#e6edf3' }, bgcolor: 'rgba(22,27,34,0.8)', bordercolor: '#30363d', borderwidth: 1 },
+    margin: { t: 50, r: 30, b: 60, l: 70 },
+    annotations: [
+      {
+        x: 18, y: Math.log10(Math.pow(gamma_vanish, 18)),
+        text: 'Gradients vanish',
+        showarrow: true, arrowhead: 2, arrowcolor: '#58a6ff',
+        font: { color: '#58a6ff', size: 11 },
+        ax: 40, ay: -30
+      },
+      {
+        x: 12, y: Math.log10(Math.pow(gamma_explode, 12)),
+        text: 'Gradients explode',
+        showarrow: true, arrowhead: 2, arrowcolor: '#f85149',
+        font: { color: '#f85149', size: 11 },
+        ax: -50, ay: -20
+      }
+    ]
+  };
+
+  const config = { responsive: true, displayModeBar: false };
+  Plotly.newPlot('gradient-plot', [traceVanish, traceStable, traceExplode], layout, config);
+}
+
+window.addEventListener('load', renderGradientPlot);
+</script>
+</body>
+</html>

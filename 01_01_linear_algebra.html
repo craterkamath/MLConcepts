@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Algebra for ML - Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 80px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  details { cursor: pointer; }
+  details summary { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  details summary:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a></div>
+  <h1>Linear Algebra for ML</h1>
+  <p>Vectors, matrices, decompositions, and transformations &mdash; the language of machine learning</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="vectors">Vectors &amp; Matrices</div>
+  <div class="tab" data-tab="eigen">Eigendecomposition</div>
+  <div class="tab" data-tab="concepts">Key Concepts</div>
+  <div class="tab" data-tab="comparison">Comparison</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: VECTORS & MATRICES ===== -->
+<div class="section active" id="sec-vectors">
+  <div class="grid-2">
+
+    <!-- Card 1: Scalars, Vectors, Matrices, Tensors -->
+    <div class="card">
+      <div class="card-header"><h3>Scalars, Vectors, Matrices, Tensors</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Vector</span><span>$$\mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} \in \mathbb{R}^n$$</span></div>
+        <div><span class="eq-name">Matrix</span><span>$$A \in \mathbb{R}^{m \times n}, \quad A_{ij} = \text{element at row } i, \text{col } j$$</span></div>
+        <div><span class="eq-name">Tensor</span><span>$$\mathcal{T} \in \mathbb{R}^{d_1 \times d_2 \times \cdots \times d_k} \quad (\text{order-}k \text{ tensor})$$</span></div>
+      </div></div>
+      <div class="desc">
+        <h4>Definitions</h4>
+        <ul>
+          <li><strong>Scalar</strong>: A single number, $s \in \mathbb{R}$. In ML: a loss value, a learning rate.</li>
+          <li><strong>Vector</strong>: An ordered array of numbers. In ML: a weight vector, a feature vector, an embedding.</li>
+          <li><strong>Matrix</strong>: A 2D array of numbers. In ML: a data batch (rows=samples, cols=features), weight matrices in neural networks.</li>
+          <li><strong>Tensor</strong>: A generalization to $k$ dimensions. In ML: an image batch is a 4D tensor $(N, C, H, W)$.</li>
+        </ul>
+        <div class="highlight">
+          <strong>Interview tip:</strong> Know the shapes. A fully-connected layer transforms $\mathbf{x} \in \mathbb{R}^n$ via $W \in \mathbb{R}^{m \times n}$ to produce $\mathbf{y} = W\mathbf{x} + \mathbf{b} \in \mathbb{R}^m$.
+        </div>
+        <div class="tags">
+          <span class="tag tag-use">Fundamental</span>
+          <span class="tag tag-fw">NumPy</span>
+          <span class="tag tag-fw">PyTorch</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Matrix Operations -->
+    <div class="card">
+      <div class="card-header"><h3>Matrix Operations</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Multiply</span><span>$$C_{ij} = \sum_k A_{ik}B_{kj}$$</span></div>
+        <div><span class="eq-name">Transpose</span><span>$$(AB)^T = B^T A^T$$</span></div>
+        <div><span class="eq-name">Inverse</span><span>$$AA^{-1} = A^{-1}A = I$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-transform" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>a: <input type="range" id="sl-ta" min="-2" max="2" step="0.1" value="1"><span class="val" id="v-ta">1.0</span></label>
+        <label>b: <input type="range" id="sl-tb" min="-2" max="2" step="0.1" value="0.5"><span class="val" id="v-tb">0.5</span></label>
+        <label>c: <input type="range" id="sl-tc" min="-2" max="2" step="0.1" value="-0.3"><span class="val" id="v-tc">-0.3</span></label>
+        <label>d: <input type="range" id="sl-td" min="-2" max="2" step="0.1" value="1"><span class="val" id="v-td">1.0</span></label>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Matrix operations deep dive</summary>
+          <h4>Key Rules</h4>
+          <ul>
+            <li><strong>Non-commutative</strong>: $AB \neq BA$ in general. Concrete example: $$A = \begin{bmatrix}1 & 2\\0 & 1\end{bmatrix}, \; B = \begin{bmatrix}0 & 1\\1 & 0\end{bmatrix} \implies AB = \begin{bmatrix}2 & 1\\1 & 0\end{bmatrix}, \; BA = \begin{bmatrix}0 & 1\\1 & 2\end{bmatrix}$$ In ML this matters: applying batch norm <em>then</em> a linear layer differs from the reverse order.</li>
+            <li><strong>Associative</strong>: $(AB)C = A(BC)$.</li>
+            <li><strong>Inverse exists</strong> only for square matrices with $\det(A) \neq 0$ (non-singular).</li>
+            <li><strong>Computational cost</strong>: Naive matrix multiply is $O(n^3)$; Strassen is $O(n^{2.81})$.</li>
+          </ul>
+          <h4>In ML</h4>
+          <ul>
+            <li>Weight matrices in fully connected layers: $\mathbf{y} = W\mathbf{x} + \mathbf{b}$</li>
+            <li>Attention scores: $\text{softmax}\!\left(\frac{QK^T}{\sqrt{d_k}}\right)V$</li>
+            <li>Covariance matrices: $\Sigma = \frac{1}{n}X^TX$</li>
+          </ul>
+          <div class="warning">
+            <strong>Gotcha:</strong> Computing $A^{-1}$ explicitly is numerically unstable and $O(n^3)$. In practice, solve $Ax = b$ using LU or QR decomposition instead.
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-warn">O(n^3)</span>
+          <span class="tag tag-fw">NumPy: np.matmul</span>
+          <span class="tag tag-prop">Non-commutative</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Dot Product & Norms -->
+    <div class="card">
+      <div class="card-header"><h3>Dot Product &amp; Norms</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Dot product</span><span>$$\mathbf{a} \cdot \mathbf{b} = \sum_i a_i b_i = \|\mathbf{a}\|\|\mathbf{b}\|\cos\theta$$</span></div>
+        <div><span class="eq-name">L1 norm</span><span>$$\|\mathbf{x}\|_1 = \sum_i |x_i|$$</span></div>
+        <div><span class="eq-name">L2 norm</span><span>$$\|\mathbf{x}\|_2 = \sqrt{\sum_i x_i^2}$$</span></div>
+        <div><span class="eq-name">Frobenius</span><span>$$\|A\|_F = \sqrt{\sum_{i,j} A_{ij}^2}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-dot" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>$a_x$: <input type="range" id="sl-ax" min="-3" max="3" step="0.1" value="2"><span class="val" id="v-ax">2.0</span></label>
+        <label>$a_y$: <input type="range" id="sl-ay" min="-3" max="3" step="0.1" value="1"><span class="val" id="v-ay">1.0</span></label>
+        <label>$b_x$: <input type="range" id="sl-bx" min="-3" max="3" step="0.1" value="1"><span class="val" id="v-bx">1.0</span></label>
+        <label>$b_y$: <input type="range" id="sl-by" min="-3" max="3" step="0.1" value="2"><span class="val" id="v-by">2.0</span></label>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Dot product and norms in depth</summary>
+          <h4>Geometric Interpretation</h4>
+          <ul>
+            <li>The dot product $\mathbf{a} \cdot \mathbf{b}$ equals the length of $\mathbf{a}$'s projection onto $\mathbf{b}$, scaled by $\|\mathbf{b}\|$.</li>
+            <li><strong>Cosine similarity</strong>: $\cos\theta = \frac{\mathbf{a} \cdot \mathbf{b}}{\|\mathbf{a}\|\|\mathbf{b}\|}$ &mdash; used everywhere in embedding search and retrieval.</li>
+          </ul>
+          <h4>Regularization</h4>
+          <ul>
+            <li><strong>L1 (Lasso)</strong>: Encourages sparsity (drives weights to exactly zero). Penalty: $\lambda\|\mathbf{w}\|_1$.</li>
+            <li><strong>L2 (Ridge)</strong>: Encourages small weights (shrinks uniformly). Penalty: $\lambda\|\mathbf{w}\|_2^2$.</li>
+            <li><strong>Elastic Net</strong>: Combines both: $\alpha\|\mathbf{w}\|_1 + (1-\alpha)\|\mathbf{w}\|_2^2$.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> "Why L1 produces sparsity?" &mdash; The L1 ball has corners on the axes; the loss contour is more likely to touch a corner (where some $w_i = 0$).
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-use">Cosine similarity</span>
+          <span class="tag tag-use">Regularization</span>
+          <span class="tag tag-use">Embedding search</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+</div><!-- /sec-vectors -->
+
+<!-- ===== TAB 2: EIGENDECOMPOSITION ===== -->
+<div class="section" id="sec-eigen">
+  <div class="grid-2">
+
+    <!-- Card 4: Eigenvalues & Eigenvectors -->
+    <div class="card">
+      <div class="card-header"><h3>Eigenvalues &amp; Eigenvectors</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Definition</span><span>$$A\mathbf{v} = \lambda\mathbf{v}$$</span></div>
+        <div><span class="eq-name">Char. poly.</span><span>$$\det(A - \lambda I) = 0$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-eigen" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>a: <input type="range" id="sl-ea" min="-2" max="3" step="0.1" value="2"><span class="val" id="v-ea">2.0</span></label>
+        <label>b: <input type="range" id="sl-eb" min="-2" max="2" step="0.1" value="1"><span class="val" id="v-eb">1.0</span></label>
+        <label>c: <input type="range" id="sl-ec" min="-2" max="2" step="0.1" value="1"><span class="val" id="v-ec">1.0</span></label>
+        <label>d: <input type="range" id="sl-ed" min="-2" max="3" step="0.1" value="2"><span class="val" id="v-ed">2.0</span></label>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Eigenvalues and eigenvectors explained</summary>
+          <h4>Geometric Meaning</h4>
+          <ul>
+            <li>An eigenvector $\mathbf{v}$ is a direction that is only <strong>scaled</strong> (not rotated) by the transformation $A$.</li>
+            <li>The eigenvalue $\lambda$ is the scaling factor along that direction.</li>
+            <li>A unit circle gets mapped to an ellipse; the eigenvectors point along the ellipse axes.</li>
+          </ul>
+          <h4>Key Properties</h4>
+          <ul>
+            <li><strong>Symmetric matrices</strong> ($A = A^T$) always have real eigenvalues and orthogonal eigenvectors.</li>
+            <li>$\text{trace}(A) = \sum \lambda_i$, $\det(A) = \prod \lambda_i$.</li>
+            <li>If any $\lambda_i = 0$, the matrix is singular.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> PCA is eigendecomposition of the covariance matrix. The top eigenvectors are the principal components.
+          </div>
+          <div style="background: rgba(188,140,255,0.08); border-left: 3px solid var(--purple); padding: 10px 14px; border-radius: 4px; margin: 10px 0;">
+            <strong>🧠 Mnemonic — "Eigen = Own":</strong> Eigenvectors are the matrix's <em>own</em> directions — the directions it merely scales, never rotates. If $A\mathbf{v} = \lambda\mathbf{v}$, the matrix "owns" direction $\mathbf{v}$ with strength $\lambda$. Negative $\lambda$ flips direction; zero $\lambda$ collapses it.
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-use">PCA foundation</span>
+          <span class="tag tag-use">Spectral clustering</span>
+          <span class="tag tag-prop">Stability analysis</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Eigendecomposition -->
+    <div class="card">
+      <div class="card-header"><h3>Eigendecomposition</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">General</span><span>$$A = Q\Lambda Q^{-1}$$</span></div>
+        <div><span class="eq-name">Symmetric</span><span>$$A = Q\Lambda Q^T \quad (Q \text{ orthogonal})$$</span></div>
+        <div><span class="eq-name">Matrix power</span><span>$$A^k = Q\Lambda^k Q^{-1}$$</span></div>
+      </div></div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Eigendecomposition details</summary>
+          <h4>When Does It Exist?</h4>
+          <ul>
+            <li>Requires $n$ linearly independent eigenvectors (i.e., the matrix is <strong>diagonalizable</strong>).</li>
+            <li>All symmetric matrices are diagonalizable with orthogonal eigenvectors.</li>
+            <li>Defective matrices (repeated eigenvalues with fewer eigenvectors) cannot be eigendecomposed.</li>
+          </ul>
+          <h4>Applications</h4>
+          <ul>
+            <li><strong>Matrix powers</strong>: $A^k = Q\Lambda^k Q^{-1}$ is efficient because $\Lambda^k$ is just raising diagonal entries to power $k$.</li>
+            <li><strong>Matrix exponential</strong>: $e^A = Q e^\Lambda Q^{-1}$, used in ODEs and continuous-time models.</li>
+            <li><strong>Spectral graph theory</strong>: Graph Laplacian eigenvectors define spectral embeddings.</li>
+          </ul>
+        </details>
+        <div class="tags">
+          <span class="tag tag-prop">Symmetric matrices</span>
+          <span class="tag tag-prop">Diagonalization</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: SVD -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Singular Value Decomposition (SVD)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">SVD</span><span>$$A = U\Sigma V^T$$</span></div>
+        <div><span class="eq-name">Components</span><span>$$U \in \mathbb{R}^{m \times m} \text{ (orthogonal)}, \quad \Sigma \in \mathbb{R}^{m \times n} \text{ (diagonal)}, \quad V \in \mathbb{R}^{n \times n} \text{ (orthogonal)}$$</span></div>
+        <div><span class="eq-name">Ordering</span><span>$$\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_{\min(m,n)} \geq 0$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-svd" class="plot" style="height:350px;"></div>
+      </div>
+      <div class="controls">
+        <label>Rank k: <input type="range" id="sl-svd-k" min="1" max="8" step="1" value="8"><span class="val" id="v-svd-k">8</span></label>
+        <button onclick="randomizeSVDMatrix()">Randomize Matrix</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: SVD deep dive</summary>
+          <h4>Why SVD Matters</h4>
+          <ul>
+            <li><strong>Always exists</strong> for any matrix (unlike eigendecomposition).</li>
+            <li>$U$ columns = left singular vectors (eigenvectors of $AA^T$).</li>
+            <li>$V$ columns = right singular vectors (eigenvectors of $A^TA$).</li>
+            <li>$\sigma_i^2$ = eigenvalues of both $A^TA$ and $AA^T$.</li>
+          </ul>
+          <h4>Truncated SVD (Rank-k Approximation)</h4>
+          <ul>
+            <li>$A_k = U_k \Sigma_k V_k^T$ is the best rank-$k$ approximation (Eckart-Young theorem).</li>
+            <li>Error: $\|A - A_k\|_F = \sqrt{\sigma_{k+1}^2 + \cdots + \sigma_r^2}$.</li>
+          </ul>
+          <h4>ML Applications</h4>
+          <ul>
+            <li><strong>Recommendation systems</strong>: Matrix factorization of user-item ratings.</li>
+            <li><strong>LSA / LSI</strong>: Latent Semantic Analysis on term-document matrices.</li>
+            <li><strong>Image compression</strong>: Keep top-$k$ singular values to compress images.</li>
+            <li><strong>Dimensionality reduction</strong>: PCA is SVD of centered data matrix.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Key property:</strong> $\text{rank}(A)$ = number of non-zero singular values.
+          </div>
+          <div style="background: rgba(188,140,255,0.08); border-left: 3px solid var(--purple); padding: 10px 14px; border-radius: 4px; margin: 10px 0;">
+            <strong>🧠 Mnemonic — "U Σ Vᵀ":</strong> <strong>U</strong> = <em>left</em> (output/row directions), <strong>Σ</strong> = <em>stretching</em> (singular values), <strong>V</strong> = <em>right</em> (input/column directions). Think: <strong>"U Stretches V-Transposed"</strong>. SVD reads input through $V$ (rotate), scales by $\Sigma$, then rotates output by $U$. For a data matrix: columns of $V$ = principal directions in feature space, columns of $U$ = principal directions in sample space.
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-prop">Always exists</span>
+          <span class="tag tag-use">Dimensionality reduction</span>
+          <span class="tag tag-use">Recommender systems</span>
+          <span class="tag tag-fw">numpy.linalg.svd</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+</div><!-- /sec-eigen -->
+
+<!-- ===== TAB 3: KEY CONCEPTS ===== -->
+<div class="section" id="sec-concepts">
+  <div class="grid-2">
+
+    <!-- Card 7: Rank, Null Space, Column Space -->
+    <div class="card">
+      <div class="card-header"><h3>Matrix Rank, Null Space, Column Space</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Rank</span><span>$$\text{rank}(A) = \dim(\text{col}(A))$$</span></div>
+        <div><span class="eq-name">Nullity</span><span>$$\text{nullity}(A) = n - \text{rank}(A)$$</span></div>
+        <div><span class="eq-name">Rank-Nullity</span><span>$$\text{rank}(A) + \text{nullity}(A) = n$$</span></div>
+      </div></div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Rank and subspaces explained</summary>
+          <h4>Fundamental Subspaces</h4>
+          <ul>
+            <li><strong>Column space</strong> $\text{col}(A)$: all possible outputs $A\mathbf{x}$. Dimension = rank.</li>
+            <li><strong>Null space</strong> $\text{null}(A)$: all $\mathbf{x}$ where $A\mathbf{x} = \mathbf{0}$. Dimension = nullity.</li>
+            <li><strong>Row space</strong>: $\text{col}(A^T)$, orthogonal complement of null space.</li>
+          </ul>
+          <h4>Implications for Linear Systems $Ax = b$</h4>
+          <table>
+            <tr><th>Condition</th><th>Solutions</th></tr>
+            <tr><td>$\text{rank}(A) = \text{rank}([A|b]) = n$</td><td>Unique solution</td></tr>
+            <tr><td>$\text{rank}(A) = \text{rank}([A|b]) < n$</td><td>Infinitely many</td></tr>
+            <tr><td>$\text{rank}(A) < \text{rank}([A|b])$</td><td>No solution</td></tr>
+          </table>
+          <h4>Rank Deficiency Consequences in ML</h4>
+          <ul>
+            <li>If feature matrix $X$ is not full column rank, OLS $\hat{\beta} = (X^TX)^{-1}X^T\mathbf{y}$ does not have a unique solution (need regularization).</li>
+            <li>Multicollinearity = rank deficiency in the feature matrix.</li>
+            <li><strong>Near rank-deficiency</strong> (ill-conditioning) causes numerical instability: small changes in input produce large changes in output.</li>
+            <li><strong>Embedding matrices</strong>: If your embedding dimension exceeds the effective rank of the data, you are wasting parameters.</li>
+          </ul>
+          <h4>Condition Number</h4>
+          <p>$$\kappa(A) = \frac{\sigma_{\max}}{\sigma_{\min}} = \frac{\lambda_{\max}}{\lambda_{\min}} \text{ (for symmetric PD)}$$</p>
+          <ul>
+            <li>Measures <strong>numerical sensitivity</strong>: a matrix with $\kappa = 10^k$ can lose up to $k$ digits of precision when solving $Ax = b$.</li>
+            <li>High condition number in the Hessian $\implies$ gradient descent oscillates (elongated loss valley).</li>
+            <li>Preconditioning (e.g., Adam's per-parameter scaling, batch normalization) effectively reduces the condition number.</li>
+          </ul>
+          <div class="warning">
+            <strong>Gotcha:</strong> <code>numpy.linalg.cond(X)</code> returns $\kappa(X)$. If it is $>10^{10}$, your linear system solutions are likely unreliable. Use regularization or SVD-based pseudo-inverse.
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-prop">Rank-nullity theorem</span>
+          <span class="tag tag-use">Overdetermined systems</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 8: Positive Definite & Semi-Definite -->
+    <div class="card">
+      <div class="card-header"><h3>Positive Definite &amp; Semi-Definite Matrices</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">PD</span><span>$$\mathbf{x}^T A \mathbf{x} > 0 \;\forall\; \mathbf{x} \neq \mathbf{0}$$</span></div>
+        <div><span class="eq-name">PSD</span><span>$$\mathbf{x}^T A \mathbf{x} \geq 0 \;\forall\; \mathbf{x}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-pd" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>a (diag): <input type="range" id="sl-pda" min="-2" max="3" step="0.1" value="2"><span class="val" id="v-pda">2.0</span></label>
+        <label>b (off-diag): <input type="range" id="sl-pdb" min="-2" max="2" step="0.1" value="0.5"><span class="val" id="v-pdb">0.5</span></label>
+        <label>d (diag): <input type="range" id="sl-pdd" min="-2" max="3" step="0.1" value="2"><span class="val" id="v-pdd">2.0</span></label>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Definiteness in depth</summary>
+          <h4>Eigenvalue Characterization</h4>
+          <ul>
+            <li><strong>PD</strong>: All eigenvalues $> 0$. Surface $\mathbf{x}^T A \mathbf{x}$ is a bowl (minimum at origin).</li>
+            <li><strong>PSD</strong>: All eigenvalues $\geq 0$. Surface is a trough (flat along null directions).</li>
+            <li><strong>Indefinite</strong>: Mixed positive/negative eigenvalues. Surface is a saddle.</li>
+          </ul>
+          <h4>Where It Appears in ML</h4>
+          <ul>
+            <li><strong>Covariance matrices</strong> are always PSD: $\Sigma = \mathbb{E}[(\mathbf{x}-\mu)(\mathbf{x}-\mu)^T] \succeq 0$.</li>
+            <li><strong>Hessian at a local minimum</strong>: Must be PSD. If PD, it is a strict local minimum.</li>
+            <li><strong>Kernel matrices</strong> (Gram matrices) must be PSD for valid kernels (Mercer's theorem).</li>
+            <li><strong>Cholesky decomposition</strong> ($A = LL^T$) only works for PD matrices &mdash; used for efficient sampling from multivariate Gaussians.</li>
+          </ul>
+          <h4>Cholesky for Gaussian Sampling (Interview Favorite)</h4>
+          <p>To sample $\mathbf{x} \sim \mathcal{N}(\boldsymbol{\mu}, \Sigma)$:</p>
+          <ol>
+            <li>Compute Cholesky: $\Sigma = LL^T$</li>
+            <li>Sample $\mathbf{z} \sim \mathcal{N}(\mathbf{0}, I)$ (i.i.d. standard normals)</li>
+            <li>Return $\mathbf{x} = \boldsymbol{\mu} + L\mathbf{z}$</li>
+          </ol>
+          <p>This works because $\text{Cov}(L\mathbf{z}) = L\,\text{Cov}(\mathbf{z})\,L^T = LIL^T = LL^T = \Sigma$. Cholesky is $O(n^3/3)$ &mdash; roughly 2x faster than LU. Used in Gaussian processes, VAE reparameterization, and MCMC.</p>
+          <h4>Sherman-Morrison Formula</h4>
+          <p>$$\left(A + \mathbf{u}\mathbf{v}^T\right)^{-1} = A^{-1} - \frac{A^{-1}\mathbf{u}\mathbf{v}^T A^{-1}}{1 + \mathbf{v}^T A^{-1}\mathbf{u}}$$</p>
+          <p>Cheaply updates an inverse after a <strong>rank-1 perturbation</strong>. Used in online learning (updating $(X^TX)^{-1}$ as new data arrives), Kalman filters, and quasi-Newton methods (BFGS builds Hessian inverse approximation via successive rank-1 updates).</p>
+          <div style="background: rgba(188,140,255,0.08); border-left: 3px solid var(--purple); padding: 10px 14px; border-radius: 4px; margin: 10px 0;">
+            <strong>🧠 Mnemonic — "PD = Bowl, PSD = Trough, Indefinite = Saddle":</strong> Visualize $\mathbf{x}^T A \mathbf{x}$ as a surface. PD curves up everywhere (bowl → unique minimum → <strong>strictly convex</strong>). PSD has flat directions (trough → convex, not strictly). Indefinite has mixed curvature (saddle → not convex). Connection: the Hessian $H$ of your loss is PD at a strict local minimum.
+          </div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> "How do you check if a matrix is PD?" — Four equivalent tests: (1) All eigenvalues $> 0$; (2) All leading principal minors $> 0$ (Sylvester's criterion); (3) Cholesky decomposition succeeds without error; (4) $\mathbf{x}^T A \mathbf{x} > 0$ for all $\mathbf{x} \neq \mathbf{0}$. In code: <code>np.linalg.cholesky(A)</code> — if it doesn't throw, $A$ is PD.
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-use">Covariance matrices</span>
+          <span class="tag tag-use">Optimization (Hessian)</span>
+          <span class="tag tag-use">Kernel methods</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 9: PCA via Linear Algebra -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>PCA via Linear Algebra</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Center</span><span>$$\bar{X} = X - \mu$$</span></div>
+        <div><span class="eq-name">Covariance</span><span>$$C = \frac{1}{n}\bar{X}^T\bar{X}$$</span></div>
+        <div><span class="eq-name">Decompose</span><span>$$C = Q\Lambda Q^T, \quad \text{project: } Z = \bar{X} Q_k$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-pca" class="plot" style="height:400px;"></div>
+      </div>
+      <div class="controls">
+        <label>Correlation: <input type="range" id="sl-pca-corr" min="0" max="0.95" step="0.05" value="0.8"><span class="val" id="v-pca-corr">0.80</span></label>
+        <button onclick="regeneratePCA()">New Data</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: PCA explained step by step</summary>
+          <h4>Algorithm</h4>
+          <ul>
+            <li>1. Center the data: subtract the mean of each feature.</li>
+            <li>2. Compute covariance matrix $C = \frac{1}{n}\bar{X}^T\bar{X}$.</li>
+            <li>3. Eigendecompose $C$: eigenvectors are principal components, eigenvalues are variances along each PC.</li>
+            <li>4. Project onto top-$k$ eigenvectors for dimensionality reduction.</li>
+          </ul>
+          <h4>Equivalence to SVD</h4>
+          <ul>
+            <li>If $\bar{X} = U\Sigma V^T$, then $C = V \frac{\Sigma^2}{n} V^T$.</li>
+            <li>So the right singular vectors of $\bar{X}$ are the principal components.</li>
+            <li>In practice, <code>sklearn.decomposition.PCA</code> uses SVD internally (more numerically stable).</li>
+          </ul>
+          <h4>Choosing Number of Components</h4>
+          <ul>
+            <li><strong>Variance explained ratio</strong>: $\frac{\lambda_k}{\sum_i \lambda_i}$. Common threshold: 95% total variance.</li>
+            <li><strong>Elbow method</strong>: Plot eigenvalues and find the "elbow".</li>
+            <li><strong>Kaiser rule</strong>: Keep components with eigenvalue $> 1$ (on standardized data).</li>
+          </ul>
+        </details>
+        <div class="tags">
+          <span class="tag tag-use">Dimensionality reduction</span>
+          <span class="tag tag-use">Feature extraction</span>
+          <span class="tag tag-fw">sklearn.decomposition.PCA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card: Orthogonal Projections -->
+    <div class="card">
+      <div class="card-header"><h3>Orthogonal Projections</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Onto vector</span><span>$$\text{proj}_{\mathbf{b}}\mathbf{a} = \frac{\mathbf{a} \cdot \mathbf{b}}{\mathbf{b} \cdot \mathbf{b}}\,\mathbf{b}$$</span></div>
+        <div><span class="eq-name">Onto subspace</span><span>$$P = A(A^TA)^{-1}A^T$$</span></div>
+        <div><span class="eq-name">Properties</span><span>$$P^2 = P, \quad P^T = P, \quad \text{rank}(P) = \text{rank}(A)$$</span></div>
+      </div></div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Projections and least squares</summary>
+          <h4>Connection to Least Squares</h4>
+          <ul>
+            <li>The OLS solution $\hat{\mathbf{y}} = X\hat{\boldsymbol{\beta}}$ is the <strong>orthogonal projection</strong> of $\mathbf{y}$ onto the column space of $X$.</li>
+            <li>The hat matrix $H = X(X^TX)^{-1}X^T$ is exactly this projection. $\hat{\mathbf{y}} = H\mathbf{y}$.</li>
+            <li>Residuals are in the <strong>orthogonal complement</strong>: $\mathbf{e} = (I - H)\mathbf{y} \perp \text{col}(X)$.</li>
+          </ul>
+          <h4>Why This Matters in ML</h4>
+          <ul>
+            <li><strong>Linear regression</strong>: The normal equations $X^TX\hat{\boldsymbol{\beta}} = X^T\mathbf{y}$ come directly from requiring $\mathbf{e} \perp \text{col}(X)$.</li>
+            <li><strong>Leverage</strong>: Diagonal entries $h_{ii}$ of $H$ measure how influential point $i$ is. High leverage ($h_{ii}$ close to 1) means the point strongly determines its own prediction.</li>
+            <li><strong>Attention mechanism</strong>: Softmax attention $\text{softmax}(QK^T/\sqrt{d})V$ is a soft projection of queries onto key-value pairs.</li>
+          </ul>
+          <div style="background: rgba(188,140,255,0.08); border-left: 3px solid var(--purple); padding: 10px 14px; border-radius: 4px; margin: 10px 0;">
+            <strong>🧠 Mnemonic — "Project = Shadow":</strong> An orthogonal projection is like casting a shadow straight down onto a subspace. The "shadow" $\hat{\mathbf{y}}$ is the closest point in the subspace to $\mathbf{y}$, and the "light ray" (residual) is perpendicular to the surface.
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-use">Least squares</span>
+          <span class="tag tag-use">Hat matrix / Leverage</span>
+          <span class="tag tag-prop">Idempotent</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card: Matrix Calculus Quick Reference -->
+    <div class="card">
+      <div class="card-header"><h3>Matrix Calculus Quick Reference</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Linear</span><span>$$\frac{\partial}{\partial \mathbf{x}}(A\mathbf{x}) = A$$</span></div>
+        <div><span class="eq-name">Quadratic</span><span>$$\frac{\partial}{\partial \mathbf{x}}(\mathbf{x}^T A \mathbf{x}) = (A + A^T)\mathbf{x}$$</span></div>
+        <div><span class="eq-name">Symmetric</span><span>$$A = A^T \implies \frac{\partial}{\partial \mathbf{x}}(\mathbf{x}^T A \mathbf{x}) = 2A\mathbf{x}$$</span></div>
+      </div></div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Essential matrix derivatives for ML</summary>
+          <h4>Common Derivatives (Numerator Layout)</h4>
+          <table>
+            <thead>
+              <tr><th>Expression $f(\mathbf{x})$</th><th>Derivative $\frac{\partial f}{\partial \mathbf{x}}$</th><th>ML Use Case</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>$\mathbf{a}^T\mathbf{x}$</td><td>$\mathbf{a}^T$</td><td>Linear layer forward</td></tr>
+              <tr><td>$A\mathbf{x}$</td><td>$A$</td><td>Weight gradient in linear layers</td></tr>
+              <tr><td>$\mathbf{x}^T A \mathbf{x}$</td><td>$(A + A^T)\mathbf{x}$</td><td>Quadratic loss / regularization</td></tr>
+              <tr><td>$\|\mathbf{x}\|_2^2 = \mathbf{x}^T\mathbf{x}$</td><td>$2\mathbf{x}^T$</td><td>L2 regularization gradient</td></tr>
+              <tr><td>$\|A\mathbf{x} - \mathbf{b}\|_2^2$</td><td>$2(A\mathbf{x} - \mathbf{b})^T A$</td><td>Least squares loss gradient</td></tr>
+              <tr><td>$\text{tr}(A^T B)$</td><td>w.r.t. $A$: $B$</td><td>Matrix-level gradients</td></tr>
+            </tbody>
+          </table>
+          <h4>Deriving the Normal Equations</h4>
+          <p>Minimize $L = \|X\boldsymbol{\beta} - \mathbf{y}\|_2^2 = \boldsymbol{\beta}^T X^T X \boldsymbol{\beta} - 2\mathbf{y}^T X \boldsymbol{\beta} + \mathbf{y}^T \mathbf{y}$:</p>
+          <p>$$\frac{\partial L}{\partial \boldsymbol{\beta}} = 2X^T X \boldsymbol{\beta} - 2X^T \mathbf{y} = 0 \implies \hat{\boldsymbol{\beta}} = (X^T X)^{-1} X^T \mathbf{y}$$</p>
+          <div class="highlight">
+            <strong>Interview tip:</strong> If they ask "derive the OLS estimator," start with the loss $\|X\boldsymbol{\beta} - \mathbf{y}\|^2$, expand, take the matrix derivative, set to zero. Knowing $\frac{\partial}{\partial \mathbf{x}}(\mathbf{x}^T A \mathbf{x}) = 2A\mathbf{x}$ (for symmetric $A$) makes this a 30-second derivation.
+          </div>
+          <div style="background: rgba(188,140,255,0.08); border-left: 3px solid var(--purple); padding: 10px 14px; border-radius: 4px; margin: 10px 0;">
+            <strong>🧠 Mnemonic — Matrix vs. Scalar Calculus:</strong> Matrix derivatives follow the same pattern as scalar calculus: $\frac{d}{dx}(ax) = a$, $\frac{d}{dx}(ax^2) = 2ax$ — just replace scalars with matrices/vectors and track transpose positions.
+          </div>
+        </details>
+        <div class="tags">
+          <span class="tag tag-use">Backpropagation</span>
+          <span class="tag tag-use">Normal equations</span>
+          <span class="tag tag-prop">Numerator layout</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+</div><!-- /sec-concepts -->
+
+<!-- ===== TAB 4: COMPARISON ===== -->
+<div class="section" id="sec-comparison">
+  <div class="card">
+    <div class="card-header"><h3>Decomposition Comparison</h3></div>
+    <div class="desc" style="border-top: none;">
+      <table>
+        <thead>
+          <tr>
+            <th>Decomposition</th>
+            <th>Requirements</th>
+            <th>Result</th>
+            <th>ML Application</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Eigendecomposition</strong></td>
+            <td>Square, $n$ independent eigenvectors</td>
+            <td>$A = Q\Lambda Q^{-1}$</td>
+            <td>PCA (symmetric case), spectral clustering, PageRank</td>
+          </tr>
+          <tr>
+            <td><strong>SVD</strong></td>
+            <td>Any matrix</td>
+            <td>$A = U\Sigma V^T$</td>
+            <td>Dimensionality reduction, recommender systems, LSA</td>
+          </tr>
+          <tr>
+            <td><strong>Cholesky</strong></td>
+            <td>Symmetric, positive definite</td>
+            <td>$A = LL^T$</td>
+            <td>Gaussian sampling, Gaussian processes, solving $Ax = b$</td>
+          </tr>
+          <tr>
+            <td><strong>QR</strong></td>
+            <td>Any matrix</td>
+            <td>$A = QR$</td>
+            <td>Least squares (numerically stable), Gram-Schmidt orthogonalization</td>
+          </tr>
+          <tr>
+            <td><strong>LU</strong></td>
+            <td>Square</td>
+            <td>$A = LU$</td>
+            <td>Solving linear systems efficiently, matrix inversion</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4>When to Use What</h4>
+      <div class="highlight">
+        <ul>
+          <li><strong>Need eigenvectors of a symmetric matrix?</strong> Eigendecomposition (or SVD).</li>
+          <li><strong>Need low-rank approximation of any matrix?</strong> Truncated SVD.</li>
+          <li><strong>Need to solve $Ax = b$ efficiently?</strong> LU (general) or Cholesky (if $A$ is symmetric PD).</li>
+          <li><strong>Need numerically stable least squares?</strong> QR decomposition.</li>
+          <li><strong>Need to sample from $\mathcal{N}(\mu, \Sigma)$?</strong> Cholesky: $\mathbf{x} = \mu + L\mathbf{z}$ where $\mathbf{z} \sim \mathcal{N}(0, I)$.</li>
+        </ul>
+      </div>
+
+      <h4>Computational Complexity</h4>
+      <table>
+        <thead>
+          <tr><th>Decomposition</th><th>Cost</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Eigendecomposition</td><td>$O(n^3)$</td><td>Iterative for large sparse matrices</td></tr>
+          <tr><td>SVD</td><td>$O(mn \min(m,n))$</td><td>Randomized SVD is $O(mn k)$ for rank-$k$</td></tr>
+          <tr><td>Cholesky</td><td>$O(n^3/3)$</td><td>~2x faster than LU</td></tr>
+          <tr><td>QR</td><td>$O(2mn^2)$</td><td>Via Householder reflections</td></tr>
+          <tr><td>LU</td><td>$O(2n^3/3)$</td><td>With partial pivoting for stability</td></tr>
+        </tbody>
+      </table>
+
+      <h4>Gram-Schmidt Orthogonalization</h4>
+      <p>Converts a set of linearly independent vectors $\{\mathbf{a}_1, \dots, \mathbf{a}_n\}$ into an orthonormal set $\{\mathbf{q}_1, \dots, \mathbf{q}_n\}$:</p>
+      <div class="highlight">
+        <p><strong>Algorithm:</strong></p>
+        <p>$$\mathbf{u}_k = \mathbf{a}_k - \sum_{j=1}^{k-1} \frac{\mathbf{a}_k \cdot \mathbf{q}_j}{\mathbf{q}_j \cdot \mathbf{q}_j}\,\mathbf{q}_j, \qquad \mathbf{q}_k = \frac{\mathbf{u}_k}{\|\mathbf{u}_k\|}$$</p>
+        <ul>
+          <li>For each new vector, <strong>subtract its projections</strong> onto all previously computed orthonormal vectors, then normalize.</li>
+          <li>This is the basis of <strong>QR decomposition</strong>: $A = QR$ where $Q$ has the orthonormal vectors and $R$ is upper triangular.</li>
+          <li><strong>Modified Gram-Schmidt</strong> re-orthogonalizes at each step for better numerical stability.</li>
+        </ul>
+      </div>
+      <div style="background: rgba(188,140,255,0.08); border-left: 3px solid var(--purple); padding: 10px 14px; border-radius: 4px; margin: 10px 0;">
+        <strong>🧠 Mnemonic — "Subtract the shadows":</strong> To make a vector orthogonal to existing ones, subtract its "shadow" (projection) onto each of them. What remains is the component that's truly new and perpendicular.
+      </div>
+      <div class="warning">
+        <strong>Interview tip:</strong> If asked "how does QR decomposition work?" — start with Gram-Schmidt. It directly produces $Q$ (orthonormal columns) and $R$ (the projection coefficients). Mention that in practice, Householder reflections are preferred for numerical stability.
+      </div>
+    </div>
+  </div>
+</div><!-- /sec-comparison -->
+
+</div><!-- /content -->
+
+<script>
+/* ===== Tab Navigation ===== */
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    const target = tab.getAttribute('data-tab');
+    const map = { vectors: 'sec-vectors', eigen: 'sec-eigen', concepts: 'sec-concepts', comparison: 'sec-comparison' };
+    document.getElementById(map[target]).classList.add('active');
+    // Re-render plots for the active tab
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
+/* ===== Utility: Slider Binding ===== */
+function bindSlider(id, valId, cb) {
+  const sl = document.getElementById(id);
+  const vl = document.getElementById(valId);
+  sl.addEventListener('input', () => { vl.textContent = parseFloat(sl.value).toFixed(1); cb(); });
+}
+
+/* ===== Plotly Dark Theme Defaults ===== */
+const darkLayout = {
+  paper_bgcolor: '#161b22',
+  plot_bgcolor: '#0d1117',
+  font: { color: '#e6edf3', family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  margin: { l: 50, r: 30, t: 40, b: 40 },
+};
+
+/* ===== Card 2: Matrix Transformation Plot ===== */
+function drawTransform() {
+  const a = parseFloat(document.getElementById('sl-ta').value);
+  const b = parseFloat(document.getElementById('sl-tb').value);
+  const c = parseFloat(document.getElementById('sl-tc').value);
+  const d = parseFloat(document.getElementById('sl-td').value);
+
+  // Unit square vertices
+  const sq = [[0,0],[1,0],[1,1],[0,1],[0,0]];
+  const sqx = sq.map(p => p[0]);
+  const sqy = sq.map(p => p[1]);
+
+  // Transformed vertices
+  const tx = sq.map(p => a*p[0] + b*p[1]);
+  const ty = sq.map(p => c*p[0] + d*p[1]);
+
+  const traces = [
+    { x: sqx, y: sqy, mode: 'lines', line: { color: '#8b949e', width: 2, dash: 'dash' }, name: 'Unit square', fill: 'toself', fillcolor: 'rgba(139,148,158,0.08)' },
+    { x: tx, y: ty, mode: 'lines', line: { color: '#58a6ff', width: 2 }, name: 'Transformed', fill: 'toself', fillcolor: 'rgba(88,166,255,0.1)' },
+    // Basis vectors
+    { x: [0, a], y: [0, c], mode: 'lines+markers', line: { color: '#3fb950', width: 3 }, marker: { size: 6 }, name: 'e1 -> [a,c]' },
+    { x: [0, b], y: [0, d], mode: 'lines+markers', line: { color: '#f85149', width: 3 }, marker: { size: 6 }, name: 'e2 -> [b,d]' },
+  ];
+
+  const det = a*d - b*c;
+  const layout = {
+    ...darkLayout,
+    title: { text: `Matrix [[${a},${b}],[${c},${d}]]  det=${det.toFixed(2)}`, font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, range: [-3, 3], scaleanchor: 'y' },
+    yaxis: { ...darkLayout.yaxis, range: [-3, 3] },
+    showlegend: true,
+    legend: { font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)' },
+  };
+
+  Plotly.react('plot-transform', traces, layout, { responsive: true });
+}
+
+bindSlider('sl-ta', 'v-ta', drawTransform);
+bindSlider('sl-tb', 'v-tb', drawTransform);
+bindSlider('sl-tc', 'v-tc', drawTransform);
+bindSlider('sl-td', 'v-td', drawTransform);
+
+/* ===== Card 3: Dot Product Plot ===== */
+function drawDotProduct() {
+  const ax = parseFloat(document.getElementById('sl-ax').value);
+  const ay = parseFloat(document.getElementById('sl-ay').value);
+  const bx = parseFloat(document.getElementById('sl-bx').value);
+  const by = parseFloat(document.getElementById('sl-by').value);
+
+  const dot = ax*bx + ay*by;
+  const normB = Math.sqrt(bx*bx + by*by);
+  // Projection of a onto b
+  const projScalar = dot / (normB * normB || 1);
+  const projX = projScalar * bx;
+  const projY = projScalar * by;
+
+  // Angle
+  const normA = Math.sqrt(ax*ax + ay*ay);
+  const cosTheta = dot / ((normA * normB) || 1);
+  const angle = Math.acos(Math.max(-1, Math.min(1, cosTheta))) * 180 / Math.PI;
+
+  const traces = [
+    { x: [0, ax], y: [0, ay], mode: 'lines+markers', line: { color: '#58a6ff', width: 3 }, marker: { size: [0, 8], symbol: 'arrow', angleref: 'previous' }, name: `a = [${ax},${ay}]` },
+    { x: [0, bx], y: [0, by], mode: 'lines+markers', line: { color: '#3fb950', width: 3 }, marker: { size: [0, 8], symbol: 'arrow', angleref: 'previous' }, name: `b = [${bx},${by}]` },
+    { x: [0, projX], y: [0, projY], mode: 'lines', line: { color: '#d29922', width: 2, dash: 'dash' }, name: 'Projection of a on b' },
+    { x: [ax, projX], y: [ay, projY], mode: 'lines', line: { color: '#8b949e', width: 1, dash: 'dot' }, name: '', showlegend: false },
+    { x: [projX], y: [projY], mode: 'markers', marker: { size: 8, color: '#d29922' }, name: '', showlegend: false },
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: `a . b = ${dot.toFixed(2)},  angle = ${angle.toFixed(1)} deg,  cos(theta) = ${cosTheta.toFixed(3)}`, font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, range: [-4, 4], scaleanchor: 'y' },
+    yaxis: { ...darkLayout.yaxis, range: [-4, 4] },
+    showlegend: true,
+    legend: { font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)' },
+  };
+
+  Plotly.react('plot-dot', traces, layout, { responsive: true });
+}
+
+bindSlider('sl-ax', 'v-ax', drawDotProduct);
+bindSlider('sl-ay', 'v-ay', drawDotProduct);
+bindSlider('sl-bx', 'v-bx', drawDotProduct);
+bindSlider('sl-by', 'v-by', drawDotProduct);
+
+/* ===== Card 4: Eigenvector Visualization ===== */
+function drawEigen() {
+  const a = parseFloat(document.getElementById('sl-ea').value);
+  const b = parseFloat(document.getElementById('sl-eb').value);
+  const c = parseFloat(document.getElementById('sl-ec').value);
+  const d = parseFloat(document.getElementById('sl-ed').value);
+
+  // Unit circle points
+  const N = 100;
+  const theta = Array.from({length: N+1}, (_, i) => 2 * Math.PI * i / N);
+  const cx = theta.map(t => Math.cos(t));
+  const cy = theta.map(t => Math.sin(t));
+
+  // Transform circle -> ellipse
+  const ex = cx.map((x, i) => a*x + b*cy[i]);
+  const ey = cx.map((x, i) => c*x + d*cy[i]);
+
+  // Compute eigenvalues analytically for 2x2
+  const tr = a + d;
+  const det = a*d - b*c;
+  const disc = tr*tr - 4*det;
+
+  const traces = [
+    { x: cx, y: cy, mode: 'lines', line: { color: '#8b949e', width: 1, dash: 'dash' }, name: 'Unit circle' },
+    { x: ex, y: ey, mode: 'lines', line: { color: '#58a6ff', width: 2 }, name: 'Transformed', fill: 'toself', fillcolor: 'rgba(88,166,255,0.05)' },
+  ];
+
+  let titleText = '';
+  if (disc >= 0) {
+    const lam1 = (tr + Math.sqrt(disc)) / 2;
+    const lam2 = (tr - Math.sqrt(disc)) / 2;
+
+    // Eigenvectors
+    let v1x, v1y, v2x, v2y;
+    if (Math.abs(b) > 1e-8) {
+      v1x = b; v1y = lam1 - a;
+      v2x = b; v2y = lam2 - a;
+    } else if (Math.abs(c) > 1e-8) {
+      v1x = lam1 - d; v1y = c;
+      v2x = lam2 - d; v2y = c;
+    } else {
+      v1x = 1; v1y = 0;
+      v2x = 0; v2y = 1;
+    }
+
+    // Normalize
+    const n1 = Math.sqrt(v1x*v1x + v1y*v1y) || 1;
+    const n2 = Math.sqrt(v2x*v2x + v2y*v2y) || 1;
+    v1x /= n1; v1y /= n1;
+    v2x /= n2; v2y /= n2;
+
+    const scale = 2.5;
+    traces.push(
+      { x: [-v1x*scale, v1x*scale], y: [-v1y*scale, v1y*scale], mode: 'lines', line: { color: '#3fb950', width: 3 }, name: `v1 (lam=${lam1.toFixed(2)})` },
+      { x: [-v2x*scale, v2x*scale], y: [-v2y*scale, v2y*scale], mode: 'lines', line: { color: '#f85149', width: 3 }, name: `v2 (lam=${lam2.toFixed(2)})` }
+    );
+    titleText = `Eigenvalues: lam1=${lam1.toFixed(2)}, lam2=${lam2.toFixed(2)}`;
+  } else {
+    const realPart = tr / 2;
+    const imagPart = Math.sqrt(-disc) / 2;
+    titleText = `Complex eigenvalues: ${realPart.toFixed(2)} +/- ${imagPart.toFixed(2)}i (rotation component)`;
+  }
+
+  const layout = {
+    ...darkLayout,
+    title: { text: titleText, font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, range: [-4, 4], scaleanchor: 'y' },
+    yaxis: { ...darkLayout.yaxis, range: [-4, 4] },
+    showlegend: true,
+    legend: { font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)' },
+  };
+
+  Plotly.react('plot-eigen', traces, layout, { responsive: true });
+}
+
+bindSlider('sl-ea', 'v-ea', drawEigen);
+bindSlider('sl-eb', 'v-eb', drawEigen);
+bindSlider('sl-ec', 'v-ec', drawEigen);
+bindSlider('sl-ed', 'v-ed', drawEigen);
+
+/* ===== Card 6: SVD Low-Rank Approximation ===== */
+let svdMatrix = null;
+
+function generateSVDMatrix() {
+  const rows = 8, cols = 8;
+  const M = [];
+  for (let i = 0; i < rows; i++) {
+    M[i] = [];
+    for (let j = 0; j < cols; j++) {
+      M[i][j] = Math.sin(i * 0.7 + j * 0.5) * 3 + Math.cos(i * 0.3 - j * 0.8) * 2 + (Math.random() - 0.5) * 0.5;
+    }
+  }
+  return M;
+}
+
+// Simple SVD-like low-rank approx via power iteration for visualization
+function lowRankApprox(M, k) {
+  const m = M.length, n = M[0].length;
+  const rank = Math.min(k, m, n);
+
+  // Use iterative rank-1 approximation
+  let residual = M.map(row => [...row]);
+  let approx = Array.from({length: m}, () => new Array(n).fill(0));
+
+  for (let r = 0; r < rank; r++) {
+    // Power iteration for top singular vector
+    let v = Array.from({length: n}, () => Math.random());
+    let vNorm = Math.sqrt(v.reduce((s, x) => s + x*x, 0));
+    v = v.map(x => x / vNorm);
+
+    for (let iter = 0; iter < 20; iter++) {
+      // u = Rv
+      let u = new Array(m).fill(0);
+      for (let i = 0; i < m; i++)
+        for (let j = 0; j < n; j++)
+          u[i] += residual[i][j] * v[j];
+      let uNorm = Math.sqrt(u.reduce((s, x) => s + x*x, 0));
+      if (uNorm < 1e-10) break;
+      u = u.map(x => x / uNorm);
+
+      // v = R^T u
+      v = new Array(n).fill(0);
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < m; i++)
+          v[j] += residual[i][j] * u[i];
+      const sigma = Math.sqrt(v.reduce((s, x) => s + x*x, 0));
+      if (sigma < 1e-10) break;
+      v = v.map(x => x / sigma);
+
+      if (iter === 19) {
+        // Add rank-1 component
+        for (let i = 0; i < m; i++)
+          for (let j = 0; j < n; j++) {
+            const contrib = sigma * u[i] * v[j];
+            approx[i][j] += contrib;
+            residual[i][j] -= contrib;
+          }
+      }
+    }
+    // Final iteration contribution
+    let u = new Array(m).fill(0);
+    for (let i = 0; i < m; i++)
+      for (let j = 0; j < n; j++)
+        u[i] += residual[i][j] * v[j];
+    let sigma = Math.sqrt(u.reduce((s, x) => s + x*x, 0));
+    if (sigma > 1e-10) {
+      u = u.map(x => x / sigma);
+      for (let i = 0; i < m; i++)
+        for (let j = 0; j < n; j++) {
+          const contrib = sigma * u[i] * v[j];
+          approx[i][j] += contrib;
+          residual[i][j] -= contrib;
+        }
+    }
+  }
+  return approx;
+}
+
+function drawSVD() {
+  if (!svdMatrix) svdMatrix = generateSVDMatrix();
+  const k = parseInt(document.getElementById('sl-svd-k').value);
+  const approx = lowRankApprox(svdMatrix, k);
+
+  // Compute Frobenius error
+  let errSq = 0, origSq = 0;
+  for (let i = 0; i < svdMatrix.length; i++)
+    for (let j = 0; j < svdMatrix[0].length; j++) {
+      errSq += (svdMatrix[i][j] - approx[i][j]) ** 2;
+      origSq += svdMatrix[i][j] ** 2;
+    }
+  const relErr = Math.sqrt(errSq / origSq) * 100;
+
+  const colorscale = [
+    [0, '#0d1117'], [0.25, '#1a3a5c'], [0.5, '#30363d'],
+    [0.75, '#58a6ff'], [1, '#e6edf3']
+  ];
+
+  const traces = [
+    {
+      z: svdMatrix, type: 'heatmap', colorscale: colorscale,
+      xaxis: 'x', yaxis: 'y', showscale: false, name: 'Original'
+    },
+    {
+      z: approx, type: 'heatmap', colorscale: colorscale,
+      xaxis: 'x2', yaxis: 'y2', showscale: true,
+      colorbar: { x: 1.02, len: 0.9, tickfont: { color: '#8b949e' } },
+      name: `Rank-${k}`
+    }
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: `Original (left) vs Rank-${k} Approximation (right) — Relative error: ${relErr.toFixed(1)}%`, font: { size: 13, color: '#e6edf3' } },
+    grid: { rows: 1, columns: 2, pattern: 'independent', xgap: 0.1 },
+    xaxis: { ...darkLayout.xaxis, domain: [0, 0.45], title: 'Original' },
+    yaxis: { ...darkLayout.yaxis, autorange: 'reversed' },
+    xaxis2: { ...darkLayout.xaxis, domain: [0.55, 1], title: `Rank ${k}` },
+    yaxis2: { ...darkLayout.yaxis, autorange: 'reversed' },
+    margin: { l: 40, r: 60, t: 50, b: 40 },
+  };
+
+  Plotly.react('plot-svd', traces, layout, { responsive: true });
+}
+
+function randomizeSVDMatrix() {
+  svdMatrix = generateSVDMatrix();
+  drawSVD();
+}
+
+bindSlider('sl-svd-k', 'v-svd-k', drawSVD);
+
+/* ===== Card 8: Positive Definite Surface ===== */
+function drawPD() {
+  const a = parseFloat(document.getElementById('sl-pda').value);
+  const b = parseFloat(document.getElementById('sl-pdb').value);
+  const d = parseFloat(document.getElementById('sl-pdd').value);
+
+  // Matrix is [[a, b], [b, d]] (symmetric)
+  const lam1 = ((a + d) + Math.sqrt((a - d)**2 + 4*b*b)) / 2;
+  const lam2 = ((a + d) - Math.sqrt((a - d)**2 + 4*b*b)) / 2;
+
+  let status = 'Indefinite';
+  let statusColor = '#f85149';
+  if (lam1 > 0 && lam2 > 0) { status = 'Positive Definite'; statusColor = '#3fb950'; }
+  else if (lam1 >= 0 && lam2 >= 0) { status = 'Positive Semi-Definite'; statusColor = '#d29922'; }
+  else if (lam1 < 0 && lam2 < 0) { status = 'Negative Definite'; statusColor = '#f85149'; }
+
+  const N = 30;
+  const range = 2;
+  const xVals = Array.from({length: N}, (_, i) => -range + (2*range*i)/(N-1));
+  const yVals = [...xVals];
+
+  const zVals = [];
+  for (let i = 0; i < N; i++) {
+    zVals[i] = [];
+    for (let j = 0; j < N; j++) {
+      const x = xVals[j], y = yVals[i];
+      zVals[i][j] = a*x*x + 2*b*x*y + d*y*y;
+    }
+  }
+
+  const traces = [{
+    z: zVals, x: xVals, y: yVals,
+    type: 'surface',
+    colorscale: [
+      [0, '#0d4f8b'], [0.3, '#58a6ff'], [0.5, '#30363d'],
+      [0.7, '#d29922'], [1, '#f85149']
+    ],
+    showscale: false,
+    contours: {
+      z: { show: true, usecolormap: true, highlightcolor: '#e6edf3', project: { z: true } }
+    }
+  }];
+
+  const layout = {
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3', family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" },
+    title: { text: `x^T A x  |  ${status}  |  eigenvalues: ${lam1.toFixed(2)}, ${lam2.toFixed(2)}`, font: { size: 13, color: statusColor } },
+    scene: {
+      xaxis: { gridcolor: '#30363d', title: 'x1', color: '#8b949e' },
+      yaxis: { gridcolor: '#30363d', title: 'x2', color: '#8b949e' },
+      zaxis: { gridcolor: '#30363d', title: 'x^T A x', color: '#8b949e' },
+      bgcolor: '#0d1117',
+      camera: { eye: { x: 1.5, y: 1.5, z: 1.2 } }
+    },
+    margin: { l: 0, r: 0, t: 40, b: 0 },
+  };
+
+  Plotly.react('plot-pd', traces, layout, { responsive: true });
+}
+
+bindSlider('sl-pda', 'v-pda', drawPD);
+bindSlider('sl-pdb', 'v-pdb', drawPD);
+bindSlider('sl-pdd', 'v-pdd', drawPD);
+
+/* ===== Card 9: PCA Visualization ===== */
+let pcaSeed = 42;
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+
+function boxMuller(rng) {
+  const u1 = rng(), u2 = rng();
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+function drawPCA() {
+  const corr = parseFloat(document.getElementById('sl-pca-corr').value);
+  const rng = mulberry32(pcaSeed);
+  const n = 80;
+
+  // Generate correlated 2D Gaussian data
+  const data = [];
+  for (let i = 0; i < n; i++) {
+    const z1 = boxMuller(rng);
+    const z2 = boxMuller(rng);
+    const x = z1;
+    const y = corr * z1 + Math.sqrt(1 - corr*corr) * z2;
+    data.push([x, y]);
+  }
+
+  // Compute mean
+  let mx = 0, my = 0;
+  data.forEach(p => { mx += p[0]; my += p[1]; });
+  mx /= n; my /= n;
+
+  // Center data
+  const centered = data.map(p => [p[0] - mx, p[1] - my]);
+
+  // Covariance matrix
+  let c11 = 0, c12 = 0, c22 = 0;
+  centered.forEach(p => { c11 += p[0]*p[0]; c12 += p[0]*p[1]; c22 += p[1]*p[1]; });
+  c11 /= n; c12 /= n; c22 /= n;
+
+  // Eigenvalues of 2x2 symmetric matrix
+  const tr = c11 + c22;
+  const det = c11*c22 - c12*c12;
+  const disc = Math.sqrt(Math.max(0, tr*tr - 4*det));
+  const lam1 = (tr + disc) / 2;
+  const lam2 = (tr - disc) / 2;
+
+  // Eigenvector for lam1
+  let ev1x, ev1y;
+  if (Math.abs(c12) > 1e-8) {
+    ev1x = c12; ev1y = lam1 - c11;
+  } else {
+    ev1x = 1; ev1y = 0;
+  }
+  const norm1 = Math.sqrt(ev1x*ev1x + ev1y*ev1y);
+  ev1x /= norm1; ev1y /= norm1;
+
+  let ev2x = -ev1y, ev2y = ev1x; // orthogonal
+
+  // Project onto PC1
+  const projections = centered.map(p => {
+    const t = p[0]*ev1x + p[1]*ev1y;
+    return [mx + t*ev1x, my + t*ev1y];
+  });
+
+  const scale = 2.5;
+  const varExplained = (lam1 / (lam1 + lam2) * 100).toFixed(1);
+
+  const traces = [
+    {
+      x: data.map(p => p[0]), y: data.map(p => p[1]),
+      mode: 'markers', marker: { color: '#58a6ff', size: 6, opacity: 0.7 },
+      name: 'Data points'
+    },
+    // PC1 arrow
+    {
+      x: [mx - ev1x*scale, mx + ev1x*scale],
+      y: [my - ev1y*scale, my + ev1y*scale],
+      mode: 'lines', line: { color: '#3fb950', width: 3 },
+      name: `PC1 (${varExplained}% var)`
+    },
+    // PC2 arrow
+    {
+      x: [mx - ev2x*scale*0.5, mx + ev2x*scale*0.5],
+      y: [my - ev2y*scale*0.5, my + ev2y*scale*0.5],
+      mode: 'lines', line: { color: '#f85149', width: 2, dash: 'dash' },
+      name: `PC2 (${(100 - parseFloat(varExplained)).toFixed(1)}% var)`
+    },
+    // Projected points
+    {
+      x: projections.map(p => p[0]), y: projections.map(p => p[1]),
+      mode: 'markers', marker: { color: '#d29922', size: 5, opacity: 0.6 },
+      name: 'Projected onto PC1'
+    },
+    // Lines from points to projections
+    ...centered.map((p, i) => ({
+      x: [data[i][0], projections[i][0]],
+      y: [data[i][1], projections[i][1]],
+      mode: 'lines', line: { color: '#8b949e', width: 0.5 },
+      showlegend: false, hoverinfo: 'skip'
+    }))
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: `PCA: correlation=${corr.toFixed(2)}, PC1 explains ${varExplained}% of variance`, font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, range: [-4, 4], scaleanchor: 'y' },
+    yaxis: { ...darkLayout.yaxis, range: [-4, 4] },
+    showlegend: true,
+    legend: { font: { size: 11 }, bgcolor: 'rgba(0,0,0,0)' },
+  };
+
+  Plotly.react('plot-pca', traces, layout, { responsive: true });
+}
+
+function regeneratePCA() {
+  pcaSeed = Math.floor(Math.random() * 100000);
+  drawPCA();
+}
+
+bindSlider('sl-pca-corr', 'v-pca-corr', drawPCA);
+
+/* ===== KaTeX Auto-Render & Initial Plots ===== */
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '$', right: '$', display: false }
+    ],
+    throwOnError: false
+  });
+  // Draw initial plots
+  drawTransform();
+  drawDotProduct();
+  drawEigen();
+  drawSVD();
+  drawPD();
+  drawPCA();
+});
+</script>
+
+</body>
+</html>

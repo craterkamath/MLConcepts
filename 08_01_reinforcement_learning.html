@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reinforcement Learning</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--accent:#58a6ff;--accent2:#7ee787;--accent3:#d2a8ff;--accent4:#f0883e;--accent5:#ff7b72}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.6}
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between}
+  .header h1{font-size:1.8rem;color:var(--accent)}
+  .header a{color:var(--accent);text-decoration:none;font-size:.95rem;border:1px solid var(--border);padding:.35rem .9rem;border-radius:6px;transition:background .2s}
+  .header a:hover{background:var(--surface)}
+  .tabs{display:flex;gap:0;border-bottom:2px solid var(--border);padding:0 2rem;background:var(--surface)}
+  .tab-btn{background:none;border:none;color:var(--text);padding:.8rem 1.3rem;cursor:pointer;font-size:.95rem;border-bottom:2px solid transparent;margin-bottom:-2px;opacity:.7;transition:all .2s}
+  .tab-btn:hover{opacity:1;background:rgba(88,166,255,.06)}
+  .tab-btn.active{opacity:1;color:var(--accent);border-bottom-color:var(--accent)}
+  .tab-content{display:none;padding:2rem;max-width:1400px;margin:0 auto}
+  .tab-content.active{display:block}
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,540px),1fr));gap:1.5rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.5rem;transition:border-color .2s}
+  .card:hover{border-color:var(--accent)}
+  .card h3{color:var(--accent);margin-bottom:.8rem;font-size:1.15rem;border-bottom:1px solid var(--border);padding-bottom:.5rem}
+  .card h4{color:var(--accent3);margin:.8rem 0 .4rem;font-size:1rem}
+  .card p,.card li{font-size:.92rem;color:var(--text);opacity:.92}
+  .card ul{padding-left:1.2rem;margin:.5rem 0}
+  .card li{margin-bottom:.3rem}
+  .card .katex-display{margin:.8rem 0;overflow-x:auto}
+  .tag{display:inline-block;font-size:.75rem;padding:.15rem .5rem;border-radius:12px;margin-right:.4rem;margin-bottom:.3rem}
+  .tag-blue{background:rgba(88,166,255,.15);color:var(--accent)}
+  .tag-green{background:rgba(126,231,135,.15);color:var(--accent2)}
+  .tag-purple{background:rgba(210,168,255,.15);color:var(--accent3)}
+  .tag-orange{background:rgba(240,136,62,.15);color:var(--accent4)}
+  .tag-red{background:rgba(255,123,114,.15);color:var(--accent5)}
+  .diagram{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin:.8rem 0;text-align:center}
+  .diagram svg text{fill:var(--text);font-family:inherit}
+  table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.9rem}
+  th{background:rgba(88,166,255,.1);color:var(--accent);padding:.6rem .8rem;text-align:left;border:1px solid var(--border)}
+  td{padding:.5rem .8rem;border:1px solid var(--border)}
+  tr:nth-child(even){background:rgba(255,255,255,.02)}
+  .eq-box{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:.8rem 1rem;margin:.6rem 0;overflow-x:auto}
+  .plot-container{width:100%;min-height:340px;margin:.8rem 0;border-radius:8px;overflow:hidden}
+  .note{background:rgba(88,166,255,.08);border-left:3px solid var(--accent);padding:.6rem 1rem;border-radius:0 6px 6px 0;margin:.6rem 0;font-size:.88rem}
+  .full-width{grid-column:1/-1}
+  @media(max-width:768px){.card-grid{grid-template-columns:1fr}.header{flex-direction:column;gap:.5rem}.tabs{overflow-x:auto;padding:0 1rem}.tab-content{padding:1rem}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Reinforcement Learning</h1>
+  <a href="index.html">Back to Index</a>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="foundations">Foundations &amp; MDPs</button>
+  <button class="tab-btn" data-tab="value-based">Value-Based Methods</button>
+  <button class="tab-btn" data-tab="policy-based">Policy-Based Methods</button>
+  <button class="tab-btn" data-tab="advanced">Advanced Topics &amp; RLHF</button>
+</div>
+
+<!-- ===== TAB 1: Foundations ===== -->
+<div class="tab-content active" id="foundations">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>Markov Decision Process (MDP)</h3>
+    <p>An MDP is defined by the tuple \((S, A, P, R, \gamma)\):</p>
+    <ul>
+      <li><strong>\(S\)</strong> &mdash; set of states the environment can be in</li>
+      <li><strong>\(A\)</strong> &mdash; set of actions available to the agent</li>
+      <li><strong>\(P(s'|s,a)\)</strong> &mdash; transition probability (dynamics)</li>
+      <li><strong>\(R(s,a,s')\)</strong> &mdash; reward signal from the environment</li>
+      <li><strong>\(\gamma \in [0,1)\)</strong> &mdash; discount factor for future rewards</li>
+    </ul>
+    <div class="note">The <strong>Markov property</strong>: the future depends only on the current state, not the history. \(P(s_{t+1}|s_t,a_t) = P(s_{t+1}|s_0,...,s_t,a_0,...,a_t)\).</div>
+  </div>
+
+  <div class="card">
+    <h3>Agent-Environment Loop</h3>
+    <div class="diagram">
+      <svg viewBox="0 0 520 260" width="100%" style="max-width:500px">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="var(--accent)"/></marker>
+          <marker id="arrow2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto"><polygon points="0 0, 10 3.5, 0 7" fill="var(--accent2)"/></marker>
+        </defs>
+        <rect x="40" y="30" width="160" height="70" rx="12" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <text x="120" y="72" text-anchor="middle" font-size="18" font-weight="bold" fill="var(--accent)">Agent</text>
+        <rect x="320" y="30" width="160" height="70" rx="12" fill="none" stroke="var(--accent2)" stroke-width="2"/>
+        <text x="400" y="72" text-anchor="middle" font-size="18" font-weight="bold" fill="var(--accent2)">Environment</text>
+        <!-- Action arrow -->
+        <line x1="200" y1="50" x2="318" y2="50" stroke="var(--accent)" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="260" y="42" text-anchor="middle" font-size="13" fill="var(--accent)">action a_t</text>
+        <!-- State arrow -->
+        <path d="M 320,100 Q 260,160 200,100" fill="none" stroke="var(--accent2)" stroke-width="2" marker-end="url(#arrow2)"/>
+        <text x="260" y="148" text-anchor="middle" font-size="13" fill="var(--accent2)">state s_{t+1}</text>
+        <!-- Reward arrow -->
+        <path d="M 320,100 Q 260,220 200,100" fill="none" stroke="var(--accent4)" stroke-width="2" stroke-dasharray="6,3"/>
+        <text x="260" y="210" text-anchor="middle" font-size="13" fill="var(--accent4)">reward r_{t+1}</text>
+        <!-- Policy label -->
+        <text x="120" y="120" text-anchor="middle" font-size="12" fill="var(--accent3)">policy &pi;(a|s)</text>
+      </svg>
+    </div>
+    <p>At each timestep \(t\), the agent observes state \(s_t\), selects action \(a_t \sim \pi(\cdot|s_t)\), receives reward \(r_{t+1}\), and transitions to \(s_{t+1}\).</p>
+  </div>
+
+  <div class="card">
+    <h3>Value Functions</h3>
+    <h4>State-Value Function \(V^\pi(s)\)</h4>
+    <div class="eq-box">$$V^\pi(s) = \mathbb{E}_\pi\!\left[\sum_{k=0}^{\infty}\gamma^k r_{t+k+1}\;\middle|\;s_t=s\right]$$</div>
+    <h4>Action-Value Function \(Q^\pi(s,a)\)</h4>
+    <div class="eq-box">$$Q^\pi(s,a) = \mathbb{E}_\pi\!\left[\sum_{k=0}^{\infty}\gamma^k r_{t+k+1}\;\middle|\;s_t=s,\;a_t=a\right]$$</div>
+    <h4>Advantage Function</h4>
+    <div class="eq-box">$$A^\pi(s,a) = Q^\pi(s,a) - V^\pi(s)$$</div>
+    <p>The advantage tells us how much better an action is compared to the average action under \(\pi\).</p>
+    <div class="note"><strong>Interview tip:</strong> \(A > 0\) means "better than expected" &rarr; increase that action's probability. \(A < 0\) means "worse than expected" &rarr; decrease it. This is exactly what actor-critic methods do.</div>
+  </div>
+
+  <div class="card">
+    <h3>Bellman Equations</h3>
+    <h4>Bellman Expectation Equation</h4>
+    <div class="eq-box">$$V^\pi(s) = \sum_a \pi(a|s)\sum_{s'}P(s'|s,a)\Big[R(s,a,s')+\gamma\,V^\pi(s')\Big]$$</div>
+    <h4>Bellman Optimality Equation</h4>
+    <div class="eq-box">$$V^*(s) = \max_a \sum_{s'}P(s'|s,a)\Big[R(s,a,s')+\gamma\,V^*(s')\Big]$$</div>
+    <div class="eq-box">$$Q^*(s,a) = \sum_{s'}P(s'|s,a)\Big[R(s,a,s')+\gamma\,\max_{a'}Q^*(s',a')\Big]$$</div>
+    <div class="note">Dynamic programming algorithms (Value Iteration, Policy Iteration) solve these equations when the model \(P\) and \(R\) are known. Model-free methods learn without knowing them.</div>
+    <div class="note"><strong>Mnemonic:</strong> Expectation averages over the policy \(\sum_a \pi(a|s)\), Optimality takes the \(\max_a\) &mdash; that's the <em>only</em> structural difference between the two Bellman equations.</div>
+  </div>
+
+  <div class="card">
+    <h3>Exploration Strategies</h3>
+    <h4>\(\varepsilon\)-Greedy</h4>
+    <div class="eq-box">$$a_t = \begin{cases}\arg\max_a Q(s_t,a) & \text{w.p. }1-\varepsilon \\ \text{random action} & \text{w.p. }\varepsilon\end{cases}$$</div>
+    <p>Simple and widely used. Typically \(\varepsilon\) is decayed over time.</p>
+
+    <h4>Upper Confidence Bound (UCB)</h4>
+    <div class="eq-box">$$a_t = \arg\max_a\!\left[Q(s_t,a) + c\sqrt{\frac{\ln t}{N_t(a)}}\right]$$</div>
+    <p>Balances exploitation with optimism in the face of uncertainty. Provably near-optimal regret.</p>
+
+    <h4>Thompson Sampling</h4>
+    <p>Maintain a posterior distribution over each action's value. Sample from each posterior and pick the action with the highest sampled value. Naturally balances exploration and exploitation via Bayesian uncertainty.</p>
+    <h4>Quick Comparison</h4>
+    <table>
+      <tr><th>Strategy</th><th>Strength</th><th>Weakness</th></tr>
+      <tr><td>\(\varepsilon\)-greedy</td><td>Dead simple to implement</td><td>Wastes exploration on known-bad actions</td></tr>
+      <tr><td>UCB</td><td>Principled, provable bounds</td><td>Assumes stationary rewards</td></tr>
+      <tr><td>Thompson Sampling</td><td>Most sample-efficient, adapts uncertainty</td><td>Requires tractable posterior</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Exploration vs. Exploitation Tradeoff</h3>
+    <div class="plot-container" id="plot-explore"></div>
+    <p>Effective exploration is crucial: too little leads to suboptimal policies, too much wastes time on known-bad actions. The optimal balance depends on the horizon and environment complexity.</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== TAB 2: Value-Based ===== -->
+<div class="tab-content" id="value-based">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>Q-Learning</h3>
+    <span class="tag tag-blue">Model-Free</span>
+    <span class="tag tag-orange">Off-Policy</span>
+    <span class="tag tag-green">Tabular</span>
+    <h4>Update Rule</h4>
+    <div class="eq-box">$$Q(s_t,a_t) \leftarrow Q(s_t,a_t) + \alpha\Big[r_{t+1}+\gamma\,\max_{a'}Q(s_{t+1},a') - Q(s_t,a_t)\Big]$$</div>
+    <p>The term in brackets is the <strong>TD error</strong> \(\delta_t\). Q-learning is off-policy because the target uses \(\max_{a'}\) regardless of which action the behavior policy actually takes.</p>
+    <h4>SARSA (On-Policy Variant)</h4>
+    <div class="eq-box">$$Q(s_t,a_t) \leftarrow Q(s_t,a_t) + \alpha\Big[r_{t+1}+\gamma\,Q(s_{t+1},a_{t+1}) - Q(s_t,a_t)\Big]$$</div>
+    <p>SARSA uses the action actually taken \(a_{t+1}\), making it on-policy and often safer in practice (e.g., cliff-walking).</p>
+  </div>
+
+  <div class="card">
+    <h3>Deep Q-Network (DQN)</h3>
+    <span class="tag tag-blue">Model-Free</span>
+    <span class="tag tag-orange">Off-Policy</span>
+    <span class="tag tag-purple">Deep Learning</span>
+    <p>DQN (Mnih et al., 2015) uses a neural network \(Q(s,a;\theta)\) to approximate the Q-function. Two critical innovations stabilize training:</p>
+    <h4>Experience Replay</h4>
+    <p>Store transitions \((s_t, a_t, r_{t+1}, s_{t+1})\) in a replay buffer \(\mathcal{D}\). Sample mini-batches uniformly to break temporal correlations.</p>
+    <h4>Target Network</h4>
+    <p>Maintain a separate network \(Q(s,a;\theta^-)\) updated slowly (every \(C\) steps or via Polyak averaging). The loss becomes:</p>
+    <div class="eq-box">$$\mathcal{L}(\theta) = \mathbb{E}_{(s,a,r,s')\sim\mathcal{D}}\!\left[\Big(r + \gamma\max_{a'}Q(s',a';\theta^-) - Q(s,a;\theta)\Big)^2\right]$$</div>
+    <div class="note">Polyak averaging: \(\theta^- \leftarrow \tau\theta + (1-\tau)\theta^-\) with \(\tau \ll 1\).</div>
+  </div>
+
+  <div class="card">
+    <h3>Double DQN</h3>
+    <span class="tag tag-red">Overestimation Fix</span>
+    <p>Standard DQN overestimates Q-values because the same network both selects and evaluates actions. Double DQN decouples these:</p>
+    <div class="eq-box">$$y_t = r_{t+1} + \gamma\,Q\!\Big(s_{t+1},\;\underbrace{\arg\max_{a'}Q(s_{t+1},a';\theta)}_{\text{select with online}}\;;\;\theta^-\Big)$$</div>
+    <p>The online network \(\theta\) selects the best action; the target network \(\theta^-\) evaluates it. This significantly reduces value overestimation.</p>
+  </div>
+
+  <div class="card">
+    <h3>Dueling DQN</h3>
+    <span class="tag tag-purple">Architecture</span>
+    <p>Splits the Q-network into two streams that share a common feature encoder:</p>
+    <div class="eq-box">$$Q(s,a;\theta,\alpha,\beta) = V(s;\theta,\beta) + \left(A(s,a;\theta,\alpha) - \frac{1}{|A|}\sum_{a'}A(s,a';\theta,\alpha)\right)$$</div>
+    <ul>
+      <li><strong>Value stream</strong> \(V(s)\) &mdash; estimates how good a state is</li>
+      <li><strong>Advantage stream</strong> \(A(s,a)\) &mdash; estimates relative action benefit</li>
+    </ul>
+    <p>This architecture is especially useful when many actions have similar values, as in states where the choice of action does not significantly matter.</p>
+  </div>
+
+  <div class="card">
+    <h3>Prioritized Experience Replay</h3>
+    <span class="tag tag-green">Enhancement</span>
+    <p>Instead of uniform sampling, prioritize transitions with high TD error:</p>
+    <div class="eq-box">$$P(i) = \frac{p_i^\alpha}{\sum_k p_k^\alpha}, \quad p_i = |\delta_i| + \epsilon$$</div>
+    <p>Importance sampling weights correct the introduced bias:</p>
+    <div class="eq-box">$$w_i = \left(\frac{1}{N \cdot P(i)}\right)^\beta$$</div>
+    <p>\(\beta\) is annealed from an initial value to 1 over training to fully compensate the non-uniform sampling.</p>
+  </div>
+
+  <div class="card">
+    <h3>DQN Performance Comparison</h3>
+    <div class="plot-container" id="plot-dqn"></div>
+    <p>The Rainbow agent (Hessel et al., 2018) combines six DQN extensions (Double, Dueling, PER, multi-step, distributional, noisy nets) and dramatically outperforms each in isolation.</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== TAB 3: Policy-Based ===== -->
+<div class="tab-content" id="policy-based">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>REINFORCE (Monte Carlo Policy Gradient)</h3>
+    <span class="tag tag-blue">On-Policy</span>
+    <span class="tag tag-green">Policy Gradient</span>
+    <h4>Policy Gradient Theorem</h4>
+    <div class="eq-box">$$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta}\!\left[\sum_{t=0}^{T}\nabla_\theta\log\pi_\theta(a_t|s_t)\,G_t\right]$$</div>
+    <p>where \(G_t = \sum_{k=0}^{T-t}\gamma^k r_{t+k+1}\) is the discounted return from timestep \(t\).</p>
+    <div class="note"><strong>Mnemonic:</strong> REINFORCE = "Reward-weighted log-probability gradient". High return \(G_t\) &rarr; increase that action's log-probability. Low return &rarr; decrease it. The gradient automatically handles credit assignment via the return.</div>
+    <h4>With Baseline</h4>
+    <div class="eq-box">$$\nabla_\theta J(\theta) = \mathbb{E}_{\pi_\theta}\!\left[\sum_{t=0}^{T}\nabla_\theta\log\pi_\theta(a_t|s_t)\,(G_t - b(s_t))\right]$$</div>
+    <p>Subtracting a baseline \(b(s_t)\) (typically \(V(s_t)\)) reduces variance without introducing bias. This bridges REINFORCE to actor-critic methods.</p>
+  </div>
+
+  <div class="card">
+    <h3>Actor-Critic Methods</h3>
+    <span class="tag tag-blue">On-Policy</span>
+    <span class="tag tag-purple">Two Networks</span>
+    <p>Combines policy gradient (actor) with value function estimation (critic).</p>
+    <h4>A2C (Advantage Actor-Critic)</h4>
+    <p>Synchronous version: multiple workers collect experience, compute gradients, and update a shared model synchronously.</p>
+    <div class="eq-box">$$\nabla_\theta J \approx \nabla_\theta\log\pi_\theta(a_t|s_t)\,\hat{A}_t, \quad \hat{A}_t = r_{t+1}+\gamma V(s_{t+1})-V(s_t)$$</div>
+    <h4>A3C (Asynchronous Advantage Actor-Critic)</h4>
+    <p>Multiple workers run in parallel, each with its own copy of the environment. They asynchronously compute gradients and push updates to a global shared model. The asynchrony provides natural exploration diversity.</p>
+    <div class="note">A2C often matches A3C performance with simpler implementation. The key benefit of A3C is wall-clock speed from parallelism, not better final policies.</div>
+  </div>
+
+  <div class="card">
+    <h3>Proximal Policy Optimization (PPO)</h3>
+    <span class="tag tag-blue">On-Policy</span>
+    <span class="tag tag-orange">Trust Region</span>
+    <span class="tag tag-green">State-of-the-Art</span>
+    <h4>Clipped Surrogate Objective</h4>
+    <div class="eq-box">$$L^{\text{CLIP}}(\theta) = \mathbb{E}_t\!\left[\min\!\Big(r_t(\theta)\hat{A}_t,\;\text{clip}\big(r_t(\theta),1-\epsilon,1+\epsilon\big)\hat{A}_t\Big)\right]$$</div>
+    <p>where the probability ratio is:</p>
+    <div class="eq-box">$$r_t(\theta) = \frac{\pi_\theta(a_t|s_t)}{\pi_{\theta_{\text{old}}}(a_t|s_t)}$$</div>
+    <p>The clipping (typically \(\epsilon=0.2\)) prevents destructively large policy updates. PPO is simpler than TRPO (no conjugate gradient / line search) while achieving comparable or better performance.</p>
+    <h4>Full PPO Loss</h4>
+    <div class="eq-box">$$L(\theta) = L^{\text{CLIP}}(\theta) - c_1 L^{\text{VF}}(\theta) + c_2 S[\pi_\theta]$$</div>
+    <p>\(L^{\text{VF}}\) is the value function loss and \(S[\pi_\theta]\) is an entropy bonus encouraging exploration.</p>
+  </div>
+
+  <div class="card">
+    <h3>Multi-Armed Bandits</h3>
+    <span class="tag tag-red">Simplified RL</span>
+    <p>A bandit problem is a single-state MDP: the agent repeatedly picks from \(K\) arms and observes a reward. No state transitions.</p>
+    <h4>Regret</h4>
+    <div class="eq-box">$$\text{Regret}(T) = T\mu^* - \sum_{t=1}^{T}\mathbb{E}[r_t] = \sum_{i:\mu_i<\mu^*}\Delta_i\,\mathbb{E}[N_i(T)]$$</div>
+    <p>where \(\Delta_i = \mu^* - \mu_i\) is the suboptimality gap for arm \(i\).</p>
+    <h4>Key Algorithms</h4>
+    <table>
+      <tr><th>Algorithm</th><th>Regret Bound</th><th>Key Idea</th></tr>
+      <tr><td>\(\varepsilon\)-greedy</td><td>\(O(\epsilon T + K/\epsilon)\)</td><td>Random exploration at fixed rate</td></tr>
+      <tr><td>UCB1</td><td>\(O(\sqrt{KT\ln T})\)</td><td>Optimism under uncertainty</td></tr>
+      <tr><td>Thompson Sampling</td><td>\(O(\sqrt{KT\ln T})\)</td><td>Bayesian posterior sampling</td></tr>
+      <tr><td>EXP3</td><td>\(O(\sqrt{KT\ln K})\)</td><td>Adversarial setting</td></tr>
+    </table>
+    <div class="note">Contextual bandits extend this: the agent observes context (features) before choosing an arm. Used heavily in recommendation systems and ad serving.</div>
+  </div>
+
+  <div class="card">
+    <h3>Policy Gradient Variance Reduction</h3>
+    <div class="plot-container" id="plot-variance"></div>
+    <p>Variance reduction is essential for practical policy gradient methods. Common techniques include baselines, advantage estimation (GAE), and reward normalization.</p>
+  </div>
+
+  <div class="card">
+    <h3>Generalized Advantage Estimation (GAE)</h3>
+    <span class="tag tag-purple">Variance-Bias Tradeoff</span>
+    <p>GAE interpolates between high-bias low-variance (1-step TD) and low-bias high-variance (Monte Carlo) estimates:</p>
+    <div class="eq-box">$$\hat{A}_t^{\text{GAE}(\gamma,\lambda)} = \sum_{l=0}^{\infty}(\gamma\lambda)^l\delta_{t+l}, \quad \delta_t = r_{t+1}+\gamma V(s_{t+1})-V(s_t)$$</div>
+    <ul>
+      <li>\(\lambda=0\) &rarr; 1-step TD (high bias, low variance)</li>
+      <li>\(\lambda=1\) &rarr; Monte Carlo (low bias, high variance)</li>
+    </ul>
+    <p>In practice, \(\lambda \approx 0.95\) works well. GAE is used by PPO and many modern actor-critic implementations.</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== TAB 4: Advanced ===== -->
+<div class="tab-content" id="advanced">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>RLHF for Large Language Models</h3>
+    <span class="tag tag-green">LLM Alignment</span>
+    <span class="tag tag-purple">PPO Application</span>
+    <p>Reinforcement Learning from Human Feedback (RLHF) is the dominant technique for aligning LLMs with human preferences. The three-stage pipeline:</p>
+    <h4>Stage 1: Supervised Fine-Tuning (SFT)</h4>
+    <p>Pre-trained LLM is fine-tuned on high-quality demonstration data to produce an initial policy \(\pi^{\text{SFT}}\).</p>
+    <h4>Stage 2: Reward Model Training</h4>
+    <p>Human annotators rank model outputs. A reward model \(r_\phi\) is trained on preference pairs \((y_w, y_l)\) using the Bradley-Terry model:</p>
+    <div class="eq-box">$$\mathcal{L}(\phi) = -\mathbb{E}_{(x,y_w,y_l)}\!\left[\log\sigma\!\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big)\right]$$</div>
+    <h4>Stage 3: PPO Optimization</h4>
+    <p>The LLM policy is optimized to maximize the reward model's score while staying close to the SFT policy via a KL penalty:</p>
+    <div class="eq-box">$$\max_\theta\;\mathbb{E}_{x\sim\mathcal{D},\,y\sim\pi_\theta(\cdot|x)}\!\left[r_\phi(x,y) - \beta\,\text{KL}\!\big(\pi_\theta(\cdot|x)\;\|\;\pi^{\text{SFT}}(\cdot|x)\big)\right]$$</div>
+    <h4>DPO (Direct Preference Optimization)</h4>
+    <p>DPO reparameterizes the RLHF reward into a closed-form function of the policy, eliminating the need for an explicit reward model and PPO training loop:</p>
+    <div class="eq-box">$$\mathcal{L}_{\text{DPO}}(\theta) = -\mathbb{E}_{(x,y_w,y_l)}\!\left[\log\sigma\!\left(\beta\log\frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta\log\frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)\right]$$</div>
+    <div class="note"><strong>Interview tip:</strong> DPO eliminates both the reward model <em>and</em> the PPO training loop &mdash; it's just supervised learning on preference pairs. The implicit reward is \(r(x,y) = \beta\log\frac{\pi_\theta(y|x)}{\pi_{\text{ref}}(y|x)}\). This simplicity is why DPO has become the dominant alignment approach over classic RLHF.</div>
+  </div>
+
+  <div class="card">
+    <h3>RLHF Pipeline Diagram</h3>
+    <div class="diagram">
+      <svg viewBox="0 0 560 300" width="100%" style="max-width:540px">
+        <defs>
+          <marker id="arr3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="var(--accent)"/></marker>
+        </defs>
+        <!-- Stage boxes -->
+        <rect x="10" y="20" width="160" height="60" rx="8" fill="none" stroke="var(--accent2)" stroke-width="2"/>
+        <text x="90" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--accent2)">Stage 1</text>
+        <text x="90" y="65" text-anchor="middle" font-size="11" fill="var(--text)">SFT on demos</text>
+        <rect x="200" y="20" width="160" height="60" rx="8" fill="none" stroke="var(--accent3)" stroke-width="2"/>
+        <text x="280" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--accent3)">Stage 2</text>
+        <text x="280" y="65" text-anchor="middle" font-size="11" fill="var(--text)">Reward Model</text>
+        <rect x="390" y="20" width="160" height="60" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <text x="470" y="45" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--accent)">Stage 3</text>
+        <text x="470" y="65" text-anchor="middle" font-size="11" fill="var(--text)">PPO Fine-Tuning</text>
+        <!-- Arrows -->
+        <line x1="170" y1="50" x2="198" y2="50" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr3)"/>
+        <line x1="360" y1="50" x2="388" y2="50" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr3)"/>
+        <!-- Human feedback -->
+        <rect x="200" y="120" width="160" height="45" rx="8" fill="none" stroke="var(--accent4)" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="280" y="148" text-anchor="middle" font-size="12" fill="var(--accent4)">Human Preferences</text>
+        <line x1="280" y1="120" x2="280" y2="82" stroke="var(--accent4)" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <!-- KL constraint -->
+        <rect x="390" y="120" width="160" height="45" rx="8" fill="none" stroke="var(--accent5)" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="470" y="148" text-anchor="middle" font-size="12" fill="var(--accent5)">KL Constraint</text>
+        <line x1="470" y1="120" x2="470" y2="82" stroke="var(--accent5)" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <!-- DPO alternative -->
+        <rect x="130" y="210" width="300" height="50" rx="8" fill="rgba(126,231,135,.08)" stroke="var(--accent2)" stroke-width="1.5"/>
+        <text x="280" y="232" text-anchor="middle" font-size="13" font-weight="bold" fill="var(--accent2)">DPO Alternative</text>
+        <text x="280" y="250" text-anchor="middle" font-size="11" fill="var(--text)">Skips Stage 2+3, direct preference optimization</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="card full-width">
+    <h3>Algorithm Comparison Table</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Algorithm</th>
+          <th>Type</th>
+          <th>On/Off Policy</th>
+          <th>Key Feature</th>
+          <th>Primary Use Case</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Q-Learning</strong></td>
+          <td>Value-based</td>
+          <td>Off-policy</td>
+          <td>Simple tabular TD learning</td>
+          <td>Small discrete state/action spaces</td>
+        </tr>
+        <tr>
+          <td><strong>SARSA</strong></td>
+          <td>Value-based</td>
+          <td>On-policy</td>
+          <td>Learns from actions actually taken</td>
+          <td>Safety-sensitive environments</td>
+        </tr>
+        <tr>
+          <td><strong>DQN</strong></td>
+          <td>Value-based</td>
+          <td>Off-policy</td>
+          <td>Neural network + replay buffer</td>
+          <td>High-dim states, discrete actions (Atari)</td>
+        </tr>
+        <tr>
+          <td><strong>Double DQN</strong></td>
+          <td>Value-based</td>
+          <td>Off-policy</td>
+          <td>Decoupled action selection/evaluation</td>
+          <td>Reducing Q-value overestimation</td>
+        </tr>
+        <tr>
+          <td><strong>Dueling DQN</strong></td>
+          <td>Value-based</td>
+          <td>Off-policy</td>
+          <td>Separate value and advantage streams</td>
+          <td>States where action choice matters less</td>
+        </tr>
+        <tr>
+          <td><strong>REINFORCE</strong></td>
+          <td>Policy gradient</td>
+          <td>On-policy</td>
+          <td>Monte Carlo policy gradient</td>
+          <td>Simple continuous action problems</td>
+        </tr>
+        <tr>
+          <td><strong>A2C / A3C</strong></td>
+          <td>Actor-Critic</td>
+          <td>On-policy</td>
+          <td>Parallel workers, advantage estimation</td>
+          <td>General-purpose RL with parallelism</td>
+        </tr>
+        <tr>
+          <td><strong>PPO</strong></td>
+          <td>Actor-Critic</td>
+          <td>On-policy</td>
+          <td>Clipped surrogate objective</td>
+          <td>Robotics, games, LLM fine-tuning (RLHF)</td>
+        </tr>
+        <tr>
+          <td><strong>SAC</strong></td>
+          <td>Actor-Critic</td>
+          <td>Off-policy</td>
+          <td>Maximum entropy framework</td>
+          <td>Continuous control, robotics</td>
+        </tr>
+        <tr>
+          <td><strong>DDPG</strong></td>
+          <td>Actor-Critic</td>
+          <td>Off-policy</td>
+          <td>Deterministic policy gradient + replay</td>
+          <td>Continuous action spaces</td>
+        </tr>
+        <tr>
+          <td><strong>TD3</strong></td>
+          <td>Actor-Critic</td>
+          <td>Off-policy</td>
+          <td>Twin critics, delayed policy updates</td>
+          <td>Improved DDPG for continuous control</td>
+        </tr>
+        <tr>
+          <td><strong>Thompson Sampling</strong></td>
+          <td>Bandit</td>
+          <td>N/A</td>
+          <td>Bayesian posterior sampling</td>
+          <td>Ad selection, clinical trials, A/B testing</td>
+        </tr>
+        <tr>
+          <td><strong>UCB</strong></td>
+          <td>Bandit</td>
+          <td>N/A</td>
+          <td>Optimistic exploration bounds</td>
+          <td>Recommendation, resource allocation</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>On-Policy vs. Off-Policy</h3>
+    <h4>On-Policy</h4>
+    <p>Learns about the policy currently being used to make decisions. Data must come from the current policy -- cannot reuse old experience efficiently.</p>
+    <ul>
+      <li>Examples: SARSA, REINFORCE, A2C/A3C, PPO</li>
+      <li>Pros: Stable, simpler convergence guarantees</li>
+      <li>Cons: Sample inefficient</li>
+    </ul>
+    <h4>Off-Policy</h4>
+    <p>Learns about a different (target) policy than the one generating data (behavior policy). Can reuse experience from a replay buffer.</p>
+    <ul>
+      <li>Examples: Q-Learning, DQN, SAC, DDPG</li>
+      <li>Pros: Sample efficient, can learn from demonstrations</li>
+      <li>Cons: Can be less stable, importance sampling issues</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Model-Based vs. Model-Free</h3>
+    <h4>Model-Free</h4>
+    <p>Learn the value function or policy directly from experience without building a model of the environment. Most algorithms above are model-free.</p>
+    <h4>Model-Based</h4>
+    <p>Learn a dynamics model \(\hat{P}(s'|s,a)\) and \(\hat{R}(s,a)\), then plan using the model (e.g., via tree search or imagined rollouts).</p>
+    <table>
+      <tr><th>Approach</th><th>Pros</th><th>Cons</th></tr>
+      <tr><td>Model-Free</td><td>Simple, no model bias</td><td>Sample inefficient</td></tr>
+      <tr><td>Model-Based</td><td>Sample efficient, can plan</td><td>Model errors compound, complex</td></tr>
+    </table>
+    <div class="note"><strong>Notable model-based methods</strong>: Dyna-Q (Sutton), MuZero (DeepMind, mastered Go/Chess/Atari without rules), World Models (Ha & Schmidhuber), Dreamer (Hafner et al.).</div>
+  </div>
+
+  <div class="card full-width">
+    <h3>Algorithm Selection Landscape</h3>
+    <div class="plot-container" id="plot-algo-landscape"></div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// --- Tab switching ---
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// --- KaTeX rendering ---
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });
+
+  // --- Plotly Charts ---
+  const plotBg = '#0d1117';
+  const paperBg = '#161b22';
+  const gridColor = '#30363d';
+  const textColor = '#e6edf3';
+  const baseLayout = {
+    paper_bgcolor: paperBg, plot_bgcolor: plotBg,
+    font: {color: textColor, size: 12},
+    margin: {l: 55, r: 30, t: 40, b: 50},
+    xaxis: {gridcolor: gridColor, zerolinecolor: gridColor},
+    yaxis: {gridcolor: gridColor, zerolinecolor: gridColor},
+    legend: {bgcolor: 'rgba(0,0,0,0)', font: {size: 11}}
+  };
+
+  // Plot 1: Exploration strategies cumulative regret
+  const T = 200;
+  const epsRegret = [], ucbRegret = [], tsRegret = [];
+  let eC = 0, uC = 0, tC = 0;
+  for (let t = 1; t <= T; t++) {
+    eC += 0.1 * 5 + (1 - 0.1) * (Math.random() < 0.3 ? 1 : 0);
+    uC += Math.max(0, 0.5 - 0.3 * Math.log(t + 1) / Math.log(T)) + Math.random() * 0.15;
+    tC += Math.max(0, 0.4 - 0.35 * Math.log(t + 1) / Math.log(T)) + Math.random() * 0.12;
+    epsRegret.push(eC);
+    ucbRegret.push(uC);
+    tsRegret.push(tC);
+  }
+  const xSteps = Array.from({length: T}, (_, i) => i + 1);
+  Plotly.newPlot('plot-explore', [
+    {x: xSteps, y: epsRegret, name: 'epsilon-greedy', line: {color: '#ff7b72', width: 2}},
+    {x: xSteps, y: ucbRegret, name: 'UCB', line: {color: '#58a6ff', width: 2}},
+    {x: xSteps, y: tsRegret, name: 'Thompson Sampling', line: {color: '#7ee787', width: 2}}
+  ], {...baseLayout, title: {text: 'Cumulative Regret by Strategy', font: {size: 14}},
+    xaxis: {...baseLayout.xaxis, title: 'Timestep'},
+    yaxis: {...baseLayout.yaxis, title: 'Cumulative Regret'}
+  }, {responsive: true, displayModeBar: false});
+
+  // Plot 2: DQN variants learning curves
+  const episodes = Array.from({length: 100}, (_, i) => (i + 1) * 10);
+  const makeCurve = (maxR, rate, noise) => episodes.map(e => maxR * (1 - Math.exp(-rate * e / 1000)) + (Math.random() - 0.5) * noise);
+  Plotly.newPlot('plot-dqn', [
+    {x: episodes, y: makeCurve(180, 2.5, 15), name: 'DQN', line: {color: '#58a6ff', width: 2}},
+    {x: episodes, y: makeCurve(220, 3.0, 12), name: 'Double DQN', line: {color: '#7ee787', width: 2}},
+    {x: episodes, y: makeCurve(240, 3.2, 10), name: 'Dueling DQN', line: {color: '#d2a8ff', width: 2}},
+    {x: episodes, y: makeCurve(310, 3.8, 8), name: 'Rainbow', line: {color: '#f0883e', width: 2.5}}
+  ], {...baseLayout, title: {text: 'DQN Variants: Average Reward vs Episodes', font: {size: 14}},
+    xaxis: {...baseLayout.xaxis, title: 'Training Episodes'},
+    yaxis: {...baseLayout.yaxis, title: 'Average Reward'}
+  }, {responsive: true, displayModeBar: false});
+
+  // Plot 3: Variance reduction
+  const steps = Array.from({length: 80}, (_, i) => i + 1);
+  const reinforce = steps.map(s => 2.0 * Math.exp(-0.01 * s) + (Math.random() - 0.5) * 1.5 * Math.exp(-0.008 * s));
+  const withBL = steps.map(s => 1.2 * Math.exp(-0.02 * s) + (Math.random() - 0.5) * 0.6 * Math.exp(-0.015 * s));
+  const gaeData = steps.map(s => 0.6 * Math.exp(-0.03 * s) + (Math.random() - 0.5) * 0.3 * Math.exp(-0.02 * s));
+  Plotly.newPlot('plot-variance', [
+    {x: steps, y: reinforce, name: 'REINFORCE', line: {color: '#ff7b72', width: 2}},
+    {x: steps, y: withBL, name: '+ Baseline', line: {color: '#58a6ff', width: 2}},
+    {x: steps, y: gaeData, name: '+ GAE (lambda=0.95)', line: {color: '#7ee787', width: 2}}
+  ], {...baseLayout, title: {text: 'Gradient Variance Over Training', font: {size: 14}},
+    xaxis: {...baseLayout.xaxis, title: 'Training Epoch'},
+    yaxis: {...baseLayout.yaxis, title: 'Gradient Variance (log scale)', type: 'log'}
+  }, {responsive: true, displayModeBar: false});
+
+  // Plot 4: Algorithm landscape (scatter)
+  const algos = [
+    {name: 'Q-Learning', x: 1, y: 2, cat: 'Value-Based'},
+    {name: 'SARSA', x: 1.5, y: 1.8, cat: 'Value-Based'},
+    {name: 'DQN', x: 3, y: 5, cat: 'Value-Based'},
+    {name: 'Double DQN', x: 3.5, y: 6, cat: 'Value-Based'},
+    {name: 'Rainbow', x: 4, y: 8, cat: 'Value-Based'},
+    {name: 'REINFORCE', x: 2, y: 3, cat: 'Policy Gradient'},
+    {name: 'A2C', x: 3, y: 6, cat: 'Actor-Critic'},
+    {name: 'PPO', x: 4, y: 8.5, cat: 'Actor-Critic'},
+    {name: 'SAC', x: 5, y: 8, cat: 'Actor-Critic'},
+    {name: 'DDPG', x: 4, y: 6.5, cat: 'Actor-Critic'},
+    {name: 'TD3', x: 4.5, y: 7.5, cat: 'Actor-Critic'},
+    {name: 'MuZero', x: 6, y: 9.5, cat: 'Model-Based'}
+  ];
+  const cats = ['Value-Based', 'Policy Gradient', 'Actor-Critic', 'Model-Based'];
+  const colors = {'Value-Based': '#58a6ff', 'Policy Gradient': '#7ee787', 'Actor-Critic': '#d2a8ff', 'Model-Based': '#f0883e'};
+  const traces = cats.map(cat => {
+    const items = algos.filter(a => a.cat === cat);
+    return {
+      x: items.map(a => a.x), y: items.map(a => a.y),
+      text: items.map(a => a.name), mode: 'markers+text',
+      textposition: 'top center', textfont: {size: 10, color: textColor},
+      name: cat, marker: {color: colors[cat], size: 12, line: {width: 1, color: '#30363d'}},
+      type: 'scatter'
+    };
+  });
+  Plotly.newPlot('plot-algo-landscape', traces, {
+    ...baseLayout,
+    title: {text: 'RL Algorithm Landscape: Complexity vs Performance', font: {size: 14}},
+    xaxis: {...baseLayout.xaxis, title: 'Complexity / Sample Requirements', range: [0, 7]},
+    yaxis: {...baseLayout.yaxis, title: 'Achievable Performance', range: [0, 11]},
+    legend: {...baseLayout.legend, x: 0.02, y: 0.98}
+  }, {responsive: true, displayModeBar: false});
+});
+</script>
+</body>
+</html>

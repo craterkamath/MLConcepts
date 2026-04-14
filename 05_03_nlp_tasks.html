@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NLP Tasks & Techniques</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 { font-size: 2rem; font-weight: 700; }
+  .back-link {
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  .back-link:hover { border-color: var(--accent); text-decoration: none; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 0.6rem 1.4rem;
+    background: transparent;
+    color: var(--text);
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    opacity: 0.7;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    opacity: 1;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  @media (max-width: 900px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card.full-width { grid-column: 1 / -1; }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.2rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card h4 {
+    color: var(--purple);
+    margin: 1rem 0 0.4rem;
+    font-size: 1rem;
+  }
+  .card p, .card li { font-size: 0.92rem; }
+  .card ul, .card ol { padding-left: 1.2rem; margin: 0.4rem 0; }
+  .card li { margin-bottom: 0.3rem; }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin: 0.15rem;
+  }
+  .tag-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-green { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-orange { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-red { background: rgba(248,81,73,0.15); color: var(--red); }
+  .tag-purple { background: rgba(188,140,255,0.15); color: var(--purple); }
+
+  /* Code blocks */
+  code {
+    background: rgba(110,118,129,0.15);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+  }
+  pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+  }
+  pre code { background: none; padding: 0; }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+  }
+  th, td {
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+    border: 1px solid var(--border);
+  }
+  th {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  tr:nth-child(even) { background: rgba(110,118,129,0.06); }
+
+  /* KaTeX overrides */
+  .katex { color: var(--text); }
+
+  /* BIO table highlight */
+  .bio-B { color: var(--green); font-weight: 700; }
+  .bio-I { color: var(--orange); font-weight: 700; }
+  .bio-O { color: var(--text); opacity: 0.6; }
+
+  /* Plotly container */
+  #temp-plot { width: 100%; height: 400px; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>NLP Tasks & Techniques</h1>
+  <a href="index.html" class="back-link">Back to Index</a>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('understanding')">Understanding</button>
+  <button class="tab-btn" onclick="switchTab('generation')">Generation</button>
+  <button class="tab-btn" onclick="switchTab('advanced')">Advanced</button>
+  <button class="tab-btn" onclick="switchTab('comparison')">Comparison</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: Understanding -->
+<!-- ============================================================ -->
+<div id="tab-understanding" class="tab-content active">
+  <div class="card-grid">
+
+    <!-- Text Classification -->
+    <div class="card">
+      <h3>Text Classification</h3>
+      <p>Assign one or more predefined labels to a text sequence. The backbone of sentiment analysis, spam detection, topic categorization, and intent recognition.</p>
+      <h4>Pipeline</h4>
+      <ol>
+        <li><strong>Input</strong> &mdash; raw text (sentence, paragraph, or document)</li>
+        <li><strong>Encode</strong> &mdash; tokenize and embed via a pretrained LM (e.g., BERT)</li>
+        <li><strong>Pool</strong> &mdash; aggregate token representations (CLS token or mean pooling)</li>
+        <li><strong>Classify</strong> &mdash; linear head + softmax / sigmoid</li>
+      </ol>
+      <h4>Single-label (softmax)</h4>
+      <p>$$P(y=k \mid x) = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}$$</p>
+      <h4>Multi-label (sigmoid per class)</h4>
+      <p>$$P(y_k=1 \mid x) = \sigma(z_k) = \frac{1}{1+e^{-z_k}}$$</p>
+      <h4>Key Metrics</h4>
+      <p>
+        <span class="tag tag-blue">Accuracy</span>
+        <span class="tag tag-green">Precision</span>
+        <span class="tag tag-orange">Recall</span>
+        <span class="tag tag-purple">F1</span>
+        <span class="tag tag-red">AUC-ROC</span>
+      </p>
+      <h4>Common Approaches</h4>
+      <ul>
+        <li><strong>Fine-tune pretrained LM</strong> &mdash; BERT, RoBERTa, DeBERTa</li>
+        <li><strong>Feature-based</strong> &mdash; TF-IDF + SVM / logistic regression</li>
+        <li><strong>Few-shot prompting</strong> &mdash; in-context learning with LLMs</li>
+      </ul>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> For multi-label classification, use <strong>sigmoid + BCE loss</strong> (independent per class), not softmax. A common mistake is using softmax when labels aren't mutually exclusive.</div>
+    </div>
+
+    <!-- Sentiment Analysis -->
+    <div class="card">
+      <h3>Sentiment Analysis</h3>
+      <p>A specialized form of text classification that determines the emotional tone or opinion expressed in text.</p>
+      <h4>Granularity Levels</h4>
+      <ul>
+        <li><strong>Binary</strong> &mdash; positive vs negative</li>
+        <li><strong>Fine-grained</strong> &mdash; 5-class (very negative, negative, neutral, positive, very positive), as in SST-5</li>
+        <li><strong>Aspect-Based (ABSA)</strong> &mdash; identify sentiment toward specific aspects/features within a review</li>
+      </ul>
+      <h4>Aspect-Based Sentiment Analysis (ABSA)</h4>
+      <p>Decomposes into sub-tasks:</p>
+      <ol>
+        <li><strong>Aspect Term Extraction</strong> &mdash; identify entity attributes (e.g., "battery life", "screen")</li>
+        <li><strong>Aspect Sentiment Classification</strong> &mdash; sentiment per aspect</li>
+      </ol>
+      <pre><code>"The <span style="color:var(--green)">battery life</span> is <span style="color:var(--green)">amazing</span> but the <span style="color:var(--red)">screen</span> is <span style="color:var(--red)">too dim</span>."
+→ (battery life, positive), (screen, negative)</code></pre>
+      <h4>Key Datasets</h4>
+      <p>
+        <span class="tag tag-blue">SST-2 (binary)</span>
+        <span class="tag tag-green">SST-5 (fine-grained)</span>
+        <span class="tag tag-purple">SemEval ABSA</span>
+        <span class="tag tag-orange">Yelp Reviews</span>
+      </p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Aspect-based sentiment is a <strong>structured prediction</strong> problem — you need both extraction (which aspect?) and classification (what sentiment?). Joint models outperform pipelines.</div>
+    </div>
+
+    <!-- Named Entity Recognition -->
+    <div class="card">
+      <h3>Named Entity Recognition (NER)</h3>
+      <p>Token-level classification that identifies and classifies named entities (persons, organizations, locations, etc.) in unstructured text.</p>
+      <h4>BIO Tagging Scheme</h4>
+      <p>Each token receives a tag: <span class="bio-B">B-TYPE</span> (begin), <span class="bio-I">I-TYPE</span> (inside), or <span class="bio-O">O</span> (outside).</p>
+      <pre><code>Token:  John    Smith   works   at      OpenAI  in      SF
+Tag:    <span class="bio-B">B-PER</span>   <span class="bio-I">I-PER</span>   <span class="bio-O">O</span>       <span class="bio-O">O</span>       <span class="bio-B">B-ORG</span>   <span class="bio-O">O</span>       <span class="bio-B">B-LOC</span></code></pre>
+      <h4>Variants</h4>
+      <ul>
+        <li><strong>BIO (IOB2)</strong> &mdash; most common; B- always starts a new entity</li>
+        <li><strong>BIOES</strong> &mdash; adds S (single) and E (end) for finer boundary info</li>
+        <li><strong>BILOU</strong> &mdash; equivalent to BIOES with different naming</li>
+      </ul>
+      <h4>Loss Function</h4>
+      <p>Typically cross-entropy per token, often combined with a <strong>CRF layer</strong> for structured prediction:</p>
+      <p>$$P(\mathbf{y} \mid \mathbf{x}) = \frac{\exp\!\bigl(\sum_{t} \phi(y_{t-1}, y_t, \mathbf{x}, t)\bigr)}{\sum_{\mathbf{y}'} \exp\!\bigl(\sum_{t} \phi(y'_{t-1}, y'_t, \mathbf{x}, t)\bigr)}$$</p>
+      <h4>Evaluation</h4>
+      <p>Entity-level (exact span + type match) <strong>precision, recall, F1</strong> via the <code>seqeval</code> library.</p>
+      <h4>Architectures</h4>
+      <p>
+        <span class="tag tag-blue">BERT + CRF</span>
+        <span class="tag tag-green">BiLSTM-CRF</span>
+        <span class="tag tag-purple">SpaCy NER</span>
+        <span class="tag tag-orange">Flair</span>
+      </p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>BIO = Begin, Inside, Outside</strong> — every entity <em>Begins</em> once, continues <em>Inside</em>, and everything else is <em>Outside</em>. The CRF layer enforces valid transitions (e.g., I-PER can't follow B-ORG).</div>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Why add a CRF on top of BERT? BERT classifies tokens <em>independently</em>; the CRF models <strong>label dependencies</strong> (e.g., I-PER must follow B-PER or I-PER), improving entity boundary detection by 1-2 F1 points.</div>
+    </div>
+
+    <!-- Semantic Similarity -->
+    <div class="card full-width">
+      <h3>Semantic Similarity</h3>
+      <p>Measure how similar two text passages are in meaning, underpinning search, duplicate detection, clustering, and retrieval-augmented generation.</p>
+      <div class="card-grid" style="margin-top:1rem;">
+        <div>
+          <h4>Bi-Encoder (Sentence-BERT)</h4>
+          <p>Encodes each sentence <em>independently</em> into a fixed-size vector, then computes similarity via cosine distance. Extremely fast at inference for large-scale retrieval.</p>
+          <p>$$\text{sim}(a, b) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\;\|\mathbf{v}\|}$$</p>
+          <p>where \(\mathbf{u} = \text{BERT}(a)\), \(\mathbf{v} = \text{BERT}(b)\) are sentence embeddings.</p>
+          <h4>Training Objectives</h4>
+          <ul>
+            <li><strong>Softmax loss</strong> on NLI labels (entailment, contradiction, neutral)</li>
+            <li><strong>Cosine similarity loss</strong> &mdash; \(\mathcal{L} = \|y - \cos(\mathbf{u}, \mathbf{v})\|^2\)</li>
+            <li><strong>Multiple Negatives Ranking Loss</strong> &mdash; contrastive, uses in-batch negatives</li>
+          </ul>
+          <p>
+            <span class="tag tag-green">O(n) encode + O(1) compare</span>
+            <span class="tag tag-blue">Best for retrieval</span>
+          </p>
+        </div>
+        <div>
+          <h4>Cross-Encoder</h4>
+          <p>Concatenates both sentences as a single input <code>[CLS] A [SEP] B [SEP]</code> and produces a relevance score directly. Full cross-attention yields higher accuracy but is far slower.</p>
+          <p>$$\text{score}(a, b) = \sigma\!\bigl(W \cdot \text{BERT}([a; b])_{\text{[CLS]}} + b\bigr)$$</p>
+          <h4>Trade-offs</h4>
+          <table>
+            <tr><th>Property</th><th>Bi-Encoder</th><th>Cross-Encoder</th></tr>
+            <tr><td>Speed</td><td>Fast (precompute)</td><td>Slow (pairwise)</td></tr>
+            <tr><td>Accuracy</td><td>Good</td><td>Superior</td></tr>
+            <tr><td>Use Case</td><td>Retrieval, ANN</td><td>Re-ranking top-k</td></tr>
+          </table>
+          <h4>Retrieve & Re-rank Pipeline</h4>
+          <ol>
+            <li>Bi-encoder retrieves top-k candidates</li>
+            <li>Cross-encoder re-ranks the k candidates</li>
+            <li>Return the re-ranked list</li>
+          </ol>
+          <p>
+            <span class="tag tag-orange">O(n*m) pairwise</span>
+            <span class="tag tag-purple">Best for re-ranking</span>
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: Generation -->
+<!-- ============================================================ -->
+<div id="tab-generation" class="tab-content">
+  <div class="card-grid">
+
+    <!-- Summarization -->
+    <div class="card">
+      <h3>Summarization</h3>
+      <p>Compress a document into a shorter version that retains the key information.</p>
+      <h4>Extractive Summarization</h4>
+      <p>Selects and concatenates the most important <em>existing</em> sentences from the source. No new text is generated.</p>
+      <ul>
+        <li><strong>TextRank</strong> &mdash; graph-based ranking of sentences</li>
+        <li><strong>BertSum</strong> &mdash; BERT encodes sentences, classifier selects top-k</li>
+        <li>Score each sentence \(s_i\): \(\text{score}(s_i) = \sigma(W \cdot h_i + b)\)</li>
+      </ul>
+      <h4>Abstractive Summarization</h4>
+      <p>Generates novel text that paraphrases the source. Requires a seq2seq model.</p>
+      <ul>
+        <li><strong>BART</strong> &mdash; denoising autoencoder pretrained for generation</li>
+        <li><strong>T5</strong> &mdash; text-to-text framework</li>
+        <li><strong>Pegasus</strong> &mdash; pretrained with gap-sentence generation</li>
+      </ul>
+      <h4>ROUGE Metrics</h4>
+      <p>Measures overlap between generated summary and reference.</p>
+      <p>$$\text{ROUGE-N} = \frac{\sum_{s \in \text{ref}} \sum_{\text{n-gram} \in s} \text{Count}_{\text{match}}(\text{n-gram})}{\sum_{s \in \text{ref}} \sum_{\text{n-gram} \in s} \text{Count}(\text{n-gram})}$$</p>
+      <ul>
+        <li><strong>ROUGE-1</strong> &mdash; unigram overlap (content coverage)</li>
+        <li><strong>ROUGE-2</strong> &mdash; bigram overlap (fluency proxy)</li>
+        <li><strong>ROUGE-L</strong> &mdash; longest common subsequence</li>
+      </ul>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Extractive summarization <em>can't</em> paraphrase or compress — it just selects sentences. Abstractive can generate novel text but risks <strong>hallucination</strong>. In practice, many production systems use a <em>hybrid</em>: extract key passages, then abstractively rewrite.</div>
+    </div>
+
+    <!-- Translation -->
+    <div class="card">
+      <h3>Machine Translation</h3>
+      <p>Transform text from one language to another while preserving meaning, tone, and structure.</p>
+      <h4>Architecture: Encoder-Decoder Transformer</h4>
+      <ul>
+        <li><strong>Encoder</strong> &mdash; bidirectional self-attention on source</li>
+        <li><strong>Decoder</strong> &mdash; causal self-attention + cross-attention to encoder</li>
+        <li>Models: mBART, mT5, NLLB, MarianMT</li>
+      </ul>
+      <h4>BLEU Metric</h4>
+      <p>Precision-based metric with brevity penalty:</p>
+      <p>$$\text{BLEU} = \text{BP} \cdot \exp\!\Bigl(\sum_{n=1}^{N} w_n \ln p_n\Bigr)$$</p>
+      <p>where modified precision for n-grams:</p>
+      <p>$$p_n = \frac{\sum_{c} \sum_{\text{n-gram}} \min\!\bigl(\text{Count}_c, \text{Count}_r\bigr)}{\sum_{c} \sum_{\text{n-gram}} \text{Count}_c}$$</p>
+      <p>Brevity penalty:</p>
+      <p>$$\text{BP} = \begin{cases} 1 & \text{if } c > r \\ e^{1 - r/c} & \text{if } c \leq r \end{cases}$$</p>
+      <h4>Other Metrics</h4>
+      <p>
+        <span class="tag tag-blue">chrF</span>
+        <span class="tag tag-green">METEOR</span>
+        <span class="tag tag-purple">COMET</span>
+        <span class="tag tag-orange">BERTScore</span>
+      </p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>BLEU = Bilingual Evaluation Understudy</strong> — measures <em>precision</em> of n-gram overlap (how much of the candidate appears in the reference). ROUGE is its complement — measures <em>recall</em> (how much of the reference is captured).</div>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> BLEU is <strong>precision-oriented</strong> (penalizes hallucinated content) while ROUGE is <strong>recall-oriented</strong> (penalizes missing content). BLEU uses a brevity penalty to discourage short translations; ROUGE has no equivalent penalty.</div>
+    </div>
+
+    <!-- Question Answering -->
+    <div class="card">
+      <h3>Question Answering</h3>
+      <p>Given a question (and optionally a context passage), produce an answer.</p>
+      <h4>Extractive QA</h4>
+      <p>Predict start and end positions within a context passage.</p>
+      <p>$$P_{\text{start}}(i) = \frac{e^{S \cdot h_i}}{\sum_j e^{S \cdot h_j}}, \quad P_{\text{end}}(i) = \frac{e^{E \cdot h_i}}{\sum_j e^{E \cdot h_j}}$$</p>
+      <p>Answer span = <code>context[argmax(start) : argmax(end)]</code></p>
+      <ul>
+        <li>Models: BERT, RoBERTa, ALBERT fine-tuned on SQuAD</li>
+        <li>Metrics: Exact Match (EM), token-level F1</li>
+      </ul>
+      <h4>Generative QA</h4>
+      <p>Generates a free-form answer using a seq2seq or decoder-only model.</p>
+      <ul>
+        <li><strong>Closed-book</strong> &mdash; answer from parametric knowledge (GPT, T5)</li>
+        <li><strong>Open-book / RAG</strong> &mdash; retrieve context, then generate</li>
+        <li>Metrics: ROUGE, BERTScore, human evaluation</li>
+      </ul>
+      <h4>RAG Pipeline</h4>
+      <ol>
+        <li><strong>Index</strong> &mdash; embed and store documents in a vector DB</li>
+        <li><strong>Retrieve</strong> &mdash; bi-encoder finds top-k relevant chunks</li>
+        <li><strong>Generate</strong> &mdash; LLM conditions on retrieved context</li>
+      </ol>
+      <h4>SQuAD Format</h4>
+      <p>The standard extractive QA dataset format: each example contains a <code>context</code> paragraph, a <code>question</code>, and an <code>answer</code> with its character-level <code>start</code> position in the context. SQuAD 2.0 adds unanswerable questions (model must predict "no answer").</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Extractive QA finds a <em>span</em> in the context (fast, faithful). Generative QA produces free-form text (flexible, but can hallucinate). For enterprise applications, extractive QA with a confidence threshold is often preferred for verifiability.</div>
+    </div>
+
+    <!-- Decoding Strategies -->
+    <div class="card">
+      <h3>Decoding Strategies</h3>
+      <p>How the model selects the next token during autoregressive generation.</p>
+      <h4>Greedy Decoding</h4>
+      <p>Always pick the highest-probability token: \(x_t = \arg\max P(x \mid x_{&lt;t})\). Fast but repetitive.</p>
+      <h4>Beam Search</h4>
+      <p>Maintain top-\(k\) partial hypotheses. Finds higher-likelihood sequences than greedy.</p>
+      <p>$$\text{score}(\mathbf{y}) = \frac{1}{|\mathbf{y}|^\alpha} \sum_t \log P(y_t \mid y_{&lt;t})$$</p>
+      <p>Length penalty \(\alpha\) prevents short-sequence bias (typically \(\alpha \approx 0.6\)).</p>
+      <h4>Top-k Sampling</h4>
+      <p>Sample from the top \(k\) tokens by probability. Limits the tail but fixed \(k\) can be too narrow or broad.</p>
+      <h4>Top-p (Nucleus) Sampling</h4>
+      <p>Sample from the smallest set of tokens whose cumulative probability exceeds \(p\):</p>
+      <p>$$V_p = \min \{V' \subseteq V : \sum_{x \in V'} P(x \mid x_{&lt;t}) \geq p\}$$</p>
+      <h4>Temperature Scaling</h4>
+      <p>Adjust the sharpness of the distribution before sampling:</p>
+      <p>$$P(x_i \mid x_{&lt;t}; \tau) = \frac{e^{z_i / \tau}}{\sum_j e^{z_j / \tau}}$$</p>
+      <ul>
+        <li>\(\tau \to 0\): deterministic (greedy)</li>
+        <li>\(\tau = 1\): original distribution</li>
+        <li>\(\tau > 1\): flatter, more random</li>
+      </ul>
+      <div id="temp-plot"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: Advanced -->
+<!-- ============================================================ -->
+<div id="tab-advanced" class="tab-content">
+  <div class="card-grid">
+
+    <!-- Coreference Resolution -->
+    <div class="card">
+      <h3>Coreference Resolution</h3>
+      <p>Identify all expressions (mentions) in text that refer to the same real-world entity, and group them into clusters.</p>
+      <h4>Example</h4>
+      <pre><code>"<span style="color:var(--green)">[Mary]</span> went to the store.
+ <span style="color:var(--green)">[She]</span> bought milk.
+ <span style="color:var(--orange)">[The clerk]</span> thanked <span style="color:var(--green)">[her]</span>."
+
+Cluster 1: {Mary, She, her}
+Cluster 2: {The clerk}</code></pre>
+      <h4>Approach: Mention-Ranking</h4>
+      <p>For each mention \(m_i\), score every candidate antecedent \(m_j\) (where \(j &lt; i\)) and a dummy antecedent \(\epsilon\) (starts a new cluster):</p>
+      <p>$$s(m_i, m_j) = s_m(m_i) + s_m(m_j) + s_a(m_i, m_j)$$</p>
+      <ul>
+        <li>\(s_m\) &mdash; mention score (is this span an entity?)</li>
+        <li>\(s_a\) &mdash; pairwise antecedent compatibility score</li>
+      </ul>
+      <h4>Modern Models</h4>
+      <ul>
+        <li><strong>e2e-coref</strong> (Lee et al.) &mdash; end-to-end span-based neural model</li>
+        <li><strong>LingMess / s2e-coref</strong> &mdash; span-to-span with higher-order inference</li>
+        <li><strong>LLM-based</strong> &mdash; prompt-based coreference via in-context learning</li>
+      </ul>
+      <h4>Evaluation Metrics</h4>
+      <p>
+        <span class="tag tag-blue">MUC</span>
+        <span class="tag tag-green">B-cubed</span>
+        <span class="tag tag-purple">CEAF</span>
+        <span class="tag tag-orange">CoNLL F1 (avg of 3)</span>
+      </p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Coreference resolution is a <strong>two-stage</strong> problem: (1) <em>mention detection</em> — find all referring expressions, (2) <em>mention linking</em> — cluster them. End-to-end models do both jointly. A key challenge is resolving pronouns that require world knowledge (Winograd schemas).</div>
+    </div>
+
+    <!-- Relation Extraction -->
+    <div class="card">
+      <h3>Relation Extraction</h3>
+      <p>Given a sentence and two entities, classify the semantic relationship between them from a predefined set.</p>
+      <h4>Example</h4>
+      <pre><code>Text: "<span style="color:var(--green)">[Elon Musk]</span> founded <span style="color:var(--accent)">[SpaceX]</span> in 2002."
+Relation: <span style="color:var(--purple)">FOUNDED_BY</span>(SpaceX, Elon Musk)</code></pre>
+      <h4>Approaches</h4>
+      <table>
+        <tr><th>Method</th><th>Description</th></tr>
+        <tr><td>Pipe&shy;lined</td><td>NER first, then classify entity pairs</td></tr>
+        <tr><td>Joint</td><td>Simultaneously extract entities and relations</td></tr>
+        <tr><td>Distant Supervision</td><td>Align KB triples with text for auto-labeling</td></tr>
+        <tr><td>Prompt-based</td><td>LLM extracts structured triples from text</td></tr>
+      </table>
+      <h4>Entity Marker Encoding</h4>
+      <p>Wrap entity spans with special tokens for the encoder:</p>
+      <pre><code>[E1] Elon Musk [/E1] founded [E2] SpaceX [/E2]</code></pre>
+      <p>Classification uses the concatenation of entity representations:</p>
+      <p>$$P(r \mid e_1, e_2, x) = \text{softmax}(W \cdot [\mathbf{h}_{e_1}; \mathbf{h}_{e_2}] + b)$$</p>
+      <h4>Open Information Extraction</h4>
+      <p>Extract arbitrary (subject, relation, object) triples without a fixed schema. Systems: OpenIE, REBEL, DeepStruct.</p>
+    </div>
+
+    <!-- Dependency Parsing -->
+    <div class="card full-width">
+      <h3>Dependency Parsing</h3>
+      <p>Analyze the grammatical structure of a sentence by establishing binary directed relations (dependencies) between words. The result is a tree rooted at the main verb.</p>
+      <h4>Example Parse</h4>
+      <pre><code>  "The cat sat on the mat"
+
+         sat (ROOT)
+        /    \
+      cat     on
+      |      /  \
+     The   mat
+            |
+           the
+
+  Dependencies:
+    det(cat, The)        nsubj(sat, cat)
+    prep(sat, on)        det(mat, the)
+    pobj(on, mat)</code></pre>
+      <div class="card-grid" style="margin-top:1rem;">
+        <div>
+          <h4>Transition-Based Parsing</h4>
+          <p>Processes tokens left-to-right using a stack and buffer with three actions:</p>
+          <ul>
+            <li><strong>SHIFT</strong> &mdash; push next buffer token onto stack</li>
+            <li><strong>LEFT-ARC(r)</strong> &mdash; create arc from stack top to second, pop second</li>
+            <li><strong>RIGHT-ARC(r)</strong> &mdash; create arc from second to stack top, pop top</li>
+          </ul>
+          <p>Complexity: \(O(n)\) &mdash; linear in sentence length.</p>
+          <p>
+            <span class="tag tag-green">Fast</span>
+            <span class="tag tag-orange">Greedy errors propagate</span>
+          </p>
+        </div>
+        <div>
+          <h4>Graph-Based Parsing</h4>
+          <p>Score all possible arcs simultaneously and find the maximum spanning tree (MST).</p>
+          <p>$$\hat{\mathbf{y}} = \arg\max_{\mathbf{y} \in \mathcal{T}(x)} \sum_{(i,j,r) \in \mathbf{y}} s(i, j, r)$$</p>
+          <p>Arc scores from biaffine attention (Dozat & Manning, 2017):</p>
+          <p>$$s(i,j) = \mathbf{h}_i^{\text{dep}\top} \mathbf{U} \, \mathbf{h}_j^{\text{head}} + \mathbf{w}^\top [\mathbf{h}_i^{\text{dep}}; \mathbf{h}_j^{\text{head}}] + b$$</p>
+          <p>Decoded via Chu-Liu/Edmonds algorithm: \(O(n^2)\).</p>
+          <p>
+            <span class="tag tag-blue">Global optimum</span>
+            <span class="tag tag-purple">Higher accuracy</span>
+          </p>
+        </div>
+      </div>
+      <h4 style="margin-top:1rem;">Constituency vs Dependency Trees</h4>
+      <table>
+        <tr><th>Property</th><th>Constituency Parsing</th><th>Dependency Parsing</th></tr>
+        <tr><td>Structure</td><td>Hierarchical phrase tree (NP, VP, PP)</td><td>Word-to-word directed arcs</td></tr>
+        <tr><td>Nodes</td><td>Words <em>and</em> phrase labels</td><td>Words only</td></tr>
+        <tr><td>Focus</td><td>Phrase structure / grammar</td><td>Grammatical relations</td></tr>
+        <tr><td>Free word order</td><td>Less natural</td><td>Handles well</td></tr>
+        <tr><td>Example tools</td><td>Stanford Parser, Berkeley Parser</td><td>Stanza, SpaCy, Biaffine</td></tr>
+      </table>
+      <h4 style="margin-top:1rem;">Universal Dependencies (UD)</h4>
+      <p>Cross-linguistically consistent annotation framework with ~40 relation types: <code>nsubj</code>, <code>obj</code>, <code>amod</code>, <code>nmod</code>, <code>advmod</code>, <code>det</code>, <code>case</code>, <code>conj</code>, <code>cc</code>, etc. Covers 140+ languages. Evaluation metric: <strong>UAS</strong> (unlabeled attachment score) and <strong>LAS</strong> (labeled attachment score).</p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>Constituency = Containers</strong> (phrases inside phrases). <strong>Dependency = Direct links</strong> (word governs word). Modern NLP prefers dependency parsing — it's simpler, language-agnostic, and maps directly to semantic roles.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 4: Comparison -->
+<!-- ============================================================ -->
+<div id="tab-comparison" class="tab-content">
+  <div class="card-grid">
+
+    <div class="card full-width">
+      <h3>NLP Task Comparison</h3>
+      <p>Comprehensive overview of input/output formats, evaluation metrics, and recommended approaches for core NLP tasks.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Input</th>
+            <th>Output</th>
+            <th>Primary Metric(s)</th>
+            <th>Best Approach</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Text Classification</strong></td>
+            <td>Document / sentence</td>
+            <td>Class label(s)</td>
+            <td>F1, Accuracy, AUC</td>
+            <td>Fine-tuned BERT / DeBERTa; few-shot LLM prompting for low-data</td>
+          </tr>
+          <tr>
+            <td><strong>NER</strong></td>
+            <td>Token sequence</td>
+            <td>BIO tags per token</td>
+            <td>Entity-level F1 (seqeval)</td>
+            <td>BERT + CRF; SpaCy for production; LLM for zero-shot</td>
+          </tr>
+          <tr>
+            <td><strong>Semantic Similarity</strong></td>
+            <td>Sentence pair</td>
+            <td>Similarity score [0, 1]</td>
+            <td>Spearman correlation, MAP</td>
+            <td>Sentence-BERT bi-encoder (retrieval) + cross-encoder (re-rank)</td>
+          </tr>
+          <tr>
+            <td><strong>Extractive Summarization</strong></td>
+            <td>Document</td>
+            <td>Subset of original sentences</td>
+            <td>ROUGE-1/2/L</td>
+            <td>BertSum; TextRank as unsupervised baseline</td>
+          </tr>
+          <tr>
+            <td><strong>Abstractive Summarization</strong></td>
+            <td>Document</td>
+            <td>Generated summary text</td>
+            <td>ROUGE-1/2/L, BERTScore</td>
+            <td>BART, Pegasus, T5; LLMs for long-document</td>
+          </tr>
+          <tr>
+            <td><strong>Machine Translation</strong></td>
+            <td>Source-language text</td>
+            <td>Target-language text</td>
+            <td>BLEU, chrF, COMET</td>
+            <td>Encoder-decoder transformer (NLLB, mBART); LLMs for high-resource pairs</td>
+          </tr>
+          <tr>
+            <td><strong>Extractive QA</strong></td>
+            <td>Question + context passage</td>
+            <td>Span (start, end) in context</td>
+            <td>Exact Match, Token F1</td>
+            <td>Fine-tuned BERT/RoBERTa on SQuAD; DeBERTa-v3</td>
+          </tr>
+          <tr>
+            <td><strong>Generative QA</strong></td>
+            <td>Question (+ optional context)</td>
+            <td>Free-form text answer</td>
+            <td>ROUGE, BERTScore, EM</td>
+            <td>RAG (retriever + LLM generator); FiD for multi-passage</td>
+          </tr>
+          <tr>
+            <td><strong>Coreference Resolution</strong></td>
+            <td>Document with mentions</td>
+            <td>Mention clusters</td>
+            <td>CoNLL F1 (MUC + B3 + CEAF)</td>
+            <td>End-to-end neural (e2e-coref); LingMess</td>
+          </tr>
+          <tr>
+            <td><strong>Relation Extraction</strong></td>
+            <td>Sentence + entity pair</td>
+            <td>Relation label</td>
+            <td>F1 (micro/macro)</td>
+            <td>Entity-marker BERT; joint NER+RE models; LLM extraction</td>
+          </tr>
+          <tr>
+            <td><strong>Dependency Parsing</strong></td>
+            <td>Sentence</td>
+            <td>Labeled directed tree</td>
+            <td>UAS, LAS</td>
+            <td>Biaffine parser (Dozat & Manning); Stanza; SpaCy</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Metric Reference</h3>
+      <h4>Overlap-Based</h4>
+      <ul>
+        <li><strong>BLEU</strong> &mdash; modified n-gram precision with brevity penalty</li>
+        <li><strong>ROUGE</strong> &mdash; recall-oriented n-gram / LCS overlap</li>
+        <li><strong>METEOR</strong> &mdash; harmonic mean of precision and recall with synonym matching</li>
+        <li><strong>chrF</strong> &mdash; character n-gram F-score (language-agnostic)</li>
+      </ul>
+      <h4>Model-Based</h4>
+      <ul>
+        <li><strong>BERTScore</strong> &mdash; cosine similarity of contextual embeddings</li>
+        <li><strong>COMET</strong> &mdash; learned metric trained on human judgments</li>
+        <li><strong>BLEURT</strong> &mdash; BERT fine-tuned to predict human quality scores</li>
+      </ul>
+      <h4>Classification Metrics</h4>
+      <p>$$\text{F1} = \frac{2 \cdot P \cdot R}{P + R}, \quad P = \frac{TP}{TP+FP}, \quad R = \frac{TP}{TP+FN}$$</p>
+    </div>
+
+    <div class="card">
+      <h3>Choosing the Right Approach</h3>
+      <h4>Decision Factors</h4>
+      <ul>
+        <li><strong>Data availability</strong>: abundant labels &rarr; fine-tune; few labels &rarr; LLM prompting / few-shot</li>
+        <li><strong>Latency requirements</strong>: real-time &rarr; smaller fine-tuned model; batch &rarr; large LLM</li>
+        <li><strong>Accuracy needs</strong>: highest accuracy &rarr; task-specific fine-tuning; good enough &rarr; zero-shot LLM</li>
+        <li><strong>Domain specificity</strong>: specialized domain &rarr; domain-adapted model (BiomedBERT, SciBERT)</li>
+      </ul>
+      <h4>Scaling Guidance</h4>
+      <table>
+        <tr><th>Scenario</th><th>Recommended Path</th></tr>
+        <tr><td>&lt; 100 labeled examples</td><td>Few-shot LLM / SetFit</td></tr>
+        <tr><td>100-10K examples</td><td>Fine-tune small encoder (DistilBERT)</td></tr>
+        <tr><td>10K+ examples</td><td>Fine-tune BERT-large / DeBERTa-v3</td></tr>
+        <tr><td>Millions of examples</td><td>Pretrain domain model, then fine-tune</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ---- Tab Switching ----
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  const buttons = document.querySelectorAll('.tab-btn');
+  const tabMap = ['understanding', 'generation', 'advanced', 'comparison'];
+  buttons[tabMap.indexOf(tabName)].classList.add('active');
+  if (tabName === 'generation' && !window._plotRendered) {
+    renderTemperaturePlot();
+    window._plotRendered = true;
+  }
+}
+
+// ---- KaTeX auto-render ----
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+});
+
+// ---- Plotly: Temperature Effect on Probability Distribution ----
+function renderTemperaturePlot() {
+  const vocabLabels = ['the', 'a', 'an', 'this', 'one', 'my', 'that', 'some', 'each', 'no'];
+  const logits = [3.2, 2.8, 1.5, 1.2, 0.9, 0.6, 0.3, -0.2, -0.8, -1.5];
+
+  function softmaxWithTemp(logits, temperature) {
+    const scaled = logits.map(z => z / temperature);
+    const maxVal = Math.max(...scaled);
+    const exps = scaled.map(z => Math.exp(z - maxVal));
+    const sumExp = exps.reduce((a, b) => a + b, 0);
+    return exps.map(e => e / sumExp);
+  }
+
+  const temperatures = [0.2, 0.5, 1.0, 1.5, 2.5];
+  const colors = ['#f85149', '#d29922', '#58a6ff', '#3fb950', '#bc8cff'];
+  const traces = temperatures.map((t, i) => ({
+    x: vocabLabels,
+    y: softmaxWithTemp(logits, t),
+    type: 'bar',
+    name: '\u03C4 = ' + t,
+    marker: { color: colors[i], opacity: 0.85 }
+  }));
+
+  const layout = {
+    title: { text: 'Temperature Effect on Token Probability Distribution', font: { color: '#e6edf3', size: 14 } },
+    barmode: 'group',
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#161b22',
+    font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif' },
+    xaxis: {
+      title: 'Token',
+      gridcolor: '#30363d',
+      tickfont: { color: '#e6edf3' }
+    },
+    yaxis: {
+      title: 'Probability',
+      gridcolor: '#30363d',
+      tickfont: { color: '#e6edf3' },
+      range: [0, 0.7]
+    },
+    legend: {
+      bgcolor: 'rgba(22,27,34,0.8)',
+      bordercolor: '#30363d',
+      borderwidth: 1,
+      font: { color: '#e6edf3' }
+    },
+    margin: { t: 50, b: 60, l: 60, r: 20 }
+  };
+
+  Plotly.newPlot('temp-plot', traces, layout, { responsive: true, displayModeBar: false });
+}
+</script>
+
+</body>
+</html>

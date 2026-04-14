@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Time Series</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+    --accent-dim: #1f6feb;
+    --green: #3fb950;
+    --red: #f85149;
+    --orange: #d29922;
+    --purple: #bc8cff;
+    --cyan: #39d353;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin: 1.5rem 0 0 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active { opacity: 1; border-bottom-color: var(--accent); color: var(--accent); }
+  .tab-panel { display: none; padding-top: 1.5rem; }
+  .tab-panel.active { display: block; }
+
+  /* Cards grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    overflow: hidden;
+  }
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+    color: var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+  }
+  .card p, .card ul { font-size: 0.92rem; margin-bottom: 0.5rem; }
+  .card ul { padding-left: 1.25rem; }
+  .card li { margin-bottom: 0.25rem; }
+  .card code {
+    background: var(--bg);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--orange);
+  }
+  .katex-display { margin: 0.75rem 0 !important; overflow-x: auto; overflow-y: hidden; }
+  .plot-container { width: 100%; margin: 0.5rem 0; }
+
+  /* Span-2 for wide cards */
+  .card.wide { grid-column: 1 / -1; }
+
+  /* Tag badges */
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 0.15em 0.55em;
+    border-radius: 12px;
+    margin-right: 0.35rem;
+    margin-bottom: 0.35rem;
+    border: 1px solid var(--border);
+    color: var(--text);
+    opacity: 0.85;
+  }
+  .tag.stat { border-color: var(--green); color: var(--green); }
+  .tag.dl { border-color: var(--purple); color: var(--purple); }
+  .tag.method { border-color: var(--orange); color: var(--orange); }
+</style>
+</head>
+<body>
+
+<a class="back-link" href="index.html">&#8592; Back to Index</a>
+<h1>Time Series</h1>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(event,'tab-classical')">Classical Methods</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-deep')">Deep Learning</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-decomp')">Decomposition &amp; Forecasting</button>
+</div>
+
+<!-- ==================== TAB 1: Classical Methods ==================== -->
+<div id="tab-classical" class="tab-panel active">
+  <div class="card-grid">
+
+    <!-- Stationarity -->
+    <div class="card">
+      <h3>Stationarity</h3>
+      <span class="tag stat">Statistics</span>
+      <p>A time series is <strong>stationary</strong> if its statistical properties (mean, variance, autocorrelation) do not change over time.</p>
+      <ul>
+        <li><strong>Strict stationarity</strong>: joint distribution invariant under time shifts.</li>
+        <li><strong>Weak (wide-sense) stationarity</strong>: constant mean and autocovariance that depends only on lag.</li>
+        <li><strong>Augmented Dickey-Fuller (ADF)</strong> test: $H_0$: unit root exists (non-stationary). Reject when p-value &lt; 0.05.</li>
+        <li><strong>KPSS test</strong>: $H_0$: series is stationary. Complementary to ADF.</li>
+        <li><strong>Differencing</strong>: $y'_t = y_t - y_{t-1}$ removes trends; seasonal differencing $y_t - y_{t-s}$ removes periodicity.</li>
+      </ul>
+    </div>
+
+    <!-- ACF / PACF -->
+    <div class="card">
+      <h3>ACF &amp; PACF</h3>
+      <span class="tag stat">Statistics</span>
+      <p><strong>Autocorrelation Function (ACF)</strong>: correlation between $y_t$ and $y_{t-k}$ at lag $k$. Useful for identifying MA order ($q$).</p>
+      <p><strong>Partial ACF (PACF)</strong>: correlation after removing intermediate lag effects. Useful for identifying AR order ($p$).</p>
+      <div id="plot-acf" class="plot-container" style="height:240px;"></div>
+      <div id="plot-pacf" class="plot-container" style="height:240px;"></div>
+      <p><strong>Identification rules</strong>:</p>
+      <ul>
+        <li>ACF cuts off at lag $q$, PACF tails off &rarr; MA($q$)</li>
+        <li>PACF cuts off at lag $p$, ACF tails off &rarr; AR($p$)</li>
+        <li>Both tail off &rarr; ARMA($p, q$)</li>
+      </ul>
+    </div>
+
+    <!-- ARIMA -->
+    <div class="card">
+      <h3>ARIMA($p, d, q$)</h3>
+      <span class="tag stat">Statistics</span> <span class="tag method">Model</span>
+      <p>AutoRegressive Integrated Moving Average combines three components:</p>
+      <p><strong>AR($p$)</strong> &mdash; regression on past values:</p>
+      $$y_t = c + \phi_1 y_{t-1} + \phi_2 y_{t-2} + \cdots + \phi_p y_{t-p} + \varepsilon_t$$
+      <p><strong>I($d$)</strong> &mdash; differencing $d$ times to achieve stationarity.</p>
+      <p><strong>MA($q$)</strong> &mdash; regression on past forecast errors:</p>
+      $$y_t = c + \varepsilon_t + \theta_1 \varepsilon_{t-1} + \theta_2 \varepsilon_{t-2} + \cdots + \theta_q \varepsilon_{t-q}$$
+      <p><strong>Full ARIMA equation</strong> (using backshift operator $B$):</p>
+      $$\phi(B)(1-B)^d y_t = c + \theta(B)\varepsilon_t$$
+      <ul>
+        <li><strong>Box-Jenkins method</strong>: (1) Identify $p,d,q$ via ACF/PACF, (2) Estimate parameters via MLE, (3) Diagnostic checking (Ljung-Box test on residuals).</li>
+        <li><strong>AIC / BIC</strong>: model selection criteria; lower is better. <code>auto.arima</code> (R) or <code>pmdarima</code> (Python) automates search.</li>
+        <li><strong>Mnemonic</strong>: "ARIMA = <strong>A</strong>uto<strong>R</strong>egressive <strong>I</strong>ntegrated <strong>M</strong>oving <strong>A</strong>verage — AR looks <em>back</em> at past values, I <em>differences</em> to stationarity, MA smooths past <em>errors</em>."</li>
+      </ul>
+    </div>
+
+    <!-- SARIMA -->
+    <div class="card">
+      <h3>SARIMA($p,d,q$)($P,D,Q$)$_s$</h3>
+      <span class="tag stat">Statistics</span> <span class="tag method">Model</span>
+      <p>Extends ARIMA with seasonal terms of period $s$:</p>
+      $$\Phi(B^s)\phi(B)(1-B)^d(1-B^s)^D y_t = c + \Theta(B^s)\theta(B)\varepsilon_t$$
+      <ul>
+        <li>$P$: seasonal AR order; $D$: seasonal differencing order; $Q$: seasonal MA order.</li>
+        <li>Seasonal ACF/PACF show spikes at lags $s, 2s, 3s, \ldots$</li>
+        <li>Example: monthly data with yearly seasonality &rarr; $s = 12$.</li>
+        <li>Multiplicative model: non-seasonal and seasonal polynomials multiply.</li>
+      </ul>
+    </div>
+
+    <!-- Exponential Smoothing -->
+    <div class="card">
+      <h3>Exponential Smoothing (Holt-Winters)</h3>
+      <span class="tag stat">Statistics</span> <span class="tag method">Model</span>
+      <p><strong>Simple Exponential Smoothing</strong> (level only):</p>
+      $$\hat{y}_{t+1} = \alpha y_t + (1-\alpha)\hat{y}_t, \quad 0 \le \alpha \le 1$$
+      <p><strong>Holt's method</strong> (level + trend):</p>
+      $$\ell_t = \alpha y_t + (1-\alpha)(\ell_{t-1}+b_{t-1})$$
+      $$b_t = \beta(\ell_t - \ell_{t-1}) + (1-\beta)b_{t-1}$$
+      <p><strong>Holt-Winters</strong> (level + trend + seasonality):</p>
+      $$\ell_t = \alpha\frac{y_t}{s_{t-m}} + (1-\alpha)(\ell_{t-1}+b_{t-1})$$
+      $$b_t = \beta(\ell_t - \ell_{t-1}) + (1-\beta)b_{t-1}$$
+      $$s_t = \gamma\frac{y_t}{\ell_t} + (1-\gamma)s_{t-m}$$
+      <ul>
+        <li><strong>Additive</strong> vs <strong>Multiplicative</strong>: additive when seasonal variation is constant; multiplicative when proportional to level.</li>
+        <li><strong>ETS framework</strong>: Error-Trend-Seasonal taxonomy &mdash; 30 model combinations (N/A/Ad for trend, N/A/M for season, A/M for error).</li>
+        <li>Smoothing parameters $\alpha, \beta, \gamma$ estimated via MLE or minimizing SSE.</li>
+      </ul>
+    </div>
+
+    <!-- Prophet -->
+    <div class="card">
+      <h3>Prophet (Meta)</h3>
+      <span class="tag method">Model</span>
+      <p>Decomposable additive model designed for business forecasting:</p>
+      $$y(t) = g(t) + s(t) + h(t) + \varepsilon_t$$
+      <ul>
+        <li>$g(t)$: piecewise-linear or logistic growth trend with automatic changepoint detection.</li>
+        <li>$s(t)$: seasonality modeled via Fourier series: $s(t) = \sum_{n=1}^{N}\left(a_n\cos\frac{2\pi nt}{P} + b_n\sin\frac{2\pi nt}{P}\right)$</li>
+        <li>$h(t)$: holiday/event effects as indicator functions.</li>
+        <li>Robust to missing data, trend shifts, and outliers.</li>
+        <li>Bayesian estimation via Stan (MAP by default; full MCMC optional).</li>
+        <li>Analyst-friendly: interpretable parameters, easy to add domain knowledge via priors and regressors.</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 2: Deep Learning ==================== -->
+<div id="tab-deep" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- RNN / LSTM -->
+    <div class="card">
+      <h3>RNN / LSTM for Time Series</h3>
+      <span class="tag dl">Deep Learning</span>
+      <p><strong>Vanilla RNN</strong> hidden state update:</p>
+      $$h_t = \tanh(W_{hh}h_{t-1} + W_{xh}x_t + b_h)$$
+      <p>Suffers from vanishing/exploding gradients for long sequences.</p>
+      <p><strong>LSTM</strong> introduces gating to control information flow:</p>
+      $$f_t = \sigma(W_f[h_{t-1}, x_t] + b_f) \quad \text{(forget gate)}$$
+      $$i_t = \sigma(W_i[h_{t-1}, x_t] + b_i) \quad \text{(input gate)}$$
+      $$\tilde{C}_t = \tanh(W_C[h_{t-1}, x_t] + b_C) \quad \text{(candidate)}$$
+      $$C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t \quad \text{(cell state)}$$
+      $$o_t = \sigma(W_o[h_{t-1}, x_t] + b_o) \quad \text{(output gate)}$$
+      $$h_t = o_t \odot \tanh(C_t)$$
+      <ul>
+        <li><strong>GRU</strong>: simplified variant with 2 gates (reset, update) instead of 3.</li>
+        <li><strong>Bidirectional LSTM</strong>: processes sequence forward and backward; useful for tasks where future context is available.</li>
+        <li><strong>Encoder-Decoder</strong>: encoder LSTM reads history, decoder LSTM generates multi-step forecasts.</li>
+        <li><strong>Seq2Seq + Attention</strong>: decoder attends to all encoder hidden states for better long-range dependencies.</li>
+      </ul>
+    </div>
+
+    <!-- RNN Practical Tips -->
+    <div class="card">
+      <h3>RNN Practical Considerations</h3>
+      <span class="tag dl">Deep Learning</span>
+      <ul>
+        <li><strong>Input windowing</strong>: sliding window of $w$ past steps as input; choose $w$ via cross-validation or domain knowledge.</li>
+        <li><strong>Feature engineering</strong>: include lagged values, rolling statistics, time features (hour, day-of-week, month).</li>
+        <li><strong>Normalization</strong>: standardize or min-max scale per feature. For non-stationary series, normalize within each window.</li>
+        <li><strong>Teacher forcing</strong>: during training, feed ground truth as decoder input; at inference, use own predictions.</li>
+        <li><strong>Scheduled sampling</strong>: gradually transition from teacher forcing to autoregressive during training.</li>
+        <li><strong>Regularization</strong>: dropout (applied to non-recurrent connections), recurrent dropout, weight decay.</li>
+        <li><strong>Gradient clipping</strong>: clip gradients by norm (e.g., max norm = 1.0) to prevent exploding gradients.</li>
+        <li><strong>Stacked layers</strong>: 2-3 LSTM layers often sufficient; deeper models risk overfitting on smaller datasets.</li>
+      </ul>
+    </div>
+
+    <!-- Temporal Fusion Transformer -->
+    <div class="card">
+      <h3>Temporal Fusion Transformer (TFT)</h3>
+      <span class="tag dl">Deep Learning</span> <span class="tag method">Model</span>
+      <p>Multi-horizon forecasting architecture (Lim et al., 2021) combining:</p>
+      <ul>
+        <li><strong>Variable Selection Networks</strong>: learned soft feature selection via GRN (Gated Residual Network) at each time step; provides interpretable feature importance.</li>
+        <li><strong>Static Covariate Encoders</strong>: encode time-invariant metadata (e.g., store ID, product category) and inject into temporal processing via context vectors.</li>
+        <li><strong>Temporal Processing</strong>: sequence-to-sequence LSTM for local temporal patterns, followed by multi-head attention for long-range dependencies.</li>
+        <li><strong>Interpretable Multi-Head Attention</strong>: shared-value attention across heads; attention weights show temporal importance patterns.</li>
+        <li><strong>Quantile Outputs</strong>: predicts quantiles (e.g., 10th, 50th, 90th) for probabilistic forecasting via quantile loss.</li>
+      </ul>
+      <p><strong>Input types handled</strong>:</p>
+      <ul>
+        <li>Past observed inputs (e.g., historical target values)</li>
+        <li>Known future inputs (e.g., day-of-week, holidays)</li>
+        <li>Static metadata (e.g., location, product type)</li>
+      </ul>
+      <p>Quantile loss for quantile $q$:</p>
+      $$\mathcal{L}_q(y, \hat{y}) = q \cdot \max(y - \hat{y}, 0) + (1-q) \cdot \max(\hat{y} - y, 0)$$
+    </div>
+
+    <!-- TFT Architecture Details -->
+    <div class="card">
+      <h3>TFT: Gated Residual Network</h3>
+      <span class="tag dl">Deep Learning</span>
+      <p>The <strong>GRN</strong> is the core building block of TFT, used throughout for nonlinear processing with skip connections:</p>
+      $$\text{GRN}_\omega(a, c) = \text{LayerNorm}(a + \text{GLU}_\omega(\eta_1))$$
+      $$\eta_1 = W_{1,\omega}\eta_2 + b_{1,\omega}$$
+      $$\eta_2 = \text{ELU}(W_{2,\omega}a + W_{3,\omega}c + b_{2,\omega})$$
+      <p>where $\text{GLU}(\gamma) = \sigma(W_4\gamma + b_4) \odot (W_5\gamma + b_5)$ controls information flow.</p>
+      <ul>
+        <li>Optional context vector $c$ from static covariates enables conditional processing.</li>
+        <li>GLU (Gated Linear Unit) acts as a soft feature gate &mdash; can suppress irrelevant inputs entirely.</li>
+        <li>Dropout applied within GRN for regularization.</li>
+      </ul>
+    </div>
+
+    <!-- PatchTST -->
+    <div class="card">
+      <h3>PatchTST</h3>
+      <span class="tag dl">Deep Learning</span> <span class="tag method">Model</span>
+      <p><strong>Patch Time Series Transformer</strong> (Nie et al., 2023): applies Vision Transformer patching idea to time series.</p>
+      <p><strong>Key ideas</strong>:</p>
+      <ul>
+        <li><strong>Patching</strong>: divide length-$L$ input into patches of size $P$ with stride $S$, yielding $N = \lfloor(L-P)/S\rfloor + 1$ tokens. Reduces sequence length from $L$ to $N$, cutting attention complexity from $O(L^2)$ to $O(N^2)$.</li>
+        <li><strong>Channel Independence</strong>: each variate (channel) processed independently through shared Transformer backbone. Avoids overfitting on cross-channel spurious correlations.</li>
+        <li><strong>Representation Learning</strong>: self-supervised pretraining via masked patch prediction. Mask random patches and predict their values, then fine-tune on downstream tasks.</li>
+      </ul>
+      <p>Patch embedding for channel $i$:</p>
+      $$z_j^{(i)} = W_p \cdot x^{(i)}_{[(j-1)S+1 : (j-1)S+P]} + b_p + W_{\text{pos},j}$$
+      <ul>
+        <li>Standard Transformer encoder with multi-head self-attention and feed-forward layers on patch tokens.</li>
+        <li>Flattened output of all patch representations fed to linear head for forecasting horizon $H$.</li>
+        <li>Achieves SOTA on long-term forecasting benchmarks (ETT, Weather, Electricity, Traffic) with fewer parameters than previous Transformer models.</li>
+      </ul>
+    </div>
+
+    <!-- Comparison -->
+    <div class="card">
+      <h3>Model Comparison</h3>
+      <span class="tag dl">Deep Learning</span>
+      <table style="width:100%;font-size:0.85rem;border-collapse:collapse;margin-top:0.5rem;">
+        <tr style="border-bottom:1px solid var(--border);">
+          <th style="text-align:left;padding:0.3rem;">Model</th>
+          <th style="text-align:left;padding:0.3rem;">Strengths</th>
+          <th style="text-align:left;padding:0.3rem;">Limitations</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.3rem;">LSTM</td>
+          <td style="padding:0.3rem;">Sequential inductive bias; works well with limited data</td>
+          <td style="padding:0.3rem;">Slow training; struggles with very long sequences</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.3rem;">TFT</td>
+          <td style="padding:0.3rem;">Interpretable; handles mixed inputs; probabilistic</td>
+          <td style="padding:0.3rem;">Complex architecture; heavy compute for training</td>
+        </tr>
+        <tr>
+          <td style="padding:0.3rem;">PatchTST</td>
+          <td style="padding:0.3rem;">Efficient; strong long-horizon; pretrainable</td>
+          <td style="padding:0.3rem;">Channel-independent (no cross-variate modeling)</td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 3: Decomposition & Forecasting ==================== -->
+<div id="tab-decomp" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Decomposition Theory -->
+    <div class="card">
+      <h3>Time Series Decomposition</h3>
+      <span class="tag stat">Statistics</span>
+      <p>Decompose a series into interpretable components:</p>
+      <p><strong>Additive</strong>: $y_t = T_t + S_t + R_t$</p>
+      <p><strong>Multiplicative</strong>: $y_t = T_t \times S_t \times R_t$</p>
+      <ul>
+        <li><strong>Trend ($T_t$)</strong>: long-term direction. Extracted via moving averages, LOESS, or HP filter.</li>
+        <li><strong>Seasonal ($S_t$)</strong>: repeating periodic pattern. Estimated by averaging detrended values for each season.</li>
+        <li><strong>Residual ($R_t$)</strong>: remainder after removing trend and seasonality. Should be white noise if decomposition is adequate.</li>
+      </ul>
+      <p><strong>STL Decomposition</strong> (Seasonal-Trend via LOESS):</p>
+      <ul>
+        <li>Iteratively extracts seasonal and trend using locally weighted regression.</li>
+        <li>Robust to outliers (inner loop down-weighting).</li>
+        <li>Flexible: handles any seasonality period, allows trend and seasonal smoothness control.</li>
+      </ul>
+    </div>
+
+    <!-- Decomposition Plot -->
+    <div class="card wide">
+      <h3>Decomposition Visualization (Synthetic Data)</h3>
+      <div id="plot-original" class="plot-container" style="height:200px;"></div>
+      <div id="plot-trend" class="plot-container" style="height:170px;"></div>
+      <div id="plot-seasonal" class="plot-container" style="height:170px;"></div>
+      <div id="plot-residual" class="plot-container" style="height:170px;"></div>
+    </div>
+
+    <!-- Multi-step Forecasting: Recursive -->
+    <div class="card">
+      <h3>Recursive (Iterated) Forecasting</h3>
+      <span class="tag method">Method</span>
+      <p>Train a single one-step-ahead model $\hat{y}_{t+1} = f(y_t, y_{t-1}, \ldots)$. For multi-step:</p>
+      $$\hat{y}_{t+1} = f(y_t, \ldots), \quad \hat{y}_{t+2} = f(\hat{y}_{t+1}, y_t, \ldots), \quad \ldots$$
+      <ul>
+        <li><strong>Pros</strong>: only one model to train; consistent with the one-step data generating process.</li>
+        <li><strong>Cons</strong>: error accumulation &mdash; prediction errors feed back as inputs, compounding over horizons.</li>
+        <li>Variance grows with horizon; bias can be low if one-step model is accurate.</li>
+        <li>Common with ARIMA, simple ML models, and autoregressive neural nets.</li>
+      </ul>
+    </div>
+
+    <!-- Multi-step Forecasting: Direct -->
+    <div class="card">
+      <h3>Direct Forecasting</h3>
+      <span class="tag method">Method</span>
+      <p>Train a separate model for each forecast horizon $h$:</p>
+      $$\hat{y}_{t+h} = f_h(y_t, y_{t-1}, \ldots), \quad h = 1, 2, \ldots, H$$
+      <ul>
+        <li><strong>Pros</strong>: no error propagation between horizons; each model optimized for its target horizon.</li>
+        <li><strong>Cons</strong>: requires $H$ separate models; no consistency between horizons (e.g., $\hat{y}_{t+2}$ might be less than $\hat{y}_{t+1}$ illogically).</li>
+        <li>Works well when the conditional distribution $P(y_{t+h} \mid \text{past})$ varies significantly across horizons.</li>
+        <li><strong>DirRec</strong> (hybrid): direct models that also use predictions from shorter horizons as features.</li>
+      </ul>
+    </div>
+
+    <!-- Multi-step Forecasting: Multi-Output -->
+    <div class="card">
+      <h3>Multi-Output Forecasting</h3>
+      <span class="tag method">Method</span>
+      <p>A single model outputs all $H$ future values simultaneously:</p>
+      $$[\hat{y}_{t+1}, \hat{y}_{t+2}, \ldots, \hat{y}_{t+H}] = f(y_t, y_{t-1}, \ldots)$$
+      <ul>
+        <li><strong>Pros</strong>: captures inter-horizon dependencies; single model to train; naturally consistent outputs.</li>
+        <li><strong>Cons</strong>: more complex output layer; may underperform on individual horizons compared to dedicated direct models.</li>
+        <li>Neural networks (LSTM decoder, Transformer) naturally support this via sequence output.</li>
+        <li><strong>MIMO</strong> (Multi-Input Multi-Output): extends to multivariate &mdash; predicts all variables and all horizons jointly.</li>
+      </ul>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="card">
+      <h3>Forecasting Strategy Comparison</h3>
+      <span class="tag method">Method</span>
+      <table style="width:100%;font-size:0.85rem;border-collapse:collapse;margin-top:0.5rem;">
+        <tr style="border-bottom:1px solid var(--border);">
+          <th style="text-align:left;padding:0.3rem;">Strategy</th>
+          <th style="text-align:left;padding:0.3rem;">Models</th>
+          <th style="text-align:left;padding:0.3rem;">Error Accum.</th>
+          <th style="text-align:left;padding:0.3rem;">Consistency</th>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.3rem;">Recursive</td>
+          <td style="padding:0.3rem;">1</td>
+          <td style="padding:0.3rem;">Yes (compounds)</td>
+          <td style="padding:0.3rem;">High</td>
+        </tr>
+        <tr style="border-bottom:1px solid var(--border);">
+          <td style="padding:0.3rem;">Direct</td>
+          <td style="padding:0.3rem;">$H$</td>
+          <td style="padding:0.3rem;">No</td>
+          <td style="padding:0.3rem;">Low</td>
+        </tr>
+        <tr>
+          <td style="padding:0.3rem;">Multi-Output</td>
+          <td style="padding:0.3rem;">1</td>
+          <td style="padding:0.3rem;">No</td>
+          <td style="padding:0.3rem;">High</td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Interview Tips -->
+    <div class="card">
+      <h3>Interview Tips: Time Series</h3>
+      <span class="tag method">Method</span>
+      <p>Common questions and strong answers for time series interviews:</p>
+      <ul>
+        <li><strong>"When do you use ARIMA vs Prophet vs deep learning?"</strong> — ARIMA for well-behaved univariate series with clear ACF/PACF patterns. Prophet when you need business-friendly interpretability and have holidays/changepoints. Deep learning (TFT, PatchTST) for multivariate, large-scale, and long-horizon forecasting with rich covariates.</li>
+        <li><strong>"Why must time series be stationary for ARIMA?"</strong> — ARIMA parameters assume constant mean/variance. Non-stationary data causes spurious correlations and unreliable parameter estimates. The I(d) component handles this via differencing.</li>
+        <li><strong>"How do you choose between recursive and direct forecasting?"</strong> — Recursive: one model, but errors compound. Direct: one model per horizon, no error propagation but no cross-horizon consistency. Multi-output is the best of both in neural settings.</li>
+        <li><strong>"What is the difference between MAPE and MASE?"</strong> — MAPE is undefined when actuals are zero and biased toward under-prediction. MASE scales by naive seasonal forecast error, is symmetric, and works across different series scales.</li>
+      </ul>
+    </div>
+
+    <!-- Evaluation Metrics -->
+    <div class="card">
+      <h3>Forecasting Evaluation Metrics</h3>
+      <span class="tag stat">Statistics</span>
+      <p>Let $y_t$ be actual, $\hat{y}_t$ forecast, over $n$ test points:</p>
+      <p><strong>MAE</strong> (Mean Absolute Error):</p>
+      $$\text{MAE} = \frac{1}{n}\sum_{t=1}^{n}|y_t - \hat{y}_t|$$
+      <p><strong>RMSE</strong> (Root Mean Squared Error):</p>
+      $$\text{RMSE} = \sqrt{\frac{1}{n}\sum_{t=1}^{n}(y_t - \hat{y}_t)^2}$$
+      <p><strong>MAPE</strong> (Mean Absolute Percentage Error):</p>
+      $$\text{MAPE} = \frac{100}{n}\sum_{t=1}^{n}\left|\frac{y_t - \hat{y}_t}{y_t}\right|$$
+      <p><strong>sMAPE</strong> (Symmetric MAPE):</p>
+      $$\text{sMAPE} = \frac{200}{n}\sum_{t=1}^{n}\frac{|y_t - \hat{y}_t|}{|y_t| + |\hat{y}_t|}$$
+      <p><strong>MASE</strong> (Mean Absolute Scaled Error):</p>
+      $$\text{MASE} = \frac{\text{MAE}}{\frac{1}{T-m}\sum_{t=m+1}^{T}|y_t - y_{t-m}|}$$
+      <ul>
+        <li>MASE uses naive seasonal forecast as baseline; scale-independent; preferred for comparing across series.</li>
+        <li>MAPE undefined when $y_t = 0$; biased toward under-predictions.</li>
+        <li>RMSE penalizes large errors more than MAE due to squaring.</li>
+      </ul>
+    </div>
+
+    <!-- Cross-Validation -->
+    <div class="card">
+      <h3>Time Series Cross-Validation</h3>
+      <span class="tag method">Method</span>
+      <p>Standard k-fold CV violates temporal ordering. Use <strong>expanding window</strong> or <strong>sliding window</strong> instead:</p>
+      <ul>
+        <li><strong>Expanding window</strong>: train on $[1, t]$, test on $[t+1, t+h]$; increase $t$ each fold. Mimics real deployment.</li>
+        <li><strong>Sliding window</strong>: train on $[t-w, t]$, test on $[t+1, t+h]$; fixed window size $w$. Better for non-stationary data where distant past is less relevant.</li>
+        <li><strong>Gap</strong>: optionally leave a gap between train and test to avoid data leakage from rolling features.</li>
+        <li><strong>Embargo</strong>: in financial data, add buffer to prevent look-ahead bias from autocorrelation.</li>
+      </ul>
+      <p><code>sklearn.model_selection.TimeSeriesSplit</code> implements expanding window. For sliding window, use custom logic or <code>tscv</code> package.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+// --- Tab switching ---
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// --- Plotly defaults for dark theme ---
+const darkLayout = {
+  paper_bgcolor: '#161b22',
+  plot_bgcolor: '#161b22',
+  font: { color: '#e6edf3', size: 11 },
+  margin: { l: 50, r: 20, t: 30, b: 35 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' }
+};
+const plotConfig = { responsive: true, displayModeBar: false };
+
+// --- ACF / PACF Plots ---
+function generateACFData() {
+  // Simulated ACF for an AR(2) process
+  const lags = Array.from({length: 20}, (_, i) => i + 1);
+  const acf = lags.map(k => 0.8 * Math.pow(0.7, k) + 0.15 * Math.pow(-0.3, k));
+  const pacf = lags.map(k => {
+    if (k === 1) return 0.75;
+    if (k === 2) return -0.35;
+    return (Math.random() - 0.5) * 0.12;
+  });
+  const ci = 1.96 / Math.sqrt(100); // 95% CI for n=100
+  return { lags, acf, pacf, ci };
+}
+
+function plotACF() {
+  const { lags, acf, ci } = generateACFData();
+  const traces = lags.map((lag, i) => ({
+    x: [lag, lag], y: [0, acf[i]], mode: 'lines',
+    line: { color: '#58a6ff', width: 4 }, showlegend: false, hoverinfo: 'text',
+    text: `Lag ${lag}: ${acf[i].toFixed(3)}`
+  }));
+  traces.push({
+    x: [0, 21], y: [ci, ci], mode: 'lines',
+    line: { color: '#f85149', dash: 'dash', width: 1 }, showlegend: false
+  });
+  traces.push({
+    x: [0, 21], y: [-ci, -ci], mode: 'lines',
+    line: { color: '#f85149', dash: 'dash', width: 1 }, showlegend: false
+  });
+  Plotly.newPlot('plot-acf', traces, {
+    ...darkLayout,
+    title: { text: 'ACF (Simulated AR(2))', font: { size: 13 } },
+    xaxis: { ...darkLayout.xaxis, title: 'Lag' },
+    yaxis: { ...darkLayout.yaxis, title: 'ACF', range: [-0.5, 1] }
+  }, plotConfig);
+}
+
+function plotPACF() {
+  const { lags, pacf, ci } = generateACFData();
+  const traces = lags.map((lag, i) => ({
+    x: [lag, lag], y: [0, pacf[i]], mode: 'lines',
+    line: { color: '#bc8cff', width: 4 }, showlegend: false, hoverinfo: 'text',
+    text: `Lag ${lag}: ${pacf[i].toFixed(3)}`
+  }));
+  traces.push({
+    x: [0, 21], y: [ci, ci], mode: 'lines',
+    line: { color: '#f85149', dash: 'dash', width: 1 }, showlegend: false
+  });
+  traces.push({
+    x: [0, 21], y: [-ci, -ci], mode: 'lines',
+    line: { color: '#f85149', dash: 'dash', width: 1 }, showlegend: false
+  });
+  Plotly.newPlot('plot-pacf', traces, {
+    ...darkLayout,
+    title: { text: 'PACF (Simulated AR(2))', font: { size: 13 } },
+    xaxis: { ...darkLayout.xaxis, title: 'Lag' },
+    yaxis: { ...darkLayout.yaxis, title: 'PACF', range: [-0.5, 1] }
+  }, plotConfig);
+}
+
+// --- Decomposition Plots ---
+function generateDecompData() {
+  const n = 200;
+  const t = Array.from({length: n}, (_, i) => i);
+  const trend = t.map(i => 50 + 0.15 * i + 0.001 * i * i);
+  const seasonal = t.map(i => 12 * Math.sin(2 * Math.PI * i / 24) + 4 * Math.cos(2 * Math.PI * i / 12));
+
+  // Seeded pseudo-random for reproducibility
+  let seed = 42;
+  function seededRandom() {
+    seed = (seed * 16807 + 0) % 2147483647;
+    return (seed - 1) / 2147483646;
+  }
+  const residual = t.map(() => (seededRandom() - 0.5) * 8);
+  const original = t.map((_, i) => trend[i] + seasonal[i] + residual[i]);
+
+  // Moving-average trend extraction (window=24)
+  const w = 24;
+  const halfW = Math.floor(w / 2);
+  const trendEst = t.map((_, i) => {
+    if (i < halfW || i >= n - halfW) return null;
+    let sum = 0;
+    for (let j = i - halfW; j < i + halfW; j++) sum += original[j];
+    return sum / w;
+  });
+
+  // Detrended -> seasonal estimate
+  const detrended = t.map((_, i) => trendEst[i] !== null ? original[i] - trendEst[i] : null);
+  const seasonalAvg = Array(24).fill(0);
+  const seasonalCnt = Array(24).fill(0);
+  detrended.forEach((v, i) => {
+    if (v !== null) {
+      seasonalAvg[i % 24] += v;
+      seasonalCnt[i % 24]++;
+    }
+  });
+  seasonalAvg.forEach((_, i) => { if (seasonalCnt[i]) seasonalAvg[i] /= seasonalCnt[i]; });
+  const seasonalEst = t.map((_, i) => seasonalAvg[i % 24]);
+  const residualEst = t.map((_, i) => trendEst[i] !== null ? original[i] - trendEst[i] - seasonalEst[i] : null);
+
+  return { t, original, trendEst, seasonalEst, residualEst };
+}
+
+function plotDecomposition() {
+  const { t, original, trendEst, seasonalEst, residualEst } = generateDecompData();
+  const lineStyle = { width: 1.5 };
+
+  Plotly.newPlot('plot-original', [{
+    x: t, y: original, mode: 'lines', name: 'Original',
+    line: { ...lineStyle, color: '#58a6ff' }
+  }], {
+    ...darkLayout,
+    title: { text: 'Original Series', font: { size: 13 } },
+    margin: { ...darkLayout.margin, t: 30, b: 20 }
+  }, plotConfig);
+
+  Plotly.newPlot('plot-trend', [{
+    x: t, y: trendEst, mode: 'lines', name: 'Trend',
+    line: { ...lineStyle, color: '#3fb950' }, connectgaps: false
+  }], {
+    ...darkLayout,
+    title: { text: 'Trend Component', font: { size: 13 } },
+    margin: { ...darkLayout.margin, t: 30, b: 20 }
+  }, plotConfig);
+
+  Plotly.newPlot('plot-seasonal', [{
+    x: t, y: seasonalEst, mode: 'lines', name: 'Seasonal',
+    line: { ...lineStyle, color: '#d29922' }
+  }], {
+    ...darkLayout,
+    title: { text: 'Seasonal Component', font: { size: 13 } },
+    margin: { ...darkLayout.margin, t: 30, b: 20 }
+  }, plotConfig);
+
+  Plotly.newPlot('plot-residual', [{
+    x: t, y: residualEst, mode: 'lines', name: 'Residual',
+    line: { ...lineStyle, color: '#f85149' }, connectgaps: false
+  }], {
+    ...darkLayout,
+    title: { text: 'Residual Component', font: { size: 13 } },
+    margin: { ...darkLayout.margin, t: 30, b: 20 },
+    xaxis: { ...darkLayout.xaxis, title: 'Time' }
+  }, plotConfig);
+}
+
+// --- Initialize plots on load ---
+window.addEventListener('DOMContentLoaded', () => {
+  plotACF();
+  plotPACF();
+  plotDecomposition();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Modal Learning</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plotly.com/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6; padding: 2rem; max-width: 1200px; margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+  .back-link { font-size: 0.9rem; opacity: 0.8; }
+  .tab-bar {
+    display: flex; gap: 0; border-bottom: 2px solid var(--border);
+    margin-bottom: 1.5rem; flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent; color: var(--text); border: none;
+    padding: 0.6rem 1.2rem; cursor: pointer; font-size: 0.95rem;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    opacity: 0.7; transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active { opacity: 1; border-bottom-color: var(--accent); color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+  @media (max-width: 768px) { .card-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 1.25rem; overflow: hidden;
+  }
+  .card.full-width { grid-column: 1 / -1; }
+  .card h3 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.1rem; }
+  .card p, .card li { font-size: 0.92rem; line-height: 1.7; }
+  .card ul { padding-left: 1.25rem; }
+  .card ul li { margin-bottom: 0.3rem; }
+  .math-block {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0.75rem 1rem; margin: 0.75rem 0; overflow-x: auto; text-align: center;
+  }
+  .diagram {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0.5rem; flex-wrap: wrap; margin: 0.75rem 0;
+  }
+  .diagram .box {
+    background: var(--bg); border: 2px solid var(--accent); border-radius: 6px;
+    padding: 0.5rem 1rem; font-weight: 600; font-size: 0.85rem;
+    text-align: center; min-width: 80px;
+  }
+  .diagram .box.image { border-color: #f78166; color: #f78166; }
+  .diagram .box.text { border-color: #d2a8ff; color: #d2a8ff; }
+  .diagram .box.audio { border-color: #7ee787; color: #7ee787; }
+  .diagram .box.fuse { border-color: #ffa657; color: #ffa657; }
+  .diagram .arrow { font-size: 1.4rem; color: var(--border); line-height: 1; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 0.6rem 0.8rem; border: 1px solid var(--border); text-align: left; }
+  th { background: var(--bg); color: var(--accent); font-weight: 600; }
+  td { background: var(--surface); }
+  .plotly-container { width: 100%; height: 380px; margin-top: 0.75rem; }
+  code {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0.15rem 0.4rem; font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-link">&larr; Back to Index</a>
+  <h1>Multi-Modal Learning</h1>
+  <p>Bridging vision, language, and audio through unified representation learning</p>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(0)">Vision-Language Models</button>
+  <button class="tab-btn" onclick="switchTab(1)">Audio &amp; Cross-Modal Fusion</button>
+</div>
+
+<!-- ===== TAB 1: Vision-Language Models ===== -->
+<div class="tab-panel active" id="tab-0">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>CLIP &mdash; Contrastive Language-Image Pre-training</h3>
+    <p>OpenAI's CLIP (2021) learns visual concepts from natural language supervision.
+       Trained on 400M image-text pairs scraped from the web, it aligns images and
+       text in a shared embedding space using a contrastive objective.</p>
+    <div class="diagram">
+      <div class="box image">Image Encoder<br>(ViT / ResNet)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box">Shared Embedding</div>
+      <div class="arrow">&larr;</div>
+      <div class="box text">Text Encoder<br>(Transformer)</div>
+    </div>
+    <p>Key choices: separate encoders per modality, linear projection to shared
+       \(d\)-dimensional space, large batch sizes (32K) for hard negatives.</p>
+  </div>
+
+  <div class="card">
+    <h3>CLIP &mdash; InfoNCE Contrastive Loss</h3>
+    <p>Given a batch of \(N\) image-text pairs, CLIP maximises cosine similarity for
+       matched pairs and minimises it for the \(N^2 - N\) mismatched pairs:</p>
+    <div class="math-block">
+      $$\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N}\log\frac{\exp(\text{sim}(\mathbf{v}_i,\mathbf{t}_i)/\tau)}{\sum_{j=1}^{N}\exp(\text{sim}(\mathbf{v}_i,\mathbf{t}_j)/\tau)}$$
+    </div>
+    <p>where \(\text{sim}(\mathbf{v},\mathbf{t}) = \frac{\mathbf{v}\cdot\mathbf{t}}{\|\mathbf{v}\|\|\mathbf{t}\|}\)
+       and \(\tau\) is a learnable temperature parameter. The symmetric version adds
+       the text-to-image direction and averages both losses. This is a form of the
+       <strong>InfoNCE</strong> bound on mutual information \(I(\mathbf{v};\mathbf{t})\).</p>
+  </div>
+
+  <div class="card">
+    <h3>CLIP &mdash; Zero-Shot Classification</h3>
+    <p>At inference, CLIP classifies without task-specific training:</p>
+    <ul>
+      <li>Convert each class label to a prompt: <code>"a photo of a {class}"</code></li>
+      <li>Encode prompts via text encoder to get \(\{\mathbf{t}_c\}\)</li>
+      <li>Encode query image via image encoder to get \(\mathbf{v}\)</li>
+      <li>Predict: \(\hat{y} = \arg\max_c\;\text{sim}(\mathbf{v}, \mathbf{t}_c)\)</li>
+    </ul>
+    <p>Prompt ensembling (multiple templates per class) boosts accuracy significantly.
+       On ImageNet, CLIP zero-shot matches a supervised ResNet-50 without seeing any
+       ImageNet training data.</p>
+  </div>
+
+  <div class="card">
+    <h3>CLIP &mdash; Contrastive Similarity Matrix</h3>
+    <p>The \(N \times N\) cosine similarity matrix in a CLIP batch. Diagonal entries
+       (matched pairs) are pushed high; off-diagonal entries are pushed low.</p>
+    <div class="plotly-container" id="clip-sim-matrix"></div>
+  </div>
+
+  <div class="card">
+    <h3>LLaVA &mdash; Large Language-and-Vision Assistant</h3>
+    <p>LLaVA (2023) connects a frozen CLIP vision encoder to a large language model
+       via a lightweight projection layer, enabling visual instruction following.</p>
+    <div class="diagram">
+      <div class="box image">CLIP ViT-L/14<br>(frozen)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box fuse">Projection<br>\(W \in \mathbb{R}^{d_v \times d_t}\)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box text">Vicuna / LLaMA<br>(fine-tuned)</div>
+    </div>
+    <p><strong>Two-stage training:</strong></p>
+    <ul>
+      <li><strong>Stage 1 &mdash; Alignment:</strong> Train projection on 595K caption
+          pairs (LLM + ViT frozen)</li>
+      <li><strong>Stage 2 &mdash; Instruction tuning:</strong> Fine-tune projection + LLM
+          on 158K multimodal instruction examples</li>
+    </ul>
+    <p>LLaVA-1.5 replaces the linear projection with a 2-layer MLP and uses higher
+       resolution (336px), achieving SOTA on 11 VL benchmarks.</p>
+  </div>
+
+  <div class="card">
+    <h3>Flamingo &mdash; Perceiver Resampler</h3>
+    <p>DeepMind's Flamingo (2022) uses a <strong>Perceiver Resampler</strong> to map
+       variable-length visual features to a fixed set of visual tokens:</p>
+    <div class="math-block">
+      $$\mathbf{Z} = \text{CrossAttn}(\mathbf{Q}_\text{latent},\; \mathbf{K}_\text{visual},\; \mathbf{V}_\text{visual})$$
+    </div>
+    <p>where \(\mathbf{Q}_\text{latent} \in \mathbb{R}^{M \times d}\) are \(M\) learned
+       latent queries (typically \(M=64\)).</p>
+    <ul>
+      <li>Reduces hundreds of patch tokens to a fixed-size set</li>
+      <li>Visual tokens enter LLM via <strong>gated cross-attention</strong> layers
+          inserted between frozen LLM blocks</li>
+      <li>Few-shot: interleave (image, text) examples in prompt</li>
+      <li>Strong few-shot VQA, captioning, and dialogue without fine-tuning</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>BLIP-2 &mdash; Q-Former Architecture</h3>
+    <p>Salesforce's BLIP-2 (2023) bridges frozen image encoders and frozen LLMs via a
+       lightweight <strong>Querying Transformer (Q-Former)</strong>, avoiding expensive
+       end-to-end training.</p>
+    <div class="diagram">
+      <div class="box image">Frozen ViT<br>(Image Encoder)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box fuse">Q-Former<br>(32 learned queries)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box text">Frozen LLM<br>(OPT / FlanT5)</div>
+    </div>
+    <p><strong>Two-stage pre-training:</strong></p>
+    <ul>
+      <li><strong>Stage 1 &mdash; Vision-language representation:</strong> Train Q-Former
+          with image-text contrastive, matching, and grounded generation losses (ViT frozen)</li>
+      <li><strong>Stage 2 &mdash; Vision-to-language generation:</strong> Connect Q-Former
+          output to frozen LLM via linear projection; train projection + Q-Former</li>
+    </ul>
+    <p>The Q-Former uses 32 learned query embeddings that cross-attend to frozen image
+       features, compressing visual information into a fixed-length representation:</p>
+    <div class="math-block">
+      $$\mathbf{Z} = \text{CrossAttn}(\mathbf{Q}_{\text{learned}},\;\mathbf{K}_{\text{ViT}},\;\mathbf{V}_{\text{ViT}}), \quad \mathbf{Q} \in \mathbb{R}^{32 \times d}$$
+    </div>
+    <ul>
+      <li>Total trainable parameters: ~188M (Q-Former + projection) vs. billions in frozen components</li>
+      <li>Achieves SOTA on VQA, captioning, and image-text retrieval with minimal training compute</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>GPT-4V &mdash; Vision in Large Language Models</h3>
+
+    <p>GPT-4V (2023) extends GPT-4 with native visual understanding, accepting
+       interleaved images and text. Key capabilities:</p>
+    <ul>
+      <li><strong>Spatial reasoning:</strong> Object locations, relationships, scene layouts</li>
+      <li><strong>OCR &amp; documents:</strong> Reading text, charts, tables, diagrams</li>
+      <li><strong>Multi-image reasoning:</strong> Comparing images, tracking changes</li>
+      <li><strong>Grounded generation:</strong> Text accurately referencing visual content</li>
+    </ul>
+    <p>Architecture undisclosed; likely a large ViT with cross-attention integration.
+       Safety measures include refusal of person identification and content filtering.</p>
+  </div>
+
+  <div class="card">
+    <h3>Gemini &mdash; Natively Multimodal</h3>
+    <p>Google's Gemini (2023) processes text, images, audio, and video natively via
+       unified tokenization rather than adapter modules.</p>
+    <ul>
+      <li><strong>Unified tokenization:</strong> All modalities converted to tokens for
+          a single transformer</li>
+      <li><strong>Interleaved training:</strong> Mixed text, image-text, audio-text, and
+          video-text data simultaneously</li>
+      <li><strong>Long-context:</strong> Gemini 1.5 Pro supports up to 1M tokens for
+          entire video or audio file processing</li>
+      <li><strong>Variants:</strong> Ultra (largest), Pro (balanced), Nano (on-device)</li>
+    </ul>
+    <p>Avoids the modality gap of bolt-on systems. SOTA on MMMU, MathVista benchmarks.</p>
+  </div>
+
+  <div class="card full-width">
+    <h3>Vision-Language Model Comparison</h3>
+    <table>
+      <tr>
+        <th>Model</th><th>Architecture</th><th>Vision Encoder</th>
+        <th>Integration</th><th>Data Scale</th><th>Key Strength</th>
+      </tr>
+      <tr>
+        <td>CLIP</td><td>Dual encoder</td><td>ViT-L/14 or ResNet</td>
+        <td>Contrastive alignment</td><td>400M pairs</td><td>Zero-shot transfer</td>
+      </tr>
+      <tr>
+        <td>LLaVA</td><td>Encoder + LLM</td><td>CLIP ViT-L/14</td>
+        <td>Linear / MLP projection</td><td>~750K instruction</td><td>Instruction following</td>
+      </tr>
+      <tr>
+        <td>Flamingo</td><td>Encoder + x-attn LLM</td><td>NFNet-F6</td>
+        <td>Perceiver + gated x-attn</td><td>2.1B multimodal</td><td>Few-shot learning</td>
+      </tr>
+      <tr>
+        <td>GPT-4V</td><td>Undisclosed</td><td>Undisclosed (likely ViT)</td>
+        <td>Undisclosed</td><td>Undisclosed</td><td>General reasoning</td>
+      </tr>
+      <tr>
+        <td>Gemini</td><td>Natively multimodal</td><td>Integrated transformer</td>
+        <td>Unified tokenization</td><td>Web-scale</td><td>Modality breadth</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card full-width">
+    <h3>CLIP Zero-Shot vs. Linear Probe Accuracy</h3>
+    <p>Contrastive pre-training learns highly transferable representations even without
+       task-specific training data.</p>
+    <div class="plotly-container" id="clip-zeroshot-chart"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== TAB 2: Audio & Cross-Modal Fusion ===== -->
+<div class="tab-panel" id="tab-1">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>Whisper &mdash; Robust Speech Recognition</h3>
+    <p>OpenAI's Whisper (2022) is a general-purpose speech recognition model trained on
+       <strong>680,000 hours</strong> of multilingual, multitask supervised data collected
+       from the web.</p>
+    <div class="diagram">
+      <div class="box audio">Audio<br>Log-Mel Spectrogram</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box">Encoder<br>(Transformer)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box text">Decoder<br>(Transformer)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box fuse">Text Output</div>
+    </div>
+    <p>Input: 80-channel log-magnitude Mel spectrograms computed on 25ms windows with
+       10ms stride. The encoder processes 30-second audio chunks.</p>
+  </div>
+
+  <div class="card">
+    <h3>Whisper &mdash; Multitask Training Format</h3>
+    <p>A single model handles multiple speech tasks via special decoder tokens:</p>
+    <div class="math-block">
+      $$\texttt{&lt;|startoftranscript|&gt;}\;\texttt{&lt;|lang|&gt;}\;\texttt{&lt;|task|&gt;}\;\texttt{&lt;|timestamps|&gt;}$$
+    </div>
+    <ul>
+      <li><strong>Transcription:</strong> Speech-to-text in source language</li>
+      <li><strong>Translation:</strong> Any language speech to English text</li>
+      <li><strong>Language ID:</strong> Predict spoken language token</li>
+      <li><strong>VAD:</strong> Predict <code>&lt;|nospeech|&gt;</code> token</li>
+      <li><strong>Timestamps:</strong> Interleaved timestamp generation</li>
+    </ul>
+    <p>This unified format enables training on heterogeneous data (ASR, translation,
+       captioning) without requiring separate model heads for each task.</p>
+  </div>
+
+  <div class="card">
+    <h3>Whisper &mdash; Scaling Behavior</h3>
+    <p>Larger models yield lower word error rates following predictable scaling laws:</p>
+    <table>
+      <tr><th>Model</th><th>Params</th><th>Layers</th><th>Width</th><th>English WER</th></tr>
+      <tr><td>Tiny</td><td>39M</td><td>4</td><td>384</td><td>7.6%</td></tr>
+      <tr><td>Base</td><td>74M</td><td>6</td><td>512</td><td>5.0%</td></tr>
+      <tr><td>Small</td><td>244M</td><td>12</td><td>768</td><td>3.4%</td></tr>
+      <tr><td>Medium</td><td>769M</td><td>24</td><td>1024</td><td>2.7%</td></tr>
+      <tr><td>Large</td><td>1550M</td><td>32</td><td>1280</td><td>2.1%</td></tr>
+    </table>
+    <p>Large-v2 approaches human-level on LibriSpeech (~2.1% WER) while generalizing
+       robustly to noisy, accented, and domain-shifted audio where specialized ASR
+       systems often fail.</p>
+  </div>
+
+  <div class="card">
+    <h3>Whisper &mdash; Training Data Composition</h3>
+    <p>The 680K hours span 96 languages and multiple task types. Data diversity is key
+       to Whisper's robustness across domains and acoustic conditions.</p>
+    <div class="plotly-container" id="whisper-data-chart"></div>
+  </div>
+
+  <div class="card full-width">
+    <h3>Cross-Modal Fusion Strategies</h3>
+    <p>Combining information from different modalities (vision, language, audio) is the
+       central challenge of multimodal learning. Three primary fusion strategies exist,
+       each with distinct trade-offs in expressiveness, efficiency, and modularity.</p>
+    <div class="diagram">
+      <div class="box image">Modality A</div>
+      <div class="box text">Modality B</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box fuse">Fusion Layer(s)</div>
+      <div class="arrow">&rarr;</div>
+      <div class="box">Joint Representation</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Early Fusion</h3>
+    <p>Concatenate or interleave raw representations at the input level, then process
+       jointly through a shared model.</p>
+    <div class="math-block">
+      $$\mathbf{h} = f_\theta\!\left(\text{concat}(\mathbf{x}_\text{img}, \mathbf{x}_\text{txt})\right)$$
+    </div>
+    <ul>
+      <li><strong>Pros:</strong> Maximum cross-modal interaction from the start; learns
+          complex correlations at all layers</li>
+      <li><strong>Cons:</strong> Quadratic attention cost over all tokens; requires aligned
+          paired data from all modalities</li>
+      <li><strong>Examples:</strong> Gemini, VisualBERT, early multimodal transformers</li>
+    </ul>
+    <p>Best when modalities are tightly coupled (e.g., lip movements + speech audio)
+       and sufficient paired data is available.</p>
+  </div>
+
+  <div class="card">
+    <h3>Late Fusion</h3>
+    <p>Process each modality independently with specialized encoders, then combine the
+       final representations (concatenation, addition, or gating).</p>
+    <div class="math-block">
+      $$\mathbf{h} = g\!\left(f_\text{img}(\mathbf{x}_\text{img}),\; f_\text{txt}(\mathbf{x}_\text{txt})\right)$$
+    </div>
+    <ul>
+      <li><strong>Pros:</strong> Modular; encoders pre-trained independently; easy to swap
+          or upgrade; handles missing modalities gracefully</li>
+      <li><strong>Cons:</strong> Limited interaction; fusion only at final layer, missing
+          fine-grained cross-modal correspondences</li>
+      <li><strong>Examples:</strong> CLIP, dual-encoder retrieval, ensemble-based fusion</li>
+    </ul>
+    <p>Preferred for retrieval tasks where pre-computing modality-specific embeddings
+       is essential for efficient large-scale search.</p>
+  </div>
+
+  <div class="card">
+    <h3>Cross-Attention Fusion</h3>
+    <p>One modality attends to the other through cross-attention layers, enabling rich
+       token-level interaction while maintaining separate modality streams.</p>
+    <div class="math-block">
+      $$\text{CrossAttn}(\mathbf{Q}_\text{txt}, \mathbf{K}_\text{img}, \mathbf{V}_\text{img}) = \text{softmax}\!\left(\frac{\mathbf{Q}_\text{txt}\,\mathbf{K}_\text{img}^\top}{\sqrt{d_k}}\right)\mathbf{V}_\text{img}$$
+    </div>
+    <ul>
+      <li><strong>Pros:</strong> Fine-grained alignment; selective attention to relevant
+          parts; balances expressiveness and modularity</li>
+      <li><strong>Cons:</strong> Extra parameters and compute; careful placement of
+          cross-attention layers is needed</li>
+      <li><strong>Examples:</strong> Flamingo (gated x-attn), BLIP-2 (Q-Former),
+          encoder-decoder captioning models</li>
+    </ul>
+    <p>Dominant pattern for integrating vision into LLMs, preserving language capabilities
+       while adding visual grounding.</p>
+  </div>
+
+  <div class="card full-width">
+    <h3>Fusion Strategy Comparison</h3>
+    <table>
+      <tr>
+        <th>Strategy</th><th>Interaction Depth</th><th>Compute Cost</th>
+        <th>Modularity</th><th>Missing Modality</th><th>Best For</th>
+      </tr>
+      <tr>
+        <td>Early Fusion</td><td>All layers</td><td>High</td>
+        <td>Low</td><td>Difficult</td><td>Tightly coupled modalities</td>
+      </tr>
+      <tr>
+        <td>Late Fusion</td><td>Final layer only</td><td>Low</td>
+        <td>High</td><td>Easy</td><td>Retrieval, modular systems</td>
+      </tr>
+      <tr>
+        <td>Cross-Attention</td><td>Selected layers</td><td>Medium</td>
+        <td>Medium</td><td>Moderate</td><td>VLMs, generative captioning</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card full-width">
+    <h3>Fusion Strategy Trade-offs</h3>
+    <p>Radar chart comparing strategies across key dimensions. Cross-attention typically
+       offers the best trade-off for modern vision-language models.</p>
+    <div class="plotly-container" id="fusion-radar-chart"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ===== JavaScript ===== -->
+<script>
+// Tab switching
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === idx);
+  });
+}
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+});
+
+// Plotly dark layout defaults
+const darkLayout = {
+  paper_bgcolor: '#0d1117',
+  plot_bgcolor: '#161b22',
+  font: { color: '#e6edf3', size: 12 },
+  margin: { t: 30, r: 30, b: 50, l: 60 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' }
+};
+const plotCfg = { responsive: true, displayModeBar: false };
+
+// CLIP Similarity Matrix
+(function() {
+  const n = 8;
+  const labels = Array.from({ length: n }, (_, i) => 'Pair ' + (i + 1));
+  const z = [];
+  for (let i = 0; i < n; i++) {
+    const row = [];
+    for (let j = 0; j < n; j++) {
+      row.push(i === j ? 0.85 + Math.random() * 0.12 : 0.02 + Math.random() * 0.15);
+    }
+    z.push(row);
+  }
+  Plotly.newPlot('clip-sim-matrix', [{
+    z: z, x: labels, y: labels, type: 'heatmap',
+    colorscale: [[0,'#161b22'],[0.3,'#1f4068'],[0.6,'#2d6abf'],[1,'#58a6ff']],
+    showscale: true,
+    colorbar: { title: 'Cosine Sim', titleside: 'right' }
+  }], {
+    ...darkLayout,
+    xaxis: { ...darkLayout.xaxis, title: 'Text Embeddings', tickangle: -45 },
+    yaxis: { ...darkLayout.yaxis, title: 'Image Embeddings', autorange: 'reversed' },
+    title: { text: 'N x N Cosine Similarity (batch)', font: { size: 14, color: '#e6edf3' } }
+  }, plotCfg);
+})();
+
+// CLIP Zero-Shot vs Linear Probe
+(function() {
+  const datasets = ['ImageNet','CIFAR-10','CIFAR-100','STL-10','Food-101',
+                     'Flowers-102','Pets','Cars','Aircraft','DTD','Caltech-101','SUN397'];
+  const zeroShot =  [76.2, 95.7, 77.5, 99.3, 92.9, 71.7, 93.5, 77.3, 36.1, 55.3, 92.6, 67.4];
+  const linProbe =  [85.4, 97.9, 87.1, 99.5, 93.8, 97.6, 94.1, 90.7, 61.0, 79.5, 95.8, 75.2];
+  Plotly.newPlot('clip-zeroshot-chart', [
+    { x: datasets, y: zeroShot, name: 'Zero-Shot', type: 'bar', marker: { color: '#58a6ff' } },
+    { x: datasets, y: linProbe, name: 'Linear Probe', type: 'bar', marker: { color: '#d2a8ff' } }
+  ], {
+    ...darkLayout, barmode: 'group',
+    xaxis: { ...darkLayout.xaxis, tickangle: -45, title: 'Dataset' },
+    yaxis: { ...darkLayout.yaxis, title: 'Top-1 Accuracy (%)', range: [0, 105] },
+    legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(0,0,0,0)' },
+    title: { text: 'CLIP ViT-L/14 Transfer Performance', font: { size: 14, color: '#e6edf3' } }
+  }, plotCfg);
+})();
+
+// Whisper Training Data Composition
+(function() {
+  Plotly.newPlot('whisper-data-chart', [{
+    labels: ['English ASR', 'Non-English ASR', 'X-to-En Translation', 'Language ID / Other'],
+    values: [438000, 168000, 60000, 14000],
+    type: 'pie', hole: 0.45,
+    marker: { colors: ['#58a6ff', '#7ee787', '#ffa657', '#d2a8ff'] },
+    textinfo: 'label+percent',
+    textfont: { size: 12, color: '#e6edf3' },
+    hoverinfo: 'label+value+percent'
+  }], {
+    ...darkLayout,
+    title: { text: 'Whisper 680K Hours by Task', font: { size: 14, color: '#e6edf3' } },
+    showlegend: false,
+    margin: { t: 50, r: 20, b: 20, l: 20 }
+  }, plotCfg);
+})();
+
+// Fusion Strategy Radar Chart
+(function() {
+  const cats = [
+    'Cross-Modal\nInteraction', 'Compute\nEfficiency', 'Modularity',
+    'Missing Modality\nHandling', 'Representation\nRichness'
+  ];
+  const closed = [...cats, cats[0]];
+  function trace(name, vals, color) {
+    return {
+      type: 'scatterpolar', r: [...vals, vals[0]], theta: closed,
+      fill: 'toself', fillcolor: color + '22',
+      line: { color: color, width: 2 }, name: name, marker: { size: 5 }
+    };
+  }
+  Plotly.newPlot('fusion-radar-chart', [
+    trace('Early Fusion',  [9, 3, 2, 2, 9], '#f78166'),
+    trace('Late Fusion',   [3, 9, 9, 9, 5], '#7ee787'),
+    trace('Cross-Attention',[8, 6, 7, 6, 8], '#58a6ff')
+  ], {
+    ...darkLayout,
+    polar: {
+      bgcolor: '#161b22',
+      radialaxis: {
+        visible: true, range: [0, 10],
+        gridcolor: '#30363d', linecolor: '#30363d',
+        tickfont: { color: '#e6edf3', size: 10 }
+      },
+      angularaxis: {
+        gridcolor: '#30363d', linecolor: '#30363d',
+        tickfont: { color: '#e6edf3', size: 11 }
+      }
+    },
+    legend: { x: 0.85, y: 1.15, bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } },
+    title: { text: 'Fusion Strategy Comparison (1-10)', font: { size: 14, color: '#e6edf3' } },
+    margin: { t: 60, r: 80, b: 40, l: 80 }
+  }, plotCfg);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Transfer Learning & Domain Adaptation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 0 1rem 3rem;
+  }
+  header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 0 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 1.7rem; font-weight: 600; }
+  header a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.95rem;
+  }
+  header a:hover { text-decoration: underline; }
+  .tabs {
+    max-width: 1200px;
+    margin: 1.5rem auto 0;
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 0.65rem 1.3rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active {
+    opacity: 1;
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+  .tab-content { display: none; max-width: 1200px; margin: 1.5rem auto 0; }
+  .tab-content.active { display: block; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.3rem 1.4rem;
+  }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  .card p, .card li { font-size: 0.92rem; }
+  .card ul, .card ol { padding-left: 1.3rem; margin-top: 0.4rem; }
+  .card li { margin-bottom: 0.35rem; }
+  .card .katex-display { margin: 0.6rem 0; }
+  .card code {
+    background: var(--bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
+  .plot-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.8rem;
+    margin-top: 1.25rem;
+  }
+  .full-width { grid-column: 1 / -1; }
+  .highlight {
+    background: rgba(88,166,255,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.6rem 0;
+    font-size: 0.9rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.7rem;
+    text-align: left;
+  }
+  th { background: var(--bg); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Transfer Learning &amp; Domain Adaptation</h1>
+  <a href="index.html">&larr; Back to Index</a>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">Pre-training &amp; Domain Adaptation</button>
+  <button class="tab-btn" onclick="switchTab(1)">Few-/Zero-Shot &amp; Meta-Learning</button>
+</div>
+
+<!-- ============================== TAB 1 ============================== -->
+<div class="tab-content active" id="tab-0">
+  <div class="grid">
+
+    <!-- Card: Pre-train / Fine-tune Paradigm -->
+    <div class="card">
+      <h3>Pre-train / Fine-tune Paradigm</h3>
+      <p>A model is <strong>pre-trained</strong> on a large source dataset (e.g., ImageNet, BookCorpus) to learn general representations, then <strong>fine-tuned</strong> on a smaller target dataset.</p>
+      <div class="highlight">
+        Core assumption: low-level features learned on the source task (edges, textures, syntax) transfer well to the target task.
+      </div>
+      <p style="margin-top:0.6rem"><strong>Two strategies:</strong></p>
+      <ul>
+        <li><strong>Feature Extraction</strong> &mdash; freeze all pre-trained layers, train only the new classifier head. Fast, low risk of overfitting, works when target data is small and similar to source.</li>
+        <li><strong>Full Fine-tuning</strong> &mdash; unfreeze the entire network and continue back-propagation with a small learning rate. Better when target domain differs substantially from source.</li>
+      </ul>
+      <p style="margin-top:0.5rem">Loss for fine-tuning with regularisation toward pre-trained weights \(\theta_0\):</p>
+      $$\mathcal{L}_{\text{ft}} = \mathcal{L}_{\text{task}}(\theta) + \lambda \|\theta - \theta_0\|^2$$
+    </div>
+
+    <!-- Card: When to Freeze Layers -->
+    <div class="card">
+      <h3>When to Freeze Layers</h3>
+      <table>
+        <tr><th>Target Data Size</th><th>Domain Similarity</th><th>Strategy</th></tr>
+        <tr><td>Small</td><td>High</td><td>Feature extraction (freeze all)</td></tr>
+        <tr><td>Small</td><td>Low</td><td>Freeze early layers, fine-tune top</td></tr>
+        <tr><td>Large</td><td>High</td><td>Fine-tune all (small LR)</td></tr>
+        <tr><td>Large</td><td>Low</td><td>Fine-tune all (larger LR) or re-train</td></tr>
+      </table>
+      <p style="margin-top:0.6rem"><strong>Gradual unfreezing</strong> (ULMFiT-style): unfreeze one layer group per epoch, starting from the top. This avoids catastrophic forgetting of early features.</p>
+      <div class="highlight">
+        Learning-rate schedule per layer group: $$\eta_\ell = \eta_{\text{base}} \cdot \alpha^{L - \ell}$$ where \(\alpha \lt 1\) (e.g., 0.4) and \(\ell\) is the layer index from the bottom.
+      </div>
+    </div>
+
+    <!-- Card: Domain Adaptation Overview -->
+    <div class="card">
+      <h3>Domain Adaptation Overview</h3>
+      <p>Source domain \(\mathcal{D}_S\) has labelled data; target domain \(\mathcal{D}_T\) has little or no labels. The joint distributions differ:</p>
+      $$P_S(X, Y) \neq P_T(X, Y)$$
+      <p>Domain adaptation methods aim to learn a representation \(\phi\) such that:</p>
+      $$P_S(\phi(X)) \approx P_T(\phi(X))$$
+      <p style="margin-top:0.5rem"><strong>Three main families:</strong></p>
+      <ol>
+        <li><strong>Discrepancy-based</strong> &mdash; minimise a statistical distance between mapped source/target features (e.g., MMD)</li>
+        <li><strong>Adversarial</strong> &mdash; use a domain discriminator to force domain-invariant features</li>
+        <li><strong>Self-training</strong> &mdash; generate pseudo-labels on target data and retrain</li>
+      </ol>
+    </div>
+
+    <!-- Card: Discrepancy-based — MMD -->
+    <div class="card">
+      <h3>Discrepancy-Based: MMD</h3>
+      <p><strong>Maximum Mean Discrepancy</strong> measures the distance between two distributions in a reproducing kernel Hilbert space (RKHS):</p>
+      $$\text{MMD}^2(\mathcal{D}_S, \mathcal{D}_T) = \left\| \frac{1}{n_s}\sum_{i=1}^{n_s}\phi(x_i^s) - \frac{1}{n_t}\sum_{j=1}^{n_t}\phi(x_j^t) \right\|_{\mathcal{H}}^2$$
+      <p style="margin-top:0.5rem">With a Gaussian RBF kernel \(k(x,y) = \exp\!\bigl(-\|x-y\|^2 / 2\sigma^2\bigr)\), MMD can be computed without explicitly mapping to the RKHS.</p>
+      <div class="highlight">
+        <strong>Training objective:</strong>
+        $$\min_\theta \; \mathcal{L}_{\text{cls}}(\theta; \mathcal{D}_S) + \lambda \cdot \text{MMD}^2\!\bigl(f_\theta(\mathcal{D}_S),\, f_\theta(\mathcal{D}_T)\bigr)$$
+      </div>
+      <p>Key networks: <strong>DAN</strong> (Deep Adaptation Network) applies multi-kernel MMD across several FC layers.</p>
+    </div>
+
+    <!-- Card: Adversarial Domain Adaptation -->
+    <div class="card">
+      <h3>Adversarial Domain Adaptation</h3>
+      <p>Inspired by GANs. A <strong>domain discriminator</strong> \(D_d\) tries to distinguish source from target features, while the feature extractor \(G_f\) tries to fool it.</p>
+      $$\min_{G_f, G_y}\; \max_{G_d}\; \mathcal{L}_{\text{cls}}(G_y \circ G_f; \mathcal{D}_S) - \lambda\, \mathcal{L}_{\text{dom}}(G_d \circ G_f; \mathcal{D}_S, \mathcal{D}_T)$$
+      <p style="margin-top:0.5rem">The <strong>Gradient Reversal Layer (GRL)</strong> elegantly implements this: during forward pass it is the identity; during backward pass it negates the gradient:</p>
+      $$\text{GRL}(x) = x, \quad \frac{\partial \text{GRL}}{\partial x} = -\mathbf{I}$$
+      <p style="margin-top:0.5rem">Key architectures: <strong>DANN</strong> (Domain-Adversarial Neural Network), <strong>ADDA</strong> (Adversarial Discriminative Domain Adaptation).</p>
+    </div>
+
+    <!-- Card: Parameter-Efficient Fine-Tuning (LoRA & Adapters) -->
+    <div class="card">
+      <h3>Parameter-Efficient Fine-Tuning (PEFT)</h3>
+      <p>Instead of fine-tuning all parameters, PEFT methods update only a small subset, dramatically reducing compute and memory while preserving pre-trained knowledge.</p>
+      <p style="margin-top:0.6rem"><strong>LoRA (Low-Rank Adaptation)</strong> &mdash; Hu et al. 2022:</p>
+      <p>Freeze pre-trained weight matrix \(W \in \mathbb{R}^{d \times k}\) and inject a trainable low-rank decomposition:</p>
+      $$W' = W + BA, \quad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k)$$
+      <ul>
+        <li>Only \(B\) and \(A\) are trained; \(W\) stays frozen. Trainable params: \(2 \cdot r \cdot d\) per layer vs. \(d \cdot k\) for full fine-tuning.</li>
+        <li>Typical \(r = 4\text{--}64\). For a 7B LLM, LoRA trains ~0.1% of parameters.</li>
+        <li>At inference, merge: \(W' = W + BA\) adds zero latency. Multiple LoRA adapters can be swapped dynamically.</li>
+        <li><strong>QLoRA</strong>: combines 4-bit quantization with LoRA for fine-tuning 65B models on a single 48GB GPU.</li>
+      </ul>
+      <p style="margin-top:0.6rem"><strong>Adapter Layers</strong> &mdash; Houlsby et al. 2019:</p>
+      <p>Insert small bottleneck modules between existing transformer layers:</p>
+      $$h \leftarrow h + f(h\,W_{\text{down}})\,W_{\text{up}}, \quad W_{\text{down}} \in \mathbb{R}^{d \times m},\; W_{\text{up}} \in \mathbb{R}^{m \times d}$$
+      <ul>
+        <li>Bottleneck size \(m \ll d\) (e.g., \(m = 64\)); trains ~3% of parameters.</li>
+        <li>Adds slight inference latency (unlike LoRA which merges at inference).</li>
+      </ul>
+      <div class="highlight">
+        <strong>PEFT comparison:</strong> LoRA \(\approx\) adapter quality with zero inference overhead. Prefix tuning prepends learnable tokens. Prompt tuning is simplest but least expressive. LoRA is the current default for LLM fine-tuning.
+      </div>
+    </div>
+
+    <!-- Card: Self-Training / Pseudo-Labels -->
+    <div class="card">
+      <h3>Self-Training with Pseudo-Labels</h3>
+
+      <p>Iteratively assign labels to unlabelled target data using the current model's predictions, then retrain.</p>
+      <ol>
+        <li>Train model \(f_\theta\) on labelled source data</li>
+        <li>Predict target samples: \(\hat{y}_j = \arg\max f_\theta(x_j^t)\)</li>
+        <li>Keep predictions above confidence threshold \(\tau\)</li>
+        <li>Retrain on source labels + filtered pseudo-labels</li>
+        <li>Repeat until convergence</li>
+      </ol>
+      <p style="margin-top:0.5rem">Combined loss:</p>
+      $$\mathcal{L} = \frac{1}{n_s}\sum_i \ell(f(x_i^s), y_i^s) + \alpha \frac{1}{|\hat{\mathcal{T}}|}\sum_{j \in \hat{\mathcal{T}}} \ell(f(x_j^t), \hat{y}_j)$$
+      <div class="highlight">
+        <strong>Curriculum pseudo-labelling:</strong> start with a high threshold \(\tau\) and gradually lower it as training progresses, adding harder examples over time.
+      </div>
+    </div>
+
+    <!-- Plot: Domain Adaptation Comparison -->
+    <div class="card full-width plot-box">
+      <h3>Feature Space: Before vs After Adaptation</h3>
+      <div id="plot-domain-adapt" style="width:100%;height:360px;"></div>
+    </div>
+
+    <!-- Plot: MMD Loss Curve -->
+    <div class="card full-width plot-box">
+      <h3>Training Dynamics: Classification Loss + MMD Penalty</h3>
+      <div id="plot-mmd-loss" style="width:100%;height:320px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================== TAB 2 ============================== -->
+<div class="tab-content" id="tab-1">
+  <div class="grid">
+
+    <!-- Card: Zero-Shot Learning (CLIP) -->
+    <div class="card">
+      <h3>Zero-Shot Learning (CLIP)</h3>
+      <p><strong>CLIP</strong> (Contrastive Language-Image Pre-training) learns a joint embedding space for images and text using contrastive learning on 400M image-text pairs.</p>
+      <p style="margin-top:0.5rem">At inference, classify an image without any task-specific training:</p>
+      <ol>
+        <li>Encode image: \(\mathbf{z}_{\text{img}} = E_I(x)\)</li>
+        <li>Encode text prompts: \(\mathbf{z}_k = E_T(\text{"a photo of a [class}_k\text{]"})\)</li>
+        <li>Predict: \(\hat{y} = \arg\max_k \; \text{cos}(\mathbf{z}_{\text{img}},\, \mathbf{z}_k)\)</li>
+      </ol>
+      <p style="margin-top:0.5rem">Contrastive pre-training objective for a batch of \(N\) pairs:</p>
+      $$\mathcal{L}_{\text{CLIP}} = -\frac{1}{2N}\sum_{i=1}^{N}\left[\log\frac{e^{\tau\, \text{cos}(\mathbf{z}_i^I, \mathbf{z}_i^T)}}{\sum_j e^{\tau\, \text{cos}(\mathbf{z}_i^I, \mathbf{z}_j^T)}} + \log\frac{e^{\tau\, \text{cos}(\mathbf{z}_i^T, \mathbf{z}_i^I)}}{\sum_j e^{\tau\, \text{cos}(\mathbf{z}_i^T, \mathbf{z}_j^I)}}\right]$$
+      <div class="highlight">
+        <strong>Prompt engineering matters:</strong> "a photo of a {class}" outperforms bare class names. Ensemble across templates (e.g., "a painting of ...", "a sketch of ...") further improves accuracy.
+      </div>
+    </div>
+
+    <!-- Card: Few-Shot — Siamese & Prototypical Nets -->
+    <div class="card">
+      <h3>Few-Shot: Siamese &amp; Prototypical Networks</h3>
+      <p><strong>Siamese Networks</strong> learn an embedding function \(f_\theta\) and classify by comparing distances between pairs:</p>
+      $$P(\text{same class}) = \sigma\!\bigl(-\|f_\theta(x_1) - f_\theta(x_2)\|^2\bigr)$$
+      <p style="margin-top:0.6rem"><strong>Prototypical Networks</strong> (Snell et al., 2017) are the go-to few-shot method. For each class \(c\), compute a <strong>prototype</strong> as the mean of support embeddings:</p>
+      $$\mathbf{c}_k = \frac{1}{|S_k|}\sum_{(x_i, y_i) \in S_k} f_\theta(x_i)$$
+      <p>Then classify query points via softmax over negative distances:</p>
+      $$p(y=k \mid x) = \frac{\exp\!\bigl(-d(f_\theta(x),\, \mathbf{c}_k)\bigr)}{\sum_{k'}\exp\!\bigl(-d(f_\theta(x),\, \mathbf{c}_{k'})\bigr)}$$
+      <div class="highlight">
+        Euclidean distance is typically preferred over cosine; with Euclidean distance, prototypical networks are equivalent to a linear model in embedding space.
+      </div>
+    </div>
+
+    <!-- Card: Meta-Learning — MAML -->
+    <div class="card">
+      <h3>Meta-Learning: MAML</h3>
+      <p><strong>Model-Agnostic Meta-Learning</strong> (Finn et al., 2017) learns an initialisation \(\theta\) from which a model can adapt to any new task with a few gradient steps.</p>
+      <p style="margin-top:0.5rem"><strong>Inner loop</strong> (task-specific adaptation on task \(\mathcal{T}_i\)):</p>
+      $$\theta_i' = \theta - \alpha \nabla_\theta \mathcal{L}_{\mathcal{T}_i}(\theta)$$
+      <p><strong>Outer loop</strong> (meta-update across tasks):</p>
+      $$\theta \leftarrow \theta - \beta \sum_{\mathcal{T}_i \sim p(\mathcal{T})} \nabla_\theta \mathcal{L}_{\mathcal{T}_i}(\theta_i')$$
+      <div class="highlight">
+        Key insight: the outer loop optimises <em>for the ability to learn quickly</em> on new tasks, not for performance on any single task.
+      </div>
+      <p style="margin-top:0.5rem">This requires computing <strong>second-order gradients</strong> (gradient through a gradient). The Hessian term appears because the outer gradient flows through the inner update:</p>
+      $$\nabla_\theta \mathcal{L}_{\mathcal{T}_i}(\theta_i') = \nabla_\theta \mathcal{L}_{\mathcal{T}_i}\!\bigl(\theta - \alpha \nabla_\theta \mathcal{L}_{\mathcal{T}_i}(\theta)\bigr) = \bigl(I - \alpha \nabla^2_\theta \mathcal{L}_{\mathcal{T}_i}(\theta)\bigr)\nabla_{\theta_i'}\mathcal{L}_{\mathcal{T}_i}(\theta_i')$$
+      <p style="margin-top:0.5rem"><strong>Multi-step inner loop</strong> (K steps instead of 1):</p>
+      $$\theta_i^{(0)} = \theta, \quad \theta_i^{(k+1)} = \theta_i^{(k)} - \alpha \nabla_{\theta_i^{(k)}} \mathcal{L}_{\mathcal{T}_i}^{\text{train}}(\theta_i^{(k)})$$
+      <p>The outer loss is then evaluated on the <em>validation</em> split of each task using the final adapted parameters \(\theta_i^{(K)}\).</p>
+      <p style="margin-top:0.5rem"><strong>First-order approximations</strong> drop the Hessian for efficiency:</p>
+      $$\theta \leftarrow \theta - \beta \sum_i \nabla_{\theta_i'} \mathcal{L}_{\mathcal{T}_i}(\theta_i') \quad \text{(FOMAML)}$$
+      <p style="margin-top:0.3rem"><strong>Reptile</strong> (Nichol et al., 2018) is even simpler &mdash; no task train/test split needed:</p>
+      $$\theta \leftarrow \theta + \epsilon \frac{1}{|\mathcal{B}|}\sum_{\mathcal{T}_i \in \mathcal{B}} (\theta_i^{(K)} - \theta)$$
+      <div class="highlight" style="margin-top:0.5rem">
+        <strong>Practical considerations:</strong> MAML is sensitive to learning rate choices. Use meta-learned per-parameter learning rates (Meta-SGD) or task-specific context vectors (CAVIA) to improve robustness. Training is memory-intensive due to storing computation graphs for all inner-loop steps.
+      </div>
+    </div>
+
+    <!-- Card: Multi-Task Learning -->
+    <div class="card">
+      <h3>Multi-Task Learning</h3>
+      <p>Train a single model on multiple tasks simultaneously, sharing a <strong>backbone</strong> encoder with task-specific <strong>heads</strong>.</p>
+      <p style="margin-top:0.5rem">Joint loss:</p>
+      $$\mathcal{L}_{\text{MTL}} = \sum_{t=1}^{T} w_t \,\mathcal{L}_t(\theta_{\text{shared}},\, \theta_t)$$
+      <p style="margin-top:0.5rem"><strong>Hard parameter sharing</strong> &mdash; all tasks share the same encoder layers. Reduces overfitting via implicit regularisation.</p>
+      <p><strong>Soft parameter sharing</strong> &mdash; each task has its own encoder; a regularisation penalty encourages similarity:</p>
+      $$\Omega = \sum_{t \neq t'} \|\theta_t - \theta_{t'}\|^2$$
+      <p style="margin-top:0.5rem"><strong>Loss balancing strategies:</strong></p>
+      <ul>
+        <li><strong>Uncertainty weighting</strong> (Kendall et al.): \(w_t = \tfrac{1}{2\sigma_t^2}\), learn \(\sigma_t\) per task</li>
+        <li><strong>GradNorm</strong>: dynamically adjusts \(w_t\) to equalise gradient norms across tasks</li>
+        <li><strong>PCGrad</strong>: projects conflicting gradients to reduce negative transfer</li>
+      </ul>
+    </div>
+
+    <!-- Card: N-way K-shot Setup -->
+    <div class="card">
+      <h3>N-way K-shot Episode Structure</h3>
+      <p>Few-shot and meta-learning methods are trained on <strong>episodes</strong>, each mimicking a small classification problem:</p>
+      <table>
+        <tr><th>Term</th><th>Definition</th></tr>
+        <tr><td>N-way</td><td>Number of classes sampled per episode</td></tr>
+        <tr><td>K-shot</td><td>Number of labelled examples per class (support set)</td></tr>
+        <tr><td>Support set \(S\)</td><td>\(N \times K\) labelled examples used for adaptation</td></tr>
+        <tr><td>Query set \(Q\)</td><td>Unlabelled examples evaluated after adaptation</td></tr>
+      </table>
+      <p style="margin-top:0.5rem">Standard benchmarks: <strong>Omniglot</strong> (20-way 1-shot), <strong>mini-ImageNet</strong> (5-way 1-shot / 5-shot), <strong>tiered-ImageNet</strong>.</p>
+      <div class="highlight">
+        Training on episodes that match the test-time setup (same N, K) yields the best results.
+      </div>
+    </div>
+
+    <!-- Card: Comparison Table -->
+    <div class="card">
+      <h3>Method Comparison</h3>
+      <table>
+        <tr><th>Method</th><th>Labels Needed</th><th>Key Mechanism</th><th>Speed</th></tr>
+        <tr><td>CLIP (zero-shot)</td><td>0</td><td>Text-image contrastive</td><td>Fast</td></tr>
+        <tr><td>Prototypical Nets</td><td>K per class</td><td>Class prototypes</td><td>Fast</td></tr>
+        <tr><td>Siamese Nets</td><td>K per class</td><td>Pairwise similarity</td><td>Moderate</td></tr>
+        <tr><td>MAML</td><td>K per class</td><td>Learned init + grad steps</td><td>Slow (2nd order)</td></tr>
+        <tr><td>FOMAML / Reptile</td><td>K per class</td><td>1st order approx</td><td>Moderate</td></tr>
+        <tr><td>Multi-task</td><td>All tasks labelled</td><td>Shared backbone</td><td>Varies</td></tr>
+      </table>
+    </div>
+
+    <!-- Card: Catastrophic Forgetting -->
+    <div class="card">
+      <h3>Catastrophic Forgetting</h3>
+      <p>When a neural network is fine-tuned on a new task, it can <strong>catastrophically forget</strong> what it learned on the original task. The weights shift to optimise the new objective and overwrite representations critical to the old one.</p>
+      <p style="margin-top:0.5rem"><strong>Key solutions:</strong></p>
+      <ol>
+        <li><strong>Elastic Weight Consolidation (EWC)</strong> &mdash; penalise changes to weights that were important for previous tasks, measured by the Fisher information matrix \(F_i\):
+          $$\mathcal{L}_{\text{EWC}} = \mathcal{L}_{\text{new}}(\theta) + \frac{\lambda}{2}\sum_i F_i\bigl(\theta_i - \theta_{i}^{*}\bigr)^2$$
+          where \(\theta^{*}\) are the optimal weights for the old task and \(F_i = \mathbb{E}\!\bigl[(\nabla_{\theta_i} \log p(y|x,\theta^{*}))^2\bigr]\).
+        </li>
+        <li><strong>Progressive Neural Networks</strong> &mdash; freeze old task columns entirely and add a new column (network) for each new task, with lateral connections to previous columns. No forgetting by design, but model size grows linearly with tasks.</li>
+        <li><strong>Rehearsal / Experience Replay</strong> &mdash; store a buffer of old-task examples and interleave them during new-task training. Variants include:
+          <ul>
+            <li><em>Exact replay</em>: store real samples from previous tasks</li>
+            <li><em>Generative replay</em>: train a generative model to synthesise old-task data (pseudo-rehearsal)</li>
+            <li><em>Gradient episodic memory (GEM)</em>: constrain gradient updates so they do not increase loss on stored examples</li>
+          </ul>
+        </li>
+      </ol>
+      <div class="highlight">
+        EWC is derived from a Bayesian perspective: the Fisher information approximates the curvature of the posterior, so high-\(F_i\) weights sit in "narrow valleys" and must be preserved.
+      </div>
+    </div>
+
+    <!-- Card: Fine-tuning Strategies -->
+    <div class="card">
+      <h3>Fine-tuning Strategies</h3>
+      <p>Naive fine-tuning (uniform LR, all layers unfrozen) is rarely optimal. Modern strategies control <em>which</em> layers update and <em>how fast</em>.</p>
+      <p style="margin-top:0.5rem"><strong>1. Discriminative Learning Rates</strong></p>
+      <p>Assign lower learning rates to earlier (more general) layers and higher rates to later (more task-specific) layers:</p>
+      $$\eta^{(\ell)} = \eta_{\text{base}} \cdot \gamma^{L - \ell}, \quad \gamma \in (0, 1)$$
+      <p>Typical choice: \(\gamma = 0.3\text{--}0.5\), so the first layer trains at \(\sim\!10\text{--}100\times\) slower rate than the last.</p>
+      <p style="margin-top:0.5rem"><strong>2. Gradual Unfreezing (ULMFiT)</strong></p>
+      <p>Howard & Ruder (2018) proposed a three-stage recipe for NLP transfer:</p>
+      <ol>
+        <li>Pre-train LM on large corpus</li>
+        <li>Fine-tune LM on target domain text (still unsupervised)</li>
+        <li>Fine-tune classifier: unfreeze one layer group per epoch, starting from the <em>last</em> layer, combining with discriminative LRs and slanted triangular LR schedule</li>
+      </ol>
+      <p style="margin-top:0.5rem"><strong>3. Layer Freezing Heuristics</strong></p>
+      <table>
+        <tr><th>Scenario</th><th>Heuristic</th></tr>
+        <tr><td>Small target data, similar domain</td><td>Freeze all but the head (feature extraction)</td></tr>
+        <tr><td>Small target data, different domain</td><td>Freeze bottom 50-75%, fine-tune top layers + head</td></tr>
+        <tr><td>Large target data, any domain</td><td>Fine-tune all layers with discriminative LRs</td></tr>
+        <tr><td>Very large target data, very different domain</td><td>Consider training from scratch or using pre-trained weights only as initialisation</td></tr>
+      </table>
+      <div class="highlight">
+        <strong>Rule of thumb:</strong> early layers learn universal features (Gabor filters, edge detectors, word morphology) that transfer well. Layer 3-4 features in CNNs become increasingly task-specific. Always validate freezing choices on a held-out set.
+      </div>
+    </div>
+
+    <!-- Card: Curriculum Learning -->
+    <div class="card">
+      <h3>Curriculum Learning</h3>
+      <p><strong>Curriculum learning</strong> (Bengio et al., 2009) trains models on examples ordered from easy to hard, mimicking how humans learn. A <strong>scoring function</strong> \(s(x_i)\) assigns a difficulty score to each sample.</p>
+      <p style="margin-top:0.5rem"><strong>Formal setup:</strong></p>
+      <p>Define a pacing function \(g(t)\) that controls how many samples are available at training step \(t\):</p>
+      $$D_t = \{x_i : \text{rank}(s(x_i)) \leq g(t)\}, \quad g(t) \nearrow |D|$$
+      <p style="margin-top:0.5rem"><strong>Difficulty scoring methods:</strong></p>
+      <ul>
+        <li><strong>Loss-based</strong>: rank by training loss from a pre-trained or early-stage model (low loss = easy)</li>
+        <li><strong>Confidence-based</strong>: use prediction confidence or margin as proxy</li>
+        <li><strong>Data complexity</strong>: sentence length, image noise level, label noise estimates</li>
+      </ul>
+      <p style="margin-top:0.5rem"><strong>Self-Paced Learning (SPL)</strong> integrates curriculum selection into the training objective itself:</p>
+      $$\min_{\theta, \mathbf{v}} \sum_{i=1}^{n} v_i \,\ell(f_\theta(x_i), y_i) - \lambda \sum_{i=1}^{n} v_i, \quad v_i \in [0, 1]$$
+      <p>The \(-\lambda \sum v_i\) term encourages including more samples. As \(\lambda\) increases during training, harder examples (higher loss) are gradually incorporated.</p>
+      <div class="highlight">
+        <strong>Benefits for noisy data:</strong> curriculum and self-paced learning naturally de-prioritise noisy / mislabelled samples (which tend to have high loss), providing implicit robustness. Anti-curriculum (hard-first) can sometimes work for clean, well-curated datasets.
+      </div>
+    </div>
+
+    <!-- Card: Interview Tips -->
+    <div class="card full-width">
+      <h3>Interview Tips: Transfer Learning</h3>
+      <p style="margin-bottom:0.6rem">Common interview questions and strong answers for transfer learning topics:</p>
+      <table>
+        <tr><th>Question</th><th>Key Points for a Strong Answer</th></tr>
+        <tr>
+          <td>When does pre-training help vs. hurt?</td>
+          <td><strong>Helps</strong> when target data is small or source/target domains share low-level features. <strong>Hurts</strong> (negative transfer) when domains are very dissimilar (e.g., medical imaging from ImageNet may underperform random init for radiology-specific textures), or when the pre-trained model is much larger than what the target data can support (overfitting to pre-trained representations).</td>
+        </tr>
+        <tr>
+          <td>How do you measure domain gap?</td>
+          <td>Use proxy-A distance: \(d_{\mathcal{A}} = 2(1 - 2\epsilon)\) where \(\epsilon\) is the error of a classifier trained to distinguish source from target features. Also: MMD between feature distributions, Frechet distance, or task-specific metrics (e.g., drop in accuracy on target validation set vs. source).</td>
+        </tr>
+        <tr>
+          <td>What is catastrophic forgetting and how do you prevent it?</td>
+          <td>Mention EWC (Fisher-weighted regularisation), progressive networks, replay buffers. Emphasise that the choice depends on whether you need to retain old-task performance (continual learning) or just want good target performance (standard fine-tuning with regularisation toward \(\theta_0\) suffices).</td>
+        </tr>
+        <tr>
+          <td>Feature extraction vs. fine-tuning: how do you choose?</td>
+          <td>Decision depends on <strong>data size</strong> and <strong>domain similarity</strong>. Small + similar = feature extraction. Large + different = full fine-tune. Always try feature extraction first as a baseline; it is fast and gives a lower bound.</td>
+        </tr>
+        <tr>
+          <td>Explain MAML in one sentence.</td>
+          <td>"MAML learns an initialisation of model parameters such that a few gradient steps on a new task's small support set produce a good model for that task." Mention inner/outer loop, second-order gradients, and FOMAML as the practical approximation.</td>
+        </tr>
+        <tr>
+          <td>How would you adapt a model to a new domain with zero labels?</td>
+          <td>Unsupervised domain adaptation: adversarial (DANN with gradient reversal), discrepancy (MMD), or self-training with pseudo-labels. For vision-language models, zero-shot via CLIP prompts. Always validate with a small manual annotation if possible.</td>
+        </tr>
+      </table>
+      <div class="highlight">
+        <strong>Red flags interviewers watch for:</strong> (1) claiming transfer always helps, (2) ignoring domain gap analysis, (3) not knowing when to freeze vs. fine-tune, (4) confusing MAML with standard pre-training, (5) skipping the regularisation perspective on catastrophic forgetting.
+      </div>
+    </div>
+
+    <!-- Plot: Prototypical Network Visualization -->
+    <div class="card full-width plot-box">
+      <h3>Prototypical Network: Embedding Space (5-way 3-shot)</h3>
+      <div id="plot-proto" style="width:100%;height:380px;"></div>
+    </div>
+
+    <!-- Plot: MAML vs Standard Training -->
+    <div class="card full-width plot-box">
+      <h3>MAML vs Standard Fine-Tuning: Adaptation Speed</h3>
+      <div id="plot-maml" style="width:100%;height:320px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ---- Tab Switching ---- */
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-content').forEach((c, i) => {
+    c.classList.toggle('active', i === idx);
+  });
+  if (idx === 0) { renderTab0Plots(); }
+  if (idx === 1) { renderTab1Plots(); }
+}
+
+const plotLayout = {
+  paper_bgcolor: '#161b22',
+  plot_bgcolor: '#0d1117',
+  font: { color: '#e6edf3', size: 12 },
+  margin: { t: 30, r: 30, b: 50, l: 55 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  legend: { bgcolor: 'rgba(0,0,0,0)', font: { color: '#e6edf3' } }
+};
+
+const plotConfig = { responsive: true, displayModeBar: false };
+
+/* ---- Seeded random ---- */
+function seededRandom(seed) {
+  let s = seed;
+  return function() {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+/* ---- Tab 0 Plots ---- */
+let tab0Rendered = false;
+function renderTab0Plots() {
+  if (tab0Rendered) return;
+  tab0Rendered = true;
+
+  // Domain adaptation scatter: before vs after
+  const rng = seededRandom(42);
+  const gauss = (mu, sigma) => {
+    const u1 = rng(), u2 = rng();
+    return mu + sigma * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  };
+
+  const n = 80;
+  const srcX1 = [], srcY1 = [], tgtX1 = [], tgtY1 = [];
+  const srcX2 = [], srcY2 = [], tgtX2 = [], tgtY2 = [];
+  for (let i = 0; i < n; i++) {
+    srcX1.push(gauss(-2, 0.8)); srcY1.push(gauss(-1, 0.8));
+    tgtX1.push(gauss(2, 0.9));  tgtY1.push(gauss(1, 0.9));
+    srcX2.push(gauss(0, 0.7));  srcY2.push(gauss(0, 0.7));
+    tgtX2.push(gauss(0.1, 0.75)); tgtY2.push(gauss(0.05, 0.75));
+  }
+
+  Plotly.newPlot('plot-domain-adapt', [
+    { x: srcX1, y: srcY1, mode: 'markers', name: 'Source (before)',
+      marker: { color: '#58a6ff', size: 5, opacity: 0.6 }, xaxis: 'x', yaxis: 'y' },
+    { x: tgtX1, y: tgtY1, mode: 'markers', name: 'Target (before)',
+      marker: { color: '#f97583', size: 5, opacity: 0.6 }, xaxis: 'x', yaxis: 'y' },
+    { x: srcX2, y: srcY2, mode: 'markers', name: 'Source (after)',
+      marker: { color: '#58a6ff', size: 5, opacity: 0.6 }, xaxis: 'x2', yaxis: 'y2' },
+    { x: tgtX2, y: tgtY2, mode: 'markers', name: 'Target (after)',
+      marker: { color: '#f97583', size: 5, opacity: 0.6 }, xaxis: 'x2', yaxis: 'y2' }
+  ], {
+    ...plotLayout,
+    margin: { t: 35, r: 30, b: 50, l: 55 },
+    grid: { rows: 1, columns: 2, pattern: 'independent', xgap: 0.1 },
+    xaxis:  { title: 'Feature 1', gridcolor: '#30363d', zerolinecolor: '#30363d', domain: [0, 0.47] },
+    yaxis:  { title: 'Feature 2', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    xaxis2: { title: 'Feature 1', gridcolor: '#30363d', zerolinecolor: '#30363d', domain: [0.53, 1] },
+    yaxis2: { title: 'Feature 2', gridcolor: '#30363d', zerolinecolor: '#30363d', anchor: 'x2' },
+    annotations: [
+      { text: 'Before Adaptation', xref: 'paper', yref: 'paper', x: 0.235, y: 1.06, showarrow: false,
+        font: { color: '#e6edf3', size: 13 } },
+      { text: 'After Adaptation (MMD)', xref: 'paper', yref: 'paper', x: 0.765, y: 1.06, showarrow: false,
+        font: { color: '#e6edf3', size: 13 } }
+    ]
+  }, plotConfig);
+
+  // MMD + classification loss curves
+  const epochs = Array.from({ length: 50 }, (_, i) => i + 1);
+  const clsLoss = epochs.map(e => 1.8 * Math.exp(-0.06 * e) + 0.15 + 0.02 * (rng() - 0.5));
+  const mmdLoss = epochs.map(e => 0.9 * Math.exp(-0.08 * e) + 0.05 + 0.015 * (rng() - 0.5));
+  const totalLoss = epochs.map((_, i) => clsLoss[i] + 0.5 * mmdLoss[i]);
+
+  Plotly.newPlot('plot-mmd-loss', [
+    { x: epochs, y: clsLoss, mode: 'lines', name: 'Classification Loss',
+      line: { color: '#58a6ff', width: 2 } },
+    { x: epochs, y: mmdLoss, mode: 'lines', name: 'MMD Penalty',
+      line: { color: '#f97583', width: 2 } },
+    { x: epochs, y: totalLoss, mode: 'lines', name: 'Total Loss',
+      line: { color: '#3fb950', width: 2, dash: 'dot' } }
+  ], {
+    ...plotLayout,
+    xaxis: { title: 'Epoch', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    yaxis: { title: 'Loss', gridcolor: '#30363d', zerolinecolor: '#30363d' }
+  }, plotConfig);
+}
+
+/* ---- Tab 1 Plots ---- */
+let tab1Rendered = false;
+function renderTab1Plots() {
+  if (tab1Rendered) return;
+  tab1Rendered = true;
+
+  const rng = seededRandom(123);
+  const gauss = (mu, sigma) => {
+    const u1 = rng(), u2 = rng();
+    return mu + sigma * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  };
+
+  // Prototypical network embedding space
+  const colors = ['#58a6ff', '#f97583', '#3fb950', '#d2a8ff', '#f0883e'];
+  const classNames = ['Cat', 'Dog', 'Bird', 'Fish', 'Car'];
+  const centers = [[-2, 2], [2, 2], [0, -2], [-2.5, -1], [2.5, -1]];
+
+  const traces = [];
+  const protoX = [], protoY = [], protoText = [];
+
+  for (let c = 0; c < 5; c++) {
+    const sx = [], sy = [];
+    for (let k = 0; k < 3; k++) {
+      sx.push(gauss(centers[c][0], 0.4));
+      sy.push(gauss(centers[c][1], 0.4));
+    }
+    traces.push({
+      x: sx, y: sy, mode: 'markers', name: classNames[c] + ' (support)',
+      marker: { color: colors[c], size: 9, symbol: 'circle', opacity: 0.8 },
+      legendgroup: classNames[c]
+    });
+    const px = sx.reduce((a, b) => a + b, 0) / 3;
+    const py = sy.reduce((a, b) => a + b, 0) / 3;
+    protoX.push(px); protoY.push(py);
+    protoText.push('Prototype: ' + classNames[c]);
+    traces.push({
+      x: [px], y: [py], mode: 'markers', name: classNames[c] + ' (proto)',
+      marker: { color: colors[c], size: 16, symbol: 'star', line: { color: '#fff', width: 1.5 } },
+      legendgroup: classNames[c], showlegend: false
+    });
+    // Query points
+    const qx = [gauss(centers[c][0], 0.6)];
+    const qy = [gauss(centers[c][1], 0.6)];
+    traces.push({
+      x: qx, y: qy, mode: 'markers', name: classNames[c] + ' (query)',
+      marker: { color: colors[c], size: 7, symbol: 'diamond', opacity: 0.5 },
+      legendgroup: classNames[c], showlegend: false
+    });
+  }
+
+  Plotly.newPlot('plot-proto', traces, {
+    ...plotLayout,
+    xaxis: { title: 'Embedding Dim 1', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    yaxis: { title: 'Embedding Dim 2', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    annotations: [{ text: 'Stars = class prototypes (mean of support)', xref: 'paper', yref: 'paper',
+      x: 0.5, y: -0.15, showarrow: false, font: { color: '#8b949e', size: 11 } }]
+  }, plotConfig);
+
+  // MAML vs standard fine-tuning
+  const steps = Array.from({ length: 20 }, (_, i) => i);
+  const mamlAcc = steps.map(s => 0.92 - 0.72 * Math.exp(-0.6 * s) + 0.01 * (rng() - 0.5));
+  const stdAcc = steps.map(s => 0.88 - 0.68 * Math.exp(-0.15 * s) + 0.01 * (rng() - 0.5));
+
+  Plotly.newPlot('plot-maml', [
+    { x: steps, y: mamlAcc, mode: 'lines+markers', name: 'MAML (meta-learned init)',
+      line: { color: '#58a6ff', width: 2.5 }, marker: { size: 5 } },
+    { x: steps, y: stdAcc, mode: 'lines+markers', name: 'Standard fine-tuning (random init)',
+      line: { color: '#f97583', width: 2.5, dash: 'dash' }, marker: { size: 5 } }
+  ], {
+    ...plotLayout,
+    xaxis: { title: 'Gradient Steps on New Task', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    yaxis: { title: 'Accuracy', gridcolor: '#30363d', zerolinecolor: '#30363d', range: [0.1, 1.0] }
+  }, plotConfig);
+}
+
+/* ---- KaTeX Rendering ---- */
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+  renderTab0Plots();
+});
+</script>
+</body>
+</html>

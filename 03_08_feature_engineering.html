@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Engineering - ML Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+  }
+
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .back-link:hover { color: var(--accent); }
+
+  h1 {
+    font-size: 2.2rem;
+    margin-bottom: 0.25rem;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    padding: 0.6rem 1.2rem;
+    background: transparent;
+    border: 1px solid transparent;
+    border-bottom: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-radius: 6px 6px 0 0;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover { color: var(--text); background: var(--surface); }
+
+  .tab-btn.active {
+    color: var(--accent);
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+
+  .card-full {
+    grid-column: 1 / -1;
+  }
+
+  .card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .card p, .card li {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .card ul, .card ol {
+    padding-left: 1.25rem;
+    margin: 0.4rem 0;
+  }
+
+  .card li { margin-bottom: 0.25rem; }
+
+  /* Tags */
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    margin-right: 0.3rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .tag-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-green { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-orange { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-red { background: rgba(248,81,73,0.15); color: var(--red); }
+  .tag-purple { background: rgba(188,140,255,0.15); color: var(--purple); }
+
+  /* Warning box */
+  .warning {
+    background: rgba(248,81,73,0.08);
+    border-left: 3px solid var(--red);
+    padding: 0.6rem 0.8rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+    color: var(--red);
+  }
+
+  .info {
+    background: rgba(88,166,255,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.8rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+    color: var(--accent);
+  }
+
+  /* Expandable */
+  details {
+    margin: 0.5rem 0;
+  }
+
+  details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.9rem;
+    font-weight: 500;
+    padding: 0.3rem 0;
+  }
+
+  details summary:hover { text-decoration: underline; }
+
+  details[open] summary { margin-bottom: 0.4rem; }
+
+  details .detail-body {
+    padding: 0.5rem 0.75rem;
+    background: rgba(88,166,255,0.04);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* KaTeX blocks */
+  .equation-block {
+    background: rgba(188,140,255,0.06);
+    border: 1px solid rgba(188,140,255,0.15);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 0.6rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  /* Plotly containers */
+  .plot-container {
+    width: 100%;
+    height: 320px;
+    margin: 0.75rem 0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .plot-container-tall {
+    height: 380px;
+  }
+
+  /* Pipeline diagram */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    padding: 1rem 0;
+  }
+
+  .pipeline-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1.1rem;
+    text-align: center;
+    font-size: 0.88rem;
+    font-weight: 600;
+    min-width: 120px;
+  }
+
+  .pipeline-arrow {
+    color: var(--muted);
+    font-size: 1.3rem;
+  }
+
+  .pipeline-step.step-data { border-color: var(--accent); color: var(--accent); }
+  .pipeline-step.step-missing { border-color: var(--orange); color: var(--orange); }
+  .pipeline-step.step-encode { border-color: var(--purple); color: var(--purple); }
+  .pipeline-step.step-scale { border-color: var(--green); color: var(--green); }
+  .pipeline-step.step-select { border-color: var(--red); color: var(--red); }
+  .pipeline-step.step-model { border-color: var(--accent); color: var(--accent); background: rgba(88,166,255,0.1); }
+
+  code {
+    background: rgba(88,166,255,0.1);
+    padding: 0.15rem 0.35rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .highlight {
+    background: rgba(188,140,255,0.08);
+    border-left: 3px solid var(--purple);
+    padding: 0.6rem 0.8rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .highlight strong { color: var(--purple); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+  }
+
+  th, td {
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  th { color: var(--text); font-weight: 600; }
+  td { color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .card-grid { grid-template-columns: 1fr; }
+    body { padding: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&#8592; Back to Index</a>
+<h1>Feature Engineering</h1>
+<p class="subtitle">Transforming raw data into effective model inputs -- the skill that separates good ML practitioners from great ones.</p>
+
+<!-- Tabs -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('scaling')">Scaling &amp; Encoding</button>
+  <button class="tab-btn" onclick="switchTab('selection')">Selection &amp; Transformation</button>
+  <button class="tab-btn" onclick="switchTab('advanced')">Advanced</button>
+  <button class="tab-btn" onclick="switchTab('pipeline')">Pipeline</button>
+</div>
+
+<!-- ==================== TAB 1: SCALING & ENCODING ==================== -->
+<div id="tab-scaling" class="tab-content active">
+  <div class="card-grid">
+
+    <!-- Feature Scaling -->
+    <div class="card">
+      <h3>Feature Scaling</h3>
+      <span class="tag tag-blue">Preprocessing</span>
+      <span class="tag tag-green">Must-Know</span>
+
+      <p>Different features often have wildly different ranges. Many algorithms (SVM, KNN, gradient descent-based) are sensitive to feature magnitudes.</p>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Standardization (Z-score)</h4>
+      <div class="equation-block">
+        $$z = \frac{x - \mu}{\sigma}$$
+      </div>
+      <p>Centers data to mean 0, unit variance. Works well when data is approximately Gaussian.</p>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Min-Max Scaling</h4>
+      <div class="equation-block">
+        $$x_{\text{scaled}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}$$
+      </div>
+      <p>Maps values to [0, 1]. Sensitive to outliers since min/max can shift dramatically.</p>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Robust Scaling</h4>
+      <div class="equation-block">
+        $$x_{\text{robust}} = \frac{x - \text{median}}{Q_3 - Q_1}$$
+      </div>
+      <p>Uses median and IQR. Resistant to outliers -- preferred for skewed distributions.</p>
+
+      <div class="warning">Fit on train only! Always call <code>fit()</code> on training data and <code>transform()</code> on both train and test. Fitting on the full dataset causes data leakage.</div>
+
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>S</strong>tandard for <strong>S</strong>ymmetric data, <strong>M</strong>inMax for <strong>M</strong>odel-bounded inputs (neural nets), <strong>R</strong>obust for <strong>R</strong>esisting outliers. Trees don't care about scaling at all."</div>
+
+      <details>
+        <summary>When to use which scaler?</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>StandardScaler:</strong> Gaussian-like data, SVM, logistic regression, PCA</li>
+            <li><strong>MinMaxScaler:</strong> Neural networks (bounded activations), image pixel values, algorithms needing bounded input</li>
+            <li><strong>RobustScaler:</strong> Data with many outliers, skewed distributions</li>
+            <li><strong>No scaling needed:</strong> Tree-based models (RF, XGBoost) are scale-invariant</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+
+    <!-- Scaling Plotly Visual -->
+    <div class="card">
+      <h3>Effect of Scaling on Optimization</h3>
+      <span class="tag tag-purple">Visualization</span>
+      <p>Without scaling, gradient descent follows elongated contours and converges slowly. After scaling, contours become circular, enabling faster convergence.</p>
+      <div id="plot-scaling" class="plot-container plot-container-tall"></div>
+      <details>
+        <summary>Why does this matter for gradient descent?</summary>
+        <div class="detail-body">
+          When features have different scales, the loss surface is elongated. The gradient points away from the optimum, causing zig-zag updates. With scaled features, the gradient points more directly toward the optimum, so fewer iterations are needed. Learning rate selection also becomes easier since one rate works well for all parameters.
+        </div>
+      </details>
+    </div>
+
+    <!-- Encoding Categoricals -->
+    <div class="card">
+      <h3>Encoding Categoricals</h3>
+      <span class="tag tag-purple">Encoding</span>
+      <span class="tag tag-orange">Interview Favorite</span>
+
+      <table>
+        <thead><tr><th>Method</th><th>When to Use</th><th>Drawback</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>One-Hot</strong></td>
+            <td>Nominal categories, low cardinality</td>
+            <td>Curse of dimensionality for high cardinality</td>
+          </tr>
+          <tr>
+            <td><strong>Label Encoding</strong></td>
+            <td>Ordinal data (e.g., low/med/high), tree models</td>
+            <td>Implies false ordering for nominal data</td>
+          </tr>
+          <tr>
+            <td><strong>Target Encoding</strong></td>
+            <td>High cardinality categoricals</td>
+            <td>Risk of target leakage</td>
+          </tr>
+          <tr>
+            <td><strong>Frequency Encoding</strong></td>
+            <td>When count signal matters</td>
+            <td>Collisions if categories share counts</td>
+          </tr>
+          <tr>
+            <td><strong>Binary Encoding</strong></td>
+            <td>Medium-high cardinality</td>
+            <td>Less interpretable than one-hot</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Target Encoding</h4>
+      <div class="equation-block">
+        $$\text{enc}(c) = \lambda \cdot \bar{y}_c + (1 - \lambda) \cdot \bar{y}_{\text{global}}$$
+      </div>
+      <p>Smoothing parameter \(\lambda\) regularizes categories with few samples toward the global mean.</p>
+
+      <div class="warning">Target encoding must be computed within cross-validation folds to prevent leakage. Never compute on the full training set!</div>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Embedding Layers (Deep Learning)</h4>
+      <p>For high-cardinality categoricals in neural networks, learn a dense vector per category instead of one-hot encoding:</p>
+      <div class="equation-block">
+        $$\text{embed}(c) = W_e[c] \in \mathbb{R}^d, \quad d \ll |\text{categories}|$$
+      </div>
+      <ul>
+        <li>Learns semantic similarity between categories (nearby embeddings = similar behavior)</li>
+        <li>Entity embeddings from neural nets can be extracted and reused in tree models</li>
+        <li>Rule of thumb for dimension: \(d \approx \min(50,\; \lceil |\text{categories}| / 2 \rceil)\)</li>
+      </ul>
+
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "Low cardinality → <strong>One-Hot</strong>. Ordinal → <strong>Label</strong>. High cardinality → <strong>Target encode</strong> (classical) or <strong>Embed</strong> (deep learning). Always ask: <em>is there an ordering?</em>"</div>
+
+      <details>
+        <summary>One-hot encoding for linear models vs. tree models</summary>
+        <div class="detail-body">
+          Linear models need one-hot encoding for nominal categories because they can only model linear relationships. Tree models can work with label encoding since they split on thresholds -- but one-hot can still help if categories are not ordinal and the tree needs to isolate specific levels.
+        </div>
+      </details>
+    </div>
+
+    <!-- Missing Values -->
+    <div class="card">
+      <h3>Handling Missing Values</h3>
+      <span class="tag tag-red">Critical</span>
+      <span class="tag tag-blue">Preprocessing</span>
+
+      <h4 style="margin-top:0.5rem; font-size:0.95rem; color:var(--text);">Types of Missingness</h4>
+      <table>
+        <thead><tr><th>Type</th><th>Definition</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>MCAR</strong></td>
+            <td>Missing Completely At Random</td>
+            <td>Sensor randomly fails</td>
+          </tr>
+          <tr>
+            <td><strong>MAR</strong></td>
+            <td>Missing At Random (conditional on observed data)</td>
+            <td>Older people skip income question</td>
+          </tr>
+          <tr>
+            <td><strong>MNAR</strong></td>
+            <td>Missing Not At Random (depends on unobserved value)</td>
+            <td>High earners hide income</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Imputation Strategies</h4>
+      <ul>
+        <li><strong>Simple:</strong> Mean, median (robust to outliers), mode (categorical)</li>
+        <li><strong>KNN Imputer:</strong> Uses K nearest neighbors in feature space</li>
+        <li><strong>Iterative (MICE):</strong> Models each feature as a function of others, iterates</li>
+        <li><strong>Indicator variable:</strong> Add binary column <code>is_missing</code> to capture missingness signal</li>
+      </ul>
+
+      <div class="info">Adding a binary "is_missing" indicator alongside imputation often improves performance -- missingness itself can be predictive.</div>
+
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>MCAR</strong> = totally random (sensor fails). <strong>MAR</strong> = explainable by other columns. <strong>MNAR</strong> = the missing value itself matters. Impute simple first (median), upgrade to MICE if MAR."</div>
+
+      <details>
+        <summary>How to test for MCAR vs MAR?</summary>
+        <div class="detail-body">
+          <strong>Little's MCAR test:</strong> Chi-squared test on whether missingness patterns differ from random. If significant, data is not MCAR. To distinguish MAR from MNAR, check if missingness in one variable correlates with observed values in other variables (logistic regression of missing indicator on other features). True MNAR is hard to confirm since the missing values themselves are unobserved.
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 2: SELECTION & TRANSFORMATION ==================== -->
+<div id="tab-selection" class="tab-content">
+  <div class="card-grid">
+
+    <!-- Feature Selection -->
+    <div class="card">
+      <h3>Feature Selection Methods</h3>
+      <span class="tag tag-green">Selection</span>
+      <span class="tag tag-orange">Interview Favorite</span>
+
+      <table>
+        <thead><tr><th>Category</th><th>Method</th><th>Pros</th><th>Cons</th></tr></thead>
+        <tbody>
+          <tr>
+            <td rowspan="3"><strong>Filter</strong></td>
+            <td>Correlation threshold</td>
+            <td>Fast, model-agnostic</td>
+            <td>Misses interactions</td>
+          </tr>
+          <tr>
+            <td>Mutual information</td>
+            <td>Captures nonlinear relations</td>
+            <td>Computationally heavier</td>
+          </tr>
+          <tr>
+            <td>Variance threshold</td>
+            <td>Removes constants</td>
+            <td>Only catches trivial cases</td>
+          </tr>
+          <tr>
+            <td rowspan="2"><strong>Wrapper</strong></td>
+            <td>Forward selection</td>
+            <td>Considers feature interactions</td>
+            <td>Expensive: \(O(k \cdot n)\) fits</td>
+          </tr>
+          <tr>
+            <td>Recursive Feature Elimination (RFE)</td>
+            <td>Works with any model</td>
+            <td>Slow for many features</td>
+          </tr>
+          <tr>
+            <td rowspan="2"><strong>Embedded</strong></td>
+            <td>Lasso (\(L_1\))</td>
+            <td>Automatic, sparse solutions</td>
+            <td>Correlated features chosen arbitrarily</td>
+          </tr>
+          <tr>
+            <td>Tree importance</td>
+            <td>Built-in, fast</td>
+            <td>Biased toward high-cardinality</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="equation-block">
+        $$I(X; Y) = \sum_{x, y} p(x, y) \log \frac{p(x, y)}{p(x)\, p(y)}$$
+      </div>
+      <p style="text-align:center; font-size:0.85rem; color:var(--muted);">Mutual Information -- measures any (including nonlinear) dependency between feature and target.</p>
+
+      <details>
+        <summary>Filter vs. Wrapper vs. Embedded -- interview answer</summary>
+        <div class="detail-body">
+          <strong>Filter:</strong> Independent of the model, fast, pre-processing step. Use correlation, mutual info, chi-squared, ANOVA F-test.<br>
+          <strong>Wrapper:</strong> Uses the model itself to evaluate subsets. More accurate but computationally expensive. Forward selection, backward elimination, RFE.<br>
+          <strong>Embedded:</strong> Feature selection happens during training. Lasso pushes coefficients to zero. Trees compute importance. Best balance of accuracy and speed.
+        </div>
+      </details>
+    </div>
+
+    <!-- Feature Importance -->
+    <div class="card">
+      <h3>Feature Importance Methods</h3>
+      <span class="tag tag-purple">Interpretation</span>
+      <span class="tag tag-blue">Comparison</span>
+
+      <table>
+        <thead><tr><th>Method</th><th>Mechanism</th><th>Key Caveat</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Tree-based (MDI)</strong></td>
+            <td>Mean decrease in impurity across all splits</td>
+            <td>Biased toward high-cardinality & continuous features</td>
+          </tr>
+          <tr>
+            <td><strong>Permutation</strong></td>
+            <td>Shuffle one feature, measure performance drop</td>
+            <td>Correlated features share importance (both look unimportant)</td>
+          </tr>
+          <tr>
+            <td><strong>SHAP</strong></td>
+            <td>Game-theoretic: marginal contribution of each feature</td>
+            <td>Expensive (exponential in theory; tree SHAP is fast)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="equation-block">
+        $$\phi_i = \sum_{S \subseteq N \setminus \{i\}} \frac{|S|!\;(|N|-|S|-1)!}{|N|!} \big[v(S \cup \{i\}) - v(S)\big]$$
+      </div>
+      <p style="text-align:center; font-size:0.85rem; color:var(--muted);">Shapley value formula: average marginal contribution of feature \(i\) across all coalitions.</p>
+
+      <details>
+        <summary>Permutation importance pitfall with correlated features</summary>
+        <div class="detail-body">
+          When features A and B are highly correlated, permuting A alone barely hurts performance because B still carries the same signal. Both appear unimportant. Solutions: (1) Drop one of the correlated features first, (2) Use conditional permutation importance, or (3) Use SHAP which handles this more gracefully through Shapley interaction values.
+        </div>
+      </details>
+    </div>
+
+    <!-- Transformations -->
+    <div class="card">
+      <h3>Feature Transformations</h3>
+      <span class="tag tag-green">Transform</span>
+      <span class="tag tag-blue">Preprocessing</span>
+
+      <h4 style="margin-top:0.5rem; font-size:0.95rem; color:var(--text);">Log Transform</h4>
+      <div class="equation-block">
+        $$x' = \log(x + 1)$$
+      </div>
+      <p>Compresses right-skewed data. The +1 handles zeros. Common for income, counts, prices.</p>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Box-Cox Transform</h4>
+      <div class="equation-block">
+        $$x'(\lambda) = \begin{cases} \frac{x^\lambda - 1}{\lambda} & \lambda \neq 0 \\ \ln(x) & \lambda = 0 \end{cases}$$
+      </div>
+      <p>Finds the optimal \(\lambda\) via maximum likelihood. Requires \(x > 0\).</p>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Yeo-Johnson Transform</h4>
+      <div class="equation-block">
+        $$x'(\lambda) = \begin{cases} \frac{(x+1)^\lambda - 1}{\lambda} & x \geq 0,\; \lambda \neq 0 \\ \ln(x+1) & x \geq 0,\; \lambda = 0 \\ -\frac{(-x+1)^{2-\lambda} - 1}{2 - \lambda} & x < 0,\; \lambda \neq 2 \\ -\ln(-x+1) & x < 0,\; \lambda = 2 \end{cases}$$
+      </div>
+      <p>Generalization of Box-Cox that handles zero and negative values.</p>
+
+      <details>
+        <summary>Why transform skewed features?</summary>
+        <div class="detail-body">
+          Many models (linear regression, logistic regression, LDA) assume approximately normal features or at least symmetric distributions. Skewed features can dominate the loss function (outliers in the long tail), slow convergence, and violate homoscedasticity assumptions. Transforming toward normality stabilizes variance and often improves predictive performance.
+        </div>
+      </details>
+    </div>
+
+    <!-- Transformation Plot -->
+    <div class="card">
+      <h3>Skewed to Normal: Log Transform Demo</h3>
+      <span class="tag tag-purple">Visualization</span>
+      <p>Applying a log transform to right-skewed data pulls in the long tail and produces a more symmetric distribution.</p>
+      <div id="plot-transform" class="plot-container plot-container-tall"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 3: ADVANCED ==================== -->
+<div id="tab-advanced" class="tab-content">
+  <div class="card-grid">
+
+    <!-- Feature Crosses -->
+    <div class="card">
+      <h3>Feature Crosses (Interactions)</h3>
+      <span class="tag tag-orange">Advanced</span>
+      <span class="tag tag-green">Technique</span>
+
+      <p>Feature crosses create new features by combining two or more existing features, allowing linear models to capture nonlinear relationships.</p>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Types of Crosses</h4>
+      <ul>
+        <li><strong>Numerical x Numerical:</strong> \(x_{\text{new}} = x_1 \cdot x_2\) (interaction term)</li>
+        <li><strong>Categorical x Categorical:</strong> Combine levels, e.g., <code>city_gender = "NYC_Female"</code></li>
+        <li><strong>Numerical x Categorical:</strong> Per-group statistics, e.g., <code>price_per_category</code></li>
+        <li><strong>Polynomial:</strong> \(x_1^2, x_1 x_2, x_2^2\) via <code>PolynomialFeatures</code></li>
+      </ul>
+
+      <div class="equation-block">
+        $$y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \beta_3 (x_1 \cdot x_2)$$
+      </div>
+      <p>The interaction term \(\beta_3(x_1 \cdot x_2)\) lets the effect of \(x_1\) depend on the value of \(x_2\).</p>
+
+      <details>
+        <summary>When to use feature crosses?</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Linear models:</strong> Cannot learn interactions on their own -- crosses are essential</li>
+            <li><strong>Tree models:</strong> Learn interactions naturally via sequential splits, but explicit crosses can still help by reducing tree depth needed</li>
+            <li><strong>Neural networks:</strong> Can learn interactions, but explicit crosses speed up training and may improve performance on tabular data</li>
+            <li><strong>Wide & Deep models:</strong> Google's architecture explicitly uses feature crosses in the "wide" component for memorization</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="warning">Feature crosses can cause a combinatorial explosion. With \(k\) categoricals of cardinality \(c\), pairwise crosses create up to \(c^2 \cdot \binom{k}{2}\) new features. Use hashing or embedding to control dimensionality.</div>
+    </div>
+
+    <!-- Binning / Discretization -->
+    <div class="card">
+      <h3>Binning &amp; Discretization</h3>
+      <span class="tag tag-green">Technique</span>
+      <span class="tag tag-blue">Preprocessing</span>
+
+      <p>Convert continuous features into discrete bins. Useful for capturing nonlinear effects in linear models and reducing noise.</p>
+
+      <table>
+        <thead><tr><th>Method</th><th>How</th><th>Best For</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Equal-width</strong></td>
+            <td>Fixed-size intervals: \(\text{width} = \frac{x_{\max} - x_{\min}}{k}\)</td>
+            <td>Uniformly distributed data</td>
+          </tr>
+          <tr>
+            <td><strong>Equal-frequency (quantile)</strong></td>
+            <td>Each bin has ~same number of samples</td>
+            <td>Skewed distributions; avoids empty bins</td>
+          </tr>
+          <tr>
+            <td><strong>Custom / Domain</strong></td>
+            <td>Expert-defined thresholds (e.g., age groups, income brackets)</td>
+            <td>When business logic defines meaningful cutoffs</td>
+          </tr>
+          <tr>
+            <td><strong>Decision tree bins</strong></td>
+            <td>Use a single-feature decision tree to find optimal splits</td>
+            <td>Supervised binning; captures target relationship</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info">Binning trades information for robustness. It helps linear models capture step-function relationships but can hurt tree models that already split optimally.</div>
+
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "Equal-<strong>W</strong>idth = same <strong>W</strong>idth per bin. Equal-<strong>F</strong>requency = same <strong>F</strong>requency (count) per bin. When in doubt, use quantile binning."</div>
+    </div>
+
+    <!-- Date/Time Features -->
+    <div class="card">
+      <h3>Date &amp; Time Feature Engineering</h3>
+      <span class="tag tag-purple">Temporal</span>
+      <span class="tag tag-blue">Technique</span>
+
+      <h4 style="margin-top:0.5rem; font-size:0.95rem; color:var(--text);">Basic Extractions</h4>
+      <ul>
+        <li>Year, month, day, day-of-week, hour, minute</li>
+        <li>Is_weekend, is_holiday, quarter, week_of_year</li>
+        <li>Time since event (e.g., days since last purchase)</li>
+      </ul>
+
+      <h4 style="margin-top:0.75rem; font-size:0.95rem; color:var(--text);">Cyclical Encoding (sin/cos)</h4>
+      <p>Naive encoding of cyclic features (hour 0-23, month 1-12) creates a false discontinuity: hour 23 and hour 0 appear far apart numerically but are adjacent in time.</p>
+
+      <div class="equation-block">
+        $$x_{\sin} = \sin\!\left(\frac{2\pi \cdot x}{T}\right), \quad x_{\cos} = \cos\!\left(\frac{2\pi \cdot x}{T}\right)$$
+      </div>
+      <p>Where \(T\) is the period (24 for hours, 7 for day-of-week, 12 for months). This maps cyclic values onto a unit circle where adjacent times are nearby in feature space.</p>
+
+      <div id="plot-cyclical" class="plot-container"></div>
+
+      <details>
+        <summary>Why do we need both sin AND cos?</summary>
+        <div class="detail-body">
+          Using only sin creates ambiguity: \(\sin(2\pi \cdot 3/12) = \sin(2\pi \cdot 9/12)\), meaning March and September would map to the same value. The cos component resolves this ambiguity, giving each point on the cycle a unique (sin, cos) coordinate pair on the unit circle.
+        </div>
+      </details>
+    </div>
+
+    <!-- Text Features -->
+    <div class="card">
+      <h3>Text Feature Engineering</h3>
+      <span class="tag tag-purple">NLP</span>
+      <span class="tag tag-orange">Advanced</span>
+
+      <table>
+        <thead><tr><th>Method</th><th>Output</th><th>When to Use</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Bag-of-Words (BoW)</strong></td>
+            <td>Sparse count vector per document</td>
+            <td>Baseline; simple classification tasks</td>
+          </tr>
+          <tr>
+            <td><strong>TF-IDF</strong></td>
+            <td>Term frequency weighted by inverse document frequency</td>
+            <td>Better than raw counts; standard for classical ML</td>
+          </tr>
+          <tr>
+            <td><strong>Word Embeddings</strong></td>
+            <td>Dense vectors (Word2Vec, GloVe, FastText)</td>
+            <td>Captures semantic similarity; pre-trained available</td>
+          </tr>
+          <tr>
+            <td><strong>Sentence Embeddings</strong></td>
+            <td>Single vector per document (SBERT, USE)</td>
+            <td>Semantic search, similarity, clustering</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="equation-block">
+        $$\text{TF-IDF}(t, d) = \text{tf}(t, d) \cdot \log\!\left(\frac{N}{\text{df}(t)}\right)$$
+      </div>
+      <p style="text-align:center; font-size:0.85rem; color:var(--muted);">TF-IDF upweights rare, discriminative terms and downweights common terms like "the".</p>
+
+      <ul>
+        <li><strong>N-grams:</strong> Use bigrams/trigrams to capture local word order ("New York" vs. "new" + "york")</li>
+        <li><strong>Subword:</strong> BPE / WordPiece tokenization handles OOV words and morphology</li>
+        <li><strong>Document-level:</strong> Average word embeddings, or use a pre-trained transformer encoder</li>
+      </ul>
+
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "BoW counts words, TF-IDF weighs importance, Embeddings capture meaning. Move up the ladder as your data and compute allow."</div>
+    </div>
+
+    <!-- Target Leakage -->
+    <div class="card card-full">
+      <h3>Target Leakage Prevention</h3>
+      <span class="tag tag-red">Critical</span>
+      <span class="tag tag-orange">Interview Favorite</span>
+
+      <p>Target leakage occurs when training data contains information that would not be available at prediction time, leading to overly optimistic evaluation and poor production performance.</p>
+
+      <table>
+        <thead><tr><th>Type</th><th>Description</th><th>Example</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Direct Leakage</strong></td>
+            <td>Feature directly encodes the target</td>
+            <td>Using "account_closed_date" to predict churn</td>
+            <td>Remove feature; audit feature provenance</td>
+          </tr>
+          <tr>
+            <td><strong>Indirect Leakage</strong></td>
+            <td>Feature derived from target or post-event data</td>
+            <td>Target encoding on full dataset; future aggregates</td>
+            <td>Time-aware splits; per-fold encoding</td>
+          </tr>
+          <tr>
+            <td><strong>Train-Test Leakage</strong></td>
+            <td>Test data influences training</td>
+            <td>Scaling fit on full data; feature selection using all data</td>
+            <td>Pipeline with <code>fit</code> on train only</td>
+          </tr>
+          <tr>
+            <td><strong>Temporal Leakage</strong></td>
+            <td>Future data leaks into past predictions</td>
+            <td>Random train/test split on time-series data</td>
+            <td>Time-based splits; expanding window CV</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="info">Golden rule: For every feature, ask "Would I have this exact value at the moment I need to make a prediction?" If not, it is leakage.</div>
+
+      <details>
+        <summary>Detecting leakage in practice</summary>
+        <div class="detail-body">
+          <ol>
+            <li><strong>Suspiciously high performance:</strong> If your model achieves near-perfect accuracy, leakage is the most likely cause</li>
+            <li><strong>Feature importance audit:</strong> If an unexpected feature dominates importance, investigate its provenance</li>
+            <li><strong>Time-travel test:</strong> For each feature, verify its value was available before the label was determined</li>
+            <li><strong>Production gap:</strong> Large drop in performance between validation and production strongly suggests leakage</li>
+            <li><strong>Adversarial validation:</strong> Train a model to distinguish train from test. If it succeeds easily, distributions differ (possible leakage or covariate shift)</li>
+          </ol>
+        </div>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 4: PIPELINE ==================== -->
+<div id="tab-pipeline" class="tab-content">
+  <div class="card-grid">
+
+    <div class="card card-full">
+      <h3>Recommended Feature Engineering Pipeline</h3>
+      <span class="tag tag-green">Best Practice</span>
+      <span class="tag tag-blue">Architecture</span>
+      <p>A well-structured pipeline ensures reproducibility, prevents leakage, and makes deployment straightforward.</p>
+
+      <div class="pipeline">
+        <div class="pipeline-step step-data">Raw Data</div>
+        <span class="pipeline-arrow">&rarr;</span>
+        <div class="pipeline-step step-missing">Handle Missing</div>
+        <span class="pipeline-arrow">&rarr;</span>
+        <div class="pipeline-step step-encode">Encode</div>
+        <span class="pipeline-arrow">&rarr;</span>
+        <div class="pipeline-step step-scale">Scale</div>
+        <span class="pipeline-arrow">&rarr;</span>
+        <div class="pipeline-step step-select">Select</div>
+        <span class="pipeline-arrow">&rarr;</span>
+        <div class="pipeline-step step-model">Model</div>
+      </div>
+    </div>
+
+    <!-- Step details -->
+    <div class="card">
+      <h3>Step 1: Handle Missing Values</h3>
+      <span class="tag tag-orange">Missing</span>
+      <ul>
+        <li>Drop columns with >80% missing (configurable threshold)</li>
+        <li>Add <code>is_missing</code> indicator columns</li>
+        <li>Impute numerical: median (robust) or KNN/MICE (if MAR)</li>
+        <li>Impute categorical: mode or add "Unknown" category</li>
+      </ul>
+      <div class="info">Order matters: impute before encoding so that the encoder sees complete data.</div>
+    </div>
+
+    <div class="card">
+      <h3>Step 2: Encode Categoricals</h3>
+      <span class="tag tag-purple">Encoding</span>
+      <ul>
+        <li>Low cardinality (&lt;10): One-hot encoding</li>
+        <li>Ordinal: Label encoding with explicit ordering</li>
+        <li>High cardinality: Target encoding (within CV folds) or hashing</li>
+        <li>Consider <code>handle_unknown='ignore'</code> for new categories at inference</li>
+      </ul>
+      <details>
+        <summary>Handling unseen categories at inference</summary>
+        <div class="detail-body">
+          Production data may contain category levels not seen during training. Strategies: (1) <code>handle_unknown='ignore'</code> in sklearn's OneHotEncoder maps to all-zeros, (2) Group rare categories into "Other" during training, (3) Use hashing which naturally handles unseen values, (4) For target encoding, fall back to the global mean.
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>Step 3: Scale Features</h3>
+      <span class="tag tag-green">Scaling</span>
+      <ul>
+        <li>Apply transformations (log, Box-Cox) to skewed numericals first</li>
+        <li>Then standardize or min-max scale</li>
+        <li>Use <code>ColumnTransformer</code> to apply different transforms to different columns</li>
+        <li>Tree-based models: scaling is optional (but does not hurt)</li>
+      </ul>
+      <div class="warning">Remember: <code>.fit_transform(X_train)</code> then <code>.transform(X_test)</code>. Never fit on test data.</div>
+    </div>
+
+    <div class="card">
+      <h3>Step 4: Select Features</h3>
+      <span class="tag tag-red">Selection</span>
+      <ul>
+        <li>Remove zero/low-variance features</li>
+        <li>Remove highly correlated feature pairs (\(|r| > 0.95\))</li>
+        <li>Use model-based selection (Lasso, tree importance, RFE)</li>
+        <li>Validate with permutation importance on holdout set</li>
+      </ul>
+      <details>
+        <summary>Feature selection inside cross-validation</summary>
+        <div class="detail-body">
+          Feature selection must happen inside each CV fold, not before splitting. If you select features using the full dataset, information from the validation fold leaks into training. Use sklearn's <code>Pipeline</code> to wrap selection + model together, ensuring <code>cross_val_score</code> performs selection on each training fold independently.
+        </div>
+      </details>
+    </div>
+
+    <!-- Sklearn Pipeline Code -->
+    <div class="card card-full">
+      <h3>Complete sklearn Pipeline Example</h3>
+      <span class="tag tag-blue">Code</span>
+      <span class="tag tag-green">Best Practice</span>
+
+      <pre style="background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:1rem; overflow-x:auto; font-size:0.82rem; line-height:1.5; color:var(--muted);"><code style="background:transparent; padding:0; color:inherit;">from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.feature_selection import SelectFromModel
+from sklearn.ensemble import RandomForestClassifier
+
+num_features = ['age', 'income', 'credit_score']
+cat_features = ['city', 'gender', 'product_type']
+
+num_pipeline = Pipeline([
+    ('imputer', SimpleImputer(strategy='median')),
+    ('scaler', StandardScaler())
+])
+
+cat_pipeline = Pipeline([
+    ('imputer', SimpleImputer(strategy='constant', fill_value='Unknown')),
+    ('encoder', OneHotEncoder(handle_unknown='ignore', sparse_output=False))
+])
+
+preprocessor = ColumnTransformer([
+    ('num', num_pipeline, num_features),
+    ('cat', cat_pipeline, cat_features)
+])
+
+full_pipeline = Pipeline([
+    ('preprocess', preprocessor),
+    ('select', SelectFromModel(RandomForestClassifier(n_estimators=100,
+                                                       random_state=42),
+                               threshold='median')),
+    ('model', RandomForestClassifier(n_estimators=300, random_state=42))
+])</code></pre>
+
+      <div class="info">Wrapping everything in a Pipeline ensures that <code>cross_val_score</code> and <code>GridSearchCV</code> apply all steps correctly per fold, preventing any form of data leakage.</div>
+
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "The FE pipeline order: <strong>M</strong>issing → <strong>E</strong>ncode → <strong>S</strong>cale → <strong>S</strong>elect → <strong>M</strong>odel. Think '<strong>MESSM</strong>' — clean the <em>mess</em> before modeling."</div>
+    </div>
+
+    <!-- Pipeline Visualization -->
+    <div class="card card-full">
+      <h3>Pipeline Impact on Model Performance</h3>
+      <span class="tag tag-purple">Visualization</span>
+      <p>Each pipeline step incrementally improves model quality. Skipping steps (especially missing value handling and encoding) can severely degrade performance.</p>
+      <div id="plot-pipeline" class="plot-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ========== Tab Switching ==========
+function switchTab(tabName) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tabName).classList.add('active');
+  const tabNames = ['scaling', 'selection', 'advanced', 'pipeline'];
+  const idx = tabNames.indexOf(tabName);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+
+  // Trigger Plotly resize for visible plots
+  setTimeout(() => {
+    window.dispatchEvent(new Event('resize'));
+  }, 50);
+}
+
+// ========== KaTeX Rendering ==========
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });
+
+  renderPlots();
+});
+
+// ========== Plotly Plots ==========
+const plotBg = '#161b22';
+const plotPaper = '#0d1117';
+const plotGrid = '#30363d';
+const plotText = '#8b949e';
+const plotFont = {color: plotText, family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif'};
+
+const commonLayout = {
+  paper_bgcolor: plotPaper,
+  plot_bgcolor: plotBg,
+  font: plotFont,
+  margin: {l: 50, r: 30, t: 40, b: 50},
+  xaxis: {gridcolor: plotGrid, zerolinecolor: plotGrid},
+  yaxis: {gridcolor: plotGrid, zerolinecolor: plotGrid}
+};
+
+function renderPlots() {
+  renderScalingPlot();
+  renderTransformPlot();
+  renderCyclicalPlot();
+  renderPipelinePlot();
+}
+
+// ---------- Scaling Contour Plot ----------
+function renderScalingPlot() {
+  const n = 60;
+  const xUnscaled = [], yUnscaled = [], zUnscaled = [];
+  const xScaled = [], yScaled = [], zScaled = [];
+
+  for (let i = 0; i < n; i++) {
+    const xVal = -5 + (10 * i / (n - 1));
+    xUnscaled.push(xVal * 100);
+    xScaled.push(xVal);
+  }
+  for (let j = 0; j < n; j++) {
+    const yVal = -5 + (10 * j / (n - 1));
+    yUnscaled.push(yVal);
+    yScaled.push(yVal);
+  }
+
+  for (let j = 0; j < n; j++) {
+    const rowU = [], rowS = [];
+    for (let i = 0; i < n; i++) {
+      const xu = (xUnscaled[i] / 100);
+      const yu = yUnscaled[j];
+      rowU.push(0.01 * xu * xu + yu * yu);
+      rowS.push(xScaled[i] * xScaled[i] + yScaled[j] * yScaled[j]);
+    }
+    zUnscaled.push(rowU);
+    zScaled.push(rowS);
+  }
+
+  const trace1 = {
+    x: xUnscaled, y: yUnscaled, z: zUnscaled,
+    type: 'contour', colorscale: [[0, '#0d1117'], [0.5, '#58a6ff'], [1, '#bc8cff']],
+    showscale: false, ncontours: 15,
+    contours: {coloring: 'lines'},
+    line: {width: 1.5}
+  };
+
+  const trace2 = {
+    x: xScaled, y: yScaled, z: zScaled,
+    type: 'contour', colorscale: [[0, '#0d1117'], [0.5, '#3fb950'], [1, '#d29922']],
+    showscale: false, ncontours: 15,
+    contours: {coloring: 'lines'},
+    line: {width: 1.5},
+    xaxis: 'x2', yaxis: 'y2'
+  };
+
+  const layout = {
+    ...commonLayout,
+    margin: {l: 50, r: 30, t: 45, b: 50},
+    grid: {rows: 1, columns: 2, pattern: 'independent'},
+    xaxis: {title: 'Feature 1 (unscaled)', gridcolor: plotGrid, zerolinecolor: plotGrid, domain: [0, 0.45]},
+    yaxis: {title: 'Feature 2', gridcolor: plotGrid, zerolinecolor: plotGrid},
+    xaxis2: {title: 'Feature 1 (scaled)', gridcolor: plotGrid, zerolinecolor: plotGrid, domain: [0.55, 1]},
+    yaxis2: {title: 'Feature 2', gridcolor: plotGrid, zerolinecolor: plotGrid, anchor: 'x2'},
+    annotations: [
+      {text: 'Before Scaling', x: 0.22, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: {color: '#58a6ff', size: 13}},
+      {text: 'After Scaling', x: 0.78, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: {color: '#3fb950', size: 13}}
+    ]
+  };
+
+  Plotly.newPlot('plot-scaling', [trace1, trace2], layout, {responsive: true, displayModeBar: false});
+}
+
+// ---------- Transform Plot (Skewed -> Normal) ----------
+function renderTransformPlot() {
+  // Generate log-normal data
+  const data = [];
+  for (let i = 0; i < 2000; i++) {
+    let u1 = Math.random(), u2 = Math.random();
+    let z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    data.push(Math.exp(0.8 * z + 1.5));
+  }
+  const logData = data.map(d => Math.log(d + 1));
+
+  const trace1 = {
+    x: data, type: 'histogram', nbinsx: 50,
+    marker: {color: 'rgba(248,81,73,0.6)', line: {color: '#f85149', width: 1}},
+    name: 'Original (skewed)',
+    xaxis: 'x', yaxis: 'y'
+  };
+
+  const trace2 = {
+    x: logData, type: 'histogram', nbinsx: 50,
+    marker: {color: 'rgba(63,185,80,0.6)', line: {color: '#3fb950', width: 1}},
+    name: 'Log-transformed',
+    xaxis: 'x2', yaxis: 'y2'
+  };
+
+  const layout = {
+    ...commonLayout,
+    margin: {l: 50, r: 30, t: 45, b: 50},
+    grid: {rows: 1, columns: 2, pattern: 'independent'},
+    showlegend: false,
+    xaxis: {title: 'Value', gridcolor: plotGrid, zerolinecolor: plotGrid, domain: [0, 0.45]},
+    yaxis: {title: 'Count', gridcolor: plotGrid, zerolinecolor: plotGrid},
+    xaxis2: {title: 'log(Value + 1)', gridcolor: plotGrid, zerolinecolor: plotGrid, domain: [0.55, 1]},
+    yaxis2: {title: 'Count', gridcolor: plotGrid, zerolinecolor: plotGrid, anchor: 'x2'},
+    annotations: [
+      {text: 'Right-Skewed', x: 0.22, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: {color: '#f85149', size: 13}},
+      {text: 'After log(x+1)', x: 0.78, y: 1.05, xref: 'paper', yref: 'paper', showarrow: false, font: {color: '#3fb950', size: 13}}
+    ]
+  };
+
+  Plotly.newPlot('plot-transform', [trace1, trace2], layout, {responsive: true, displayModeBar: false});
+}
+
+// ---------- Cyclical Encoding Plot ----------
+function renderCyclicalPlot() {
+  const hours = Array.from({length: 24}, (_, i) => i);
+  const sinVals = hours.map(h => Math.sin(2 * Math.PI * h / 24));
+  const cosVals = hours.map(h => Math.cos(2 * Math.PI * h / 24));
+
+  const trace1 = {
+    x: cosVals, y: sinVals, mode: 'markers+text', type: 'scatter',
+    text: hours.map(String),
+    textposition: 'top center',
+    textfont: {size: 9, color: plotText},
+    marker: {
+      size: 8,
+      color: hours,
+      colorscale: [[0, '#58a6ff'], [0.5, '#bc8cff'], [1, '#58a6ff']],
+      showscale: false
+    },
+    name: 'Hours on unit circle'
+  };
+
+  // Draw circle outline
+  const circleX = [], circleY = [];
+  for (let a = 0; a <= 360; a += 2) {
+    circleX.push(Math.cos(a * Math.PI / 180));
+    circleY.push(Math.sin(a * Math.PI / 180));
+  }
+  const traceCircle = {
+    x: circleX, y: circleY, mode: 'lines', type: 'scatter',
+    line: {color: plotGrid, width: 1, dash: 'dot'},
+    showlegend: false, hoverinfo: 'skip'
+  };
+
+  const layout = {
+    ...commonLayout,
+    margin: {l: 50, r: 30, t: 35, b: 50},
+    showlegend: false,
+    xaxis: {title: 'cos(2pi * hour / 24)', gridcolor: plotGrid, zerolinecolor: plotGrid, range: [-1.4, 1.4], scaleanchor: 'y'},
+    yaxis: {title: 'sin(2pi * hour / 24)', gridcolor: plotGrid, zerolinecolor: plotGrid, range: [-1.4, 1.4]},
+    annotations: [
+      {text: 'Midnight (0)', x: 1.15, y: 0.15, showarrow: false, font: {color: '#58a6ff', size: 10}},
+      {text: '6 AM', x: 0.15, y: 1.15, showarrow: false, font: {color: '#bc8cff', size: 10}},
+      {text: 'Noon (12)', x: -1.2, y: 0.15, showarrow: false, font: {color: '#58a6ff', size: 10}},
+      {text: '6 PM', x: 0.15, y: -1.15, showarrow: false, font: {color: '#bc8cff', size: 10}}
+    ]
+  };
+
+  Plotly.newPlot('plot-cyclical', [traceCircle, trace1], layout, {responsive: true, displayModeBar: false});
+}
+
+// ---------- Pipeline Impact Plot ----------
+function renderPipelinePlot() {
+  const steps = ['Raw Data<br>(no FE)', '+Handle<br>Missing', '+Encode<br>Categoricals', '+Feature<br>Scaling', '+Feature<br>Selection', 'Full<br>Pipeline'];
+  const accuracy = [0.62, 0.71, 0.79, 0.83, 0.86, 0.89];
+  const colors = ['#8b949e', '#d29922', '#bc8cff', '#3fb950', '#f85149', '#58a6ff'];
+
+  const trace = {
+    x: steps, y: accuracy, type: 'bar',
+    marker: {
+      color: colors,
+      line: {color: colors.map(c => c), width: 1.5}
+    },
+    text: accuracy.map(v => (v * 100).toFixed(0) + '%'),
+    textposition: 'outside',
+    textfont: {color: plotText, size: 12},
+    hovertemplate: '%{x}: %{y:.1%}<extra></extra>'
+  };
+
+  const layout = {
+    ...commonLayout,
+    margin: {l: 55, r: 30, t: 30, b: 70},
+    yaxis: {title: 'Accuracy', gridcolor: plotGrid, zerolinecolor: plotGrid, range: [0, 1], tickformat: '.0%'},
+    xaxis: {gridcolor: plotGrid, zerolinecolor: plotGrid},
+    showlegend: false
+  };
+
+  Plotly.newPlot('plot-pipeline', [trace], layout, {responsive: true, displayModeBar: false});
+}
+</script>
+
+</body>
+</html>

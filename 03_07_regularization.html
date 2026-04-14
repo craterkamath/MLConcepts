@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regularization - ML Interview Prep</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        :root {
+            --bg: #0d1117;
+            --surface: #161b22;
+            --border: #30363d;
+            --text: #e6edf3;
+            --muted: #8b949e;
+            --accent: #58a6ff;
+            --green: #3fb950;
+            --orange: #d29922;
+            --red: #f85149;
+            --purple: #bc8cff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .back-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.8rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            transition: border-color 0.2s;
+        }
+        .back-link:hover { border-color: var(--accent); }
+
+        .header h1 { font-size: 1.6rem; font-weight: 600; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+
+        /* Tabs */
+        .tab-bar {
+            display: flex;
+            gap: 0.25rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--muted);
+            padding: 0.75rem 1.25rem;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.2s, border-color 0.2s;
+            font-family: inherit;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active {
+            color: var(--accent);
+            border-bottom-color: var(--accent);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Card Grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.25rem;
+        }
+        .card-grid .card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 800px) {
+            .card-grid { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.25rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        .card-header:hover { background: rgba(88, 166, 255, 0.04); }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 10px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .tag-blue { background: rgba(88, 166, 255, 0.15); color: var(--accent); }
+        .tag-green { background: rgba(63, 185, 80, 0.15); color: var(--green); }
+        .tag-orange { background: rgba(210, 153, 34, 0.15); color: var(--orange); }
+        .tag-red { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+        .tag-purple { background: rgba(188, 140, 255, 0.15); color: var(--purple); }
+
+        .expand-icon {
+            font-size: 1.2rem;
+            color: var(--muted);
+            transition: transform 0.3s;
+        }
+        .card.expanded .expand-icon { transform: rotate(180deg); }
+
+        .card-body {
+            display: none;
+            padding: 0 1.25rem 1.25rem;
+        }
+        .card.expanded .card-body { display: block; }
+
+        .card-body p, .card-body li {
+            color: var(--muted);
+            font-size: 0.92rem;
+            margin-bottom: 0.5rem;
+        }
+        .card-body ul { padding-left: 1.2rem; }
+        .card-body li { margin-bottom: 0.35rem; }
+        .card-body strong { color: var(--text); }
+
+        .equation-block {
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1rem;
+            margin: 0.75rem 0;
+            text-align: center;
+            overflow-x: auto;
+        }
+
+        .plot-container {
+            margin: 1rem 0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        /* Dropout Diagram */
+        .dropout-diagram {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            align-items: center;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .nn-layer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nn-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .neuron {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            background: rgba(88, 166, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            color: var(--accent);
+            position: relative;
+        }
+
+        .neuron.dropped {
+            border-color: var(--red);
+            background: rgba(248, 81, 73, 0.1);
+            color: var(--red);
+            opacity: 0.4;
+        }
+        .neuron.dropped::after {
+            content: "X";
+            position: absolute;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--red);
+        }
+
+        .nn-connections {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            justify-content: center;
+        }
+
+        .nn-conn-line {
+            width: 40px;
+            height: 2px;
+            background: var(--border);
+        }
+        .nn-conn-line.active { background: var(--accent); opacity: 0.5; }
+        .nn-conn-line.dropped-conn { background: var(--red); opacity: 0.15; }
+
+        .dropout-wrapper {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1rem 0;
+        }
+
+        .dropout-panel {
+            text-align: center;
+        }
+        .dropout-panel-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--text);
+        }
+
+        /* Comparison Table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+            margin-top: 0.5rem;
+        }
+        .comparison-table th {
+            background: rgba(88, 166, 255, 0.08);
+            padding: 0.75rem 0.8rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--accent);
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        .comparison-table td {
+            padding: 0.65rem 0.8rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
+            vertical-align: top;
+        }
+        .comparison-table tr:hover td {
+            background: rgba(88, 166, 255, 0.03);
+        }
+        .comparison-table td:first-child {
+            color: var(--text);
+            font-weight: 500;
+        }
+
+        .key-point {
+            background: rgba(63, 185, 80, 0.06);
+            border-left: 3px solid var(--green);
+            padding: 0.6rem 1rem;
+            margin: 0.75rem 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .key-point strong { color: var(--green); }
+
+        .warning-point {
+            background: rgba(210, 153, 34, 0.06);
+            border-left: 3px solid var(--orange);
+            padding: 0.6rem 1rem;
+            margin: 0.75rem 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .warning-point strong { color: var(--orange); }
+
+        .highlight {
+            background: rgba(188, 140, 255, 0.08);
+            border-left: 3px solid var(--purple);
+            padding: 0.6rem 1rem;
+            margin: 0.75rem 0;
+            border-radius: 0 6px 6px 0;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+        .highlight strong { color: var(--purple); }
+
+        h3 {
+            font-size: 0.95rem;
+            margin: 1rem 0 0.5rem;
+            color: var(--text);
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px solid var(--border);
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <a href="index.html" class="back-link">&#8592; Back to Index</a>
+    <h1>Regularization</h1>
+</div>
+
+<div class="container">
+    <div class="tab-bar">
+        <button class="tab-btn active" data-tab="weight-penalties">Weight Penalties</button>
+        <button class="tab-btn" data-tab="deep-learning">Deep Learning Regularization</button>
+        <button class="tab-btn" data-tab="comparison">Comparison</button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: Weight Penalties                                      -->
+    <!-- ============================================================ -->
+    <div id="weight-penalties" class="tab-content active">
+        <div class="card-grid">
+
+            <!-- L1 / Lasso -->
+            <div class="card expanded">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        L1 Regularization (Lasso)
+                        <span class="tag tag-blue">Sparsity</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>L1 regularization adds the sum of absolute values of weights to the loss function, producing <strong>sparse solutions</strong> by driving many weights exactly to zero.</p>
+
+                    <div class="equation-block">
+                        $$\mathcal{L}_{\text{L1}} = \mathcal{L}_{\text{data}} + \lambda \sum_{j=1}^{p} |w_j|$$
+                    </div>
+
+                    <h3>Gradient &amp; Update Rule</h3>
+                    <div class="equation-block">
+                        $$\frac{\partial}{\partial w_j}\left(\lambda|w_j|\right) = \lambda \cdot \text{sign}(w_j)$$
+                    </div>
+                    <p>The sub-gradient is constant in magnitude regardless of \(w_j\), which is why L1 can push weights all the way to zero.</p>
+
+                    <h3>Bayesian Interpretation</h3>
+                    <p>L1 corresponds to a <strong>Laplace prior</strong> on the weights:</p>
+                    <div class="equation-block">
+                        $$p(w) \propto \exp\!\left(-\frac{\lambda}{2}|w|\right)$$
+                    </div>
+                    <p>The Laplace distribution has a sharp peak at zero, concentrating probability mass there &mdash; which is why MAP estimation under this prior yields sparse solutions.</p>
+
+                    <h3>Diamond Constraint Region</h3>
+                    <p>The L1 ball \(\{w : \|w\|_1 \leq t\}\) is a <strong>diamond (rotated square)</strong> in 2D. Its corners lie on the axes, so the loss contour ellipses are most likely to first touch a corner, setting one coordinate to exactly zero.</p>
+
+                    <div class="plot-container" id="l1-constraint-plot" style="height:370px;"></div>
+
+                    <div class="key-point">
+                        <strong>Interview tip:</strong> L1 is preferred for feature selection because it produces exactly-zero weights. If you need an interpretable, sparse model, L1 is the default choice.
+                    </div>
+                </div>
+            </div>
+
+            <!-- L2 / Ridge -->
+            <div class="card expanded">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        L2 Regularization (Ridge)
+                        <span class="tag tag-green">Shrinkage</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>L2 regularization adds the sum of squared weights to the loss, <strong>shrinking all weights toward zero</strong> without setting any exactly to zero.</p>
+
+                    <div class="equation-block">
+                        $$\mathcal{L}_{\text{L2}} = \mathcal{L}_{\text{data}} + \frac{\lambda}{2} \sum_{j=1}^{p} w_j^2$$
+                    </div>
+
+                    <h3>Gradient &amp; Update Rule</h3>
+                    <div class="equation-block">
+                        $$\frac{\partial}{\partial w_j}\left(\frac{\lambda}{2}w_j^2\right) = \lambda w_j$$
+                    </div>
+                    <p>Each gradient step multiplies the weight by \((1 - \eta\lambda)\), a <strong>weight decay</strong> factor. This is why L2 regularization is equivalent to weight decay in vanilla SGD.</p>
+
+                    <h3>Bayesian Interpretation</h3>
+                    <p>L2 corresponds to a <strong>Gaussian prior</strong> centered at zero:</p>
+                    <div class="equation-block">
+                        $$p(w) \propto \exp\!\left(-\frac{\lambda}{2}w^2\right)$$
+                    </div>
+
+                    <h3>Circular Constraint Region</h3>
+                    <p>The L2 ball \(\{w : \|w\|_2 \leq t\}\) is a <strong>circle (sphere)</strong> in 2D. No corners, so the ellipses touch the boundary at a smooth point &mdash; weights are shrunk but rarely exactly zero.</p>
+
+                    <div class="plot-container" id="l2-constraint-plot" style="height:370px;"></div>
+
+                    <div class="warning-point">
+                        <strong>AdamW note:</strong> With Adam optimizer, L2 regularization and weight decay are <em>not</em> equivalent. AdamW decouples weight decay from the adaptive gradient, applying decay directly: \(w \leftarrow w - \eta\lambda w\). This is the standard in modern deep learning (BERT, GPT, etc.).
+                    </div>
+                </div>
+            </div>
+
+            <!-- Elastic Net -->
+            <div class="card full-width">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Elastic Net
+                        <span class="tag tag-purple">Hybrid</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>Elastic Net combines L1 and L2 penalties, controlled by a mixing ratio \(\alpha \in [0,1]\):</p>
+
+                    <div class="equation-block">
+                        $$\mathcal{L}_{\text{EN}} = \mathcal{L}_{\text{data}} + \lambda\!\left[\alpha \sum_{j}|w_j| + \frac{(1-\alpha)}{2}\sum_{j}w_j^2\right]$$
+                    </div>
+
+                    <ul>
+                        <li>When \(\alpha = 1\): pure L1 (Lasso)</li>
+                        <li>When \(\alpha = 0\): pure L2 (Ridge)</li>
+                        <li>Typical range: \(\alpha \in [0.1, 0.9]\)</li>
+                    </ul>
+
+                    <h3>When to Use Elastic Net</h3>
+                    <ul>
+                        <li><strong>Correlated features:</strong> Lasso tends to arbitrarily select one feature from a correlated group and zero out the rest. The L2 component in Elastic Net encourages a "grouping effect," keeping correlated features together.</li>
+                        <li><strong>p &gt;&gt; n:</strong> When features outnumber samples, Lasso selects at most \(n\) features. Elastic Net can select more.</li>
+                        <li><strong>Stability:</strong> The L2 component makes the solution path more stable under perturbations in the data.</li>
+                    </ul>
+
+                    <div class="key-point">
+                        <strong>Interview tip:</strong> If asked "L1 or L2?", the best answer is often "Elastic Net with cross-validated mixing." In practice, scikit-learn's <code>ElasticNetCV</code> tunes both \(\lambda\) and \(\alpha\).
+                    </div>
+
+                    <div class="highlight"><strong>🧠 Mnemonic:</strong> "L1 = Lasso = <em>Lone survivors</em> (sparse, drives weights to zero). L2 = Ridge = <em>Round</em> (circular constraint, shrinks but never zeros). Elastic = <em>Both blended</em>."</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: Deep Learning Regularization                          -->
+    <!-- ============================================================ -->
+    <div id="deep-learning" class="tab-content">
+        <div class="card-grid">
+
+            <!-- Dropout -->
+            <div class="card full-width expanded">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Dropout
+                        <span class="tag tag-red">Stochastic</span>
+                        <span class="tag tag-blue">Essential</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>During training, each neuron is independently "dropped" (set to zero) with probability \(p\). At test time, all neurons are active but outputs are scaled by \((1-p)\), or equivalently, training uses <strong>inverted dropout</strong> scaling by \(\frac{1}{1-p}\).</p>
+
+                    <div class="equation-block">
+                        $$\hat{h}_i = \frac{r_i \cdot h_i}{1 - p}, \quad r_i \sim \text{Bernoulli}(1-p)$$
+                    </div>
+
+                    <div class="dropout-wrapper">
+                        <div class="dropout-panel">
+                            <div class="dropout-panel-title">Standard Network</div>
+                            <div class="dropout-diagram" id="dropout-full">
+                                <div class="nn-layer">
+                                    <div class="nn-label">Input</div>
+                                    <div class="neuron">x1</div>
+                                    <div class="neuron">x2</div>
+                                    <div class="neuron">x3</div>
+                                </div>
+                                <div class="nn-connections">
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                </div>
+                                <div class="nn-layer">
+                                    <div class="nn-label">Hidden</div>
+                                    <div class="neuron">h1</div>
+                                    <div class="neuron">h2</div>
+                                    <div class="neuron">h3</div>
+                                    <div class="neuron">h4</div>
+                                </div>
+                                <div class="nn-connections">
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line active"></div>
+                                </div>
+                                <div class="nn-layer">
+                                    <div class="nn-label">Output</div>
+                                    <div class="neuron">y1</div>
+                                    <div class="neuron">y2</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dropout-panel">
+                            <div class="dropout-panel-title">With Dropout (p=0.5)</div>
+                            <div class="dropout-diagram" id="dropout-dropped">
+                                <div class="nn-layer">
+                                    <div class="nn-label">Input</div>
+                                    <div class="neuron">x1</div>
+                                    <div class="neuron dropped"></div>
+                                    <div class="neuron">x3</div>
+                                </div>
+                                <div class="nn-connections">
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line dropped-conn"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line dropped-conn"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line dropped-conn"></div>
+                                </div>
+                                <div class="nn-layer">
+                                    <div class="nn-label">Hidden</div>
+                                    <div class="neuron">h1</div>
+                                    <div class="neuron dropped"></div>
+                                    <div class="neuron">h3</div>
+                                    <div class="neuron dropped"></div>
+                                </div>
+                                <div class="nn-connections">
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line dropped-conn"></div>
+                                    <div class="nn-conn-line active"></div>
+                                    <div class="nn-conn-line dropped-conn"></div>
+                                </div>
+                                <div class="nn-layer">
+                                    <div class="nn-label">Output</div>
+                                    <div class="neuron">y1</div>
+                                    <div class="neuron">y2</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3>Why Dropout Works</h3>
+                    <ul>
+                        <li><strong>Ensemble interpretation:</strong> Training with dropout is equivalent to training an exponential number of "thinned" sub-networks and averaging their predictions at test time.</li>
+                        <li><strong>Co-adaptation prevention:</strong> Neurons cannot rely on specific other neurons, forcing each neuron to learn more robust features.</li>
+                        <li><strong>Approximate Bayesian inference:</strong> Dropout can be viewed as approximate variational inference in a deep Gaussian process (Gal & Ghahramani, 2016).</li>
+                    </ul>
+
+                    <h3>Practical Guidelines</h3>
+                    <ul>
+                        <li>Default \(p = 0.5\) for hidden layers, \(p = 0.2\) for input layers</li>
+                        <li>Not typically used with BatchNorm (redundant regularization)</li>
+                        <li>Common in fully connected layers; less common in conv layers (use spatial dropout instead)</li>
+                        <li>Increase network size when using dropout to compensate for reduced effective capacity</li>
+                    </ul>
+
+                    <div class="key-point">
+                        <strong>Interview tip:</strong> "MC Dropout" &mdash; running dropout at test time and averaging predictions &mdash; gives uncertainty estimates. This is a cheap alternative to full Bayesian inference.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Early Stopping -->
+            <div class="card full-width expanded">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Early Stopping
+                        <span class="tag tag-green">Implicit</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>Monitor validation loss during training and stop when it begins to increase. The number of training steps acts as an <strong>implicit regularization parameter</strong> &mdash; fewer steps constrain the effective model complexity.</p>
+
+                    <div class="equation-block">
+                        $$w^* = \arg\min_{w}\; \mathcal{L}_{\text{val}}(w) \quad \text{subject to } t \leq T_{\text{stop}}$$
+                    </div>
+
+                    <div class="plot-container" id="early-stopping-plot" style="height:380px;"></div>
+
+                    <h3>Connection to L2 Regularization</h3>
+                    <p>For quadratic loss surfaces, early stopping with gradient descent is <strong>mathematically equivalent</strong> to L2 regularization, where the effective \(\lambda \propto \frac{1}{\eta \cdot T}\) (learning rate times steps). Fewer steps = stronger regularization.</p>
+
+                    <h3>Implementation Details</h3>
+                    <ul>
+                        <li><strong>Patience:</strong> Wait for \(k\) epochs of no improvement before stopping (e.g., patience = 5-10)</li>
+                        <li><strong>Restore best weights:</strong> Always checkpoint and restore the model from the epoch with lowest validation loss</li>
+                        <li><strong>Minimum delta:</strong> Optionally require a minimum improvement threshold to count as "improvement"</li>
+                    </ul>
+
+                    <div class="warning-point">
+                        <strong>Caveat:</strong> Early stopping couples the optimization and regularization decisions. If you want to fully optimize the model and control regularization separately, use explicit regularizers instead.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Augmentation -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Data Augmentation
+                        <span class="tag tag-orange">Data-level</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>Artificially expand the training set by applying label-preserving transformations. This is a <strong>data-level regularizer</strong> that injects known invariances.</p>
+
+                    <h3>Common Techniques by Domain</h3>
+                    <ul>
+                        <li><strong>Vision:</strong> random crop, flip, rotation, color jitter, cutout, mixup, CutMix, RandAugment, AugMax</li>
+                        <li><strong>NLP:</strong> synonym replacement, back-translation, random deletion/swap, token masking, EDA</li>
+                        <li><strong>Tabular:</strong> SMOTE, noise injection, feature dropout</li>
+                        <li><strong>Audio:</strong> SpecAugment, time stretching, pitch shifting, noise addition</li>
+                    </ul>
+
+                    <h3>Advanced: Mixup &amp; CutMix</h3>
+                    <div class="equation-block">
+                        $$\tilde{x} = \lambda x_i + (1 - \lambda) x_j, \quad \tilde{y} = \lambda y_i + (1 - \lambda) y_j, \quad \lambda \sim \text{Beta}(\alpha, \alpha)$$
+                    </div>
+                    <p>Mixup creates virtual training examples by linear interpolation. It implicitly regularizes by encouraging linear behavior between training examples.</p>
+
+                    <div class="key-point">
+                        <strong>Interview tip:</strong> Data augmentation is often the single most effective regularizer in computer vision. It's essentially free extra data encoding domain knowledge.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Label Smoothing -->
+            <div class="card">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Label Smoothing
+                        <span class="tag tag-purple">Output-level</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>Instead of hard one-hot targets, use soft targets that blend the true label with a uniform distribution over classes:</p>
+
+                    <div class="equation-block">
+                        $$y_k^{\text{smooth}} = (1-\epsilon)\, y_k + \frac{\epsilon}{K}$$
+                    </div>
+
+                    <p>where \(\epsilon\) is the smoothing parameter (typically 0.1) and \(K\) is the number of classes.</p>
+
+                    <h3>Modified Cross-Entropy Loss</h3>
+                    <div class="equation-block">
+                        $$\mathcal{L}_{\text{LS}} = -(1-\epsilon)\log p(y_{\text{true}}) - \frac{\epsilon}{K}\sum_{k=1}^{K}\log p(y_k)$$
+                    </div>
+
+                    <p>The second term is proportional to the KL divergence from the uniform distribution, penalizing overconfident predictions.</p>
+
+                    <h3>Benefits</h3>
+                    <ul>
+                        <li><strong>Prevents overconfidence:</strong> Logits cannot grow unboundedly since the model never needs to output probability 1.0</li>
+                        <li><strong>Better calibration:</strong> Predicted probabilities better reflect true correctness likelihood</li>
+                        <li><strong>Improved generalization:</strong> Used in Inception v2, transformers (original "Attention Is All You Need"), and most modern architectures</li>
+                    </ul>
+
+                    <div class="warning-point">
+                        <strong>Caveat:</strong> Label smoothing can hurt knowledge distillation &mdash; the "dark knowledge" in teacher logits is diluted by the smoothing. Avoid combining the two naively.
+                    </div>
+                </div>
+            </div>
+
+            <!-- BatchNorm as Regularization -->
+            <div class="card full-width">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Batch Normalization as Regularization
+                        <span class="tag tag-green">Implicit</span>
+                        <span class="tag tag-orange">Debated</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>BatchNorm normalizes activations using mini-batch statistics, introducing <strong>stochastic noise</strong> (since each mini-batch has different mean/variance). This noise acts as an implicit regularizer.</p>
+
+                    <div class="equation-block">
+                        $$\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
+                    </div>
+
+                    <h3>Why It Regularizes</h3>
+                    <ul>
+                        <li>Each sample's normalization depends on the other samples in the mini-batch, injecting noise proportional to \(1/\sqrt{B}\) where \(B\) is batch size</li>
+                        <li>Smaller batches = more noise = stronger regularization</li>
+                        <li>At test time, fixed running statistics are used, so the noise disappears</li>
+                    </ul>
+
+                    <h3>BatchNorm + Dropout</h3>
+                    <p>Combining BatchNorm and Dropout can be problematic &mdash; the variance shift between training and inference modes of both mechanisms can conflict. Modern practice often <strong>uses BatchNorm without Dropout</strong> in convolutional networks, reserving Dropout for final fully-connected layers or using neither in favor of other techniques.</p>
+
+                    <div class="key-point">
+                        <strong>Interview tip:</strong> BatchNorm's primary purpose is faster training (allowing higher learning rates), not regularization. The regularization is a side effect. Don't rely on it as your only regularizer.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Layer Normalization -->
+            <div class="card full-width">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Layer Normalization
+                        <span class="tag tag-purple">Structural</span>
+                        <span class="tag tag-blue">Transformers</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <p>Layer Normalization normalizes across the <strong>feature dimension</strong> for each individual sample, rather than across the batch dimension like BatchNorm.</p>
+
+                    <div class="equation-block">
+                        $$\hat{x}_i = \frac{x_i - \mu_L}{\sqrt{\sigma_L^2 + \epsilon}}, \quad y_i = \gamma \hat{x}_i + \beta$$
+                    </div>
+                    <p>where \(\mu_L\) and \(\sigma_L^2\) are computed across features for a <strong>single sample</strong>, not across the batch.</p>
+
+                    <h3>LayerNorm vs. BatchNorm</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr><th>Aspect</th><th>BatchNorm</th><th>LayerNorm</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Normalizes across</td>
+                                <td>Batch dimension (per feature)</td>
+                                <td>Feature dimension (per sample)</td>
+                            </tr>
+                            <tr>
+                                <td>Batch size dependency</td>
+                                <td>Yes &mdash; unstable with small batches</td>
+                                <td>No &mdash; independent of batch size</td>
+                            </tr>
+                            <tr>
+                                <td>Preferred for</td>
+                                <td>CNNs, large-batch training</td>
+                                <td>RNNs, Transformers, NLP</td>
+                            </tr>
+                            <tr>
+                                <td>Test-time behavior</td>
+                                <td>Uses running stats (different from train)</td>
+                                <td>Same computation as training</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="key-point">
+                        <strong>Interview tip:</strong> All modern Transformers (BERT, GPT, etc.) use LayerNorm, not BatchNorm. The key reason: sequence lengths vary and batch statistics are unreliable across tokens. LayerNorm also enables single-sample inference without stored running statistics.
+                    </div>
+
+                    <div class="highlight"><strong>🧠 Mnemonic:</strong> "<em>Batch</em>Norm averages over the <em>batch</em>; <em>Layer</em>Norm averages over the <em>layer</em> (features). Transformers have variable-length sequences, so they normalize each sample's <em>layer</em> independently."</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: Comparison                                            -->
+    <!-- ============================================================ -->
+    <div id="comparison" class="tab-content">
+        <div class="card-grid">
+            <div class="card full-width expanded">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Regularization Techniques Comparison
+                        <span class="tag tag-blue">Reference</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Technique</th>
+                                <th>Type</th>
+                                <th>Key Hyperparameters</th>
+                                <th>Effect</th>
+                                <th>When to Use</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>L1 (Lasso)</td>
+                                <td><span class="tag tag-blue">Weight</span></td>
+                                <td>\(\lambda\) (penalty strength)</td>
+                                <td>Drives weights to exactly zero; sparsity</td>
+                                <td>Feature selection; interpretable models; high-dimensional sparse data</td>
+                            </tr>
+                            <tr>
+                                <td>L2 (Ridge)</td>
+                                <td><span class="tag tag-blue">Weight</span></td>
+                                <td>\(\lambda\) (penalty strength)</td>
+                                <td>Shrinks all weights toward zero; no sparsity</td>
+                                <td>Default for most regression/classification; multicollinearity; deep learning (weight decay)</td>
+                            </tr>
+                            <tr>
+                                <td>Elastic Net</td>
+                                <td><span class="tag tag-purple">Hybrid</span></td>
+                                <td>\(\lambda\), \(\alpha\) (L1/L2 ratio)</td>
+                                <td>Sparse + grouped selection</td>
+                                <td>Correlated features; p >> n; want sparsity with stability</td>
+                            </tr>
+                            <tr>
+                                <td>Dropout</td>
+                                <td><span class="tag tag-red">Stochastic</span></td>
+                                <td>\(p\) (drop probability)</td>
+                                <td>Implicit ensemble; prevents co-adaptation</td>
+                                <td>FC layers in deep networks; large models prone to overfitting</td>
+                            </tr>
+                            <tr>
+                                <td>Early Stopping</td>
+                                <td><span class="tag tag-green">Implicit</span></td>
+                                <td>Patience, min delta</td>
+                                <td>Constrains effective model complexity via training time</td>
+                                <td>Nearly always used; essentially free; combine with other methods</td>
+                            </tr>
+                            <tr>
+                                <td>Data Augmentation</td>
+                                <td><span class="tag tag-orange">Data-level</span></td>
+                                <td>Transform types, magnitudes</td>
+                                <td>Expands effective training set with invariances</td>
+                                <td>Vision (critical); NLP; any domain with known invariances; limited data</td>
+                            </tr>
+                            <tr>
+                                <td>Label Smoothing</td>
+                                <td><span class="tag tag-purple">Output</span></td>
+                                <td>\(\epsilon\) (smoothing factor, ~0.1)</td>
+                                <td>Prevents overconfident predictions</td>
+                                <td>Classification with many classes; transformer models; when calibration matters</td>
+                            </tr>
+                            <tr>
+                                <td>BatchNorm</td>
+                                <td><span class="tag tag-green">Implicit</span></td>
+                                <td>Momentum, epsilon</td>
+                                <td>Mini-batch noise injection (side effect)</td>
+                                <td>Primary use is training stability; regularization is bonus; CNNs</td>
+                            </tr>
+                            <tr>
+                                <td>Weight Tying</td>
+                                <td><span class="tag tag-blue">Structural</span></td>
+                                <td>Which layers to tie</td>
+                                <td>Reduces effective parameter count</td>
+                                <td>Seq2seq models; language models (embedding + softmax); autoencoders</td>
+                            </tr>
+                            <tr>
+                                <td>Max-Norm Constraint</td>
+                                <td><span class="tag tag-blue">Weight</span></td>
+                                <td>\(c\) (max norm value)</td>
+                                <td>Clips weight vector norms after each update</td>
+                                <td>With dropout; prevents weight explosion; recurrent networks</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Decision Flowchart Card -->
+            <div class="card full-width">
+                <div class="card-header" onclick="toggleCard(this)">
+                    <span class="card-title">
+                        Decision Guide: Which Regularizer?
+                        <span class="tag tag-green">Practical</span>
+                    </span>
+                    <span class="expand-icon">&#9660;</span>
+                </div>
+                <div class="card-body">
+                    <h3>Start with These (Almost Always)</h3>
+                    <ul>
+                        <li><strong>Early stopping</strong> &mdash; costs nothing; always use it</li>
+                        <li><strong>Weight decay (L2)</strong> &mdash; default for deep learning; use AdamW</li>
+                        <li><strong>Data augmentation</strong> &mdash; if applicable to your domain</li>
+                    </ul>
+
+                    <hr class="section-divider">
+
+                    <h3>Add Based on Situation</h3>
+                    <ul>
+                        <li><strong>Overfitting despite the above?</strong> Add Dropout (0.1-0.5) to FC layers</li>
+                        <li><strong>Want feature selection?</strong> Use L1 or Elastic Net</li>
+                        <li><strong>Classification with many classes?</strong> Add Label Smoothing (0.1)</li>
+                        <li><strong>Correlated features in regression?</strong> Elastic Net</li>
+                        <li><strong>Training instability?</strong> BatchNorm (which also regularizes)</li>
+                        <li><strong>Very large model, limited data?</strong> Stack multiple: weight decay + dropout + augmentation + label smoothing</li>
+                    </ul>
+
+                    <hr class="section-divider">
+
+                    <h3>Modern Deep Learning Defaults (2024+)</h3>
+                    <ul>
+                        <li><strong>Vision (CNNs/ViTs):</strong> AdamW + data augmentation (RandAugment/TrivialAugment) + label smoothing + mixup/CutMix + stochastic depth</li>
+                        <li><strong>NLP (Transformers):</strong> AdamW + dropout (0.1) + label smoothing (0.1) + gradient clipping</li>
+                        <li><strong>Tabular:</strong> L2/ElasticNet for linear models; weight decay + dropout for neural nets; feature selection with L1</li>
+                    </ul>
+
+                    <div class="key-point">
+                        <strong>Interview tip:</strong> Regularization is about managing the bias-variance tradeoff. More regularization = more bias, less variance. The optimal amount depends on model complexity vs. dataset size. Always frame your answer in terms of this tradeoff.
+                    </div>
+
+                    <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>DROP</strong> prevents co-adaptation; <strong>BATCH</strong> smooths the landscape; <strong>EARLY</strong> stops before memorizing; <strong>L1</strong> selects features; <strong>L2</strong> shrinks weights; <strong>LABEL SMOOTH</strong> tames confidence."</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ==================== Tab Logic ====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+    });
+
+    // ==================== Card Toggle ====================
+    function toggleCard(header) {
+        header.closest('.card').classList.toggle('expanded');
+    }
+
+    // ==================== Plotly Theme ====================
+    const plotLayout = {
+        paper_bgcolor: '#161b22',
+        plot_bgcolor: '#161b22',
+        font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif', size: 12 },
+        margin: { l: 50, r: 30, t: 40, b: 50 },
+        xaxis: {
+            gridcolor: '#30363d',
+            zerolinecolor: '#30363d',
+            linecolor: '#30363d',
+        },
+        yaxis: {
+            gridcolor: '#30363d',
+            zerolinecolor: '#30363d',
+            linecolor: '#30363d',
+        },
+    };
+
+    // ==================== L1 Constraint Plot ====================
+    function generateEllipsePoints(cx, cy, a, b, angle, n) {
+        const xs = [], ys = [];
+        const cosA = Math.cos(angle), sinA = Math.sin(angle);
+        for (let i = 0; i <= n; i++) {
+            const t = (2 * Math.PI * i) / n;
+            const x = a * Math.cos(t);
+            const y = b * Math.sin(t);
+            xs.push(cx + x * cosA - y * sinA);
+            ys.push(cy + x * sinA + y * cosA);
+        }
+        return { x: xs, y: ys };
+    }
+
+    function generateDiamond(t) {
+        return {
+            x: [t, 0, -t, 0, t],
+            y: [0, t, 0, -t, 0]
+        };
+    }
+
+    (function plotL1() {
+        const diamond = generateDiamond(1.0);
+        const ellipses = [];
+        const radii = [0.6, 1.0, 1.5, 2.0, 2.6];
+        radii.forEach(r => {
+            const ell = generateEllipsePoints(1.5, 1.2, r * 0.7, r * 1.0, -0.4, 100);
+            ellipses.push(ell);
+        });
+
+        const traces = [];
+
+        // Diamond
+        traces.push({
+            x: diamond.x, y: diamond.y,
+            mode: 'lines',
+            fill: 'toself',
+            fillcolor: 'rgba(88,166,255,0.1)',
+            line: { color: '#58a6ff', width: 2.5 },
+            name: 'L1 ball |w|_1 <= t'
+        });
+
+        // Ellipses
+        ellipses.forEach((ell, i) => {
+            traces.push({
+                x: ell.x, y: ell.y,
+                mode: 'lines',
+                line: { color: i === 2 ? '#f85149' : 'rgba(210,153,34,0.4)', width: i === 2 ? 2 : 1.2, dash: i === 2 ? 'solid' : 'dash' },
+                name: i === 2 ? 'Loss contour (tangent)' : (i === 0 ? 'Loss contours' : ''),
+                showlegend: i === 0 || i === 2,
+            });
+        });
+
+        // Intersection point (corner)
+        traces.push({
+            x: [1.0], y: [0],
+            mode: 'markers',
+            marker: { color: '#f85149', size: 10, symbol: 'diamond' },
+            name: 'Optimal (sparse!)'
+        });
+
+        // Annotation: unconstrained optimum
+        traces.push({
+            x: [1.5], y: [1.2],
+            mode: 'markers',
+            marker: { color: '#d29922', size: 8, symbol: 'x' },
+            name: 'Unconstrained optimum'
+        });
+
+        const layout = {
+            ...plotLayout,
+            title: { text: 'L1 Constraint: Diamond touches loss contour at corner', font: { size: 13, color: '#e6edf3' } },
+            xaxis: { ...plotLayout.xaxis, title: 'w1', range: [-2.5, 3.5], dtick: 1 },
+            yaxis: { ...plotLayout.yaxis, title: 'w2', range: [-2.5, 3], dtick: 1, scaleanchor: 'x' },
+            legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(22,27,34,0.8)', bordercolor: '#30363d', borderwidth: 1, font: { size: 11 } },
+            showlegend: true,
+        };
+
+        Plotly.newPlot('l1-constraint-plot', traces, layout, { displayModeBar: false, responsive: true });
+    })();
+
+    // ==================== L2 Constraint Plot ====================
+    (function plotL2() {
+        const circle = generateEllipsePoints(0, 0, 1.0, 1.0, 0, 100);
+        const ellipses = [];
+        const radii = [0.6, 1.0, 1.5, 2.0, 2.6];
+        radii.forEach(r => {
+            const ell = generateEllipsePoints(1.5, 1.2, r * 0.7, r * 1.0, -0.4, 100);
+            ellipses.push(ell);
+        });
+
+        const traces = [];
+
+        // Circle
+        traces.push({
+            x: circle.x, y: circle.y,
+            mode: 'lines',
+            fill: 'toself',
+            fillcolor: 'rgba(63,185,80,0.1)',
+            line: { color: '#3fb950', width: 2.5 },
+            name: 'L2 ball |w|_2 <= t'
+        });
+
+        // Ellipses
+        ellipses.forEach((ell, i) => {
+            traces.push({
+                x: ell.x, y: ell.y,
+                mode: 'lines',
+                line: { color: i === 2 ? '#f85149' : 'rgba(210,153,34,0.4)', width: i === 2 ? 2 : 1.2, dash: i === 2 ? 'solid' : 'dash' },
+                name: i === 2 ? 'Loss contour (tangent)' : (i === 0 ? 'Loss contours' : ''),
+                showlegend: i === 0 || i === 2,
+            });
+        });
+
+        // Intersection point (smooth boundary)
+        const touchAngle = Math.atan2(1.2, 1.5);
+        const touchScale = 1.0;
+        const tx = touchScale * Math.cos(touchAngle + 0.15);
+        const ty = touchScale * Math.sin(touchAngle + 0.15);
+        traces.push({
+            x: [tx], y: [ty],
+            mode: 'markers',
+            marker: { color: '#f85149', size: 10, symbol: 'circle' },
+            name: 'Optimal (non-sparse)'
+        });
+
+        traces.push({
+            x: [1.5], y: [1.2],
+            mode: 'markers',
+            marker: { color: '#d29922', size: 8, symbol: 'x' },
+            name: 'Unconstrained optimum'
+        });
+
+        const layout = {
+            ...plotLayout,
+            title: { text: 'L2 Constraint: Circle touches loss contour at smooth point', font: { size: 13, color: '#e6edf3' } },
+            xaxis: { ...plotLayout.xaxis, title: 'w1', range: [-2.5, 3.5], dtick: 1 },
+            yaxis: { ...plotLayout.yaxis, title: 'w2', range: [-2.5, 3], dtick: 1, scaleanchor: 'x' },
+            legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(22,27,34,0.8)', bordercolor: '#30363d', borderwidth: 1, font: { size: 11 } },
+            showlegend: true,
+        };
+
+        Plotly.newPlot('l2-constraint-plot', traces, layout, { displayModeBar: false, responsive: true });
+    })();
+
+    // ==================== Early Stopping Plot ====================
+    (function plotEarlyStopping() {
+        const epochs = [];
+        const trainLoss = [];
+        const valLoss = [];
+
+        for (let i = 0; i <= 100; i++) {
+            epochs.push(i);
+            // Training loss: monotonically decreasing with some noise
+            trainLoss.push(2.0 * Math.exp(-0.04 * i) + 0.08 + 0.015 * Math.sin(i * 0.5));
+            // Validation loss: decreases then increases (U-shaped)
+            const valBase = 2.1 * Math.exp(-0.05 * i) + 0.15 + 0.0004 * Math.pow(i - 40, 2) * (i > 40 ? 1 : 0);
+            valLoss.push(valBase + 0.02 * Math.sin(i * 0.7));
+        }
+
+        // Find the minimum validation loss epoch
+        let minVal = Infinity, minIdx = 0;
+        valLoss.forEach((v, i) => { if (v < minVal) { minVal = v; minIdx = i; } });
+
+        const traces = [
+            {
+                x: epochs,
+                y: trainLoss,
+                mode: 'lines',
+                name: 'Training Loss',
+                line: { color: '#58a6ff', width: 2.5 }
+            },
+            {
+                x: epochs,
+                y: valLoss,
+                mode: 'lines',
+                name: 'Validation Loss',
+                line: { color: '#f85149', width: 2.5 }
+            },
+            {
+                x: [minIdx],
+                y: [valLoss[minIdx]],
+                mode: 'markers',
+                name: 'Early Stop Point',
+                marker: { color: '#3fb950', size: 14, symbol: 'star', line: { color: '#e6edf3', width: 1.5 } }
+            }
+        ];
+
+        const layout = {
+            ...plotLayout,
+            title: { text: 'Early Stopping: Halt at minimum validation loss', font: { size: 13, color: '#e6edf3' } },
+            xaxis: { ...plotLayout.xaxis, title: 'Epoch' },
+            yaxis: { ...plotLayout.yaxis, title: 'Loss', rangemode: 'tozero' },
+            legend: { x: 0.55, y: 0.95, bgcolor: 'rgba(22,27,34,0.8)', bordercolor: '#30363d', borderwidth: 1, font: { size: 11 } },
+            shapes: [
+                {
+                    type: 'line',
+                    x0: minIdx, x1: minIdx,
+                    y0: 0, y1: valLoss[minIdx] + 0.3,
+                    line: { color: '#3fb950', width: 2, dash: 'dot' }
+                }
+            ],
+            annotations: [
+                {
+                    x: minIdx,
+                    y: valLoss[minIdx] + 0.35,
+                    text: 'Stop here!',
+                    showarrow: false,
+                    font: { color: '#3fb950', size: 13, family: 'inherit' },
+                },
+                {
+                    x: 85,
+                    y: valLoss[85],
+                    text: 'Overfitting',
+                    showarrow: true,
+                    arrowhead: 2,
+                    arrowcolor: '#f85149',
+                    ax: 30,
+                    ay: -30,
+                    font: { color: '#f85149', size: 12 },
+                },
+                {
+                    x: 15,
+                    y: (trainLoss[15] + valLoss[15]) / 2,
+                    text: 'Underfitting',
+                    showarrow: false,
+                    font: { color: '#8b949e', size: 12 },
+                }
+            ]
+        };
+
+        Plotly.newPlot('early-stopping-plot', traces, layout, { displayModeBar: false, responsive: true });
+    })();
+
+    // ==================== KaTeX Auto-Render ====================
+    document.addEventListener('DOMContentLoaded', function () {
+        renderMathInElement(document.body, {
+            delimiters: [
+                { left: '$$', right: '$$', display: true },
+                { left: '\\(', right: '\\)', display: false },
+            ],
+            throwOnError: false,
+        });
+    });
+</script>
+
+</body>
+</html>

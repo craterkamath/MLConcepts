@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safety, Privacy & Governance</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 1.8rem; font-weight: 600; }
+  .back-link { font-size: 0.9rem; opacity: 0.8; }
+  .back-link:hover { opacity: 1; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 2rem;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    opacity: 0.7;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; background: var(--surface); }
+  .tab-btn.active {
+    opacity: 1;
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards grid */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  @media (max-width: 768px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+  .card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+    color: var(--accent);
+  }
+  .card p, .card li {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.92;
+  }
+  .card ul { list-style: disc; padding-left: 1.2rem; margin-top: 0.5rem; }
+  .card li { margin-bottom: 0.3rem; }
+  .card .math-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .card code {
+    background: var(--bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
+  .card .note {
+    background: rgba(88, 166, 255, 0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.8rem;
+    margin-top: 0.75rem;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.85rem;
+  }
+
+  /* Federated learning diagram */
+  .fed-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .fed-row {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .fed-device {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+    text-align: center;
+    min-width: 80px;
+  }
+  .fed-device.server {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .fed-arrow {
+    color: var(--accent);
+    font-size: 1.4rem;
+    line-height: 1;
+  }
+  .fed-arrow-down { transform: rotate(90deg); }
+  .fed-label {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    font-style: italic;
+  }
+
+  /* Full-width card */
+  .card.full-width {
+    grid-column: 1 / -1;
+  }
+
+  /* Plotly chart container */
+  .plot-container {
+    width: 100%;
+    height: 300px;
+    margin-top: 0.75rem;
+  }
+
+  /* Table styling */
+  .card table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+  .card th, .card td {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .card th {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Safety, Privacy &amp; Governance</h1>
+  <a href="index.html" class="back-link">&#8592; Back to Index</a>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="privacy">Privacy-Preserving ML</button>
+  <button class="tab-btn" data-tab="adversarial">Adversarial Robustness</button>
+  <button class="tab-btn" data-tab="governance">Governance &amp; Documentation</button>
+</div>
+
+<!-- ==================== TAB 1: Privacy ==================== -->
+<div id="privacy" class="tab-panel active">
+  <div class="cards">
+
+    <div class="card">
+      <h3>Differential Privacy: Core Definition</h3>
+      <p>A randomized mechanism \(\mathcal{M}\) satisfies \((\varepsilon, \delta)\)-differential privacy if for all neighbouring datasets \(D, D'\) differing in one record and all measurable subsets \(S\):</p>
+      <div class="math-block">
+        \[
+          \Pr[\mathcal{M}(D) \in S] \;\leq\; e^{\varepsilon}\;\Pr[\mathcal{M}(D') \in S] \;+\; \delta
+        \]
+      </div>
+      <ul>
+        <li><strong>\(\varepsilon\)</strong> (privacy budget): lower = stronger privacy. Typical range: 0.1 &ndash; 10.</li>
+        <li><strong>\(\delta\)</strong>: probability of pure-\(\varepsilon\) guarantee failing. Usually set to \(\ll 1/n\).</li>
+        <li><strong>Composition theorem</strong>: \(k\) queries on same data yield \((k\varepsilon,\; k\delta)\)-DP (basic) or \((\varepsilon\sqrt{2k\ln(1/\delta')},\; k\delta + \delta')\) (advanced).</li>
+      </ul>
+      <div class="note">
+        The Gaussian mechanism adds noise \(\mathcal{N}(0, \sigma^2)\) where \(\sigma \geq \frac{\Delta_2 \sqrt{2\ln(1.25/\delta)}}{\varepsilon}\) and \(\Delta_2\) is the \(\ell_2\)-sensitivity.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>DP-SGD: Differentially Private Training</h3>
+      <p>DP-SGD (Abadi et al., 2016) modifies standard SGD to provide formal privacy guarantees during model training:</p>
+      <div class="math-block">
+        \[
+          \tilde{g}_t = \frac{1}{B}\left(\sum_{i \in \mathcal{B}_t} \text{clip}\!\left(\nabla_\theta \mathcal{L}(\theta_t, x_i),\; C\right) + \mathcal{N}(0,\; \sigma^2 C^2 \mathbf{I})\right)
+        \]
+      </div>
+      <p><strong>Two key modifications:</strong></p>
+      <ul>
+        <li><strong>Per-sample gradient clipping</strong>: Each gradient \(g_i\) is clipped to max \(\ell_2\)-norm \(C\):
+          <div class="math-block">
+            \[\text{clip}(g_i, C) = g_i \cdot \min\!\left(1,\; \frac{C}{\|g_i\|_2}\right)\]
+          </div>
+        </li>
+        <li><strong>Gaussian noise addition</strong>: Calibrated noise \(\mathcal{N}(0, \sigma^2 C^2 I)\) is added to the aggregated clipped gradients.</li>
+      </ul>
+      <div class="note">
+        Privacy accounting (e.g., R&eacute;nyi DP or the moments accountant) tracks the cumulative \((\varepsilon, \delta)\) across all training steps.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Privacy Budget Trade-offs</h3>
+      <p>The interplay between privacy strength (\(\varepsilon\)) and model utility:</p>
+      <div id="plot-privacy-tradeoff" class="plot-container"></div>
+      <ul>
+        <li>Smaller \(\varepsilon\) = stronger privacy but more noise, degrading accuracy.</li>
+        <li>Larger batch sizes help reduce per-step noise impact.</li>
+        <li>Pre-training on public data, then fine-tuning with DP, mitigates utility loss.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Federated Learning: Overview</h3>
+      <p>Federated Learning (FL) enables collaborative model training without centralizing raw data. Each device trains locally and only shares model updates.</p>
+      <p><strong>FedAvg Algorithm</strong> (McMahan et al., 2017):</p>
+      <div class="math-block">
+        \[
+          \theta_{t+1} = \sum_{k=1}^{K} \frac{n_k}{n}\;\theta_{t+1}^{(k)}
+        \]
+      </div>
+      <p>where each client \(k\) runs \(E\) epochs of local SGD:</p>
+      <div class="math-block">
+        \[
+          \theta_{t+1}^{(k)} = \theta_t - \eta \sum_{e=1}^{E} \nabla_\theta \mathcal{L}_k(\theta, \mathcal{D}_k)
+        \]
+      </div>
+      <ul>
+        <li><strong>\(K\)</strong>: total clients sampled per round</li>
+        <li><strong>\(n_k / n\)</strong>: weighting by local dataset size</li>
+        <li><strong>\(E\)</strong>: local epochs before aggregation</li>
+      </ul>
+    </div>
+
+    <div class="card full-width">
+      <h3>Federated Learning: System Architecture</h3>
+      <div class="fed-diagram">
+        <div class="fed-row">
+          <div class="fed-device server">Global Server</div>
+        </div>
+        <div class="fed-row">
+          <span class="fed-label">broadcast \(\theta_t\)</span>
+          <span class="fed-arrow">&#8595;</span>
+          <span class="fed-arrow">&#8595;</span>
+          <span class="fed-arrow">&#8595;</span>
+          <span class="fed-arrow">&#8595;</span>
+        </div>
+        <div class="fed-row">
+          <div class="fed-device">Device 1<br><small>Local SGD</small></div>
+          <div class="fed-device">Device 2<br><small>Local SGD</small></div>
+          <div class="fed-device">Device 3<br><small>Local SGD</small></div>
+          <div class="fed-device">Device K<br><small>Local SGD</small></div>
+        </div>
+        <div class="fed-row">
+          <span class="fed-arrow">&#8593;</span>
+          <span class="fed-arrow">&#8593;</span>
+          <span class="fed-arrow">&#8593;</span>
+          <span class="fed-arrow">&#8593;</span>
+          <span class="fed-label">send \(\Delta\theta^{(k)}\)</span>
+        </div>
+        <div class="fed-row">
+          <div class="fed-device server">Aggregate: \(\theta_{t+1} = \sum \frac{n_k}{n} \theta^{(k)}\)</div>
+        </div>
+      </div>
+      <p><strong>Key challenges in FL:</strong></p>
+      <ul>
+        <li><strong>Non-IID data</strong>: Client datasets are heterogeneous; addressed by FedProx, SCAFFOLD, or personalization layers.</li>
+        <li><strong>Communication efficiency</strong>: Gradient compression, quantization, and fewer sync rounds reduce bandwidth.</li>
+        <li><strong>Secure Aggregation</strong>: Cryptographic protocols ensure the server sees only the aggregate, not individual updates.</li>
+        <li><strong>FL + DP</strong>: Combining both &mdash; clients clip and add noise locally before sending updates (user-level DP).</li>
+      </ul>
+    </div>
+
+    <div class="card full-width">
+      <h3>PII Detection &amp; Anonymization</h3>
+      <p>Protecting personally identifiable information (PII) is essential for privacy-preserving ML pipelines:</p>
+      <table>
+        <tr><th>Technique</th><th>Description</th><th>Utility Impact</th></tr>
+        <tr><td><strong>k-Anonymity</strong></td><td>Each record is indistinguishable from at least \(k-1\) others on quasi-identifiers</td><td>Moderate &mdash; generalization loses precision</td></tr>
+        <tr><td><strong>l-Diversity</strong></td><td>Each equivalence class has \(\geq l\) distinct sensitive values</td><td>Moderate &mdash; stronger than k-anonymity</td></tr>
+        <tr><td><strong>t-Closeness</strong></td><td>Distribution of sensitive attributes in each class is within \(t\) of the global distribution</td><td>Higher &mdash; limits useful correlations</td></tr>
+        <tr><td><strong>Pseudonymization</strong></td><td>Replace identifiers with tokens; reversible with a key</td><td>Low &mdash; preserves data structure</td></tr>
+        <tr><td><strong>Data masking</strong></td><td>Redact or hash PII fields (names, SSN, emails)</td><td>Low to moderate</td></tr>
+      </table>
+      <p><strong>Automated PII detection:</strong></p>
+      <ul>
+        <li><strong>Regex-based:</strong> Pattern matching for SSNs, emails, phone numbers, credit cards (fast but brittle).</li>
+        <li><strong>NER-based:</strong> Named Entity Recognition models (spaCy, Presidio, Comprehend) detect names, addresses, dates of birth in unstructured text.</li>
+        <li><strong>Microsoft Presidio:</strong> Open-source PII detection and anonymization framework with pluggable recognizers and multiple anonymization operators (redact, replace, hash, encrypt).</li>
+      </ul>
+      <div class="note">
+        <strong>Interview tip:</strong> Differential privacy provides formal guarantees; k-anonymity/l-diversity/t-closeness are syntactic &mdash; they can be broken by auxiliary data attacks. Know the distinction.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 2: Adversarial ==================== -->
+<div id="adversarial" class="tab-panel">
+  <div class="cards">
+
+    <div class="card">
+      <h3>FGSM: Fast Gradient Sign Method</h3>
+      <p>Goodfellow et al. (2015) introduced FGSM as a single-step, white-box attack that crafts adversarial examples by perturbing inputs along the gradient direction:</p>
+      <div class="math-block">
+        \[
+          x_{\text{adv}} = x + \varepsilon \cdot \text{sign}\!\left(\nabla_x \mathcal{L}(\theta, x, y)\right)
+        \]
+      </div>
+      <ul>
+        <li><strong>\(x\)</strong>: original input</li>
+        <li><strong>\(\varepsilon\)</strong>: perturbation magnitude (e.g., 8/255 for images)</li>
+        <li><strong>\(\nabla_x \mathcal{L}\)</strong>: gradient of loss w.r.t. the input</li>
+        <li><strong>\(\text{sign}(\cdot)\)</strong>: element-wise sign function</li>
+      </ul>
+      <div class="note">
+        FGSM is efficient (single forward + backward pass) but weaker than iterative methods. It approximates the solution to \(\max_{\|\delta\|_\infty \leq \varepsilon} \mathcal{L}(\theta, x+\delta, y)\).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>PGD: Projected Gradient Descent</h3>
+      <p>Madry et al. (2018) proposed PGD as a stronger, multi-step iterative attack &mdash; considered the "standard" adversary for robustness evaluation:</p>
+      <div class="math-block">
+        \[
+          x^{(t+1)} = \Pi_{x + \mathcal{S}}\!\left(x^{(t)} + \alpha \cdot \text{sign}\!\left(\nabla_x \mathcal{L}(\theta, x^{(t)}, y)\right)\right)
+        \]
+      </div>
+      <ul>
+        <li><strong>\(\alpha\)</strong>: step size per iteration (smaller than \(\varepsilon\))</li>
+        <li><strong>\(\Pi_{x + \mathcal{S}}\)</strong>: projection back onto the \(\ell_\infty\)-ball of radius \(\varepsilon\) around \(x\)</li>
+        <li>Typically 20&ndash;100 iterations with random start</li>
+        <li>Converges to a local maximum of the inner adversarial problem</li>
+      </ul>
+      <div class="note">
+        PGD is the de facto benchmark attack. Models robust to PGD generally resist most first-order attacks.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Adversarial Training</h3>
+      <p>The principled defense: train on adversarial examples by solving a min-max optimization:</p>
+      <div class="math-block">
+        \[
+          \min_\theta \;\mathbb{E}_{(x,y)\sim\mathcal{D}}\!\left[\max_{\|\delta\|_\infty \leq \varepsilon} \mathcal{L}(\theta,\; x + \delta,\; y)\right]
+        \]
+      </div>
+      <p><strong>Procedure:</strong></p>
+      <ul>
+        <li>For each mini-batch, generate PGD adversarial examples</li>
+        <li>Compute loss on adversarial examples (or mix of clean + adversarial)</li>
+        <li>Update model parameters via standard backpropagation</li>
+      </ul>
+      <p><strong>Trade-offs and variants:</strong></p>
+      <ul>
+        <li><strong>Clean accuracy drop</strong>: typically 5&ndash;15% reduction</li>
+        <li><strong>TRADES</strong> (Zhang et al., 2019): balances clean and robust accuracy via KL-divergence regularization</li>
+        <li><strong>Free/Fast AT</strong>: reuse gradients from the attack step to reduce training cost</li>
+        <li><strong>Curriculum AT</strong>: gradually increase perturbation strength</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Robustness-Accuracy Trade-off</h3>
+      <p>Empirical relationship between adversarial robustness and standard accuracy:</p>
+      <div id="plot-robustness" class="plot-container"></div>
+      <div class="note">
+        Tsipras et al. (2019) showed a provable trade-off exists for certain data distributions. Robust features tend to be more semantically meaningful but less predictive.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Beyond L-p Attacks</h3>
+      <p>Adversarial perturbations extend beyond pixel-level \(\ell_p\) norms:</p>
+      <ul>
+        <li><strong>Spatial transforms</strong>: rotations, translations, elastic deformations</li>
+        <li><strong>Color-space attacks</strong>: hue/saturation shifts, recoloring</li>
+        <li><strong>Patch attacks</strong>: localized adversarial patches (physically realizable)</li>
+        <li><strong>Text attacks</strong>: character substitutions, paraphrasing, prompt injections</li>
+        <li><strong>Audio attacks</strong>: imperceptible perturbations to speech waveforms</li>
+      </ul>
+      <table>
+        <tr><th>Threat Model</th><th>Norm</th><th>Typical \(\varepsilon\)</th></tr>
+        <tr><td>Pixel perturbation</td><td>\(\ell_\infty\)</td><td>8/255</td></tr>
+        <tr><td>Pixel perturbation</td><td>\(\ell_2\)</td><td>0.5 &ndash; 1.0</td></tr>
+        <tr><td>Patch attack</td><td>Localized</td><td>5&ndash;10% of image</td></tr>
+        <tr><td>Text substitution</td><td>Edit distance</td><td>1&ndash;3 words</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Red-Teaming AI Systems</h3>
+      <p>Red-teaming is the practice of systematically probing AI systems for failures, biases, and harmful outputs:</p>
+      <ul>
+        <li><strong>Manual red-teaming</strong>: human experts craft adversarial inputs, jailbreaks, and edge cases</li>
+        <li><strong>Automated red-teaming</strong>: use a separate LLM to generate attack prompts at scale</li>
+        <li><strong>Scope</strong>: toxicity, hallucinations, bias amplification, PII leakage, instruction-following failures</li>
+      </ul>
+      <p><strong>Red-teaming process:</strong></p>
+      <ul>
+        <li>Define risk taxonomy and attack categories</li>
+        <li>Assemble diverse team (domain experts, adversarial ML researchers, ethicists)</li>
+        <li>Structured exploration: prompt injection, multi-turn manipulation, role-play attacks</li>
+        <li>Document findings with severity ratings and reproducibility steps</li>
+        <li>Iterate: fix, re-test, and continuously monitor post-deployment</li>
+      </ul>
+      <div class="note">
+        Perez et al. (2022) demonstrated using language models to red-team other language models, scaling the discovery of failure modes by orders of magnitude.
+      </div>
+    </div>
+
+    <div class="card full-width">
+      <h3>Data Poisoning &amp; Model Poisoning</h3>
+      <p>Attacks that corrupt the training process rather than the inference inputs:</p>
+      <ul>
+        <li><strong>Data poisoning:</strong> An attacker injects malicious samples into the training set to degrade model performance or implant targeted backdoors.</li>
+        <li><strong>Label-flipping:</strong> Flip labels of a fraction of training samples &mdash; even 10% flipped labels can significantly degrade accuracy.</li>
+        <li><strong>Backdoor (Trojan) attacks:</strong> Insert a trigger pattern (e.g., a small patch) into training images with a target label. At inference, the trigger activates the backdoor: \(f(x + \text{trigger}) = y_{\text{target}}\) while \(f(x) = y_{\text{correct}}\).</li>
+        <li><strong>Model poisoning (in FL):</strong> A malicious client sends corrupted model updates during federated learning to influence the global model.</li>
+      </ul>
+      <p><strong>Defenses:</strong></p>
+      <ul>
+        <li><strong>Data sanitization:</strong> Detect and remove outlier training samples (spectral signatures, activation clustering).</li>
+        <li><strong>Robust aggregation (FL):</strong> Use Byzantine-tolerant aggregation rules (coordinate-wise median, trimmed mean, Krum) instead of simple averaging.</li>
+        <li><strong>Neural Cleanse:</strong> Detect backdoors by reverse-engineering minimal trigger patterns per class.</li>
+        <li><strong>Certified defenses:</strong> Randomized smoothing provides provable robustness bounds against \(\ell_2\) perturbations.</li>
+      </ul>
+      <div class="note">
+        <strong>Interview tip:</strong> Distinguish adversarial examples (test-time attacks on inputs) from poisoning attacks (training-time attacks on data/models). Both are security threats but require fundamentally different defenses.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 3: Governance ==================== -->
+<div id="governance" class="tab-panel">
+  <div class="cards">
+
+    <div class="card">
+      <h3>Model Cards</h3>
+      <p>Mitchell et al. (2019) proposed <strong>Model Cards</strong> as standardized documentation for trained ML models:</p>
+      <table>
+        <tr><th>Section</th><th>Contents</th></tr>
+        <tr><td>Model Details</td><td>Architecture, version, date, developers, license</td></tr>
+        <tr><td>Intended Use</td><td>Primary use cases, out-of-scope uses</td></tr>
+        <tr><td>Factors</td><td>Relevant demographic, environmental, and instrumental factors</td></tr>
+        <tr><td>Metrics</td><td>Performance measures chosen + justification</td></tr>
+        <tr><td>Evaluation Data</td><td>Datasets, preprocessing, motivation</td></tr>
+        <tr><td>Training Data</td><td>Dataset description (may be less detailed if proprietary)</td></tr>
+        <tr><td>Ethical Considerations</td><td>Risks, harms, mitigation strategies</td></tr>
+        <tr><td>Caveats &amp; Recommendations</td><td>Known limitations, deployment advice</td></tr>
+      </table>
+      <div class="note">
+        Model cards should be living documents, updated as models are retrained, fine-tuned, or deployed in new contexts.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Datasheets for Datasets</h3>
+      <p>Gebru et al. (2021) advocated <strong>Datasheets for Datasets</strong>, inspired by electronics datasheets, answering key questions across the data lifecycle:</p>
+      <ul>
+        <li><strong>Motivation</strong>: Why was the dataset created? Who funded it?</li>
+        <li><strong>Composition</strong>: What data does it contain? How many instances? Any sensitive data?</li>
+        <li><strong>Collection</strong>: How was data collected? What consent mechanisms were used?</li>
+        <li><strong>Preprocessing</strong>: Was data cleaned, filtered, or labeled? By whom?</li>
+        <li><strong>Uses</strong>: What tasks is it suitable for? What should it not be used for?</li>
+        <li><strong>Distribution</strong>: How is it distributed? Under what license?</li>
+        <li><strong>Maintenance</strong>: Who maintains it? How are errors corrected?</li>
+      </ul>
+      <div class="note">
+        Datasheets promote transparency and informed dataset selection, reducing the risk of misuse or unintended bias propagation.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>ML Governance Frameworks</h3>
+      <p>Organizations increasingly adopt structured governance to manage ML risk throughout the model lifecycle:</p>
+      <table>
+        <tr><th>Framework</th><th>Issuer</th><th>Focus</th></tr>
+        <tr><td>NIST AI RMF</td><td>NIST (USA)</td><td>Risk identification, measurement, management, governance</td></tr>
+        <tr><td>EU AI Act</td><td>European Union</td><td>Risk-tiered regulation (unacceptable/high/limited/minimal)</td></tr>
+        <tr><td>ISO/IEC 42001</td><td>ISO</td><td>AI Management System standard</td></tr>
+        <tr><td>Responsible AI Standard</td><td>Microsoft</td><td>Fairness, reliability, safety, privacy, inclusiveness, transparency, accountability</td></tr>
+        <tr><td>OECD AI Principles</td><td>OECD</td><td>Inclusive growth, human-centered values, transparency, robustness, accountability</td></tr>
+      </table>
+      <ul>
+        <li>Most frameworks share common pillars: transparency, accountability, fairness, safety, and privacy.</li>
+        <li>Implementation requires cross-functional teams (legal, engineering, product, ethics).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>ML Governance Lifecycle</h3>
+      <p>A governance process typically spans the entire model lifecycle:</p>
+      <ul>
+        <li><strong>Problem formulation</strong>: Impact assessment, stakeholder analysis, define success metrics including fairness criteria</li>
+        <li><strong>Data governance</strong>: Data provenance, consent, privacy review, bias auditing, datasheets</li>
+        <li><strong>Model development</strong>: Responsible AI checklists, adversarial testing, model cards</li>
+        <li><strong>Deployment review</strong>: Independent review board, A/B testing with fairness metrics, rollback plans</li>
+        <li><strong>Post-deployment monitoring</strong>: Drift detection, incident response, user feedback loops, periodic re-auditing</li>
+      </ul>
+      <div class="note">
+        Governance is not a one-time gate but a continuous practice. Automated monitoring and alerting systems are essential for production models.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Fairness &amp; Bias Mitigation</h3>
+      <p>Fairness considerations are a core component of ML governance:</p>
+      <ul>
+        <li><strong>Demographic parity</strong>: \(P(\hat{Y}=1 | A=a) = P(\hat{Y}=1 | A=b)\)</li>
+        <li><strong>Equalized odds</strong>: \(P(\hat{Y}=1 | Y=y, A=a) = P(\hat{Y}=1 | Y=y, A=b)\) for all \(y\)</li>
+        <li><strong>Calibration</strong>: \(P(Y=1 | \hat{Y}=s, A=a) = s\) for all groups \(a\)</li>
+      </ul>
+      <p><strong>Mitigation strategies:</strong></p>
+      <ul>
+        <li><strong>Pre-processing</strong>: re-sampling, re-weighting, representation learning</li>
+        <li><strong>In-processing</strong>: constrained optimization, adversarial debiasing</li>
+        <li><strong>Post-processing</strong>: threshold adjustment, calibration per group</li>
+      </ul>
+      <div class="note">
+        Chouldechova (2017) and Kleinberg et al. (2016) proved that certain fairness definitions are mutually incompatible when base rates differ across groups.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Regulatory Landscape</h3>
+      <p>Key regulatory developments shaping AI governance:</p>
+      <ul>
+        <li><strong>EU AI Act (2024)</strong>: First comprehensive AI law. Bans social scoring, real-time biometric surveillance (with exceptions). High-risk systems require conformity assessments, documentation, and human oversight.</li>
+        <li><strong>NIST AI RMF 1.0 (2023)</strong>: Voluntary framework. Four functions: Govern, Map, Measure, Manage. Emphasizes context-dependent risk.</li>
+        <li><strong>Executive Order 14110 (2023, USA)</strong>: AI safety and security requirements for foundation models, red-teaming mandates, watermarking standards.</li>
+        <li><strong>GDPR Art. 22</strong>: Right not to be subject to solely automated decisions. Requires meaningful human involvement for high-impact decisions.</li>
+        <li><strong>Sector-specific</strong>: FDA guidance for AI/ML in medical devices, SEC proposals for AI in finance, FTC enforcement actions on algorithmic discrimination.</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Render KaTeX
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '\\[', right: '\\]', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+
+  // Plotly: Privacy-Utility Trade-off
+  const epsilons = [0.1, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0];
+  const accuracy = [62, 74, 82, 88, 92, 94.5, 95.5];
+  const noDP = Array(epsilons.length).fill(96);
+
+  Plotly.newPlot('plot-privacy-tradeoff', [
+    {
+      x: epsilons,
+      y: accuracy,
+      mode: 'lines+markers',
+      name: 'DP-SGD Accuracy',
+      line: { color: '#58a6ff', width: 2 },
+      marker: { size: 8 }
+    },
+    {
+      x: epsilons,
+      y: noDP,
+      mode: 'lines',
+      name: 'No DP (baseline)',
+      line: { color: '#f0883e', width: 2, dash: 'dash' }
+    }
+  ], {
+    title: { text: 'Model Accuracy vs. Privacy Budget (epsilon)', font: { color: '#e6edf3', size: 14 } },
+    xaxis: {
+      title: { text: 'epsilon (privacy budget)', font: { color: '#e6edf3' } },
+      type: 'log',
+      color: '#e6edf3',
+      gridcolor: '#30363d'
+    },
+    yaxis: {
+      title: { text: 'Test Accuracy (%)', font: { color: '#e6edf3' } },
+      range: [55, 100],
+      color: '#e6edf3',
+      gridcolor: '#30363d'
+    },
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#161b22',
+    legend: { font: { color: '#e6edf3' } },
+    margin: { t: 40, b: 50, l: 55, r: 20 }
+  }, { responsive: true });
+
+  // Plotly: Robustness-Accuracy Trade-off
+  const perturbation = [0, 2, 4, 8, 12, 16];
+  const standardModel = [95, 42, 8, 0.5, 0.1, 0];
+  const adversarialTrained = [87, 78, 65, 48, 35, 25];
+  const tradesTrained = [90, 80, 70, 55, 42, 32];
+
+  Plotly.newPlot('plot-robustness', [
+    {
+      x: perturbation,
+      y: standardModel,
+      mode: 'lines+markers',
+      name: 'Standard Training',
+      line: { color: '#f47067', width: 2 },
+      marker: { size: 7 }
+    },
+    {
+      x: perturbation,
+      y: adversarialTrained,
+      mode: 'lines+markers',
+      name: 'PGD-AT',
+      line: { color: '#58a6ff', width: 2 },
+      marker: { size: 7 }
+    },
+    {
+      x: perturbation,
+      y: tradesTrained,
+      mode: 'lines+markers',
+      name: 'TRADES',
+      line: { color: '#3fb950', width: 2 },
+      marker: { size: 7 }
+    }
+  ], {
+    title: { text: 'Accuracy vs. PGD Attack Strength (L-inf)', font: { color: '#e6edf3', size: 14 } },
+    xaxis: {
+      title: { text: 'Perturbation epsilon (/255)', font: { color: '#e6edf3' } },
+      color: '#e6edf3',
+      gridcolor: '#30363d'
+    },
+    yaxis: {
+      title: { text: 'Accuracy (%)', font: { color: '#e6edf3' } },
+      range: [0, 100],
+      color: '#e6edf3',
+      gridcolor: '#30363d'
+    },
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#161b22',
+    legend: { font: { color: '#e6edf3' } },
+    margin: { t: 40, b: 50, l: 55, r: 20 }
+  }, { responsive: true });
+</script>
+
+</body>
+</html>

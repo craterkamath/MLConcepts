@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fairness in ML</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .header { margin-bottom: 2rem; }
+  .header h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+  .back-link { font-size: 0.9rem; color: var(--accent); }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--accent); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 768px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+  }
+  .card p, .card li { font-size: 0.92rem; margin-bottom: 0.4rem; }
+  .card ul { padding-left: 1.2rem; }
+  .card-wide {
+    grid-column: 1 / -1;
+  }
+  .katex-display { margin: 0.6rem 0; }
+  .example {
+    background: var(--bg);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.8rem;
+    margin: 0.5rem 0;
+    border-radius: 0 4px 4px 0;
+    font-size: 0.88rem;
+  }
+  .tag {
+    display: inline-block;
+    background: rgba(88, 166, 255, 0.15);
+    color: var(--accent);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    margin-right: 0.4rem;
+    margin-bottom: 0.3rem;
+  }
+  #tradeoff-plot { width: 100%; height: 420px; margin-top: 1rem; }
+  #mitigation-plot { width: 100%; height: 400px; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="index.html" class="back-link">&#8592; Back to Index</a>
+  <h1>Fairness in ML</h1>
+  <p>Sources of bias, formal fairness criteria, impossibility results, and mitigation strategies.</p>
+</div>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="bias">Bias Sources</button>
+  <button class="tab-btn" data-tab="metrics">Fairness Metrics</button>
+  <button class="tab-btn" data-tab="mitigation">Mitigation</button>
+</div>
+
+<!-- ======================= TAB 1: BIAS SOURCES ======================= -->
+<div id="bias" class="tab-panel active">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Selection Bias</h3>
+      <p>Occurs when training data is not representative of the target population due to non-random sampling.</p>
+      <ul>
+        <li><strong>Sampling bias:</strong> certain subgroups are over- or under-represented in the collected data.</li>
+        <li><strong>Survivorship bias:</strong> data only reflects entities that passed a filter (e.g., approved loans), missing those that were rejected.</li>
+        <li><strong>Volunteer bias:</strong> self-selected participants differ systematically from the general population.</li>
+      </ul>
+      <div class="example">
+        <strong>Example:</strong> A hiring model trained only on resumes of candidates who were interviewed inherits the biases of the initial (human) resume screening stage.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Measurement Bias</h3>
+      <p>Arises when features or labels are measured differently or less accurately across groups.</p>
+      <ul>
+        <li><strong>Proxy measurement:</strong> the observed variable is an imperfect proxy for the true construct (e.g., arrest rates as a proxy for crime rates).</li>
+        <li><strong>Differential noise:</strong> label quality varies across groups due to differing data collection processes.</li>
+        <li><strong>Feature reliability:</strong> certain features may be less informative or less consistently recorded for minority groups.</li>
+      </ul>
+      <div class="example">
+        <strong>Example:</strong> Health-cost prediction systems using healthcare spending as a proxy for health need systematically underestimate the needs of Black patients who historically have less access to care.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Historical Bias</h3>
+      <p>Bias embedded in the real-world data-generating process, reflecting past and present societal inequities.</p>
+      <ul>
+        <li>Data is a faithful representation of the world, but the world itself is biased.</li>
+        <li>Even a "perfect" data collection process reproduces historical disparities.</li>
+        <li>Feedback loops can amplify historical biases over time as model outputs influence future data.</li>
+      </ul>
+      <div class="example">
+        <strong>Example:</strong> Word embeddings trained on large text corpora encode stereotypical associations (e.g., "man is to computer programmer as woman is to homemaker") because those patterns exist in the training text.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Representation Bias</h3>
+      <p>Occurs when certain groups are underrepresented in the training data, leading to poorer model performance for those groups.</p>
+      <ul>
+        <li><strong>Geographic bias:</strong> datasets dominated by data from specific regions or countries.</li>
+        <li><strong>Demographic gaps:</strong> minority groups have fewer samples, reducing the model's ability to learn nuanced patterns.</li>
+        <li><strong>Benchmark bias:</strong> standard benchmarks (ImageNet, CelebA) reflect the biases of their creators and contexts.</li>
+      </ul>
+      <div class="example">
+        <strong>Example:</strong> Facial recognition systems trained predominantly on lighter-skinned faces show significantly higher error rates for darker-skinned individuals (Gender Shades study, Buolamwini &amp; Gebru, 2018).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Aggregation Bias</h3>
+      <p>Arises when a single model is used for groups that have fundamentally different data-generating processes or conditional distributions.</p>
+      <ul>
+        <li>A one-size-fits-all model may fit the majority group well but perform poorly on minority subgroups.</li>
+        <li>Simpson's paradox: aggregate trends can reverse within individual subgroups.</li>
+        <li>The relationship between features \(X\) and outcome \(Y\) may differ across groups: \(P(Y \mid X, A=0) \neq P(Y \mid X, A=1)\) where \(A\) is the protected attribute.</li>
+      </ul>
+      <div class="example">
+        <strong>Example:</strong> A clinical model for diabetes risk using HbA1c levels may perform differently across ethnic groups because the relationship between HbA1c and diabetes risk varies by ethnicity. A single threshold fails multiple subpopulations.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Feedback &amp; Deployment Bias</h3>
+      <p>Biases that emerge or amplify once a model is deployed in a live system.</p>
+      <ul>
+        <li><strong>Feedback loops:</strong> model predictions influence future data collection. Predictive policing sends officers to predicted areas, generating more arrests there, reinforcing the prediction.</li>
+        <li><strong>Popularity bias:</strong> recommendation systems surface popular items more, increasing their popularity further while suppressing niche content.</li>
+        <li><strong>Automation bias:</strong> human decision-makers over-rely on model outputs, failing to apply independent judgment.</li>
+        <li><strong>Distribution shift:</strong> the population changes after deployment, invalidating the fairness properties that held on training data.</li>
+      </ul>
+      <div class="example">
+        <strong>Mitigation:</strong> continuous monitoring, periodic retraining, fairness audits on live data, and human-in-the-loop oversight are essential for deployed systems.
+      </div>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Concrete Example: Hiring Classifier Bias</h3>
+      <p>Consider a company that builds a resume-screening classifier trained on 10 years of historical hiring decisions, where 80% of hires were male. Here is how each bias type manifests in this single system:</p>
+      <ul>
+        <li><strong>Historical bias:</strong> The training labels reflect a decade of gender-imbalanced hiring. The model learns that "male" correlates with "hire," not because men are more qualified, but because the historical process favored them. Even perfectly collected data encodes this inequity.</li>
+        <li><strong>Selection bias:</strong> Training data only contains candidates who applied and passed initial screens. Qualified women who never applied (due to gendered job descriptions) or were filtered out early are invisible to the model, skewing the learned decision boundary.</li>
+        <li><strong>Measurement bias:</strong> "Years of continuous employment" penalizes candidates with career gaps for caregiving &mdash; disproportionately women. The feature is a noisy proxy for productivity that is systematically noisier for one group.</li>
+        <li><strong>Representation bias:</strong> With only 20% female examples in the positive class, the model has far fewer data points to learn what a successful female candidate looks like, leading to higher variance and lower recall for women.</li>
+        <li><strong>Aggregation bias:</strong> A single model treats all roles the same. The gender ratio in engineering hiring (90/10) differs from marketing (50/50), but aggregating them masks the severity of bias in individual departments.</li>
+        <li><strong>Feedback loop:</strong> Once deployed, the biased model screens out more women &rarr; fewer women are hired &rarr; future training data is even more male-dominated &rarr; bias compounds over successive retraining cycles.</li>
+      </ul>
+      <div class="example">
+        <strong>Real-world precedent:</strong> Amazon scrapped an AI recruiting tool in 2018 after discovering it penalized resumes containing the word "women's" (e.g., "women's chess club") and systematically downgraded graduates of all-women's colleges.
+      </div>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Proxy Features</h3>
+      <p>Proxy features are variables that are correlated with protected attributes and can reintroduce discrimination even when the protected attribute is removed from the model.</p>
+      <ul>
+        <li><strong>Zip code as proxy for race:</strong> Due to residential segregation, zip code is highly correlated with race in the US. A lending model that uses zip code can produce racially disparate outcomes without ever seeing the applicant's race.</li>
+        <li><strong>Name as proxy for ethnicity/gender:</strong> First and last names carry statistical signal about gender, ethnicity, and national origin. NLP models processing resumes or applications can exploit name-based patterns.</li>
+        <li><strong>School name as proxy for socioeconomic status:</strong> Alma mater correlates with family income, race, and geography. Using it as a feature embeds class-based bias.</li>
+        <li><strong>Browsing history / app usage as proxy for age, gender, income:</strong> Digital behavioral features are often strongly predictive of demographics.</li>
+      </ul>
+      <p><strong>Detecting proxy features:</strong></p>
+      <ul>
+        <li><strong>Correlation analysis:</strong> Compute Pearson/Spearman correlation or mutual information between each feature and the protected attribute. Flag features with \(|r| > 0.3\) or high MI.</li>
+        <li><strong>Predictive test:</strong> Train a classifier to predict the protected attribute \(A\) from the feature set \(X\). High accuracy indicates proxy leakage. Use AUROC as threshold (e.g., AUROC &gt; 0.7 triggers review).</li>
+        <li><strong>Conditional independence test:</strong> Test whether \(X_j \perp\!\!\!\perp A \mid Y\). If a feature is associated with the protected attribute even after conditioning on the outcome, it may be acting as a proxy.</li>
+        <li><strong>SHAP-based auditing:</strong> Compute SHAP values conditioned on group membership. If a feature's SHAP distribution differs substantially across groups, it may function as a proxy.</li>
+      </ul>
+      <div class="example">
+        <strong>Mitigation:</strong> Removing proxy features is often insufficient &mdash; the signal distributes across remaining correlated features. Adversarial debiasing or fair representation learning are more robust approaches because they enforce independence in the learned representation, not just the input space.
+      </div>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Bias Taxonomy Summary</h3>
+      <p>Suresh &amp; Guttag (2021) organize sources of harm across the ML pipeline. Each stage introduces distinct bias risks:</p>
+      <ul>
+        <li><strong>Data collection</strong> &rarr; Selection bias, Representation bias</li>
+        <li><strong>Data labeling</strong> &rarr; Measurement bias, Annotation bias</li>
+        <li><strong>Feature engineering</strong> &rarr; Proxy variables, Feature omission</li>
+        <li><strong>Model training</strong> &rarr; Aggregation bias, Optimization bias (loss functions weight majority groups more)</li>
+        <li><strong>Evaluation</strong> &rarr; Benchmark bias, Metric selection bias</li>
+        <li><strong>Deployment</strong> &rarr; Feedback loops, Context mismatch</li>
+      </ul>
+      <p>Effective fairness practice requires auditing at <em>every</em> stage, not just at the model output layer.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================= TAB 2: FAIRNESS METRICS ======================= -->
+<div id="metrics" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Demographic Parity</h3>
+      <span class="tag">Group Fairness</span>
+      <span class="tag">Independence</span>
+      <p>The prediction \(\hat{Y}\) should be independent of the protected attribute \(A\):</p>
+      $$P(\hat{Y}=1 \mid A=0) = P(\hat{Y}=1 \mid A=1)$$
+      <p>Equivalently, the acceptance rate should be equal across groups.</p>
+      <ul>
+        <li><strong>Pros:</strong> simple, intuitive, easy to monitor.</li>
+        <li><strong>Cons:</strong> ignores ground-truth labels; may require accepting less-qualified candidates from one group if base rates differ.</li>
+      </ul>
+      <div class="example">
+        <strong>Disparate Impact Ratio:</strong> \(\frac{P(\hat{Y}=1 \mid A=0)}{P(\hat{Y}=1 \mid A=1)} \geq 0.8\) (the "80% rule" from US employment law).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Disparate Impact Ratio</h3>
+      <span class="tag">Legal Standard</span>
+      <span class="tag">Group Fairness</span>
+      <p>The <strong>four-fifths rule</strong> (80% rule) from US employment law (EEOC Uniform Guidelines, 1978) provides a legal threshold for detecting adverse impact:</p>
+      $$\text{Disparate Impact Ratio} = \frac{P(\hat{Y}=1 \mid A=\text{minority})}{P(\hat{Y}=1 \mid A=\text{majority})} \geq 0.8$$
+      <p>If the selection rate for a protected group is less than 80% of the rate for the most-selected group, there is <strong>prima facie evidence of adverse impact</strong>.</p>
+      <ul>
+        <li><strong>Practical computation:</strong> For each group, compute \(\text{selection rate}_a = \frac{\text{# selected from group } a}{\text{# total in group } a}\). The DI ratio is \(\min_a(\text{rate}_a) / \max_a(\text{rate}_a)\).</li>
+        <li><strong>Threshold interpretation:</strong> DI &lt; 0.8 triggers legal scrutiny, not automatic illegality. The employer can defend by showing the criterion is job-related and consistent with business necessity.</li>
+        <li><strong>Limitations:</strong> The 80% rule is a rough heuristic. It does not account for sample size, statistical significance, or intersectional effects. Small groups can produce extreme ratios from random variation.</li>
+        <li><strong>Statistical refinement:</strong> Complement DI with a two-proportion z-test or Fisher's exact test for statistical significance: \(z = \frac{p_1 - p_2}{\sqrt{\hat{p}(1-\hat{p})(1/n_1 + 1/n_2)}}\).</li>
+      </ul>
+      <div class="example">
+        <strong>Numeric example:</strong> A hiring model approves 60% of male applicants and 40% of female applicants. DI = 40/60 = 0.667 &lt; 0.8, indicating adverse impact against women. The model must be justified on business necessity grounds or mitigated.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Equalized Odds</h3>
+      <span class="tag">Group Fairness</span>
+      <span class="tag">Separation</span>
+      <p>The prediction \(\hat{Y}\) should be independent of the protected attribute \(A\) <em>conditional on the true label</em> \(Y\):</p>
+      $$P(\hat{Y}=1 \mid A=0, Y=y) = P(\hat{Y}=1 \mid A=1, Y=y) \quad \forall\, y \in \{0,1\}$$
+      <p>This requires equal <strong>true positive rates</strong> and equal <strong>false positive rates</strong> across groups.</p>
+      <ul>
+        <li><strong>Equal opportunity:</strong> relaxation requiring only equal TPR: \(P(\hat{Y}=1 \mid A=a, Y=1)\) is equal across groups.</li>
+        <li><strong>Predictive equality:</strong> relaxation requiring only equal FPR.</li>
+      </ul>
+      <div class="example">
+        <strong>Intuition:</strong> Among equally qualified individuals, the model should be equally likely to give a positive prediction regardless of group membership.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Calibration</h3>
+      <span class="tag">Group Fairness</span>
+      <span class="tag">Sufficiency</span>
+      <p>The predicted probability should mean the same thing across groups:</p>
+      $$P(Y=1 \mid \hat{p}=s, A=0) = P(Y=1 \mid \hat{p}=s, A=1) = s$$
+      <p>for all score values \(s\). If the model says "70% chance," then 70% of those cases should truly be positive in <em>every</em> group.</p>
+      <ul>
+        <li>Ensures scores are <strong>interpretable</strong> and actionable across groups.</li>
+        <li>Compatible with different base rates across groups.</li>
+        <li>Related to <strong>predictive parity</strong>: equal positive predictive values \(P(Y=1 \mid \hat{Y}=1, A=a)\).</li>
+        <li><strong>Balance for the positive class:</strong> \(E[\hat{p} \mid Y=1, A=0] = E[\hat{p} \mid Y=1, A=1]\) -- average score among true positives is equal.</li>
+        <li><strong>Balance for the negative class:</strong> \(E[\hat{p} \mid Y=0, A=0] = E[\hat{p} \mid Y=0, A=1]\).</li>
+      </ul>
+      <div class="example">
+        <strong>Checking calibration:</strong> Bin predictions into deciles, plot observed rate vs predicted rate per group. Well-calibrated models show points near the diagonal for all groups.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Impossibility Theorem</h3>
+      <span class="tag">Theoretical Result</span>
+      <p><strong>Chouldechova (2017) / Kleinberg, Mullainathan &amp; Raghavan (2016):</strong> when base rates differ between groups (\(P(Y=1 \mid A=0) \neq P(Y=1 \mid A=1)\)), it is <strong>impossible</strong> to simultaneously satisfy:</p>
+      <ol>
+        <li>Calibration (sufficiency)</li>
+        <li>Equal false positive rates (separation)</li>
+        <li>Equal false negative rates (separation)</li>
+      </ol>
+      <p>except in degenerate cases (perfect prediction or equal base rates).</p>
+      <div class="example">
+        <strong>Implication:</strong> Practitioners must make explicit value judgments about which fairness criterion to prioritize. There is no "universally fair" classifier when groups have different base rates.
+      </div>
+      <p style="margin-top:0.5rem;">Formally, if \(P(Y=1|A=0) \neq P(Y=1|A=1)\), then calibration + balance (equalized odds) cannot hold simultaneously for any non-trivial predictor.</p>
+      <p style="margin-top:0.5rem;"><strong>Chouldechova's result:</strong> for a binary predictor, if \(FPR_0 = FPR_1\) and \(FNR_0 = FNR_1\) and \(PPV_0 = PPV_1\), then the base rates must be equal:</p>
+      $$\frac{FPR}{1 - FPR} = \frac{p}{1 - p} \cdot \frac{FNR}{1 - FNR} \cdot \frac{1 - PPV}{PPV}$$
+      <p>where \(p\) is the base rate. When \(p\) differs across groups, at least one of these equalities must be violated.</p>
+      <div class="example">
+        <strong>COMPAS example:</strong> The ProPublica vs. Northpointe debate centered exactly on this impossibility -- ProPublica showed unequal FPR/FNR across races; Northpointe showed equal calibration. Both were correct; the disagreement was about which criterion matters more.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Individual Fairness</h3>
+      <span class="tag">Individual Fairness</span>
+      <span class="tag">Lipschitz Condition</span>
+      <p>Dwork et al. (2012): similar individuals should receive similar predictions. Formally:</p>
+      $$d_{\text{output}}(\hat{Y}(x_i), \hat{Y}(x_j)) \leq L \cdot d_{\text{input}}(x_i, x_j)$$
+      <p>where \(d_{\text{input}}\) is a task-specific similarity metric over individuals and \(L\) is a Lipschitz constant.</p>
+      <ul>
+        <li>Requires defining "similarity" -- the key challenge is specifying an appropriate metric \(d_{\text{input}}\).</li>
+        <li>Avoids group-level averaging: treats each person as an individual rather than a member of a demographic category.</li>
+        <li>Can complement group fairness metrics; satisfying individual fairness does not guarantee group fairness and vice versa.</li>
+      </ul>
+      <div class="example">
+        <strong>Challenge:</strong> Defining the "right" similarity metric is itself a value-laden decision. Who counts as "similar" depends on the context and the protected attributes being considered.
+      </div>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Individual Fairness vs. Group Fairness</h3>
+      <span class="tag">Comparison</span>
+      <span class="tag">Key Concept</span>
+      <p>These two paradigms approach fairness from fundamentally different perspectives and are not interchangeable:</p>
+      <table style="width:100%; border-collapse:collapse; margin:0.75rem 0; font-size:0.88rem;">
+        <tr style="background:var(--bg);">
+          <th style="padding:0.5rem; border:1px solid var(--border); color:var(--accent);">Dimension</th>
+          <th style="padding:0.5rem; border:1px solid var(--border); color:var(--accent);">Individual Fairness</th>
+          <th style="padding:0.5rem; border:1px solid var(--border); color:var(--accent);">Group Fairness</th>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem; border:1px solid var(--border);"><strong>Core principle</strong></td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Similar individuals should be treated similarly</td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Statistical parity of outcomes across demographic groups</td>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem; border:1px solid var(--border);"><strong>Formal constraint</strong></td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Lipschitz condition: \(d_{\text{out}}(f(x_i), f(x_j)) \leq L \cdot d_{\text{in}}(x_i, x_j)\)</td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Equalize a statistic across groups: \(P(\hat{Y} \mid A=a) = P(\hat{Y} \mid A=b)\)</td>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem; border:1px solid var(--border);"><strong>Requires</strong></td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">A task-specific similarity metric \(d_{\text{in}}\) over individuals</td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Knowledge of group membership (protected attribute \(A\))</td>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem; border:1px solid var(--border);"><strong>Key challenge</strong></td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Eliciting the "right" similarity metric is subjective and domain-dependent</td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Can allow unfair treatment of individuals as long as group statistics balance out</td>
+        </tr>
+        <tr>
+          <td style="padding:0.5rem; border:1px solid var(--border);"><strong>Failure mode</strong></td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">A bad metric can certify unfair models as "individually fair"</td>
+          <td style="padding:0.5rem; border:1px solid var(--border);">Lazily satisfied by random assignment (flip a coin per group to equalize rates)</td>
+        </tr>
+      </table>
+      <p><strong>Neither subsumes the other:</strong> individual fairness can be satisfied while group fairness is violated (e.g., if the similarity metric itself is biased). Group fairness can be satisfied while individual fairness is violated (e.g., two nearly identical candidates from different groups get opposite decisions to balance group rates).</p>
+      <div class="example">
+        <strong>Practical guidance:</strong> Use group fairness metrics (demographic parity, equalized odds) for high-level auditing and regulatory compliance. Use individual fairness as a complementary check to ensure the model does not produce arbitrary inconsistencies for similar individuals. Metric-learning approaches (e.g., learning \(d_{\text{in}}\) from human judgments) can help operationalize individual fairness.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Counterfactual Fairness</h3>
+      <span class="tag">Causal Fairness</span>
+      <p>Kusner et al. (2017): a prediction is fair if it would remain the same in a counterfactual world where the individual's protected attribute were different.</p>
+      $$P(\hat{Y}_{A \leftarrow a}(U) = y \mid X=x, A=a) = P(\hat{Y}_{A \leftarrow a'}(U) = y \mid X=x, A=a)$$
+      <p>for all values \(a, a'\) of the protected attribute, where \(U\) represents unresolved background variables.</p>
+      <ul>
+        <li>Requires a <strong>causal model</strong> specifying relationships between \(A\), \(X\), and \(Y\).</li>
+        <li>Distinguishes between direct effects of \(A\) (unfair) and indirect effects mediated through legitimate factors (potentially fair).</li>
+        <li>Related to <strong>path-specific fairness</strong>: only block unfair causal pathways from \(A\) to \(\hat{Y}\).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Mnemonic: DECide on Fairness</h3>
+      <span class="tag">Interview Tip</span>
+      <span class="tag">Mnemonic</span>
+      <p>Remember the three core fairness criteria with <strong>DEC</strong>:</p>
+      <ul>
+        <li><strong>D</strong>emographic parity &mdash; equal <em>rates</em>: \(P(\hat{Y}=1|A=0) = P(\hat{Y}=1|A=1)\)</li>
+        <li><strong>E</strong>qualized odds &mdash; equal <em>errors</em>: same TPR and FPR across groups</li>
+        <li><strong>C</strong>alibration &mdash; equal <em>meaning</em>: predicted probabilities mean the same thing for every group</li>
+      </ul>
+      <div class="example">
+        <strong>Key impossibility result:</strong> When base rates differ, you can satisfy at most two of D, E, and C simultaneously (Chouldechova 2017 / Kleinberg et al. 2016). Interviewers love asking "can you have all three?" &mdash; the answer is <strong>no</strong>, except in trivial cases.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Interview Cheat Sheet</h3>
+      <span class="tag">Interview Tip</span>
+      <p>High-frequency fairness interview questions and concise answers:</p>
+      <ul>
+        <li><strong>"What's the difference between group and individual fairness?"</strong> &mdash; Group fairness equalizes statistics across demographic groups; individual fairness requires similar individuals to get similar predictions (Lipschitz condition).</li>
+        <li><strong>"Why not just remove the protected attribute?"</strong> &mdash; Proxy features (zip code, name) carry the same signal. Removal is neither sufficient nor necessary; adversarial debiasing or fair representations are more robust.</li>
+        <li><strong>"How do you choose which fairness metric to use?"</strong> &mdash; Depends on context. Calibration for risk scoring (loans, medicine); equalized odds when equal error rates matter (criminal justice); demographic parity when equal access is the goal (hiring). Always make the choice explicit.</li>
+        <li><strong>"Pre vs in vs post-processing?"</strong> &mdash; Pre = modify data (model-agnostic); In = modify training (strongest but model-specific); Post = modify outputs (no retraining, works with black boxes). Use post-processing when you can't retrain.</li>
+      </ul>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Fairness Metric Tradeoff Visualization</h3>
+      <p>This plot illustrates how optimizing for one fairness metric (demographic parity gap) affects another (equalized odds gap), and how both trade off against accuracy. Each point represents a hypothetical model configuration.</p>
+      <div id="tradeoff-plot"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================= TAB 3: MITIGATION ======================= -->
+<div id="mitigation" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Pre-processing: Reweighting</h3>
+      <span class="tag">Pre-processing</span>
+      <p>Adjust the training data <em>before</em> model training to reduce bias.</p>
+      <ul>
+        <li><strong>Reweighting:</strong> assign sample weights \(w_i\) so that the weighted data satisfies demographic parity:</li>
+      </ul>
+      $$w_i = \frac{P(A=a_i) \cdot P(Y=y_i)}{P(A=a_i, Y=y_i)}$$
+      <ul>
+        <li><strong>Resampling:</strong> over-sample underrepresented (group, label) combinations or under-sample overrepresented ones.</li>
+        <li><strong>Disparate Impact Remover:</strong> transform features to remove correlation with the protected attribute while preserving rank ordering within groups.</li>
+        <li><strong>Learning Fair Representations (LFR):</strong> learn a latent representation \(Z\) of \(X\) that encodes information useful for prediction but is independent of \(A\).</li>
+      </ul>
+      <div class="example">
+        <strong>Advantage:</strong> model-agnostic -- any downstream learner can be used on the transformed data.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>In-processing: Adversarial Debiasing</h3>
+      <span class="tag">In-processing</span>
+      <p>Modify the learning algorithm itself to incorporate fairness during training.</p>
+      <p><strong>Adversarial debiasing</strong> (Zhang et al., 2018) uses a two-player game:</p>
+      <ul>
+        <li><strong>Predictor</strong> network: minimizes task loss \(\mathcal{L}_{\text{task}}(\theta)\).</li>
+        <li><strong>Adversary</strong> network: tries to predict the protected attribute \(A\) from the predictor's output \(\hat{Y}\).</li>
+      </ul>
+      <p>The combined objective is:</p>
+      $$\min_\theta \max_\phi \; \mathcal{L}_{\text{task}}(\theta) - \lambda \cdot \mathcal{L}_{\text{adv}}(\phi, \theta)$$
+      <p>The predictor is trained to maximize task performance while making it <em>impossible</em> for the adversary to recover \(A\) from \(\hat{Y}\), thus enforcing demographic parity or equalized odds.</p>
+      <div class="example">
+        <strong>Key parameter:</strong> \(\lambda\) controls the fairness-accuracy tradeoff. Higher \(\lambda\) means stronger fairness enforcement at the cost of accuracy.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>In-processing: Fairness Constraints</h3>
+      <span class="tag">In-processing</span>
+      <p>Add explicit fairness constraints to the optimization problem.</p>
+      <p><strong>Constrained optimization approach:</strong></p>
+      $$\min_\theta \; \mathcal{L}(\theta) \quad \text{s.t.} \quad g_k(\theta) \leq \epsilon_k \;\; \forall k$$
+      <p>where \(g_k\) measures fairness violation (e.g., difference in FPR across groups) and \(\epsilon_k\) is the tolerance.</p>
+      <ul>
+        <li><strong>Exponentiated gradient reduction</strong> (Agarwal et al., 2018): reduces constrained optimization to a sequence of cost-sensitive classification problems.</li>
+        <li><strong>Lagrangian relaxation:</strong> convert constraints to penalties with multipliers \(\mu_k\):</li>
+      </ul>
+      $$\min_\theta \max_{\mu \geq 0} \; \mathcal{L}(\theta) + \sum_k \mu_k \cdot g_k(\theta)$$
+      <ul>
+        <li><strong>Regularization approach:</strong> add a fairness penalty term directly to the loss function as a soft constraint.</li>
+      </ul>
+      <div class="example">
+        <strong>Fairlearn's ExponentiatedGradient:</strong> iteratively trains classifiers with varying cost weights. At each round, multipliers are updated via exponentiated gradient ascent on the fairness constraint violations. The final model is a randomized ensemble of these classifiers.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Post-processing: Threshold Adjustment</h3>
+      <span class="tag">Post-processing</span>
+      <p>Adjust the decision boundary <em>after</em> training to satisfy fairness criteria.</p>
+      <p><strong>Group-specific thresholds:</strong> instead of a single threshold \(t\), use different thresholds \(t_a\) per group:</p>
+      $$\hat{Y}_a = \mathbb{1}[\hat{p}(x) \geq t_a]$$
+      <ul>
+        <li><strong>Reject option classification:</strong> defer predictions near the decision boundary where bias is most likely.</li>
+        <li><strong>Hardt et al. (2016):</strong> find group-specific thresholds that satisfy equalized odds by solving a linear program on the ROC curves of each group.</li>
+      </ul>
+      <div class="example">
+        <strong>Algorithm sketch:</strong> For each group, compute ROC curve. Find threshold pairs \((t_0, t_1)\) that equalize TPR and FPR while maximizing overall accuracy. May involve randomization at threshold boundaries.
+      </div>
+      <p style="margin-top:0.5rem;"><strong>Pros:</strong> no retraining needed; works with any black-box model.<br>
+      <strong>Cons:</strong> requires knowledge of protected attributes at decision time; may raise legal concerns about explicit group-based treatment.</p>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Fairness-Accuracy Tradeoff</h3>
+      <span class="tag">Key Concept</span>
+      <p>Enforcing fairness constraints typically reduces unconstrained accuracy. The magnitude of this tradeoff depends on:</p>
+      <ul>
+        <li><strong>Base rate difference:</strong> larger gaps between \(P(Y=1|A=0)\) and \(P(Y=1|A=1)\) lead to steeper tradeoffs.</li>
+        <li><strong>Fairness criterion chosen:</strong> demographic parity often incurs a larger accuracy cost than equalized odds when base rates differ.</li>
+        <li><strong>Feature informativeness:</strong> if features are highly predictive, the tradeoff is less severe because the model has "room" to satisfy constraints.</li>
+        <li><strong>Tolerance level \(\epsilon\):</strong> strict fairness (\(\epsilon \to 0\)) costs more accuracy than approximate fairness.</li>
+      </ul>
+      <p>The <strong>Pareto frontier</strong> traces the optimal tradeoff between accuracy and fairness. Practitioners choose a point on this frontier based on domain-specific requirements and stakeholder values.</p>
+      <div id="mitigation-plot"></div>
+    </div>
+
+    <div class="card">
+      <h3>Fairness Toolkits</h3>
+      <span class="tag">Practical</span>
+      <p>Open-source libraries for implementing fairness auditing and mitigation:</p>
+      <ul>
+        <li><strong>AI Fairness 360 (AIF360):</strong> IBM's comprehensive toolkit with 70+ fairness metrics and 11 mitigation algorithms (Python).</li>
+        <li><strong>Fairlearn:</strong> Microsoft's library for assessing and improving model fairness; integrates with scikit-learn (Python).</li>
+        <li><strong>What-If Tool:</strong> Google's interactive visualization for inspecting ML models across subgroups.</li>
+        <li><strong>Aequitas:</strong> bias audit toolkit for decision-making systems, focused on audit reports.</li>
+        <li><strong>Themis-ML:</strong> fairness-aware ML with discrimination-aware regularization.</li>
+      </ul>
+      <div class="example">
+        <strong>Fairlearn workflow:</strong> (1) Define fairness metric via <code>MetricFrame</code>; (2) Identify disparities across groups; (3) Apply mitigation (e.g., <code>ExponentiatedGradient</code> or <code>ThresholdOptimizer</code>); (4) Re-evaluate.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Monitoring &amp; Auditing</h3>
+      <span class="tag">Deployment</span>
+      <p>Fairness is not a one-time check but requires ongoing monitoring after deployment:</p>
+      <ul>
+        <li><strong>Fairness dashboards:</strong> track key metrics (DP gap, equalized odds difference, calibration error) over time, segmented by protected attributes.</li>
+        <li><strong>Statistical tests:</strong> hypothesis tests for significant differences in model outcomes across groups, accounting for sample size and multiple comparisons.</li>
+        <li><strong>Intersectional auditing:</strong> evaluate fairness across intersections of protected attributes (e.g., Black women vs. white men) -- disparities can hide when examining single attributes.</li>
+        <li><strong>Model cards:</strong> standardized documentation (Mitchell et al., 2019) reporting model performance across demographic groups, intended use cases, and limitations.</li>
+        <li><strong>Datasheets for datasets:</strong> Gebru et al. (2018) propose documenting dataset composition, collection process, and known biases.</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// Render KaTeX
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+});
+
+// Plotly: Fairness metric tradeoff (Tab 2)
+(function() {
+  const n = 30;
+  const seed = [0.12,0.45,0.78,0.33,0.91,0.56,0.22,0.67,0.04,0.88,
+                0.41,0.73,0.19,0.62,0.95,0.37,0.84,0.51,0.08,0.69,
+                0.27,0.76,0.43,0.14,0.58,0.82,0.35,0.97,0.53,0.16];
+  const dpGap = seed.map(s => s * 0.35);
+  const eoGap = dpGap.map((d, i) => 0.05 + 0.6 * d + (seed[(i+7)%n] - 0.5) * 0.08);
+  const accuracy = dpGap.map((d, i) => 0.92 - 0.25 * d - 0.1 * eoGap[i] + (seed[(i+3)%n] - 0.5) * 0.03);
+
+  const trace = {
+    x: dpGap, y: eoGap,
+    mode: 'markers',
+    type: 'scatter',
+    marker: {
+      size: 10,
+      color: accuracy,
+      colorscale: [[0, '#f85149'], [0.5, '#d29922'], [1, '#3fb950']],
+      colorbar: { title: 'Accuracy', tickfont: { color: '#e6edf3' }, titlefont: { color: '#e6edf3' } },
+      line: { width: 1, color: '#30363d' }
+    },
+    text: accuracy.map(a => `Accuracy: ${a.toFixed(3)}`),
+    hovertemplate: 'DP Gap: %{x:.3f}<br>EO Gap: %{y:.3f}<br>%{text}<extra></extra>'
+  };
+
+  const layout = {
+    paper_bgcolor: '#161b22', plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3' },
+    title: { text: 'Demographic Parity Gap vs Equalized Odds Gap (color = Accuracy)', font: { size: 14 } },
+    xaxis: { title: 'Demographic Parity Gap', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    yaxis: { title: 'Equalized Odds Gap', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    margin: { l: 60, r: 30, t: 50, b: 50 }
+  };
+
+  Plotly.newPlot('tradeoff-plot', [trace], layout, { responsive: true });
+})();
+
+// Plotly: Fairness-Accuracy Pareto frontier (Tab 3)
+(function() {
+  const fairness = [];
+  const accDP = [], accEO = [], accCal = [];
+  for (let i = 0; i <= 20; i++) {
+    const f = i / 20;
+    fairness.push(f);
+    accDP.push(0.93 - 0.18 * f * f - 0.05 * f);
+    accEO.push(0.93 - 0.10 * f * f - 0.03 * f);
+    accCal.push(0.93 - 0.06 * f * f - 0.02 * f);
+  }
+
+  const traceDP = {
+    x: fairness, y: accDP, mode: 'lines+markers', name: 'Demographic Parity',
+    line: { color: '#f85149', width: 2 }, marker: { size: 5 }
+  };
+  const traceEO = {
+    x: fairness, y: accEO, mode: 'lines+markers', name: 'Equalized Odds',
+    line: { color: '#d29922', width: 2 }, marker: { size: 5 }
+  };
+  const traceCal = {
+    x: fairness, y: accCal, mode: 'lines+markers', name: 'Calibration',
+    line: { color: '#3fb950', width: 2 }, marker: { size: 5 }
+  };
+
+  const layout = {
+    paper_bgcolor: '#161b22', plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3' },
+    title: { text: 'Pareto Frontier: Fairness Enforcement vs Accuracy', font: { size: 14 } },
+    xaxis: { title: 'Fairness Enforcement Strength', gridcolor: '#30363d', zerolinecolor: '#30363d', range: [0, 1] },
+    yaxis: { title: 'Model Accuracy', gridcolor: '#30363d', zerolinecolor: '#30363d', range: [0.65, 0.95] },
+    legend: { x: 0.6, y: 0.98, bgcolor: 'rgba(22,27,34,0.8)', bordercolor: '#30363d', borderwidth: 1 },
+    margin: { l: 60, r: 30, t: 50, b: 50 }
+  };
+
+  Plotly.newPlot('mitigation-plot', [traceDP, traceEO, traceCal], layout, { responsive: true });
+})();
+</script>
+</body>
+</html>

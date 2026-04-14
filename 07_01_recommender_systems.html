@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recommender Systems</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+  h2 { font-size: 1.4rem; margin: 1.5rem 0 0.75rem; color: var(--accent); }
+  h3 { font-size: 1.15rem; margin: 1rem 0 0.5rem; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex; gap: 0; margin: 1.5rem 0 0;
+    border-bottom: 2px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent; border: none; color: var(--text);
+    padding: 0.6rem 1.2rem; cursor: pointer; font-size: 0.95rem;
+    border-bottom: 2px solid transparent; margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--accent); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab-panel { display: none; padding: 1.25rem 0; }
+  .tab-panel.active { display: block; }
+
+  /* 2-col card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+  }
+  .card h3 { margin-top: 0; }
+  .card ul { padding-left: 1.25rem; margin: 0.4rem 0; }
+  .card li { margin-bottom: 0.3rem; }
+  .card p { margin: 0.5rem 0; }
+
+  /* Pipeline diagram */
+  .pipeline {
+    display: flex; align-items: center; justify-content: center;
+    gap: 0; margin: 1.5rem 0; flex-wrap: wrap;
+  }
+  .pipeline-stage {
+    background: var(--surface); border: 2px solid var(--accent);
+    border-radius: 10px; padding: 1rem 1.5rem; text-align: center;
+    min-width: 170px;
+  }
+  .pipeline-stage h4 { color: var(--accent); margin-bottom: 0.3rem; font-size: 1rem; }
+  .pipeline-stage p { font-size: 0.85rem; color: #8b949e; }
+  .pipeline-arrow {
+    font-size: 1.8rem; color: var(--accent); padding: 0 0.5rem;
+  }
+
+  /* Tables */
+  table {
+    width: 100%; border-collapse: collapse; margin: 1rem 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    border: 1px solid var(--border); padding: 0.55rem 0.75rem;
+    text-align: left;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  tr:nth-child(even) td { background: rgba(22,27,34,0.5); }
+  .tag {
+    display: inline-block; background: rgba(88,166,255,0.15);
+    color: var(--accent); padding: 0.1rem 0.45rem; border-radius: 4px;
+    font-size: 0.8rem; margin: 0.1rem;
+  }
+  .katex-display { margin: 0.8rem 0; overflow-x: auto; }
+  code {
+    background: rgba(110,118,129,0.15); padding: 0.15rem 0.4rem;
+    border-radius: 4px; font-size: 0.88rem;
+  }
+  .plot-container { margin: 1rem 0; border-radius: 8px; overflow: hidden; }
+  .full-width { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&larr; Back to Index</a>
+<h1>Recommender Systems</h1>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(event,'tab-classical')">Classical Methods</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-deep')">Deep Learning</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-system')">System Design &amp; Evaluation</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-compare')">Comparison</button>
+</div>
+
+<!-- ===================== TAB 1: Classical Methods ===================== -->
+<div id="tab-classical" class="tab-panel active">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>User-Based Collaborative Filtering</h3>
+      <p>Recommend items liked by <em>similar users</em>. Similarity between users \(u\) and \(v\) is typically measured with cosine similarity over their rating vectors:</p>
+      <p>$$\text{sim}(u,v)=\frac{\displaystyle\sum_{i \in I_{uv}} r_{u,i}\, r_{v,i}}{\sqrt{\displaystyle\sum_{i \in I_{uv}} r_{u,i}^2}\;\sqrt{\displaystyle\sum_{i \in I_{uv}} r_{v,i}^2}}$$</p>
+      <p>where \(I_{uv}\) is the set of items rated by both users. The predicted rating for user \(u\) on item \(i\):</p>
+      <p>$$\hat{r}_{u,i}=\bar{r}_u + \frac{\displaystyle\sum_{v \in N(u)} \text{sim}(u,v)\,(r_{v,i}-\bar{r}_v)}{\displaystyle\sum_{v \in N(u)} |\text{sim}(u,v)|}$$</p>
+      <p style="margin-top:0.6rem;"><strong>Pearson Correlation variant</strong> (mean-centered, generally preferred):</p>
+      <p>$$\text{sim}(u,v)=\frac{\displaystyle\sum_{i \in I_{uv}} (r_{u,i}-\bar{r}_u)(r_{v,i}-\bar{r}_v)}{\sqrt{\displaystyle\sum_{i \in I_{uv}} (r_{u,i}-\bar{r}_u)^2}\;\sqrt{\displaystyle\sum_{i \in I_{uv}} (r_{v,i}-\bar{r}_v)^2}}$$</p>
+      <ul>
+        <li><strong>Pros:</strong> Intuitive, no feature engineering</li>
+        <li><strong>Cons:</strong> Sparsity, does not scale well (\(O(|U|^2)\))</li>
+        <li>Variants: Pearson correlation, adjusted cosine</li>
+        <li><strong>Interview tip:</strong> Pearson handles different rating scales between users ("generous" vs. "harsh" raters)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Item-Based Collaborative Filtering</h3>
+      <p>Compute similarity <em>between items</em> rather than users. More stable because item profiles change less frequently than user profiles.</p>
+      <p>$$\text{sim}(i,j)=\frac{\displaystyle\sum_{u \in U_{ij}} r_{u,i}\, r_{u,j}}{\sqrt{\displaystyle\sum_{u \in U_{ij}} r_{u,i}^2}\;\sqrt{\displaystyle\sum_{u \in U_{ij}} r_{u,j}^2}}$$</p>
+      <p>Prediction for user \(u\) on item \(i\):</p>
+      <p>$$\hat{r}_{u,i}=\frac{\displaystyle\sum_{j \in N(i)} \text{sim}(i,j)\, r_{u,j}}{\displaystyle\sum_{j \in N(i)} |\text{sim}(i,j)|}$$</p>
+      <ul>
+        <li>Popularized by Amazon (Linden et al., 2003)</li>
+        <li>Pre-compute item-item similarity matrix for fast online serving</li>
+        <li>Scales better than user-based CF for large user bases</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Matrix Factorization</h3>
+      <p>Decompose the sparse user-item rating matrix \(R \in \mathbb{R}^{m \times n}\) into low-rank factor matrices:</p>
+      <p>$$R \approx P\, Q^T$$</p>
+      <p>where \(P \in \mathbb{R}^{m \times k}\) (user factors) and \(Q \in \mathbb{R}^{n \times k}\) (item factors) with latent dimension \(k \ll \min(m,n)\).</p>
+      <h4 style="margin-top:0.8rem;">SVD Approach</h4>
+      <p>$$\min_{P,Q} \sum_{(u,i)\in \mathcal{K}} \left(r_{u,i} - \mathbf{p}_u^T \mathbf{q}_i\right)^2 + \lambda\left(\|\mathbf{p}_u\|^2 + \|\mathbf{q}_i\|^2\right)$$</p>
+      <h4 style="margin-top:0.8rem;">ALS (Alternating Least Squares)</h4>
+      <p>Fix \(Q\), solve for \(P\) in closed form; then fix \(P\), solve for \(Q\). Repeat until convergence. Easily parallelizable.</p>
+      <ul>
+        <li>Add bias terms: \(\hat{r}_{u,i}=\mu + b_u + b_i + \mathbf{p}_u^T \mathbf{q}_i\)</li>
+        <li>Netflix Prize winning approach (BellKor, 2009)</li>
+        <li>Implicit feedback variant: Weighted ALS (Hu et al., 2008)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Content-Based Filtering</h3>
+      <p>Recommend items similar to what a user has previously liked, based on <em>item features</em> (genre, description, metadata).</p>
+      <p>$$\text{score}(u, i) = \mathbf{w}_u^T \, \mathbf{x}_i$$</p>
+      <p>where \(\mathbf{x}_i\) is the item feature vector and \(\mathbf{w}_u\) is the learned user preference vector.</p>
+      <ul>
+        <li><strong>Feature extraction:</strong> TF-IDF, word embeddings, image CNNs</li>
+        <li><strong>Models:</strong> Logistic regression, naive Bayes, decision trees, or neural nets</li>
+        <li><strong>Pros:</strong> No cold-start for new items (if features available), transparent</li>
+        <li><strong>Cons:</strong> Feature engineering effort, limited discovery ("filter bubble"), no cross-user learning</li>
+        <li>Often combined with CF in hybrid systems</li>
+      </ul>
+    </div>
+
+    <div class="card full-width">
+      <h3>Latent Factor Visualization</h3>
+      <p>Conceptual view of how matrix factorization maps users and items into a shared latent space.</p>
+      <div id="plot-mf" class="plot-container" style="height:370px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 2: Deep Learning ===================== -->
+<div id="tab-deep" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Neural Collaborative Filtering (NCF)</h3>
+      <p>Replace the inner product of MF with a learned neural network (He et al., 2017).</p>
+      <p>$$\hat{y}_{u,i} = f_\theta\!\left(\mathbf{e}_u^{(\text{GMF})} \odot \mathbf{e}_i^{(\text{GMF})},\; \text{MLP}(\mathbf{e}_u^{(\text{MLP})}, \mathbf{e}_i^{(\text{MLP})})\right)$$</p>
+      <ul>
+        <li><strong>GMF path:</strong> Generalized Matrix Factorization (element-wise product)</li>
+        <li><strong>MLP path:</strong> Concatenation fed through hidden layers</li>
+        <li>NeuMF fuses both paths before the output layer</li>
+        <li>Learns non-linear user-item interactions</li>
+        <li>Binary cross-entropy loss for implicit feedback</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Two-Tower Model</h3>
+      <p>Separate encoder towers for users and items. At serving time, item embeddings are pre-computed and retrieved via approximate nearest neighbor (ANN) search.</p>
+      <p>$$\text{score}(u,i) = \mathbf{h}_u^T \, \mathbf{h}_i$$</p>
+      <p>where \(\mathbf{h}_u = f_\theta(\text{user features})\) and \(\mathbf{h}_i = g_\phi(\text{item features})\).</p>
+      <ul>
+        <li>Used in YouTube recommendations (Covington et al., 2016)</li>
+        <li>Training with sampled softmax or in-batch negatives</li>
+        <li>Item tower supports ANN indexing (FAISS, ScaNN)</li>
+        <li>Sub-linear retrieval time: \(O(\log N)\) with ANN</li>
+        <li>Limited interaction modeling between towers</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Wide &amp; Deep Learning</h3>
+      <p>Jointly trains a <em>wide</em> (linear) component for memorization and a <em>deep</em> (DNN) component for generalization (Cheng et al., 2016).</p>
+      <p>$$P(y=1|\mathbf{x}) = \sigma\!\left(\mathbf{w}_{\text{wide}}^T [\mathbf{x}, \phi(\mathbf{x})] + \mathbf{w}_{\text{deep}}^T \, a^{(L)} + b\right)$$</p>
+      <ul>
+        <li><strong>Wide:</strong> Cross-product feature transformations, captures memorization of co-occurrences</li>
+        <li><strong>Deep:</strong> Dense embeddings through fully-connected layers, enables generalization</li>
+        <li>Deployed at Google Play Store</li>
+        <li>Successors: DCN (Deep &amp; Cross Network), DCN-V2</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>DeepFM</h3>
+      <p>Combines factorization machines (FM) with deep neural networks <em>without</em> manual feature engineering (Guo et al., 2017).</p>
+      <p>$$\hat{y} = \sigma\!\left(y_{\text{FM}} + y_{\text{DNN}}\right)$$</p>
+      <p>FM component captures order-2 feature interactions:</p>
+      <p>$$y_{\text{FM}} = w_0 + \sum_{i=1}^{d} w_i x_i + \sum_{i=1}^{d}\sum_{j=i+1}^{d} \langle \mathbf{v}_i, \mathbf{v}_j \rangle\, x_i x_j$$</p>
+      <ul>
+        <li>Shared embedding layer between FM and DNN</li>
+        <li>No need for handcrafted cross features (unlike Wide&amp;Deep)</li>
+        <li>Efficient \(O(kd)\) computation for FM term</li>
+        <li>Variants: xDeepFM (adds Compressed Interaction Network)</li>
+      </ul>
+    </div>
+
+    <div class="card full-width">
+      <h3>Sequential Recommendation (SASRec)</h3>
+      <p>Self-Attentive Sequential Recommendation (Kang &amp; McAuley, 2018) models user behavior as an ordered sequence of item interactions.</p>
+      <p>Given a sequence of items \((s_1, s_2, \ldots, s_t)\), predict the next item \(s_{t+1}\):</p>
+      <p>$$\mathbf{F} = \text{FFN}\!\left(\text{MultiHead}(\mathbf{E} + \mathbf{P})\right)$$</p>
+      <p>where \(\mathbf{E}\) is the item embedding matrix and \(\mathbf{P}\) contains learnable positional encodings. Causal (left-to-right) masking ensures the model only attends to past items.</p>
+      <ul>
+        <li><strong>Architecture:</strong> Stacked Transformer decoder blocks with causal self-attention</li>
+        <li><strong>Training:</strong> Binary cross-entropy; each position predicts the next item</li>
+        <li><strong>Advantages over RNN-based methods:</strong> Captures long-range dependencies, parallelizable training</li>
+        <li><strong>Related models:</strong> BERT4Rec (bidirectional, masked prediction), GRU4Rec (GRU-based)</li>
+        <li>State-of-the-art on many sequential recommendation benchmarks</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 3: System Design & Evaluation ===================== -->
+<div id="tab-system" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card full-width">
+      <h3>Production Recommendation Pipeline</h3>
+      <div class="pipeline">
+        <div class="pipeline-stage">
+          <h4>Candidate Generation</h4>
+          <p>Reduce millions of items to ~hundreds. Two-tower ANN, CF neighbors, popularity, rules.</p>
+        </div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-stage">
+          <h4>Ranking</h4>
+          <p>Score candidates with a rich model (Wide&amp;Deep, DeepFM). Uses dense features, cross-features.</p>
+        </div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-stage">
+          <h4>Re-Ranking</h4>
+          <p>Business rules, diversity, freshness, dedup, policy filters. Final slate optimization.</p>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Stage</th><th>Latency Budget</th><th>Candidate Set</th><th>Model Complexity</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Candidate Gen</td><td>~10 ms</td><td>Millions &rarr; ~500</td><td>Low (embeddings + ANN)</td></tr>
+          <tr><td>Ranking</td><td>~50 ms</td><td>~500 &rarr; ~50</td><td>High (deep model)</td></tr>
+          <tr><td>Re-Ranking</td><td>~10 ms</td><td>~50 &rarr; ~10-20</td><td>Rules + light optimization</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:0.8rem; padding:0.6rem 0.85rem; background:rgba(63,185,80,0.1); border-left:3px solid #3fb950; border-radius:4px; font-size:0.9rem;">💡 <strong>Interview tip (#1 system design pattern):</strong> Production RecSys <em>always</em> uses a multi-stage funnel: <strong>Candidate Generation</strong> (retrieve ~1000 from millions via ANN/CF) → <strong>Scoring/Ranking</strong> (rank ~1000 with a rich model) → <strong>Re-ranking</strong> (business rules, diversity, dedup) → <strong>Final slate</strong>. Every recommendation system design interview expects this structure. Know the latency and model trade-offs at each stage.</p>
+    </div>
+
+    <div class="card">
+      <h3>Cold Start Problem</h3>
+      <p>New users or items with no interaction history break CF-based systems.</p>
+      <h4 style="margin-top:0.6rem;">User Cold Start</h4>
+      <ul>
+        <li>Onboarding surveys / preference elicitation</li>
+        <li>Fall back to popularity-based or editorial picks</li>
+        <li>Use demographic or contextual features</li>
+        <li>Explore-exploit: multi-armed bandits (epsilon-greedy, UCB, Thompson sampling)</li>
+      </ul>
+      <h4 style="margin-top:0.6rem;">Item Cold Start</h4>
+      <ul>
+        <li>Content-based features (text, images, metadata)</li>
+        <li>Leverage item taxonomy / knowledge graphs</li>
+        <li>Warm-start embeddings from item attributes</li>
+        <li>DropoutNet: simulates missing interactions during training</li>
+      </ul>
+      <p style="margin-top:0.7rem; padding:0.5rem 0.75rem; background:rgba(88,166,255,0.08); border-left:3px solid var(--accent); border-radius:4px; font-size:0.9rem;">🧠 <strong>Mnemonic — COLD:</strong> <em>Content for Objects, Links for Demographics.</em> New items → use content/metadata features. New users → use demographic/social links and popularity.</p>
+    </div>
+
+    <div class="card">
+      <h3>Implicit vs. Explicit Feedback</h3>
+      <table>
+        <thead>
+          <tr><th>Aspect</th><th>Explicit</th><th>Implicit</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Signal</td><td>Ratings, reviews, likes</td><td>Clicks, views, purchases, dwell time</td></tr>
+          <tr><td>Abundance</td><td>Sparse (users rarely rate)</td><td>Dense (always available)</td></tr>
+          <tr><td>Noise</td><td>Low (intentional)</td><td>High (ambiguous; no negative signal)</td></tr>
+          <tr><td>Missing data</td><td>Unknown preference</td><td>Could mean dislike or unawareness</td></tr>
+          <tr><td>Loss function</td><td>MSE / MAE</td><td>BPR, weighted BCE, sampled softmax</td></tr>
+          <tr><td>Negative sampling</td><td>Not needed</td><td>Essential (random, popularity-based, hard)</td></tr>
+        </tbody>
+      </table>
+      <p><strong>BPR (Bayesian Personalized Ranking):</strong> The standard pairwise loss for implicit feedback (Rendle et al., 2009). Given a triple \((u, i, j)\) where \(i\) is a positive (interacted) item and \(j\) is a negative (non-interacted) item for user \(u\):</p>
+      <p>$$L_{\text{BPR}} = -\sum_{(u,i,j)} \log \sigma\!\left(\hat{r}_{ui} - \hat{r}_{uj}\right) + \lambda \|\Theta\|^2$$</p>
+      <ul>
+        <li><strong>Intuition:</strong> The model should assign a higher predicted score to items the user interacted with than to items they did not</li>
+        <li><strong>Pairwise vs. pointwise:</strong> BPR optimizes the <em>relative ordering</em> of items rather than absolute scores, which better matches the ranking objective</li>
+        <li><strong>Gradient:</strong> \(\nabla_\Theta L_{\text{BPR}} \propto \sigma(\hat{r}_{uj} - \hat{r}_{ui}) \cdot (\nabla_\Theta \hat{r}_{ui} - \nabla_\Theta \hat{r}_{uj})\) &mdash; strongest gradient signal when the model is most wrong</li>
+        <li>Can be combined with any scoring function (MF, NCF, Two-Tower)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Evaluation Metrics</h3>
+      <h4>Hit Rate @ K</h4>
+      <p>Fraction of users whose held-out item appears in the top-K list:</p>
+      <p>$$\text{HR@K} = \frac{1}{|U|}\sum_{u \in U} \mathbb{1}\!\left[\text{relevant item} \in \text{TopK}(u)\right]$$</p>
+      <h4 style="margin-top:0.6rem;">NDCG @ K</h4>
+      <p>Normalized Discounted Cumulative Gain, rewarding higher-ranked relevant items:</p>
+      <p>$$\text{DCG@K} = \sum_{k=1}^{K} \frac{2^{\text{rel}_k}-1}{\log_2(k+1)}, \quad \text{NDCG@K} = \frac{\text{DCG@K}}{\text{IDCG@K}}$$</p>
+      <h4 style="margin-top:0.6rem;">MAP (Mean Average Precision)</h4>
+      <p>$$\text{AP}(u) = \frac{1}{|R_u|}\sum_{k=1}^{K} P(k)\cdot \text{rel}(k), \quad \text{MAP} = \frac{1}{|U|}\sum_{u} \text{AP}(u)$$</p>
+      <h4 style="margin-top:0.6rem;">MRR (Mean Reciprocal Rank)</h4>
+      <p>Average of the reciprocal rank of the first relevant item across all queries:</p>
+      <p>$$\text{MRR} = \frac{1}{|Q|}\sum_{q=1}^{|Q|} \frac{1}{\text{rank}_q}$$</p>
+      <p>Best when you care about the <em>first</em> correct result (e.g., "did the user find what they wanted?").</p>
+      <h4 style="margin-top:0.6rem;">Coverage</h4>
+      <p>$$\text{Coverage} = \frac{|\{i : i \in \text{TopK}(u) \text{ for some } u\}|}{|I|}$$</p>
+      <p>Measures what fraction of the item catalog the system recommends. Low coverage signals popularity bias.</p>
+    </div>
+
+    <div class="card full-width">
+      <h3>Metric Trade-offs Visualization</h3>
+      <div id="plot-metrics" class="plot-container" style="height:370px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 4: Comparison ===================== -->
+<div id="tab-compare" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card full-width">
+      <h3>Method Comparison</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Type</th>
+            <th>Cold Start</th>
+            <th>Scalability</th>
+            <th>Interpretability</th>
+            <th>Interaction Modeling</th>
+            <th>Typical Use Case</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>User-Based CF</strong></td>
+            <td><span class="tag">CF</span></td>
+            <td>Poor</td>
+            <td>Low (\(O(|U|^2)\))</td>
+            <td>High (neighbor-based)</td>
+            <td>Linear (cosine)</td>
+            <td>Small communities, social networks</td>
+          </tr>
+          <tr>
+            <td><strong>Item-Based CF</strong></td>
+            <td><span class="tag">CF</span></td>
+            <td>Poor (items)</td>
+            <td>Medium (pre-compute)</td>
+            <td>High ("because you liked X")</td>
+            <td>Linear (cosine)</td>
+            <td>E-commerce (Amazon)</td>
+          </tr>
+          <tr>
+            <td><strong>Matrix Factorization</strong></td>
+            <td><span class="tag">CF</span></td>
+            <td>Poor</td>
+            <td>High (ALS parallelizable)</td>
+            <td>Medium (latent factors)</td>
+            <td>Linear (dot product)</td>
+            <td>Ratings prediction, Netflix</td>
+          </tr>
+          <tr>
+            <td><strong>Content-Based</strong></td>
+            <td><span class="tag">Content</span></td>
+            <td>Good (items)</td>
+            <td>High</td>
+            <td>High (feature-based)</td>
+            <td>Linear / Nonlinear</td>
+            <td>News, articles, niche domains</td>
+          </tr>
+          <tr>
+            <td><strong>NCF (NeuMF)</strong></td>
+            <td><span class="tag">Deep</span> <span class="tag">CF</span></td>
+            <td>Poor</td>
+            <td>Medium</td>
+            <td>Low</td>
+            <td>Nonlinear (MLP)</td>
+            <td>Implicit feedback datasets</td>
+          </tr>
+          <tr>
+            <td><strong>Two-Tower</strong></td>
+            <td><span class="tag">Deep</span> <span class="tag">Retrieval</span></td>
+            <td>Moderate (features)</td>
+            <td>Very High (ANN)</td>
+            <td>Low</td>
+            <td>Linear (dot product of towers)</td>
+            <td>Candidate generation at scale (YouTube)</td>
+          </tr>
+          <tr>
+            <td><strong>Wide &amp; Deep</strong></td>
+            <td><span class="tag">Deep</span> <span class="tag">Hybrid</span></td>
+            <td>Moderate</td>
+            <td>High</td>
+            <td>Medium (wide part)</td>
+            <td>Linear + Nonlinear</td>
+            <td>App stores, CTR prediction</td>
+          </tr>
+          <tr>
+            <td><strong>DeepFM</strong></td>
+            <td><span class="tag">Deep</span> <span class="tag">FM</span></td>
+            <td>Moderate</td>
+            <td>High</td>
+            <td>Medium (FM part)</td>
+            <td>Order-2 + Nonlinear</td>
+            <td>CTR prediction, ad ranking</td>
+          </tr>
+          <tr>
+            <td><strong>SASRec</strong></td>
+            <td><span class="tag">Deep</span> <span class="tag">Sequential</span></td>
+            <td>Moderate</td>
+            <td>Medium</td>
+            <td>Low</td>
+            <td>Self-Attention (long-range)</td>
+            <td>Session-based, next-item prediction</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Selection Guidelines</h3>
+      <ul>
+        <li><strong>Small catalog, rich metadata</strong> &rarr; Content-based or hybrid</li>
+        <li><strong>Large sparse matrix, explicit ratings</strong> &rarr; Matrix Factorization (ALS)</li>
+        <li><strong>Massive scale, implicit feedback</strong> &rarr; Two-Tower + Ranking (Wide&amp;Deep / DeepFM)</li>
+        <li><strong>Temporal / session patterns matter</strong> &rarr; SASRec or GRU4Rec</li>
+        <li><strong>Cold start dominant</strong> &rarr; Content-based or bandit exploration</li>
+        <li><strong>Need interpretability</strong> &rarr; Item-CF ("because you liked X") or content-based</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Key Trade-offs</h3>
+      <table>
+        <thead>
+          <tr><th>Trade-off</th><th>Tension</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Accuracy vs. Diversity</td><td>Optimizing for accuracy drives popularity bias; diversity improves discovery</td></tr>
+          <tr><td>Exploration vs. Exploitation</td><td>Exploit known preferences vs. explore new items to reduce cold-start</td></tr>
+          <tr><td>Latency vs. Model Complexity</td><td>Richer models rank better but may exceed serving latency budgets</td></tr>
+          <tr><td>Coverage vs. Relevance</td><td>Recommending niche items improves coverage but may reduce click-through rate</td></tr>
+          <tr><td>Memorization vs. Generalization</td><td>Wide component memorizes; deep component generalizes. Balance is critical</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card full-width">
+      <h3>Model Complexity vs. Accuracy (Conceptual)</h3>
+      <div id="plot-compare" class="plot-container" style="height:370px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ---- Tab switching ---- */
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+/* ---- KaTeX rendering ---- */
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });
+
+  /* ---- Plot 1: Latent Factor Space ---- */
+  var users = {
+    x: [1.2, 2.5, 0.8, 3.1, 1.9, 0.5, 2.8],
+    y: [3.0, 1.5, 2.2, 2.8, 0.7, 1.8, 3.5],
+    mode: 'markers+text',
+    type: 'scatter',
+    name: 'Users',
+    text: ['Alice','Bob','Carol','Dave','Eve','Frank','Grace'],
+    textposition: 'top center',
+    textfont: {color: '#58a6ff', size: 11},
+    marker: {size: 12, color: '#58a6ff', symbol: 'circle'}
+  };
+  var items = {
+    x: [0.9, 2.1, 3.3, 1.5, 2.7, 0.3, 3.0, 1.8],
+    y: [1.0, 2.8, 1.2, 3.3, 2.0, 2.9, 3.1, 0.5],
+    mode: 'markers+text',
+    type: 'scatter',
+    name: 'Items',
+    text: ['Sci-Fi','Drama','Action','Romance','Comedy','Horror','Thriller','Doc'],
+    textposition: 'bottom center',
+    textfont: {color: '#f97583', size: 11},
+    marker: {size: 12, color: '#f97583', symbol: 'diamond'}
+  };
+  var layoutMF = {
+    paper_bgcolor: '#161b22', plot_bgcolor: '#0d1117',
+    font: {color: '#e6edf3'},
+    xaxis: {title: 'Latent Factor 1', gridcolor: '#30363d', zerolinecolor: '#30363d'},
+    yaxis: {title: 'Latent Factor 2', gridcolor: '#30363d', zerolinecolor: '#30363d'},
+    legend: {orientation: 'h', y: -0.15},
+    margin: {t: 30, b: 60, l: 55, r: 20},
+    annotations: [{
+      x: 2.5, y: 1.5, ax: 2.1, ay: 2.8,
+      xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+      showarrow: true, arrowhead: 2, arrowsize: 1, arrowcolor: '#3fb950',
+      opacity: 0.5
+    },{
+      x: 2.5, y: 1.5, ax: 2.7, ay: 2.0,
+      xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+      showarrow: true, arrowhead: 2, arrowsize: 1, arrowcolor: '#3fb950',
+      opacity: 0.5
+    }]
+  };
+  Plotly.newPlot('plot-mf', [users, items], layoutMF, {responsive: true, displayModeBar: false});
+
+  /* ---- Plot 2: Metric trade-offs radar ---- */
+  var methods = ['User-CF', 'Item-CF', 'MF', 'NCF', 'Two-Tower', 'DeepFM', 'SASRec'];
+  var hitRate =   [0.42, 0.50, 0.58, 0.65, 0.62, 0.68, 0.71];
+  var ndcg =      [0.28, 0.35, 0.40, 0.48, 0.45, 0.52, 0.55];
+  var coverage =  [0.75, 0.65, 0.50, 0.45, 0.55, 0.42, 0.48];
+  var traceHR = {
+    x: methods, y: hitRate, name: 'HR@10', type: 'bar',
+    marker: {color: '#58a6ff'}
+  };
+  var traceNDCG = {
+    x: methods, y: ndcg, name: 'NDCG@10', type: 'bar',
+    marker: {color: '#3fb950'}
+  };
+  var traceCov = {
+    x: methods, y: coverage, name: 'Coverage', type: 'bar',
+    marker: {color: '#f97583'}
+  };
+  var layoutMetrics = {
+    barmode: 'group',
+    paper_bgcolor: '#161b22', plot_bgcolor: '#0d1117',
+    font: {color: '#e6edf3'},
+    xaxis: {gridcolor: '#30363d'},
+    yaxis: {title: 'Score', gridcolor: '#30363d', range: [0, 1]},
+    legend: {orientation: 'h', y: -0.2},
+    margin: {t: 20, b: 70, l: 55, r: 20}
+  };
+  Plotly.newPlot('plot-metrics', [traceHR, traceNDCG, traceCov], layoutMetrics, {responsive: true, displayModeBar: false});
+
+  /* ---- Plot 3: Model Complexity vs Accuracy ---- */
+  var models = ['User-CF','Item-CF','MF/ALS','Content-Based','NCF','Two-Tower','Wide&Deep','DeepFM','SASRec'];
+  var complexity = [1, 2, 3, 2.5, 5, 6, 7, 7.5, 8];
+  var accuracy =   [0.42, 0.50, 0.58, 0.48, 0.65, 0.62, 0.68, 0.70, 0.72];
+  var traceCompare = {
+    x: complexity, y: accuracy,
+    mode: 'markers+text',
+    type: 'scatter',
+    text: models,
+    textposition: 'top center',
+    textfont: {color: '#e6edf3', size: 10},
+    marker: {
+      size: accuracy.map(a => a * 28 + 6),
+      color: complexity,
+      colorscale: [[0,'#58a6ff'],[1,'#f97583']],
+      showscale: true,
+      colorbar: {title: 'Complexity', tickfont: {color:'#e6edf3'}, titlefont: {color:'#e6edf3'}}
+    }
+  };
+  var layoutCompare = {
+    paper_bgcolor: '#161b22', plot_bgcolor: '#0d1117',
+    font: {color: '#e6edf3'},
+    xaxis: {title: 'Model Complexity (relative)', gridcolor: '#30363d', zerolinecolor: '#30363d'},
+    yaxis: {title: 'Accuracy (HR@10)', gridcolor: '#30363d', range: [0.3, 0.8]},
+    margin: {t: 30, b: 55, l: 55, r: 30},
+    showlegend: false
+  };
+  Plotly.newPlot('plot-compare', [traceCompare], layoutCompare, {responsive: true, displayModeBar: false});
+});
+</script>
+
+</body>
+</html>

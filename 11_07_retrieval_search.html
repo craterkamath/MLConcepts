@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retrieval &amp; Search</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--accent:#58a6ff;
+    --accent-dim:#1f6feb;--green:#3fb950;--orange:#d29922;--red:#f85149;--purple:#bc8cff;
+    --surface2:#21262d;--text-muted:#8b949e}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.6;padding:0 1rem 3rem}
+  .container{max-width:1200px;margin:0 auto}
+  header{text-align:center;padding:2rem 0 1rem}
+  header h1{font-size:2.2rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+  .back-link{display:inline-block;margin-bottom:1.5rem;color:var(--accent);text-decoration:none;font-size:.9rem}
+  .back-link:hover{text-decoration:underline}
+
+  /* Tabs */
+  .tab-bar{display:flex;gap:.25rem;border-bottom:2px solid var(--border);margin-bottom:1.5rem;flex-wrap:wrap}
+  .tab-btn{background:none;border:none;color:var(--text-muted);padding:.65rem 1.2rem;cursor:pointer;font-size:.95rem;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* Card grid */
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:1.25rem}
+  @media(max-width:600px){.card-grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.4rem;transition:border-color .2s}
+  .card:hover{border-color:var(--accent-dim)}
+  .card h3{font-size:1.1rem;color:var(--accent);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem}
+  .card p,.card li{font-size:.9rem;color:var(--text);margin-bottom:.4rem}
+  .card ul{padding-left:1.2rem}
+  .card code{background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:.85rem;color:var(--green)}
+  .card table{width:100%;border-collapse:collapse;margin:.6rem 0;font-size:.85rem}
+  .card th,.card td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+  .card th{background:var(--surface2);color:var(--accent);font-weight:600}
+  .card td{color:var(--text)}
+
+  .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.75rem;font-weight:600;margin-right:.35rem}
+  .badge-blue{background:var(--accent-dim);color:#fff}
+  .badge-green{background:#238636;color:#fff}
+  .badge-orange{background:#9e6a03;color:#fff}
+  .badge-purple{background:#6e40c9;color:#fff}
+
+  .katex-display{margin:.6rem 0;overflow-x:auto}
+  .plot-container{width:100%;min-height:340px;margin:.5rem 0}
+
+  /* Pipeline diagram */
+  .pipeline{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:.8rem 0;justify-content:center}
+  .pipeline-step{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:.5rem 1rem;font-size:.85rem;font-weight:600;color:var(--accent);text-align:center;min-width:90px}
+  .pipeline-arrow{color:var(--text-muted);font-size:1.4rem;padding:0 .15rem}
+
+  .full-width{grid-column:1/-1}
+  .note{background:var(--surface2);border-left:3px solid var(--accent);padding:.6rem .9rem;border-radius:0 6px 6px 0;margin:.6rem 0;font-size:.85rem;color:var(--text-muted)}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <a class="back-link" href="index.html">&#8592; Back to Index</a>
+    <h1>Retrieval &amp; Search</h1>
+    <p style="color:var(--text-muted);font-size:.95rem;">Vector databases, hybrid search, re-ranking, and retrieval-augmented generation</p>
+  </header>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="tab-vectordb">Vector DBs &amp; ANN</button>
+    <button class="tab-btn" data-tab="tab-hybrid">Hybrid Search &amp; Re-ranking</button>
+    <button class="tab-btn" data-tab="tab-rag">RAG &amp; Evaluation</button>
+  </div>
+
+  <!-- ===================== TAB 1: Vector DBs & ANN ===================== -->
+  <div id="tab-vectordb" class="tab-panel active">
+    <div class="card-grid">
+
+      <!-- FAISS -->
+      <div class="card">
+        <h3><span class="badge badge-blue">Meta</span> FAISS</h3>
+        <p><strong>Facebook AI Similarity Search</strong> &mdash; in-memory library for efficient similarity search on dense vectors.</p>
+        <table>
+          <tr><th>Feature</th><th>Detail</th></tr>
+          <tr><td>Index types</td><td>Flat (brute-force), IVF, HNSW, PQ, OPQ, LSH</td></tr>
+          <tr><td>GPU support</td><td>Yes (CUDA); <code>faiss-gpu</code> package</td></tr>
+          <tr><td>Max vectors</td><td>Billions (with disk-based indices)</td></tr>
+          <tr><td>Persistence</td><td>Serialise to file; no built-in server</td></tr>
+          <tr><td>Filtering</td><td>Post-filter only (no native metadata filters)</td></tr>
+        </table>
+        <div class="note">Best for: research prototyping, offline batch retrieval, latency-critical single-node workloads.</div>
+      </div>
+
+      <!-- Pinecone -->
+      <div class="card">
+        <h3><span class="badge badge-green">Managed</span> Pinecone</h3>
+        <p>Fully managed vector database as a service. Serverless &amp; pod-based deployment.</p>
+        <table>
+          <tr><th>Feature</th><th>Detail</th></tr>
+          <tr><td>Indexing</td><td>Proprietary ANN (optimised IVF + graph hybrid)</td></tr>
+          <tr><td>Metadata filtering</td><td>Native; filter during search (pre-filter)</td></tr>
+          <tr><td>Namespaces</td><td>Logical partitions within an index</td></tr>
+          <tr><td>Hybrid search</td><td>Sparse-dense vectors in a single query</td></tr>
+          <tr><td>Scale</td><td>Auto-scales; up to billions of vectors</td></tr>
+        </table>
+        <div class="note">Best for: production SaaS, teams wanting zero-ops vector search with metadata filtering.</div>
+      </div>
+
+      <!-- Weaviate -->
+      <div class="card">
+        <h3><span class="badge badge-orange">Open Source</span> Weaviate</h3>
+        <p>Open-source vector database with built-in vectorisers, hybrid search, and GraphQL API.</p>
+        <table>
+          <tr><th>Feature</th><th>Detail</th></tr>
+          <tr><td>ANN algorithm</td><td>HNSW (default), flat</td></tr>
+          <tr><td>Vectorisers</td><td>Built-in modules: OpenAI, Cohere, HuggingFace, etc.</td></tr>
+          <tr><td>Hybrid search</td><td>BM25 + vector with configurable alpha</td></tr>
+          <tr><td>Multi-tenancy</td><td>Native tenant isolation per class</td></tr>
+          <tr><td>Generative</td><td>Built-in RAG modules (generative-openai, etc.)</td></tr>
+        </table>
+        <div class="note">Best for: applications needing built-in vectorisation and hybrid search out of the box.</div>
+      </div>
+
+      <!-- Milvus -->
+      <div class="card">
+        <h3><span class="badge badge-purple">CNCF</span> Milvus</h3>
+        <p>Cloud-native, distributed vector database. Part of the LF AI &amp; Data Foundation.</p>
+        <table>
+          <tr><th>Feature</th><th>Detail</th></tr>
+          <tr><td>ANN indices</td><td>HNSW, IVF_FLAT, IVF_PQ, IVF_SQ8, DiskANN, SCANN</td></tr>
+          <tr><td>Consistency</td><td>Tunable: strong, bounded staleness, session, eventual</td></tr>
+          <tr><td>Partitioning</td><td>Shard-based; partition keys for data isolation</td></tr>
+          <tr><td>Filtering</td><td>Attribute filtering with boolean expressions</td></tr>
+          <tr><td>Managed</td><td>Zilliz Cloud (fully managed Milvus)</td></tr>
+        </table>
+        <div class="note">Best for: large-scale production with strict consistency needs and diverse index requirements.</div>
+      </div>
+
+      <!-- Comparison table -->
+      <div class="card full-width">
+        <h3>Vector DB Comparison</h3>
+        <table>
+          <tr><th>Criterion</th><th>FAISS</th><th>Pinecone</th><th>Weaviate</th><th>Milvus</th></tr>
+          <tr><td>Deployment</td><td>Library</td><td>Managed SaaS</td><td>Self-hosted / Cloud</td><td>Self-hosted / Zilliz</td></tr>
+          <tr><td>Hybrid search</td><td>No</td><td>Yes</td><td>Yes</td><td>No (roadmap)</td></tr>
+          <tr><td>Metadata filter</td><td>Post-filter</td><td>Pre-filter</td><td>Pre-filter</td><td>Pre-filter</td></tr>
+          <tr><td>GPU accel.</td><td>Yes</td><td>N/A</td><td>No</td><td>Yes</td></tr>
+          <tr><td>License</td><td>MIT</td><td>Proprietary</td><td>BSD-3</td><td>Apache 2.0</td></tr>
+        </table>
+      </div>
+
+      <!-- ANN Algorithms -->
+      <div class="card">
+        <h3>ANN: HNSW</h3>
+        <p><strong>Hierarchical Navigable Small World</strong> graphs build a multi-layer proximity graph for logarithmic search time.</p>
+        <ul>
+          <li><strong>Construction:</strong> \(O(n \log n)\) with parameters \(M\) (max connections) and \(ef_{construction}\)</li>
+          <li><strong>Search:</strong> \(O(\log n)\) with beam width \(ef_{search}\)</li>
+          <li><strong>Memory:</strong> \(O(n \cdot M)\) &mdash; higher \(M\) = more memory but better recall</li>
+        </ul>
+        <p>Greedy traversal starts at the top layer and descends, refining the candidate set at each level.</p>
+        <div class="note">Tradeoff: Increasing \(ef_{search}\) improves recall at the cost of QPS.</div>
+      </div>
+
+      <!-- IVF -->
+      <div class="card">
+        <h3>ANN: IVF (Inverted File Index)</h3>
+        <p>Partitions the vector space into \(k\) Voronoi cells via k-means clustering. At query time, only the \(nprobe\) nearest cells are searched.</p>
+        <ul>
+          <li><strong>Training:</strong> k-means on a representative sample &mdash; \(O(n \cdot k \cdot d \cdot iters)\)</li>
+          <li><strong>Search:</strong> Linear scan within probed cells &mdash; \(O(nprobe \cdot \frac{n}{k} \cdot d)\)</li>
+          <li><strong>Recall control:</strong> Raise \(nprobe\) toward \(k\) for higher recall</li>
+        </ul>
+        <p>Often combined with <strong>PQ</strong> or <strong>SQ</strong> for compressed storage within each cell.</p>
+      </div>
+
+      <!-- PQ -->
+      <div class="card">
+        <h3>ANN: Product Quantisation (PQ)</h3>
+        <p>Compresses high-dimensional vectors by splitting them into \(m\) sub-vectors and quantising each to one of \(k^*\) centroids.</p>
+        <div class="katex-display">$$d_{PQ}(\mathbf{x}, \mathbf{y}) = \sqrt{\sum_{j=1}^{m} \| \mathbf{x}^{(j)} - c_{q_j(\mathbf{y})}^{(j)} \|^2}$$</div>
+        <p>where \(c_{q_j(\mathbf{y})}^{(j)}\) is the centroid assigned to the \(j\)-th sub-vector of \(\mathbf{y}\).</p>
+        <table>
+          <tr><th>Parameter</th><th>Effect</th></tr>
+          <tr><td>\(m\) (sub-vectors)</td><td>Higher = better approximation, more memory</td></tr>
+          <tr><td>\(k^*\) (centroids, usually 256)</td><td>Stored as 1 byte per sub-vector</td></tr>
+          <tr><td>OPQ (Optimised PQ)</td><td>Applies rotation matrix before splitting &mdash; improves recall</td></tr>
+        </table>
+      </div>
+
+      <!-- Recall vs QPS Plotly chart -->
+      <div class="card full-width">
+        <h3>Recall@10 vs QPS (Approximate Nearest Neighbors)</h3>
+        <p>Typical benchmark behaviour on SIFT-1M (128-d, 1M vectors). Higher and further right is better.</p>
+        <div id="plot-recall-qps" class="plot-container"></div>
+      </div>
+
+      <!-- Embedding Models -->
+      <div class="card">
+        <h3>Embedding Models Overview</h3>
+        <table>
+          <tr><th>Model</th><th>Dim</th><th>MTEB Avg</th><th>Notes</th></tr>
+          <tr><td>OpenAI text-embedding-3-large</td><td>3072</td><td>~64.6</td><td>Matryoshka; dim truncatable</td></tr>
+          <tr><td>OpenAI text-embedding-3-small</td><td>1536</td><td>~62.3</td><td>Cost-effective</td></tr>
+          <tr><td>Cohere embed-v3</td><td>1024</td><td>~64.5</td><td>Multilingual; int8/binary quantisation</td></tr>
+          <tr><td>BGE-large-en-v1.5</td><td>1024</td><td>~63.6</td><td>Open-source (MIT); BAAI</td></tr>
+          <tr><td>E5-mistral-7b-instruct</td><td>4096</td><td>~66.6</td><td>LLM-based; instruction-tuned</td></tr>
+          <tr><td>GTE-Qwen2-7B-instruct</td><td>3584</td><td>~70.2</td><td>SOTA open-source (2024)</td></tr>
+        </table>
+      </div>
+
+      <!-- Embedding best practices -->
+      <div class="card">
+        <h3>Embedding Best Practices</h3>
+        <ul>
+          <li><strong>Normalise vectors</strong> to unit length for cosine similarity (equivalent to inner product on unit sphere)</li>
+          <li><strong>Matryoshka representations</strong>: train embeddings so that truncated prefixes remain useful &mdash; allows dimension reduction at search time</li>
+          <li><strong>Instruction-tuned</strong> models: prefix queries with "query:" and docs with "passage:" for asymmetric retrieval</li>
+          <li><strong>Distance metrics:</strong> cosine similarity, dot product (for unnormalised), L2 (Euclidean)</li>
+        </ul>
+        <div class="katex-display">$$\text{cosine}(\mathbf{q}, \mathbf{d}) = \frac{\mathbf{q} \cdot \mathbf{d}}{\|\mathbf{q}\| \|\mathbf{d}\|}$$</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== TAB 2: Hybrid Search & Re-ranking ===================== -->
+  <div id="tab-hybrid" class="tab-panel">
+    <div class="card-grid">
+
+      <!-- BM25 -->
+      <div class="card full-width">
+        <h3>BM25 (Best Matching 25)</h3>
+        <p>The dominant term-frequency-based ranking function for keyword search. An extension of TF-IDF with document length normalisation and saturation.</p>
+        <div class="katex-display">$$\text{BM25}(q, d) = \sum_{t \in q} \text{IDF}(t) \cdot \frac{f(t, d) \cdot (k_1 + 1)}{f(t, d) + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$</div>
+        <p>where:</p>
+        <ul>
+          <li>\(f(t, d)\) = term frequency of term \(t\) in document \(d\)</li>
+          <li>\(|d|\) = document length (in tokens); \(\text{avgdl}\) = average document length in the corpus</li>
+          <li>\(k_1\) = term frequency saturation parameter (typically 1.2&ndash;2.0)</li>
+          <li>\(b\) = length normalisation parameter (typically 0.75)</li>
+        </ul>
+        <div class="katex-display">$$\text{IDF}(t) = \ln\!\left(\frac{N - n(t) + 0.5}{n(t) + 0.5} + 1\right)$$</div>
+        <p>\(N\) = total documents, \(n(t)\) = documents containing term \(t\).</p>
+        <div class="note">As \(k_1 \to 0\), BM25 reduces to binary term presence; as \(k_1 \to \infty\), it approaches raw TF. The "+1" inside the log prevents negative IDF for very common terms.</div>
+      </div>
+
+      <!-- Hybrid Retrieval -->
+      <div class="card">
+        <h3>Hybrid Retrieval: Sparse + Dense</h3>
+        <p>Combines lexical (sparse) and semantic (dense) signals for more robust retrieval.</p>
+        <table>
+          <tr><th>Approach</th><th>Mechanism</th><th>Strengths</th></tr>
+          <tr><td>Score fusion</td><td>\(\alpha \cdot s_{dense} + (1-\alpha) \cdot s_{sparse}\)</td><td>Simple; tunable alpha</td></tr>
+          <tr><td>Reciprocal Rank Fusion (RRF)</td><td>\(\sum_r \frac{1}{k + \text{rank}_r(d)}\)</td><td>Score-agnostic; robust</td></tr>
+          <tr><td>Learned sparse (SPLADE)</td><td>MLM-based term expansion + weighting</td><td>Best of both worlds</td></tr>
+        </table>
+        <div class="katex-display">$$\text{RRF}(d) = \sum_{r \in R} \frac{1}{k + \text{rank}_r(d)}, \quad k=60 \text{ (default)}$$</div>
+        <p>RRF is parameter-free (aside from \(k\)) and works across heterogeneous rankers without score normalisation.</p>
+      </div>
+
+      <!-- Sparse representations -->
+      <div class="card">
+        <h3>Dense vs Sparse Retrieval Summary</h3>
+        <table>
+          <tr><th>Property</th><th>Sparse (BM25)</th><th>Dense (Bi-encoder)</th></tr>
+          <tr><td>Representation</td><td>Bag-of-words / TF-IDF weights</td><td>Learned dense vector (768-4096d)</td></tr>
+          <tr><td>Matching</td><td>Exact lexical overlap</td><td>Semantic similarity (cosine/dot)</td></tr>
+          <tr><td>Strengths</td><td>Exact terms, rare words, proper nouns, OOD robustness</td><td>Synonyms, paraphrases, conceptual matching</td></tr>
+          <tr><td>Weaknesses</td><td>Vocabulary mismatch, no semantic understanding</td><td>Misses exact terms, needs training data, domain-sensitive</td></tr>
+          <tr><td>Index size</td><td>Small (inverted index)</td><td>Large (all vectors in memory/disk)</td></tr>
+          <tr><td>Latency</td><td>~1-5ms (inverted index)</td><td>~5-50ms (ANN search)</td></tr>
+          <tr><td>Training</td><td>None (unsupervised statistical)</td><td>Requires labeled pairs or contrastive pre-training</td></tr>
+        </table>
+        <div class="note"><strong>Interview tip:</strong> Always mention that hybrid (sparse + dense) outperforms either alone. The failure modes are complementary: dense misses exact keywords, sparse misses semantic equivalence. RRF is the simplest fusion method that works without score normalization.</div>
+      </div>
+
+      <!-- Learned Sparse representations -->
+      <div class="card">
+        <h3>Learned Sparse Representations</h3>
+        <p><strong>SPLADE</strong> (Sparse Lexical and Expansion): uses a masked language model head to produce sparse term-weight vectors.</p>
+        <div class="katex-display">$$w_j = \log\bigl(1 + \text{ReLU}(h_j)\bigr)$$</div>
+        <p>where \(h_j\) is the MLM logit for vocabulary token \(j\). This creates sparse vectors in vocabulary space with term expansion (adds related terms not in the original text).</p>
+        <table>
+          <tr><th>Model</th><th>Type</th><th>BEIR Avg</th></tr>
+          <tr><td>BM25 (Pyserini)</td><td>Lexical</td><td>~43.0</td></tr>
+          <tr><td>SPLADE++ EnsembleDistil</td><td>Learned sparse</td><td>~50.3</td></tr>
+          <tr><td>SPLADE v3</td><td>Learned sparse</td><td>~52.1</td></tr>
+        </table>
+      </div>
+
+      <!-- Why Hybrid Works -->
+      <div class="card">
+        <h3>Why Hybrid Search Works</h3>
+        <ul>
+          <li><strong>Dense retrieval excels at:</strong> semantic matching, paraphrases, synonyms, conceptual similarity</li>
+          <li><strong>Sparse retrieval excels at:</strong> exact keyword match, rare terms, proper nouns, out-of-domain generalisation</li>
+          <li><strong>Failure modes complement:</strong> dense models can miss exact terms; sparse misses semantic equivalence</li>
+        </ul>
+        <div class="note">Empirically, hybrid search with \(\alpha \approx 0.7\) (favouring dense) outperforms either alone on most BEIR benchmarks. Optimal alpha is dataset-dependent.</div>
+      </div>
+
+      <!-- Cross-Encoder Re-ranking -->
+      <div class="card">
+        <h3>Re-ranking with Cross-Encoders</h3>
+        <p>A <strong>cross-encoder</strong> jointly encodes the query-document pair through a transformer, producing a relevance score. Much more accurate than bi-encoder similarity but too slow for full-corpus search.</p>
+        <div class="katex-display">$$\text{score}(q, d) = \sigma\bigl(W \cdot \text{CLS}(\text{BERT}([q; \text{SEP}; d]))\bigr)$$</div>
+        <p><strong>Two-stage pipeline:</strong></p>
+        <ol style="padding-left:1.2rem;">
+          <li><strong>Retrieve</strong> top-\(k\) candidates (e.g., \(k=100\)) via bi-encoder or BM25</li>
+          <li><strong>Re-rank</strong> with cross-encoder to produce final top-\(n\) (e.g., \(n=10\))</li>
+        </ol>
+        <table>
+          <tr><th>Model</th><th>Type</th><th>MS MARCO MRR@10</th></tr>
+          <tr><td>BM25</td><td>Retriever</td><td>~18.7</td></tr>
+          <tr><td>DPR</td><td>Bi-encoder</td><td>~31.1</td></tr>
+          <tr><td>ColBERT v2</td><td>Late interaction</td><td>~39.7</td></tr>
+          <tr><td>MiniLM cross-encoder</td><td>Cross-encoder</td><td>~39.0</td></tr>
+          <tr><td>MonoT5-3B</td><td>Generative re-ranker</td><td>~40.5</td></tr>
+        </table>
+      </div>
+
+      <!-- Late Interaction -->
+      <div class="card">
+        <h3>Late Interaction: ColBERT</h3>
+        <p><strong>ColBERT</strong> independently encodes query and document tokens, then computes a soft interaction via MaxSim:</p>
+        <div class="katex-display">$$s(q, d) = \sum_{i=1}^{|q|} \max_{j=1}^{|d|} \; \mathbf{q}_i^\top \mathbf{d}_j$$</div>
+        <p>This bridges the gap between fast bi-encoders and accurate cross-encoders:</p>
+        <ul>
+          <li>Document encodings are <strong>precomputed and cached</strong></li>
+          <li>Query-time cost is \(O(|q| \cdot |d|)\) with low-dim token embeddings (128-d)</li>
+          <li><strong>ColBERTv2</strong> adds residual compression to reduce storage by ~6x</li>
+        </ul>
+      </div>
+
+      <!-- Reranking pipeline -->
+      <div class="card full-width">
+        <h3>Multi-Stage Retrieval Pipeline</h3>
+        <div class="pipeline">
+          <div class="pipeline-step">Query</div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">BM25 / Dense<br><small>top-1000</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">ColBERT<br><small>top-100</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Cross-Encoder<br><small>top-10</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Results</div>
+        </div>
+        <p style="text-align:center;color:var(--text-muted);font-size:.85rem;margin-top:.5rem;">Each stage is more accurate but more expensive &mdash; a progressive funnel that balances latency and quality.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================== TAB 3: RAG & Evaluation ===================== -->
+  <div id="tab-rag" class="tab-panel">
+    <div class="card-grid">
+
+      <!-- RAG Pipeline Diagram -->
+      <div class="card full-width">
+        <h3>RAG Pipeline</h3>
+        <p>Retrieval-Augmented Generation grounds LLM responses in retrieved evidence, reducing hallucination and enabling knowledge updates without retraining.</p>
+        <div class="pipeline">
+          <div class="pipeline-step" style="background:var(--accent-dim);color:#fff;">User Query</div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Embed Query</div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Retriever<br><small>(Vector DB)</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Top-K Docs</div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Re-ranker<br><small>(optional)</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step" style="background:var(--accent-dim);color:#fff;">LLM + Context</div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step" style="background:#238636;color:#fff;">Answer</div>
+        </div>
+        <div class="note" style="margin-top:1rem;"><strong>Key insight:</strong> RAG decouples knowledge from parameters. The retriever provides up-to-date, verifiable facts while the LLM handles reasoning and synthesis.</div>
+        <div class="note" style="margin-top:0.5rem;"><strong>Mnemonic:</strong> &ldquo;<strong>R</strong>etrieve relevant docs, <strong>A</strong>ugment the prompt with context, <strong>G</strong>enerate a grounded answer.&rdquo; RAG = Retrieve, Augment, Generate.</div>
+      </div>
+
+      <!-- Chunking Strategies -->
+      <div class="card">
+        <h3>Chunking Strategies</h3>
+        <p>How you split documents into chunks critically affects retrieval quality.</p>
+        <table>
+          <tr><th>Strategy</th><th>Description</th><th>Tradeoffs</th></tr>
+          <tr><td>Fixed-size</td><td>Split every \(N\) tokens with overlap \(O\)</td><td>Simple; may break mid-sentence</td></tr>
+          <tr><td>Sentence-based</td><td>Split on sentence boundaries</td><td>Coherent; variable chunk sizes</td></tr>
+          <tr><td>Recursive character</td><td>Try \n\n, \n, sentence, word in order</td><td>Respects structure; LangChain default</td></tr>
+          <tr><td>Semantic</td><td>Split where embedding similarity drops</td><td>Best coherence; expensive</td></tr>
+          <tr><td>Document-aware</td><td>Use headers, sections, markdown structure</td><td>Preserves hierarchy; format-specific</td></tr>
+        </table>
+        <div class="note"><strong>Overlap:</strong> 10-20% overlap between chunks ensures context is not lost at boundaries. Typical chunk sizes: 256-1024 tokens.</div>
+      </div>
+
+      <!-- Chunking considerations -->
+      <div class="card">
+        <h3>Chunk Size Considerations</h3>
+        <ul>
+          <li><strong>Smaller chunks (128-256 tokens):</strong> more precise retrieval, better for fact-lookup tasks, higher recall@K at the cost of more chunks</li>
+          <li><strong>Larger chunks (512-1024 tokens):</strong> more context per chunk, better for summarisation tasks, fewer retrieval calls</li>
+          <li><strong>Parent-child chunking:</strong> retrieve on small chunks, return the parent (larger) chunk to the LLM for more context</li>
+          <li><strong>Hypothetical Document Embedding (HyDE):</strong> LLM generates a hypothetical answer, embed that, and retrieve similar real documents</li>
+        </ul>
+        <div class="note"><strong>Multi-vector retrieval:</strong> Store multiple representations per document (summary embedding, chunk embeddings, hypothetical questions) and merge results.</div>
+      </div>
+
+      <!-- Advanced RAG -->
+      <div class="card">
+        <h3>Advanced RAG Techniques</h3>
+        <table>
+          <tr><th>Technique</th><th>Description</th></tr>
+          <tr><td>Query rewriting</td><td>LLM reformulates the query for better retrieval (e.g., step-back prompting)</td></tr>
+          <tr><td>Multi-query</td><td>Generate multiple query variations, retrieve for each, merge results</td></tr>
+          <tr><td>Self-RAG</td><td>LLM decides when to retrieve and self-critiques retrieved passages</td></tr>
+          <tr><td>Corrective RAG (CRAG)</td><td>Evaluates retrieval quality; falls back to web search if documents are irrelevant</td></tr>
+          <tr><td>Agentic RAG</td><td>LLM orchestrates multi-step retrieval with tool use (query routing, iterative refinement)</td></tr>
+          <tr><td>Graph RAG</td><td>Builds a knowledge graph from documents; uses graph traversal for retrieval</td></tr>
+        </table>
+      </div>
+
+      <!-- RAG Prompt Pattern -->
+      <div class="card">
+        <h3>RAG Prompt Pattern</h3>
+        <p>A minimal but effective template for grounded generation:</p>
+        <pre style="background:var(--surface2);padding:.8rem;border-radius:6px;font-size:.82rem;overflow-x:auto;color:var(--text);line-height:1.5;">
+<code>Answer the question based ONLY on the following context.
+If the context does not contain enough information,
+say "I don't have enough information to answer."
+
+Context:
+{retrieved_chunks}
+
+Question: {user_query}
+
+Answer:</code></pre>
+        <ul>
+          <li>Include chunk metadata (source, page, date) for citation</li>
+          <li>Instruct the model to quote sources for verifiability</li>
+          <li>Limit context window usage: top 3-5 chunks typically suffice</li>
+        </ul>
+      </div>
+
+      <!-- Evaluation: Recall@K -->
+      <div class="card">
+        <h3>Retrieval Evaluation: Recall@K</h3>
+        <p>Measures the fraction of relevant documents found in the top-\(K\) retrieved results.</p>
+        <div class="katex-display">$$\text{Recall@}K = \frac{|\{\text{relevant docs}\} \cap \{\text{top-}K \text{ retrieved}\}|}{|\{\text{relevant docs}\}|}$$</div>
+        <p>Related metrics:</p>
+        <table>
+          <tr><th>Metric</th><th>Formula / Meaning</th></tr>
+          <tr><td>Precision@K</td><td>\(\frac{|\text{relevant} \cap \text{top-}K|}{K}\)</td></tr>
+          <tr><td>MRR (Mean Reciprocal Rank)</td><td>\(\frac{1}{|Q|}\sum_{q} \frac{1}{\text{rank of first relevant}}\)</td></tr>
+          <tr><td>NDCG@K</td><td>Normalised discounted cumulative gain with graded relevance</td></tr>
+          <tr><td>MAP (Mean Average Precision)</td><td>Average of precision at each relevant doc position</td></tr>
+          <tr><td>Hit Rate@K</td><td>Fraction of queries where at least one relevant doc is in top-\(K\)</td></tr>
+        </table>
+      </div>
+
+      <!-- RAGAS -->
+      <div class="card">
+        <h3>RAGAS: RAG Assessment Framework</h3>
+        <p><strong>RAGAS</strong> provides reference-free evaluation of RAG pipelines using LLM-as-a-judge.</p>
+        <table>
+          <tr><th>Metric</th><th>Measures</th><th>How</th></tr>
+          <tr><td>Faithfulness</td><td>Are claims in the answer supported by context?</td><td>Extract claims from answer; check each against retrieved docs</td></tr>
+          <tr><td>Answer Relevancy</td><td>Does the answer address the question?</td><td>Generate questions from the answer; measure similarity to original</td></tr>
+          <tr><td>Context Precision</td><td>Are relevant docs ranked higher?</td><td>Check if each context chunk is needed to derive the answer</td></tr>
+          <tr><td>Context Recall</td><td>Are all needed facts retrieved?</td><td>Decompose ground truth into claims; check if context covers each</td></tr>
+        </table>
+        <div class="katex-display">$$\text{Faithfulness} = \frac{|\text{claims supported by context}|}{|\text{total claims in answer}|}$$</div>
+        <div class="katex-display">$$\text{Answer Relevancy} = \frac{1}{N}\sum_{i=1}^{N} \text{sim}(q, q_i^{gen})$$</div>
+        <div class="note">RAGAS is designed to be <strong>reference-free</strong> (no gold answers needed for faithfulness and relevancy), making it practical for production monitoring.</div>
+      </div>
+
+      <!-- End-to-End Evaluation -->
+      <div class="card full-width">
+        <h3>End-to-End RAG Evaluation Strategy</h3>
+        <div class="pipeline">
+          <div class="pipeline-step">Retrieval<br><small>Recall@K, MRR</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Re-ranking<br><small>NDCG@K, MAP</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step">Generation<br><small>Faithfulness, Relevancy</small></div>
+          <div class="pipeline-arrow">&#8594;</div>
+          <div class="pipeline-step" style="background:#238636;color:#fff;">RAGAS Score</div>
+        </div>
+        <p style="margin-top:.8rem;">Best practices for RAG evaluation:</p>
+        <ul>
+          <li><strong>Evaluate each stage independently</strong> &mdash; a good retriever with a bad prompt still fails</li>
+          <li><strong>Build a golden dataset</strong> of (query, relevant_docs, expected_answer) triples</li>
+          <li><strong>Monitor in production</strong> using RAGAS faithfulness + LLM-judge scores on sampled traffic</li>
+          <li><strong>Ablate components:</strong> test with/without re-ranking, different chunk sizes, different K values</li>
+          <li><strong>Latency budget:</strong> retrieval &lt; 100ms, re-ranking &lt; 200ms, generation &lt; 2s as general targets</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof renderMathInElement !== 'undefined') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '\\(', right: '\\)', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+});
+
+// Plotly: Recall@10 vs QPS chart
+document.addEventListener('DOMContentLoaded', () => {
+  const hnswTrace = {
+    x: [800, 2200, 5500, 9500, 14000],
+    y: [0.999, 0.997, 0.985, 0.960, 0.920],
+    mode: 'lines+markers',
+    name: 'HNSW (M=32)',
+    marker: { size: 8, color: '#58a6ff' },
+    line: { color: '#58a6ff', width: 2 }
+  };
+  const ivfTrace = {
+    x: [3000, 6000, 12000, 22000, 35000],
+    y: [0.980, 0.950, 0.890, 0.810, 0.720],
+    mode: 'lines+markers',
+    name: 'IVF-Flat (nlist=1024)',
+    marker: { size: 8, color: '#3fb950' },
+    line: { color: '#3fb950', width: 2 }
+  };
+  const ivfpqTrace = {
+    x: [5000, 15000, 35000, 60000, 90000],
+    y: [0.920, 0.870, 0.800, 0.730, 0.650],
+    mode: 'lines+markers',
+    name: 'IVF-PQ (m=32)',
+    marker: { size: 8, color: '#d29922' },
+    line: { color: '#d29922', width: 2 }
+  };
+  const flatTrace = {
+    x: [150],
+    y: [1.0],
+    mode: 'markers',
+    name: 'Flat (brute-force)',
+    marker: { size: 12, color: '#f85149', symbol: 'diamond' }
+  };
+  const scannTrace = {
+    x: [2000, 5000, 11000, 20000, 30000],
+    y: [0.995, 0.988, 0.970, 0.940, 0.900],
+    mode: 'lines+markers',
+    name: 'ScaNN',
+    marker: { size: 8, color: '#bc8cff' },
+    line: { color: '#bc8cff', width: 2 }
+  };
+
+  const layout = {
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica' },
+    xaxis: {
+      title: 'Queries per Second (QPS)',
+      type: 'log',
+      gridcolor: '#30363d',
+      linecolor: '#30363d',
+      zerolinecolor: '#30363d'
+    },
+    yaxis: {
+      title: 'Recall@10',
+      range: [0.6, 1.02],
+      gridcolor: '#30363d',
+      linecolor: '#30363d',
+      zerolinecolor: '#30363d'
+    },
+    legend: { x: 0.01, y: 0.01, bgcolor: 'rgba(22,27,34,0.85)', bordercolor: '#30363d', borderwidth: 1 },
+    margin: { l: 60, r: 30, t: 30, b: 60 },
+    annotations: [{
+      x: Math.log10(150), y: 1.0,
+      text: 'Exact (baseline)',
+      showarrow: true, arrowhead: 2, arrowcolor: '#f85149',
+      ax: 60, ay: -30,
+      font: { color: '#f85149', size: 11 }
+    }]
+  };
+
+  Plotly.newPlot('plot-recall-qps',
+    [flatTrace, hnswTrace, scannTrace, ivfTrace, ivfpqTrace],
+    layout,
+    { responsive: true, displayModeBar: false }
+  );
+});
+</script>
+</body>
+</html>

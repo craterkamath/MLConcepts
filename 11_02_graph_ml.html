@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Graph Machine Learning</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.75rem;
+  }
+  /* Tab navigation */
+  .tab-nav {
+    display: flex;
+    gap: 0.25rem;
+    margin: 1.5rem 0 1rem;
+    border-bottom: 2px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--accent); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+  @media (max-width: 768px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.05rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.4rem;
+  }
+  .card p, .card li {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: #c9d1d9;
+  }
+  .card ul { padding-left: 1.2rem; margin-top: 0.4rem; }
+  .card li { margin-bottom: 0.3rem; }
+  .card .katex-display { margin: 0.6rem 0; }
+  .card .math-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem;
+    margin: 0.6rem 0;
+    overflow-x: auto;
+  }
+  .card code {
+    background: #0d1117;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: #79c0ff;
+  }
+  .plot-container {
+    margin-top: 0.75rem;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .card-full {
+    grid-column: 1 / -1;
+  }
+  table.info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 0.5rem;
+    font-size: 0.88rem;
+  }
+  table.info-table th, table.info-table td {
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+  }
+  table.info-table th {
+    background: #0d1117;
+    color: var(--accent);
+  }
+  table.info-table td { color: #c9d1d9; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&larr; Back to Index</a>
+<h1>Graph Machine Learning</h1>
+
+<!-- Tab Navigation -->
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="tab-foundations">Foundations &amp; Embeddings</button>
+  <button class="tab-btn" data-tab="tab-gnns">Graph Neural Networks</button>
+  <button class="tab-btn" data-tab="tab-tasks">Tasks &amp; Knowledge Graphs</button>
+</div>
+
+<!-- ===================== TAB 1: Foundations & Embeddings ===================== -->
+<div id="tab-foundations" class="tab-panel active">
+  <div class="card-grid">
+
+    <!-- Card: Adjacency Matrix -->
+    <div class="card">
+      <h3>Adjacency Matrix</h3>
+      <p>A graph \(G=(V,E)\) with \(n=|V|\) nodes is represented by an \(n \times n\) matrix:</p>
+      <div class="math-block">
+        \[A_{ij} = \begin{cases} 1 & \text{if } (i,j) \in E \\ 0 & \text{otherwise} \end{cases}\]
+      </div>
+      <ul>
+        <li><strong>Undirected graphs:</strong> \(A\) is symmetric, \(A = A^\top\)</li>
+        <li><strong>Weighted graphs:</strong> \(A_{ij} = w_{ij}\) (the edge weight)</li>
+        <li><strong>Space:</strong> \(O(n^2)\) &mdash; dense, suitable when edge density is high</li>
+        <li><strong>Degree matrix:</strong> \(D_{ii} = \sum_j A_{ij}\), diagonal</li>
+        <li><strong>Graph Laplacian:</strong> \(L = D - A\), encodes spectral properties</li>
+      </ul>
+      <div id="plot-adj-matrix" class="plot-container"></div>
+    </div>
+
+    <!-- Card: Adjacency List -->
+    <div class="card">
+      <h3>Adjacency List</h3>
+      <p>Each node \(v\) stores a list of its neighbors \(N(v)\). More memory-efficient for sparse graphs.</p>
+      <ul>
+        <li><strong>Space:</strong> \(O(n + m)\) where \(m = |E|\)</li>
+        <li><strong>Edge lookup:</strong> \(O(\deg(v))\) per query</li>
+        <li><strong>Iteration:</strong> Efficient traversal of neighbors</li>
+        <li><strong>Best for:</strong> Social networks, web graphs, molecules</li>
+      </ul>
+      <table class="info-table">
+        <thead>
+          <tr><th>Operation</th><th>Adj. Matrix</th><th>Adj. List</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Edge lookup</td><td>\(O(1)\)</td><td>\(O(\deg)\)</td></tr>
+          <tr><td>All neighbors</td><td>\(O(n)\)</td><td>\(O(\deg)\)</td></tr>
+          <tr><td>Add edge</td><td>\(O(1)\)</td><td>\(O(1)\)</td></tr>
+          <tr><td>Space</td><td>\(O(n^2)\)</td><td>\(O(n+m)\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Card: Node2Vec -->
+    <div class="card">
+      <h3>Node2Vec</h3>
+      <p>Learns node embeddings via biased random walks that interpolate between BFS (local) and DFS (global) exploration.</p>
+      <div class="math-block">
+        \[\max_f \sum_{v \in V} \log P\bigl(N_S(v) \mid f(v)\bigr)\]
+      </div>
+      <p>Walk bias is controlled by return parameter \(p\) and in-out parameter \(q\):</p>
+      <ul>
+        <li><strong>Low \(p\):</strong> encourages revisiting previous node (BFS-like, captures structural equivalence)</li>
+        <li><strong>Low \(q\):</strong> encourages exploration away from source (DFS-like, captures homophily)</li>
+        <li>Walks of length \(l\) generate sequences fed to a Skip-gram model</li>
+        <li>Embeddings are \(d\)-dimensional vectors, typically \(d \in [64, 256]\)</li>
+      </ul>
+      <div class="math-block">
+        \[\alpha_{pq}(t,x) = \begin{cases} \frac{1}{p} & \text{if } d_{tx}=0 \\ 1 & \text{if } d_{tx}=1 \\ \frac{1}{q} & \text{if } d_{tx}=2 \end{cases}\]
+      </div>
+    </div>
+
+    <!-- Card: DeepWalk -->
+    <div class="card">
+      <h3>DeepWalk</h3>
+      <p>Pioneering graph embedding method using <strong>uniform random walks</strong> combined with the Skip-gram language model (Word2Vec).</p>
+      <div class="math-block">
+        \[P(v_i \mid \Phi(v_j)) = \frac{\exp\bigl(\Phi(v_i) \cdot \Phi(v_j)\bigr)}{\sum_{k=1}^{|V|} \exp\bigl(\Phi(v_k) \cdot \Phi(v_j)\bigr)}\]
+      </div>
+      <ul>
+        <li><strong>Procedure:</strong> Sample \(\gamma\) random walks of length \(t\) per node</li>
+        <li>Feed walk sequences into Skip-gram with window size \(w\)</li>
+        <li>Hierarchical softmax or negative sampling for efficiency</li>
+        <li>Node2Vec generalizes DeepWalk (\(p=q=1\) recovers DeepWalk)</li>
+      </ul>
+    </div>
+
+    <!-- Card: LINE (Large-scale Information Network Embedding) -->
+    <div class="card">
+      <h3>LINE</h3>
+      <p>Preserves both first-order and second-order proximity in large-scale networks.</p>
+      <p><strong>First-order proximity</strong> (observed edges):</p>
+      <div class="math-block">
+        \[O_1 = -\sum_{(i,j) \in E} w_{ij} \log p_1(v_i, v_j)\]
+      </div>
+      <p>where \(p_1(v_i, v_j) = \sigma(\vec{u}_i^\top \cdot \vec{u}_j)\).</p>
+      <p><strong>Second-order proximity</strong> (shared neighborhoods):</p>
+      <div class="math-block">
+        \[O_2 = -\sum_{(i,j) \in E} w_{ij} \log p_2(v_j \mid v_i)\]
+      </div>
+      <ul>
+        <li>Separate embeddings concatenated: \(\vec{z}_v = [\vec{u}_v^{(1)} \| \vec{u}_v^{(2)}]\)</li>
+        <li>Negative sampling with edge-weight-proportional distribution</li>
+        <li>Scales to millions of nodes and billions of edges</li>
+      </ul>
+    </div>
+
+    <!-- Card: Embedding Method Comparison -->
+    <div class="card">
+      <h3>Embedding Comparison</h3>
+      <table class="info-table">
+        <thead>
+          <tr><th>Method</th><th>Walk Strategy</th><th>Objective</th><th>Key Strength</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>DeepWalk</td><td>Uniform random</td><td>Skip-gram</td><td>Simplicity, scalability</td></tr>
+          <tr><td>Node2Vec</td><td>Biased (\(p,q\))</td><td>Skip-gram</td><td>Tunable BFS/DFS trade-off</td></tr>
+          <tr><td>LINE</td><td>N/A (direct)</td><td>Proximity</td><td>1st + 2nd order proximity</td></tr>
+          <tr><td>Struc2Vec</td><td>Structural</td><td>Skip-gram</td><td>Structural roles</td></tr>
+          <tr><td>GraphSAGE*</td><td>N/A (inductive)</td><td>Neighbor agg.</td><td>Generalizes to unseen nodes</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:0.5rem; font-size:0.82rem; color:#8b949e;">*GraphSAGE is a GNN method (see Tab 2) but also produces embeddings.</p>
+      <div id="plot-embedding-space" class="plot-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 2: Graph Neural Networks ===================== -->
+<div id="tab-gnns" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Card: Message Passing Framework -->
+    <div class="card card-full">
+      <h3>Message Passing Neural Networks (MPNN)</h3>
+      <p>The unifying framework for GNNs. At each layer \(l\), every node \(v\) aggregates messages from its neighbors and updates its representation:</p>
+      <div class="math-block">
+        \[h_v^{(l+1)} = \text{UPDATE}\!\left(h_v^{(l)},\; \text{AGG}\!\left(\left\{h_u^{(l)} : u \in \mathcal{N}(v)\right\}\right)\right)\]
+      </div>
+      <ul>
+        <li><strong>AGG:</strong> Permutation-invariant aggregation (sum, mean, max, or attention-weighted)</li>
+        <li><strong>UPDATE:</strong> Learnable transformation (MLP, GRU, etc.)</li>
+        <li><strong>Initialization:</strong> \(h_v^{(0)} = x_v\) (node features)</li>
+        <li>After \(L\) layers, node \(v\) has information from its \(L\)-hop neighborhood</li>
+        <li><strong>Over-smoothing:</strong> Too many layers cause node representations to converge &mdash; typical depth is 2&ndash;4 layers</li>
+      </ul>
+    </div>
+
+    <!-- Card: GCN -->
+    <div class="card">
+      <h3>Graph Convolutional Network (GCN)</h3>
+      <p>Kipf &amp; Welling (2017). Spectral-inspired convolution with first-order Chebyshev approximation.</p>
+      <div class="math-block">
+        \[H^{(l+1)} = \sigma\!\left(\tilde{D}^{-\frac{1}{2}}\tilde{A}\tilde{D}^{-\frac{1}{2}} H^{(l)} W^{(l)}\right)\]
+      </div>
+      <p>where:</p>
+      <ul>
+        <li>\(\tilde{A} = A + I_n\) (add self-loops)</li>
+        <li>\(\tilde{D}_{ii} = \sum_j \tilde{A}_{ij}\) (degree of \(\tilde{A}\))</li>
+        <li>\(W^{(l)}\) is a learnable weight matrix per layer</li>
+        <li>\(\sigma\) is an activation (typically ReLU)</li>
+      </ul>
+      <p>The symmetric normalization \(\tilde{D}^{-1/2}\tilde{A}\tilde{D}^{-1/2}\) prevents feature magnitudes from growing with node degree.</p>
+      <p><strong>Per-node form:</strong></p>
+      <div class="math-block">
+        \[h_v^{(l+1)} = \sigma\!\left(W^{(l)} \sum_{u \in \mathcal{N}(v) \cup \{v\}} \frac{h_u^{(l)}}{\sqrt{\deg(v)\cdot\deg(u)}}\right)\]
+      </div>
+    </div>
+
+    <!-- Card: GraphSAGE -->
+    <div class="card">
+      <h3>GraphSAGE (Sample &amp; Aggregate)</h3>
+      <p>Hamilton et al. (2017). Inductive approach that samples a fixed-size neighborhood and aggregates.</p>
+      <div class="math-block">
+        \[h_{\mathcal{N}(v)}^{(l)} = \text{AGG}\!\left(\left\{h_u^{(l-1)}: u \in \mathcal{S}_{\mathcal{N}(v)}\right\}\right)\]
+      </div>
+      <div class="math-block">
+        \[h_v^{(l)} = \sigma\!\left(W^{(l)} \cdot \text{CONCAT}\!\left(h_v^{(l-1)},\; h_{\mathcal{N}(v)}^{(l)}\right)\right)\]
+      </div>
+      <ul>
+        <li><strong>Sampling:</strong> Uniformly sample \(k\) neighbors per layer (e.g., \(k_1=25, k_2=10\))</li>
+        <li><strong>Aggregators:</strong> Mean, LSTM, Pooling (max-pool over transformed neighbors)</li>
+        <li><strong>Inductive:</strong> Generalizes to unseen nodes and graphs (no transductive dependence)</li>
+        <li><strong>Mini-batch training:</strong> Enables scaling to very large graphs</li>
+      </ul>
+      <table class="info-table">
+        <thead><tr><th>Aggregator</th><th>Formula</th></tr></thead>
+        <tbody>
+          <tr><td>Mean</td><td>\(\frac{1}{|\mathcal{S}|}\sum_{u \in \mathcal{S}} h_u\)</td></tr>
+          <tr><td>Max-pool</td><td>\(\max\bigl(\{\sigma(W_p h_u + b) : u \in \mathcal{S}\}\bigr)\)</td></tr>
+          <tr><td>LSTM</td><td>LSTM over randomly permuted \(\{h_u\}\)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Card: GAT -->
+    <div class="card">
+      <h3>Graph Attention Network (GAT)</h3>
+      <p>Velickovic et al. (2018). Learns attention weights over neighbors, allowing the model to focus on the most relevant connections.</p>
+      <p><strong>Attention coefficients:</strong></p>
+      <div class="math-block">
+        \[e_{ij} = \text{LeakyReLU}\!\left(\vec{a}^\top [W h_i \| W h_j]\right)\]
+      </div>
+      <div class="math-block">
+        \[\alpha_{ij} = \text{softmax}_j(e_{ij}) = \frac{\exp(e_{ij})}{\sum_{k \in \mathcal{N}(i)} \exp(e_{ik})}\]
+      </div>
+      <p><strong>Node update:</strong></p>
+      <div class="math-block">
+        \[h_i' = \sigma\!\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij}\, W h_j\right)\]
+      </div>
+      <p><strong>Multi-head attention</strong> (K heads):</p>
+      <div class="math-block">
+        \[h_i' = \Big\|_{k=1}^{K} \sigma\!\left(\sum_{j \in \mathcal{N}(i)} \alpha_{ij}^{(k)} W^{(k)} h_j\right)\]
+      </div>
+      <ul>
+        <li>Final layer uses averaging instead of concatenation</li>
+        <li>No fixed graph structure needed (attention adapts dynamically)</li>
+        <li>Attention weights provide interpretability</li>
+      </ul>
+    </div>
+
+    <!-- Card: GNN Architecture Comparison -->
+    <div class="card">
+      <h3>Architecture Comparison</h3>
+      <table class="info-table">
+        <thead><tr><th>Property</th><th>GCN</th><th>GraphSAGE</th><th>GAT</th></tr></thead>
+        <tbody>
+          <tr><td>Aggregation</td><td>Sym. normalized mean</td><td>Sampled + agg.</td><td>Attention-weighted</td></tr>
+          <tr><td>Weight sharing</td><td>Per-layer \(W\)</td><td>Per-layer \(W\)</td><td>Per-head \(W^{(k)}\)</td></tr>
+          <tr><td>Inductive?</td><td>No (transductive)</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Self-loops</td><td>Added (\(\tilde{A}\))</td><td>Concat self</td><td>Included in \(\mathcal{N}\)</td></tr>
+          <tr><td>Complexity</td><td>\(O(|E| \cdot d)\)</td><td>\(O(k^L \cdot d)\)</td><td>\(O(|E| \cdot d \cdot K)\)</td></tr>
+        </tbody>
+      </table>
+      <div id="plot-gnn-receptive" class="plot-container"></div>
+    </div>
+
+    <!-- Card: Over-smoothing & Design -->
+    <div class="card">
+      <h3>Design Considerations</h3>
+      <p><strong>Over-smoothing problem:</strong> As \(L \to \infty\), all node embeddings converge to the same value.</p>
+      <div class="math-block">
+        \[\lim_{L \to \infty} H^{(L)} \to \mathbf{1}\pi^\top\]
+      </div>
+      <p>where \(\pi\) is the stationary distribution of the random walk on the graph.</p>
+      <p><strong>Mitigations:</strong></p>
+      <ul>
+        <li><strong>Residual connections:</strong> \(h_v^{(l+1)} = h_v^{(l+1)} + h_v^{(l)}\)</li>
+        <li><strong>JK-Net:</strong> Jumping Knowledge &mdash; aggregate across all layers</li>
+        <li><strong>DropEdge:</strong> Randomly remove edges during training</li>
+        <li><strong>PairNorm / NodeNorm:</strong> Normalization to maintain distance</li>
+        <li><strong>Virtual nodes:</strong> Add a global node connected to all nodes</li>
+      </ul>
+      <p><strong>Expressiveness:</strong> Standard MPNNs are at most as powerful as the 1-WL (Weisfeiler-Leman) graph isomorphism test. GIN (Graph Isomorphism Network) achieves this upper bound.</p>
+    </div>
+
+    <!-- Card: Interview Tips & Mnemonics -->
+    <div class="card">
+      <h3>Interview Tips &amp; Mnemonics</h3>
+      <p><strong>Mnemonic — GCN vs GAT vs GraphSAGE</strong>: "<strong>G</strong>CN <strong>N</strong>ormalizes, <strong>G</strong>AT <strong>A</strong>ttends, <strong>S</strong>AGE <strong>S</strong>amples" — GCN uses fixed symmetric normalization, GAT learns attention weights, GraphSAGE samples fixed-size neighborhoods for mini-batch scalability.</p>
+      <p style="margin-top:0.6rem;"><strong>Common interview questions:</strong></p>
+      <ul>
+        <li><strong>"Why do GNNs typically use only 2-3 layers?"</strong> — Over-smoothing: with \(L\) layers, each node aggregates its \(L\)-hop neighborhood. Too many layers cause all representations to converge. Cite JK-Net and residual connections as mitigations.</li>
+        <li><strong>"When is GraphSAGE preferred over GCN?"</strong> — GraphSAGE is <em>inductive</em> (generalizes to unseen nodes) and mini-batch trainable, making it the default for production on large graphs. GCN is transductive and requires the full adjacency matrix.</li>
+        <li><strong>"What is the WL test and why does it matter?"</strong> — The 1-WL isomorphism test is the theoretical expressiveness ceiling for MPNNs. GIN (using sum aggregation + injective update) reaches this bound, while GCN (mean) and GraphSAGE (max-pool) cannot distinguish all WL-distinguishable graphs.</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 3: Tasks & Knowledge Graphs ===================== -->
+<div id="tab-tasks" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Card: Node Classification -->
+    <div class="card">
+      <h3>Node Classification</h3>
+      <p>Predict labels for nodes using their learned representations.</p>
+      <div class="math-block">
+        \[\hat{y}_v = \text{softmax}\!\left(W_c \cdot h_v^{(L)} + b_c\right)\]
+      </div>
+      <ul>
+        <li><strong>Semi-supervised:</strong> Only a fraction of nodes are labeled; GNN propagates label information through structure</li>
+        <li><strong>Loss:</strong> Cross-entropy over labeled nodes \(\mathcal{V}_L\):
+          \(\mathcal{L} = -\sum_{v \in \mathcal{V}_L} \sum_{c=1}^{C} y_{v,c}\log\hat{y}_{v,c}\)</li>
+        <li><strong>Applications:</strong> Citation network classification (Cora, Citeseer), social network community detection, fraud detection</li>
+        <li><strong>Transductive:</strong> GCN (fixed graph at train/test)</li>
+        <li><strong>Inductive:</strong> GraphSAGE, GAT (generalize to new nodes)</li>
+      </ul>
+    </div>
+
+    <!-- Card: Link Prediction -->
+    <div class="card">
+      <h3>Link Prediction</h3>
+      <p>Predict whether an edge exists (or will form) between two nodes.</p>
+      <div class="math-block">
+        \[\text{score}(u,v) = f\!\left(h_u^{(L)},\; h_v^{(L)}\right)\]
+      </div>
+      <p><strong>Common scoring functions:</strong></p>
+      <ul>
+        <li><strong>Dot product:</strong> \(s = h_u^\top h_v\)</li>
+        <li><strong>Bilinear:</strong> \(s = h_u^\top M h_v\)</li>
+        <li><strong>MLP:</strong> \(s = \text{MLP}([h_u \| h_v])\)</li>
+      </ul>
+      <p><strong>Training:</strong> Contrastive loss with negative sampling:</p>
+      <div class="math-block">
+        \[\mathcal{L} = -\sum_{(u,v)\in E^+}\log\sigma(s_{uv}) - \sum_{(u,v)\in E^-}\log\sigma(-s_{uv})\]
+      </div>
+      <ul>
+        <li><strong>Applications:</strong> Recommender systems, drug-target interaction, social network friend suggestion</li>
+      </ul>
+    </div>
+
+    <!-- Card: Graph Classification -->
+    <div class="card">
+      <h3>Graph Classification</h3>
+      <p>Predict a label for an entire graph (not individual nodes).</p>
+      <p><strong>Graph-level readout</strong> pools node embeddings:</p>
+      <div class="math-block">
+        \[h_G = \text{READOUT}\!\left(\{h_v^{(L)} : v \in V\}\right)\]
+      </div>
+      <p><strong>Readout strategies:</strong></p>
+      <ul>
+        <li><strong>Sum:</strong> \(h_G = \sum_v h_v^{(L)}\) (injective, used in GIN)</li>
+        <li><strong>Mean:</strong> \(h_G = \frac{1}{|V|}\sum_v h_v^{(L)}\)</li>
+        <li><strong>Hierarchical pooling:</strong> DiffPool, SAGPool &mdash; coarsen graph progressively</li>
+        <li><strong>Set2Set:</strong> Attention-based pooling with memory</li>
+      </ul>
+      <p><strong>Applications:</strong> Molecular property prediction (MoleculeNet), protein function, program analysis</p>
+      <div id="plot-graph-classify" class="plot-container"></div>
+    </div>
+
+    <!-- Card: Knowledge Graphs -->
+    <div class="card">
+      <h3>Knowledge Graphs</h3>
+      <p>A knowledge graph stores facts as triples \((h, r, t)\): head entity, relation, tail entity.</p>
+      <p><strong>Goal:</strong> Learn embeddings \(h, r, t \in \mathbb{R}^d\) that score true triples higher than false ones.</p>
+      <table class="info-table">
+        <thead><tr><th>Model</th><th>Scoring Function</th><th>Key Idea</th></tr></thead>
+        <tbody>
+          <tr><td>TransE</td><td>\(-\|h + r - t\|_{1/2}\)</td><td>Translation: \(h + r \approx t\)</td></tr>
+          <tr><td>DistMult</td><td>\(\langle h, r, t \rangle = \sum_i h_i r_i t_i\)</td><td>Bilinear diagonal</td></tr>
+          <tr><td>ComplEx</td><td>\(\text{Re}(\langle h, r, \bar{t} \rangle)\)</td><td>Complex embeddings for asymmetry</td></tr>
+          <tr><td>RotatE</td><td>\(-\|h \circ r - t\|\)</td><td>Rotation in complex space</td></tr>
+          <tr><td>ConvE</td><td>\(f(h, r)^\top t\)</td><td>2D convolution over reshaped embeddings</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Card: TransE Deep Dive -->
+    <div class="card">
+      <h3>TransE: Translation-Based Model</h3>
+      <p>Bordes et al. (2013). Models relations as translations in embedding space.</p>
+      <div class="math-block">
+        \[h + r \approx t\]
+      </div>
+      <p><strong>Loss function</strong> (margin-based):</p>
+      <div class="math-block">
+        \[\mathcal{L} = \sum_{(h,r,t) \in S} \sum_{(h',r,t') \in S'} \left[\gamma + d(h+r, t) - d(h'+r, t')\right]_+\]
+      </div>
+      <ul>
+        <li>\(\gamma\) is the margin, \([\cdot]_+ = \max(0, \cdot)\)</li>
+        <li>\(S'\) are corrupted (negative) triples</li>
+        <li><strong>Limitation:</strong> Cannot model symmetric relations (\(h+r=t\) and \(t+r=h\) simultaneously)</li>
+        <li><strong>Limitation:</strong> 1-to-N relations: all tails map to the same point</li>
+      </ul>
+      <div id="plot-transe" class="plot-container"></div>
+    </div>
+
+    <!-- Card: ComplEx & DistMult -->
+    <div class="card">
+      <h3>DistMult &amp; ComplEx</h3>
+      <p><strong>DistMult</strong> (Yang et al., 2015): Symmetric bilinear model.</p>
+      <div class="math-block">
+        \[f(h,r,t) = \sum_{i=1}^{d} h_i \cdot r_i \cdot t_i = \langle h, r, t \rangle\]
+      </div>
+      <ul>
+        <li>Efficient: element-wise product, then sum</li>
+        <li><strong>Limitation:</strong> Symmetric &mdash; \(f(h,r,t) = f(t,r,h)\), cannot model antisymmetric relations</li>
+      </ul>
+      <p><strong>ComplEx</strong> (Trouillon et al., 2016): Extends DistMult to complex space.</p>
+      <div class="math-block">
+        \[f(h,r,t) = \text{Re}\!\left(\sum_{i=1}^{d} h_i \cdot r_i \cdot \bar{t}_i\right)\]
+      </div>
+      <ul>
+        <li>\(\bar{t}\) is the complex conjugate of \(t\)</li>
+        <li>Breaks symmetry: \(f(h,r,t) \neq f(t,r,h)\) in general</li>
+        <li>Models symmetric, antisymmetric, and general relations</li>
+        <li>Subsumes DistMult (set imaginary parts to zero)</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* ===================== Tab Switching ===================== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
+/* ===================== KaTeX Rendering ===================== */
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\[', right: '\\]', display: true},
+      {left: '\\(', right: '\\)', display: false},
+      {left: '$', right: '$', display: false}
+    ],
+    throwOnError: false
+  });
+});
+
+/* ===================== Plotly Config ===================== */
+const plotlyLayout = {
+  paper_bgcolor: '#161b22',
+  plot_bgcolor: '#0d1117',
+  font: { color: '#e6edf3', size: 11 },
+  margin: { l: 40, r: 20, t: 35, b: 40 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' }
+};
+const plotlyConfig = { displayModeBar: false, responsive: true };
+
+/* ===================== Plot 1: Adjacency Matrix Heatmap ===================== */
+(function() {
+  const labels = ['A','B','C','D','E','F'];
+  const adj = [
+    [0,1,1,0,0,0],
+    [1,0,1,1,0,0],
+    [1,1,0,0,1,0],
+    [0,1,0,0,1,1],
+    [0,0,1,1,0,1],
+    [0,0,0,1,1,0]
+  ];
+  Plotly.newPlot('plot-adj-matrix', [{
+    z: adj,
+    x: labels,
+    y: labels,
+    type: 'heatmap',
+    colorscale: [[0,'#0d1117'],[1,'#58a6ff']],
+    showscale: false,
+    hovertemplate: '%{y} -> %{x}: %{z}<extra></extra>'
+  }], {
+    ...plotlyLayout,
+    title: { text: 'Example Adjacency Matrix (6 nodes)', font: { size: 13, color: '#8b949e' } },
+    height: 260,
+    yaxis: { ...plotlyLayout.yaxis, autorange: 'reversed' }
+  }, plotlyConfig);
+})();
+
+/* ===================== Plot 2: Embedding Space Scatter ===================== */
+(function() {
+  function seededRandom(seed) {
+    let s = seed;
+    return function() {
+      s = (s * 16807 + 0) % 2147483647;
+      return s / 2147483647;
+    };
+  }
+  const rng = seededRandom(42);
+  const clusters = [
+    { cx: -2, cy: 1.5, label: 'Community A', color: '#58a6ff', n: 12 },
+    { cx: 2, cy: -1, label: 'Community B', color: '#f78166', n: 12 },
+    { cx: 0, cy: -2.5, label: 'Community C', color: '#7ee787', n: 10 }
+  ];
+  const traces = clusters.map(c => {
+    const x = [], y = [];
+    for (let i = 0; i < c.n; i++) {
+      x.push(c.cx + (rng() - 0.5) * 2.2);
+      y.push(c.cy + (rng() - 0.5) * 2.2);
+    }
+    return {
+      x, y, mode: 'markers', type: 'scatter',
+      name: c.label,
+      marker: { color: c.color, size: 8, opacity: 0.85 }
+    };
+  });
+  Plotly.newPlot('plot-embedding-space', traces, {
+    ...plotlyLayout,
+    title: { text: 'Node Embeddings in 2D (Illustrative)', font: { size: 13, color: '#8b949e' } },
+    height: 280,
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 10 } },
+    xaxis: { ...plotlyLayout.xaxis, title: 'Dim 1' },
+    yaxis: { ...plotlyLayout.yaxis, title: 'Dim 2' }
+  }, plotlyConfig);
+})();
+
+/* ===================== Plot 3: GNN Receptive Field Growth ===================== */
+(function() {
+  const layers = [0, 1, 2, 3, 4, 5];
+  const avgDeg = [1, 4, 16, 60, 200, 500];
+  const unique = [1, 4, 15, 50, 120, 200];
+  Plotly.newPlot('plot-gnn-receptive', [
+    {
+      x: layers, y: avgDeg, type: 'scatter', mode: 'lines+markers',
+      name: 'Receptive field (avg deg=4)',
+      line: { color: '#58a6ff', width: 2 }, marker: { size: 6 }
+    },
+    {
+      x: layers, y: unique, type: 'scatter', mode: 'lines+markers',
+      name: 'Unique nodes reached',
+      line: { color: '#f78166', width: 2, dash: 'dash' }, marker: { size: 6 }
+    }
+  ], {
+    ...plotlyLayout,
+    title: { text: 'Receptive Field Growth with GNN Depth', font: { size: 13, color: '#8b949e' } },
+    height: 260,
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 10 } },
+    xaxis: { ...plotlyLayout.xaxis, title: 'Number of layers', dtick: 1 },
+    yaxis: { ...plotlyLayout.yaxis, title: 'Nodes in receptive field', type: 'log' }
+  }, plotlyConfig);
+})();
+
+/* ===================== Plot 4: Graph Classification Pipeline ===================== */
+(function() {
+  const categories = ['MUTAG', 'PROTEINS', 'PTC', 'NCI1', 'IMDB-B'];
+  const gcn_acc = [85.6, 76.0, 64.2, 80.2, 74.0];
+  const sage_acc = [86.1, 75.9, 63.9, 77.7, 72.3];
+  const gin_acc = [89.4, 76.2, 64.6, 82.7, 75.1];
+  Plotly.newPlot('plot-graph-classify', [
+    { x: categories, y: gcn_acc, type: 'bar', name: 'GCN', marker: { color: '#58a6ff' } },
+    { x: categories, y: sage_acc, type: 'bar', name: 'GraphSAGE', marker: { color: '#f78166' } },
+    { x: categories, y: gin_acc, type: 'bar', name: 'GIN', marker: { color: '#7ee787' } }
+  ], {
+    ...plotlyLayout,
+    title: { text: 'Graph Classification Accuracy (%) by Model', font: { size: 13, color: '#8b949e' } },
+    height: 270,
+    barmode: 'group',
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 10 } },
+    xaxis: { ...plotlyLayout.xaxis, title: 'Benchmark Dataset' },
+    yaxis: { ...plotlyLayout.yaxis, title: 'Accuracy (%)', range: [55, 95] }
+  }, plotlyConfig);
+})();
+
+/* ===================== Plot 5: TransE Visualization ===================== */
+(function() {
+  const entities = {
+    x: [1, 3.5, 1.2, 3.7, 2],
+    y: [2, 3.5, 4, 1.5, 0.5],
+    text: ['Paris', 'France', 'Berlin', 'Germany', 'Rome'],
+    mode: 'markers+text',
+    type: 'scatter',
+    textposition: 'top center',
+    textfont: { color: '#e6edf3', size: 11 },
+    marker: { color: '#58a6ff', size: 10 },
+    name: 'Entities',
+    showlegend: true
+  };
+  const annotations = [
+    { ax: 1, ay: 2, x: 3.5, y: 3.5, text: 'capital_of', color: '#7ee787' },
+    { ax: 1.2, ay: 4, x: 3.7, y: 1.5, text: 'capital_of', color: '#7ee787' }
+  ];
+  const arrowTraces = annotations.map(a => ({
+    x: [a.ax, a.x], y: [a.ay, a.y],
+    mode: 'lines', type: 'scatter',
+    line: { color: a.color, width: 2, dash: 'dot' },
+    showlegend: false
+  }));
+  const rVec = {
+    x: [4.5, 4.5], y: [1, 2.5],
+    mode: 'lines+markers+text', type: 'scatter',
+    text: ['', 'r (capital_of)'],
+    textposition: 'middle right',
+    textfont: { color: '#f0883e', size: 10 },
+    line: { color: '#f0883e', width: 3 },
+    marker: { symbol: ['circle', 'triangle-up'], size: [6, 10], color: '#f0883e' },
+    name: 'Relation vector r',
+    showlegend: true
+  };
+  Plotly.newPlot('plot-transe', [entities, ...arrowTraces, rVec], {
+    ...plotlyLayout,
+    title: { text: 'TransE: h + r ≈ t', font: { size: 13, color: '#8b949e' } },
+    height: 290,
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 10 } },
+    xaxis: { ...plotlyLayout.xaxis, title: 'Embedding dim 1', range: [0, 5.5] },
+    yaxis: { ...plotlyLayout.yaxis, title: 'Embedding dim 2', range: [-0.2, 5] }
+  }, plotlyConfig);
+})();
+</script>
+</body>
+</html>

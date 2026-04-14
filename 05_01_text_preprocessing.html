@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text Preprocessing & Representations - ML Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 0 20px 40px;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 0 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  header a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: border-color 0.2s;
+  }
+  header a:hover { border-color: var(--accent); }
+
+  header h1 { font-size: 1.6rem; font-weight: 600; }
+
+  .tabs {
+    max-width: 1200px;
+    margin: 24px auto 0;
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; max-width: 1200px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card.full-width { grid-column: 1 / -1; }
+
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-core      { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-math      { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .tag-arch      { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-modern    { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-perf      { background: rgba(248,81,73,0.15); color: var(--red); }
+
+  .katex-display { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+
+  .desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+
+  details {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+  details summary:hover { text-decoration: underline; }
+  details .desc { margin-top: 8px; }
+
+  .plot-container { width: 100%; margin: 12px 0; }
+
+  ul.bullet {
+    list-style: disc;
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  ul.bullet li { margin-bottom: 4px; }
+  ul.bullet li strong { color: var(--text); }
+
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.85rem;
+  }
+  table.comp th, table.comp td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  table.comp th {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  table.comp td { color: var(--muted); }
+  table.comp tr:hover td { background: rgba(88,166,255,0.04); }
+
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 16px 0;
+    font-size: 0.82rem;
+  }
+  .diagram .block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 18px;
+    text-align: center;
+    color: var(--text);
+    min-width: 220px;
+  }
+  .diagram .block.accent { border-color: var(--accent); color: var(--accent); }
+  .diagram .block.green  { border-color: var(--green); color: var(--green); }
+  .diagram .block.orange { border-color: var(--orange); color: var(--orange); }
+  .diagram .block.purple { border-color: var(--purple); color: var(--purple); }
+  .diagram .arrow {
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 2px 0;
+  }
+
+  code {
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--accent);
+  }
+
+  .highlight {
+    background: rgba(63,185,80,0.08);
+    border-left: 3px solid var(--green);
+    padding: 10px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 10px 0;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .tabs { gap: 0; }
+    .tab-btn { padding: 8px 12px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html">Back to Index</a>
+  <h1>Text Preprocessing & Representations</h1>
+</header>
+
+<!-- ========== TABS ========== -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(event, 'tab-tokenization')">Tokenization</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-classical')">Classical Representations</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-embeddings')">Embeddings</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-comparison')">Comparison</button>
+</div>
+
+<!-- ================================================================
+     TAB 1 -- Tokenization
+     ================================================================ -->
+<div id="tab-tokenization" class="tab-content active">
+  <div class="grid">
+
+    <!-- Word Tokenization -->
+    <div class="card">
+      <h3>Word-Level Tokenization <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Split text on whitespace and punctuation boundaries. Each unique word form becomes a token in the vocabulary.</p>
+      <ul class="bullet">
+        <li><strong>Approach</strong>: Split on spaces/punctuation, optionally lowercase, remove stop words</li>
+        <li><strong>Vocabulary size</strong>: Typically 50K-200K+ for English</li>
+        <li><strong>OOV problem</strong>: Any word not in vocabulary is mapped to <code>&lt;UNK&gt;</code></li>
+        <li><strong>Morphology blindness</strong>: "running", "runs", "ran" are entirely separate tokens</li>
+        <li><strong>Example</strong>: "I can't believe it!" &rarr; ["I", "ca", "n't", "believe", "it", "!"]</li>
+      </ul>
+      <details>
+        <summary>When is word-level still useful?</summary>
+        <p class="desc">
+          Word-level tokenization remains useful in classical NLP pipelines (TF-IDF, topic models),
+          languages with clear word boundaries (English, Spanish), and when interpretability of tokens
+          is important. It is unsuitable for agglutinative languages (Turkish, Finnish) where a single
+          "word" can encode an entire sentence.
+        </p>
+      </details>
+    </div>
+
+    <!-- Subword: BPE -->
+    <div class="card">
+      <h3>Byte-Pair Encoding (BPE) <span class="tag tag-core">Core</span> <span class="tag tag-modern">Modern</span></h3>
+      <p class="desc">Iteratively merge the most frequent adjacent character pairs until reaching a target vocabulary size. Used by GPT-2/3/4, LLaMA, and most modern LLMs.</p>
+      <ul class="bullet">
+        <li><strong>Algorithm</strong>: Start with character vocabulary, count all bigram pairs, merge most frequent pair, repeat</li>
+        <li><strong>Vocab size</strong>: Typically 32K-100K (GPT-4 uses ~100K)</li>
+        <li><strong>No OOV</strong>: Any string can be represented as a sequence of subwords down to individual bytes</li>
+        <li><strong>Frequency-based</strong>: Common words become single tokens; rare words split into subwords</li>
+        <li><strong>Example</strong>: "unhappiness" &rarr; ["un", "happiness"] or ["un", "happ", "iness"]</li>
+      </ul>
+      <details>
+        <summary>BPE merge algorithm step-by-step</summary>
+        <p class="desc">
+          1. Initialize vocabulary with all unique characters in corpus plus special tokens.<br>
+          2. Count frequency of every adjacent token pair across all words.<br>
+          3. Merge the most frequent pair into a new token; add to vocabulary.<br>
+          4. Re-tokenize corpus with new token and repeat from step 2.<br>
+          5. Stop when vocabulary reaches target size (e.g., 50,257 for GPT-2).<br>
+          At inference time, apply the learned merge rules greedily in the order they were learned.
+        </p>
+      </details>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "BPE = Bottom-up Pair Encoding: always merge the most popular couple." Start from characters, greedily merge the hottest pair, repeat until vocab is full.</div>
+    </div>
+
+    <!-- Subword: WordPiece -->
+    <div class="card">
+      <h3>WordPiece <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Similar to BPE but merges based on likelihood improvement rather than raw frequency. Used by BERT, DistilBERT, and ELECTRA.</p>
+      <ul class="bullet">
+        <li><strong>Merge criterion</strong>: Choose the pair that maximizes likelihood of the training corpus when merged</li>
+        <li><strong>Notation</strong>: Non-initial subwords prefixed with <code>##</code> (e.g., "playing" &rarr; ["play", "##ing"])</li>
+        <li><strong>Vocab size</strong>: BERT uses 30,522 tokens</li>
+        <li><strong>Difference from BPE</strong>: BPE is frequency-based; WordPiece is likelihood-based</li>
+      </ul>
+      <div class="katex-display">$$\text{score}(a, b) = \frac{\text{freq}(ab)}{\text{freq}(a) \times \text{freq}(b)}$$</div>
+      <details>
+        <summary>Why likelihood over frequency?</summary>
+        <p class="desc">
+          Likelihood-based merging penalizes merging tokens that are individually very common.
+          For example, if "t" and "h" are both extremely frequent, their co-occurrence may be high
+          simply due to base rates. The likelihood score normalizes by individual frequencies,
+          preferring merges that represent genuinely meaningful subword units.
+        </p>
+      </details>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "BPE merges by <em>frequency</em>; WordPiece merges by <em>likelihood gain</em>." If asked the difference, mention the scoring formula: WordPiece normalizes pair frequency by individual token frequencies, penalizing merges of already-common tokens.</div>
+    </div>
+
+    <!-- Subword: SentencePiece -->
+    <div class="card">
+      <h3>SentencePiece <span class="tag tag-core">Core</span> <span class="tag tag-modern">Modern</span></h3>
+      <p class="desc">A language-agnostic tokenizer that treats input as a raw byte stream. Combines BPE or Unigram model with no pre-tokenization.</p>
+      <ul class="bullet">
+        <li><strong>Key innovation</strong>: Treats whitespace as a regular character (uses U+2581 "&#9601;" as space marker)</li>
+        <li><strong>No language assumptions</strong>: Works on raw text without word boundary detection</li>
+        <li><strong>Unigram mode</strong>: Starts with large vocab and iteratively removes tokens that least reduce likelihood</li>
+        <li><strong>Used by</strong>: T5, LLaMA, ALBERT, XLNet, mBART</li>
+        <li><strong>Reversible</strong>: Can exactly reconstruct original text from tokens (lossless)</li>
+      </ul>
+      <details>
+        <summary>Unigram LM tokenization</summary>
+        <p class="desc">
+          The Unigram model assigns a probability to each token in the vocabulary. Given a sentence,
+          it finds the tokenization that maximizes the product of token probabilities using the Viterbi algorithm:
+        </p>
+        <div class="katex-display">$$x^* = \arg\max_{x \in S(X)} \sum_{i=1}^{|x|} \log\, p(x_i)$$</div>
+        <p class="desc">
+          Where \(S(X)\) is the set of all possible segmentations of input \(X\). During training,
+          tokens are pruned by removing those whose removal least decreases corpus likelihood.
+        </p>
+      </details>
+    </div>
+
+    <!-- Character/Byte-level -->
+    <div class="card">
+      <h3>Character & Byte-Level Tokenization <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Operate at the finest granularity -- individual characters or raw bytes (0-255).</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Character-Level</h4>
+      <ul class="bullet">
+        <li><strong>Vocab size</strong>: ~100-300 depending on character set</li>
+        <li><strong>No OOV by design</strong>: Any text in the character set is representable</li>
+        <li><strong>Long sequences</strong>: "hello" = 5 tokens vs 1 with BPE; increases compute cost</li>
+        <li><strong>Used in</strong>: Character-level CNNs, some speech models</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:14px; font-size:0.9rem;">Byte-Level (UTF-8)</h4>
+      <ul class="bullet">
+        <li><strong>Vocab size</strong>: Fixed at 256 (one per byte value)</li>
+        <li><strong>Universal</strong>: Works on any language, code, even binary data</li>
+        <li><strong>Byte-level BPE</strong>: GPT-2 applies BPE on bytes, not characters -- handles all Unicode without special handling</li>
+        <li><strong>Byte-fallback mechanism</strong>: Used by LLaMA/SentencePiece -- when a character is not in the vocabulary, it falls back to raw UTF-8 byte tokens (e.g., <code>&lt;0xE2&gt;</code>). This guarantees zero OOV without inflating vocab size, unlike pure byte-level BPE which operates on bytes from the start</li>
+        <li><strong>ByT5</strong>: Byte-level T5 model operating directly on UTF-8 bytes with no tokenizer</li>
+      </ul>
+
+      <details>
+        <summary>Trade-off: sequence length vs vocabulary</summary>
+        <p class="desc">
+          Finer granularity means smaller vocabulary but longer sequences. Since Transformer cost is
+          \(O(n^2)\) in sequence length, character/byte models need more compute for the same text.
+          Subword tokenization (BPE/WordPiece) finds the sweet spot: manageable vocabulary (~50K)
+          with reasonable sequence lengths. Modern byte-level models like MegaByte use patching
+          to reduce effective sequence length.
+        </p>
+      </details>
+    </div>
+
+    <!-- Tokenization Pipeline Diagram -->
+    <div class="card">
+      <h3>Tokenization Pipeline <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Full preprocessing pipeline from raw text to model input IDs.</p>
+      <div class="diagram">
+        <div class="block">Raw Text: "The cats aren't sleeping."</div>
+        <div class="arrow">&#8595;</div>
+        <div class="block accent">Normalization (lowercase, unicode NFC, strip accents)</div>
+        <div class="arrow">&#8595;</div>
+        <div class="block green">Pre-tokenization (split on whitespace/punctuation)</div>
+        <div class="arrow">&#8595;</div>
+        <div class="block purple">Subword Tokenization (BPE / WordPiece / Unigram)</div>
+        <div class="arrow">&#8595;</div>
+        <div class="block orange">Special Tokens ([CLS], [SEP], [PAD], &lt;bos&gt;, &lt;eos&gt;)</div>
+        <div class="arrow">&#8595;</div>
+        <div class="block">Token IDs: [101, 1996, 8870, 4897, 2025, 5765, 1012, 102]</div>
+      </div>
+      <details>
+        <summary>Special tokens across models</summary>
+        <p class="desc">
+          <strong>BERT</strong>: [CLS] (classification), [SEP] (separator), [MASK] (MLM), [PAD], [UNK]<br>
+          <strong>GPT</strong>: &lt;|endoftext|&gt;, &lt;|im_start|&gt;, &lt;|im_end|&gt;<br>
+          <strong>T5</strong>: &lt;pad&gt;, &lt;/s&gt;, &lt;extra_id_0&gt; ... &lt;extra_id_99&gt; (sentinel tokens for span corruption)<br>
+          <strong>LLaMA</strong>: &lt;s&gt; (bos), &lt;/s&gt; (eos), &lt;unk&gt;
+        </p>
+        <p class="desc" style="margin-top:8px;">
+          <strong>Purpose of each special token:</strong><br>
+          <strong>[CLS]</strong>: Pooled representation for classification tasks; its hidden state summarizes the entire input.<br>
+          <strong>[SEP]</strong>: Separates sentence pairs (e.g., premise/hypothesis in NLI); also marks end of single inputs.<br>
+          <strong>[PAD]</strong>: Fills shorter sequences in a batch to uniform length; masked out in attention via attention_mask.<br>
+          <strong>[MASK]</strong>: Replaces tokens during MLM pre-training; model predicts the original token at this position.<br>
+          <strong>[UNK]</strong>: Fallback for tokens not in vocabulary (rare with subword tokenizers; more common in word-level).
+        </p>
+      </details>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>C</strong>lassify, <strong>S</strong>eparate, <strong>P</strong>ad, <strong>M</strong>ask, <strong>U</strong>nknown" — CLS pools, SEP splits, PAD fills, MASK hides, UNK catches the rest.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 2 -- Classical Representations
+     ================================================================ -->
+<div id="tab-classical" class="tab-content">
+  <div class="grid">
+
+    <!-- Bag of Words -->
+    <div class="card">
+      <h3>Bag of Words (BoW) <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Represent a document as a vector of word counts, discarding word order entirely.</p>
+      <ul class="bullet">
+        <li><strong>Representation</strong>: Vector of dimension \(|V|\) where entry \(i\) = count of word \(i\) in document</li>
+        <li><strong>Sparse</strong>: Most entries are 0 for any given document</li>
+        <li><strong>Order-blind</strong>: "dog bites man" and "man bites dog" have identical representations</li>
+        <li><strong>Variants</strong>: Binary BoW (presence/absence), normalized BoW (counts / total words)</li>
+      </ul>
+      <div class="katex-display">$$\mathbf{x}_d = \big[\text{count}(w_1, d),\; \text{count}(w_2, d),\; \dots,\; \text{count}(w_{|V|}, d)\big]$$</div>
+      <details>
+        <summary>Limitations and when to use</summary>
+        <p class="desc">
+          BoW ignores word order, semantics, and context. "Bank of the river" and "bank account" map
+          to the same dimension. Despite this, BoW works surprisingly well for document classification
+          (spam detection, sentiment) when combined with strong classifiers (SVM, Naive Bayes).
+          It is still used as a baseline and in information retrieval systems.
+        </p>
+      </details>
+    </div>
+
+    <!-- TF-IDF -->
+    <div class="card">
+      <h3>TF-IDF <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">Weight words by their importance: frequent in the document (TF) but rare across the corpus (IDF).</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Term Frequency (TF)</h4>
+      <div class="katex-display">$$\text{TF}(t, d) = \frac{f_{t,d}}{\sum_{t' \in d} f_{t',d}}$$</div>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Inverse Document Frequency (IDF)</h4>
+      <div class="katex-display">$$\text{IDF}(t, D) = \log \frac{|D|}{|\{d \in D : t \in d\}|}$$</div>
+
+      <h4 style="color:var(--purple); margin-top:12px; font-size:0.9rem;">Combined TF-IDF</h4>
+      <div class="katex-display">$$\text{TF-IDF}(t, d, D) = \text{TF}(t, d) \times \text{IDF}(t, D)$$</div>
+
+      <ul class="bullet">
+        <li><strong>High TF-IDF</strong>: Word is frequent in this document but rare globally (discriminative)</li>
+        <li><strong>Low TF-IDF</strong>: Word is either rare in the doc or common everywhere (e.g., "the", "is")</li>
+        <li><strong>Variants</strong>: Sublinear TF (\(1 + \log f_{t,d}\)), smoothed IDF, BM25 (probabilistic extension)</li>
+      </ul>
+
+      <details>
+        <summary>BM25: the search engine standard</summary>
+        <div class="katex-display">$$\text{BM25}(t, d) = \text{IDF}(t) \cdot \frac{f_{t,d} \cdot (k_1 + 1)}{f_{t,d} + k_1 \cdot \left(1 - b + b \cdot \frac{|d|}{\text{avgdl}}\right)}$$</div>
+        <p class="desc">
+          BM25 is a probabilistic ranking function that extends TF-IDF with term saturation (\(k_1 \approx 1.2\))
+          and document length normalization (\(b \approx 0.75\)). It remains the default scoring function in
+          Elasticsearch and Lucene, and is a strong baseline even against neural retrievers.
+        </p>
+      </details>
+    </div>
+
+    <!-- TF-IDF Visualization -->
+    <div class="card">
+      <h3>TF-IDF Weight Distribution <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Visualization of how TF-IDF assigns weights across terms. Common stop words get low scores while discriminative terms get high scores.</p>
+      <div id="plot-tfidf" class="plot-container"></div>
+    </div>
+
+    <!-- N-grams -->
+    <div class="card">
+      <h3>N-grams <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Contiguous sequences of \(n\) tokens. Captures limited local word order that BoW loses.</p>
+      <ul class="bullet">
+        <li><strong>Unigrams</strong> (\(n=1\)): Individual words -- equivalent to BoW</li>
+        <li><strong>Bigrams</strong> (\(n=2\)): "New York", "machine learning", "not good"</li>
+        <li><strong>Trigrams</strong> (\(n=3\)): "New York City", "support vector machine"</li>
+        <li><strong>Vocabulary explosion</strong>: \(|V|^n\) possible n-grams in theory</li>
+        <li><strong>Sparsity</strong>: Higher \(n\) means more zeros in feature vectors</li>
+      </ul>
+      <div class="katex-display">$$P(w_n | w_1, \dots, w_{n-1}) \approx P(w_n | w_{n-N+1}, \dots, w_{n-1})$$</div>
+      <p class="desc">The Markov assumption: probability of next word depends only on the previous \(N-1\) words.</p>
+
+      <details>
+        <summary>Character n-grams</summary>
+        <p class="desc">
+          Character n-grams capture sub-word patterns and are robust to typos and morphological variation.
+          "running" with character trigrams: ["run", "unn", "nni", "nin", "ing"]. FastText uses character
+          n-grams (3-6) to build word embeddings, which is why it handles OOV words well. Character n-grams
+          are also widely used in language identification and authorship attribution.
+        </p>
+      </details>
+    </div>
+
+    <!-- Preprocessing Steps -->
+    <div class="card full-width">
+      <h3>Common Preprocessing Steps <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Standard text cleaning operations applied before feature extraction. The right set depends on your task.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Step</th>
+            <th>Description</th>
+            <th>Example</th>
+            <th>When to use</th>
+            <th>When to skip</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Lowercasing</strong></td>
+            <td>Convert all text to lowercase</td>
+            <td>"Apple" &rarr; "apple"</td>
+            <td>Classification, search</td>
+            <td>NER (case carries info)</td>
+          </tr>
+          <tr>
+            <td><strong>Stop word removal</strong></td>
+            <td>Remove common words (the, is, at)</td>
+            <td>"the cat is on" &rarr; "cat"</td>
+            <td>Topic modeling, TF-IDF</td>
+            <td>Sentiment, translation, LLMs</td>
+          </tr>
+          <tr>
+            <td><strong>Stemming</strong></td>
+            <td>Reduce to root form (rule-based)</td>
+            <td>"running" &rarr; "run"</td>
+            <td>IR, search engines</td>
+            <td>When you need valid words</td>
+          </tr>
+          <tr>
+            <td><strong>Lemmatization</strong></td>
+            <td>Reduce to dictionary form (morphological)</td>
+            <td>"better" &rarr; "good"</td>
+            <td>When linguistic accuracy matters</td>
+            <td>When speed is critical</td>
+          </tr>
+          <tr>
+            <td><strong>Regex cleaning</strong></td>
+            <td>Remove HTML, URLs, emails, special chars</td>
+            <td>"Visit http://..." &rarr; "Visit"</td>
+            <td>Web-scraped data</td>
+            <td>When special chars carry meaning</td>
+          </tr>
+          <tr>
+            <td><strong>Unicode normalization</strong></td>
+            <td>Standardize character representations (NFC/NFKC)</td>
+            <td>"\u00e9" and "e\u0301" &rarr; "\u00e9"</td>
+            <td>Always for multilingual text</td>
+            <td>Rarely skipped</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Modern LLMs (BERT, GPT) handle normalization internally via their tokenizer — do <em>not</em> apply stemming or stop word removal before feeding text to a Transformer. These steps are mainly for classical pipelines (TF-IDF, BoW, topic models).</div>
+    </div>
+
+    <!-- Stemming vs Lemmatization Detail -->
+    <div class="card">
+      <h3>Stemming vs Lemmatization <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Both reduce words to base forms, but differ in method and output quality.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>Stemming (Porter)</th>
+            <th>Lemmatization (WordNet)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Method</strong></td>
+            <td>Rule-based suffix stripping</td>
+            <td>Dictionary + morphological analysis</td>
+          </tr>
+          <tr>
+            <td><strong>Output</strong></td>
+            <td>May not be a real word ("studi", "happi")</td>
+            <td>Always a valid dictionary word ("study", "happy")</td>
+          </tr>
+          <tr>
+            <td><strong>Speed</strong></td>
+            <td>Very fast (no dictionary lookup)</td>
+            <td>Slower (requires POS tag + dictionary)</td>
+          </tr>
+          <tr>
+            <td><strong>"better"</strong></td>
+            <td>&rarr; "better" (no rule applies)</td>
+            <td>&rarr; "good" (knows adjective morphology)</td>
+          </tr>
+          <tr>
+            <td><strong>"running"</strong></td>
+            <td>&rarr; "run" (strip "-ning")</td>
+            <td>&rarr; "run" (verb lemma)</td>
+          </tr>
+          <tr>
+            <td><strong>Common tools</strong></td>
+            <td>Porter, Snowball, Lancaster</td>
+            <td>WordNet (NLTK), spaCy</td>
+          </tr>
+          <tr>
+            <td><strong>Best for</strong></td>
+            <td>Search engines, IR (recall-oriented)</td>
+            <td>Text analysis, linguistic tasks</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>Stem</strong> = <strong>S</strong>imple <strong>t</strong>runcation, <strong>e</strong>fficient, <strong>m</strong>essy. <strong>Lemma</strong> = <strong>L</strong>ookup-based, <strong>e</strong>xact, <strong>m</strong>orphological, <strong>a</strong>ccurate."</div>
+    </div>
+
+    <!-- Common Regex Patterns -->
+    <div class="card">
+      <h3>Common Regex Patterns for Text Cleaning <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Frequently used regular expressions in text preprocessing pipelines.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Purpose</th>
+            <th>Pattern</th>
+            <th>Example</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>URLs</strong></td>
+            <td><code>https?://\S+</code></td>
+            <td>"Visit https://example.com" &rarr; "Visit "</td>
+          </tr>
+          <tr>
+            <td><strong>HTML tags</strong></td>
+            <td><code>&lt;[^&gt;]+&gt;</code></td>
+            <td>"&lt;b&gt;bold&lt;/b&gt;" &rarr; "bold"</td>
+          </tr>
+          <tr>
+            <td><strong>Emails</strong></td>
+            <td><code>[\w.+-]+@[\w-]+\.[\w.-]+</code></td>
+            <td>"email user@test.com" &rarr; "email "</td>
+          </tr>
+          <tr>
+            <td><strong>Numbers</strong></td>
+            <td><code>\b\d+\b</code></td>
+            <td>"page 42 of 100" &rarr; "page  of "</td>
+          </tr>
+          <tr>
+            <td><strong>Non-alphanumeric</strong></td>
+            <td><code>[^a-zA-Z0-9\s]</code></td>
+            <td>"Hello, world!" &rarr; "Hello world"</td>
+          </tr>
+          <tr>
+            <td><strong>Extra whitespace</strong></td>
+            <td><code>\s+</code></td>
+            <td>"too&nbsp;&nbsp;&nbsp;many" &rarr; "too many"</td>
+          </tr>
+          <tr>
+            <td><strong>@mentions</strong></td>
+            <td><code>@\w+</code></td>
+            <td>"hi @user thanks" &rarr; "hi  thanks"</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> In interviews, know when <em>not</em> to clean: don't strip "@" from emails in NER tasks, don't remove numbers from financial text, and never apply regex cleaning before subword tokenization for Transformer models — the tokenizer handles it.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 3 -- Embeddings
+     ================================================================ -->
+<div id="tab-embeddings" class="tab-content">
+  <div class="grid">
+
+    <!-- Word2Vec -->
+    <div class="card">
+      <h3>Word2Vec <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">Learn dense vector representations by predicting words from their context (or vice versa). Introduced the idea that semantic meaning lives in vector space.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">CBOW (Continuous Bag of Words)</h4>
+      <ul class="bullet">
+        <li>Predict center word from surrounding context words</li>
+        <li>Faster to train, better for frequent words</li>
+      </ul>
+      <div class="katex-display">$$\max \; \log P(w_t \mid w_{t-c}, \dots, w_{t-1}, w_{t+1}, \dots, w_{t+c})$$</div>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Skip-gram</h4>
+      <ul class="bullet">
+        <li>Predict context words from center word</li>
+        <li>Better for rare words, larger corpora</li>
+      </ul>
+      <div class="katex-display">$$\max \; \frac{1}{T} \sum_{t=1}^{T} \sum_{\substack{-c \leq j \leq c \\ j \neq 0}} \log P(w_{t+j} \mid w_t)$$</div>
+
+      <h4 style="color:var(--purple); margin-top:12px; font-size:0.9rem;">Softmax and Negative Sampling</h4>
+      <div class="katex-display">$$P(w_O \mid w_I) = \frac{\exp(\mathbf{v}_{w_O}' \cdot \mathbf{v}_{w_I})}{\sum_{w=1}^{|V|} \exp(\mathbf{v}_w' \cdot \mathbf{v}_{w_I})}$$</div>
+      <p class="desc">Full softmax is \(O(|V|)\); negative sampling approximates it by contrasting against \(k\) random negative samples:</p>
+      <div class="katex-display">$$\log \sigma(\mathbf{v}_{w_O}' \cdot \mathbf{v}_{w_I}) + \sum_{i=1}^{k} \mathbb{E}_{w_i \sim P_n(w)} \big[\log \sigma(-\mathbf{v}_{w_i}' \cdot \mathbf{v}_{w_I})\big]$$</div>
+
+      <details>
+        <summary>Famous analogy property</summary>
+        <p class="desc">
+          \(\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}} \approx \mathbf{v}_{\text{queen}}\).
+          This linear structure emerges because Word2Vec implicitly factorizes the PMI (pointwise mutual information)
+          matrix of word co-occurrences.
+        </p>
+      </details>
+    </div>
+
+    <!-- GloVe -->
+    <div class="card">
+      <h3>GloVe <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">Global Vectors for Word Representation. Combines count-based (like SVD on co-occurrence) and predictive (like Word2Vec) approaches.</p>
+
+      <div class="katex-display">$$J = \sum_{i,j=1}^{|V|} f(X_{ij}) \left(\mathbf{w}_i^\top \tilde{\mathbf{w}}_j + b_i + \tilde{b}_j - \log X_{ij}\right)^2$$</div>
+
+      <ul class="bullet">
+        <li><strong>\(X_{ij}\)</strong>: Co-occurrence count of word \(i\) with word \(j\) in a context window</li>
+        <li><strong>\(f(x)\)</strong>: Weighting function that caps influence of very frequent pairs: \(f(x) = \min(1, (x/x_{\max})^{0.75})\)</li>
+        <li><strong>Key insight</strong>: Word meaning is captured by ratios of co-occurrence probabilities</li>
+        <li><strong>Dimensions</strong>: 50, 100, 200, 300 are common (pre-trained on Wikipedia+Gigaword)</li>
+        <li><strong>Training</strong>: Weighted least-squares on the log co-occurrence matrix</li>
+      </ul>
+
+      <details>
+        <summary>GloVe vs Word2Vec</summary>
+        <p class="desc">
+          GloVe explicitly factorizes the global co-occurrence matrix, while Word2Vec optimizes a local
+          context prediction objective. In practice, they produce similar-quality embeddings.
+          GloVe training is more parallelizable (matrix factorization), while Word2Vec (skip-gram with
+          negative sampling) can be trained online on streaming data.
+        </p>
+      </details>
+    </div>
+
+    <!-- FastText -->
+    <div class="card">
+      <h3>FastText <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Extension of Word2Vec that represents each word as a bag of character n-grams, enabling embeddings for unseen words.</p>
+      <ul class="bullet">
+        <li><strong>Subword representation</strong>: Word = sum of its character n-gram vectors (n=3 to 6)</li>
+        <li><strong>Example</strong>: "where" with n=3 &rarr; {&lt;wh, whe, her, ere, re&gt;} plus full word &lt;where&gt;</li>
+        <li><strong>OOV handling</strong>: Unseen words get embeddings from their character n-grams</li>
+        <li><strong>Morphology</strong>: Words sharing substrings (e.g., "teach", "teacher", "teaching") get similar vectors</li>
+        <li><strong>Speed</strong>: Very fast training and inference; pre-trained for 157 languages</li>
+      </ul>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "FastText = Fast + subText." It's Word2Vec that looks <em>inside</em> words via character n-grams — that's why it handles typos and morphology.</div>
+      <div class="katex-display">$$\mathbf{v}_w = \frac{1}{|G_w|} \sum_{g \in G_w} \mathbf{z}_g$$</div>
+      <p class="desc">Where \(G_w\) is the set of character n-grams of word \(w\) (including the word itself).</p>
+
+      <details>
+        <summary>When to choose FastText</summary>
+        <p class="desc">
+          FastText is ideal when: (1) your data has many misspellings or morphological variants,
+          (2) you work with low-resource or morphologically rich languages, (3) you need fast,
+          lightweight embeddings without a GPU. For English NLP with clean data, GloVe or
+          contextual embeddings may perform comparably or better.
+        </p>
+      </details>
+    </div>
+
+    <!-- Contextual Embeddings -->
+    <div class="card">
+      <h3>Contextual Embeddings <span class="tag tag-modern">Modern</span> <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Unlike static embeddings (one vector per word type), contextual embeddings produce different vectors for each word occurrence based on its surrounding context.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">ELMo (Embeddings from Language Models)</h4>
+      <ul class="bullet">
+        <li>Bidirectional LSTM language model: forward LM + backward LM</li>
+        <li>Embedding = learned weighted sum of all LSTM layer representations</li>
+        <li>First model to show that different layers capture different linguistic properties</li>
+        <li>Layer 1: syntax (POS, NER); Layer 2: semantics (word sense, sentiment)</li>
+      </ul>
+      <div class="katex-display">$$\text{ELMo}_k = \gamma \sum_{\ell=0}^{L} s_\ell \, \mathbf{h}_{k,\ell}$$</div>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> The key distinction: <strong>Static embeddings</strong> (Word2Vec, GloVe, FastText) assign one fixed vector per word type — "bank" always has the same vector. <strong>Contextual embeddings</strong> (ELMo, BERT) produce different vectors per word <em>token</em> depending on surrounding context — "river bank" ≠ "bank account".</div>
+
+      <h4 style="color:var(--green); margin-top:14px; font-size:0.9rem;">BERT Embeddings</h4>
+      <ul class="bullet">
+        <li>Transformer encoder: deep bidirectional attention (not just concatenated left/right)</li>
+        <li>Each token gets a context-dependent vector from any hidden layer</li>
+        <li>Common practice: use [CLS] token for sentence-level tasks; mean pool for sentence embeddings</li>
+        <li>"bank" in "river bank" vs "bank account" gets different vectors</li>
+      </ul>
+
+      <h4 style="color:var(--orange); margin-top:14px; font-size:0.9rem;">Sentence Transformers</h4>
+      <ul class="bullet">
+        <li>Fine-tuned BERT models optimized for sentence-level embeddings (Sentence-BERT)</li>
+        <li>Trained with contrastive loss: similar sentences close, dissimilar sentences far</li>
+        <li>Powers semantic search, clustering, deduplication</li>
+        <li>Models: all-MiniLM-L6-v2, E5, BGE, GTE (all on Hugging Face)</li>
+      </ul>
+    </div>
+
+    <!-- Embedding Dimensions & Positional Encoding -->
+    <div class="card">
+      <h3>Embedding Dimensions & Positional Encoding <span class="tag tag-arch">Architecture</span> <span class="tag tag-modern">Modern</span></h3>
+      <p class="desc">Choosing embedding dimensionality and encoding position information are two critical architectural decisions for any model that uses embeddings.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Embedding Dimension Choices</h4>
+      <ul class="bullet">
+        <li><strong>Small (64-128)</strong>: Lightweight models, edge deployment (DistilBERT uses 768 but distilled to smaller)</li>
+        <li><strong>Medium (256-512)</strong>: Sentence-BERT variants (all-MiniLM-L6-v2 uses 384), efficient retrieval</li>
+        <li><strong>Standard (768)</strong>: BERT-base, GPT-2, most base-size Transformers</li>
+        <li><strong>Large (1024-2048)</strong>: BERT-large (1024), GPT-3 (12288), larger models use more dimensions</li>
+        <li><strong>Trade-off</strong>: Higher dimensions capture more nuance but increase memory, compute, and risk of overfitting on small data. Diminishing returns typically set in above 300 for static embeddings and above 1024 for contextual embeddings.</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:14px; font-size:0.9rem;">Positional Encoding</h4>
+      <p class="desc">Transformers have no inherent notion of token order (unlike RNNs). Positional encodings inject sequence position information.</p>
+      <ul class="bullet">
+        <li><strong>Sinusoidal (fixed)</strong>: Original Transformer; uses sin/cos functions at different frequencies. Generalizes to unseen lengths.</li>
+        <li><strong>Learned absolute</strong>: BERT, GPT-2; a learnable vector per position. Simple but limited to max training length.</li>
+        <li><strong>Rotary (RoPE)</strong>: LLaMA, PaLM; encodes position via rotation matrices applied to queries/keys. Relative position is captured by the angle between vectors; extrapolates better to longer sequences.</li>
+        <li><strong>ALiBi</strong>: BLOOM; adds a linear position-dependent bias to attention scores. No position embeddings at all; strong length generalization.</li>
+      </ul>
+      <div class="katex-display">$$\text{PE}(pos, 2i) = \sin\!\left(\frac{pos}{10000^{2i/d}}\right), \quad \text{PE}(pos, 2i+1) = \cos\!\left(\frac{pos}{10000^{2i/d}}\right)$$</div>
+    </div>
+
+    <!-- Embedding Space Visualization -->
+    <div class="card full-width">
+      <h3>Embedding Space Visualization <span class="tag tag-core">Core</span></h3>
+      <p class="desc">2D projection of word embeddings showing how semantic relationships are captured as geometric relationships in vector space.</p>
+      <div id="plot-embeddings" class="plot-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 4 -- Comparison
+     ================================================================ -->
+<div id="tab-comparison" class="tab-content">
+  <div class="grid">
+
+    <div class="card full-width">
+      <h3>Text Representation Methods Comparison <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Comprehensive comparison across all major text representation approaches.</p>
+
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Method</th>
+            <th>Type</th>
+            <th>Dimensionality</th>
+            <th>Context-Aware</th>
+            <th>OOV Handling</th>
+            <th>Strengths</th>
+            <th>Weaknesses</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>BoW</strong></td>
+            <td>Count-based</td>
+            <td>\(|V|\) (sparse)</td>
+            <td>No</td>
+            <td>Ignores OOV</td>
+            <td>Simple, interpretable</td>
+            <td>No semantics, no order</td>
+          </tr>
+          <tr>
+            <td><strong>TF-IDF</strong></td>
+            <td>Count-based</td>
+            <td>\(|V|\) (sparse)</td>
+            <td>No</td>
+            <td>Ignores OOV</td>
+            <td>Discriminative weighting</td>
+            <td>No semantics, no order</td>
+          </tr>
+          <tr>
+            <td><strong>N-grams</strong></td>
+            <td>Count-based</td>
+            <td>\(|V|^n\) (very sparse)</td>
+            <td>Local only</td>
+            <td>Ignores OOV</td>
+            <td>Captures local patterns</td>
+            <td>Exponential sparsity</td>
+          </tr>
+          <tr>
+            <td><strong>Word2Vec</strong></td>
+            <td>Static embedding</td>
+            <td>100-300 (dense)</td>
+            <td>No</td>
+            <td>&lt;UNK&gt; token</td>
+            <td>Semantic similarity, analogies</td>
+            <td>One vector per word, no polysemy</td>
+          </tr>
+          <tr>
+            <td><strong>GloVe</strong></td>
+            <td>Static embedding</td>
+            <td>50-300 (dense)</td>
+            <td>No</td>
+            <td>&lt;UNK&gt; token</td>
+            <td>Global statistics, fast training</td>
+            <td>No polysemy, fixed vocab</td>
+          </tr>
+          <tr>
+            <td><strong>FastText</strong></td>
+            <td>Static embedding</td>
+            <td>100-300 (dense)</td>
+            <td>No</td>
+            <td>Character n-grams</td>
+            <td>OOV robustness, morphology</td>
+            <td>Still no polysemy</td>
+          </tr>
+          <tr>
+            <td><strong>ELMo</strong></td>
+            <td>Contextual</td>
+            <td>1024 (dense)</td>
+            <td>Yes (biLSTM)</td>
+            <td>Character CNN</td>
+            <td>Word sense disambiguation</td>
+            <td>Slow, shallow context</td>
+          </tr>
+          <tr>
+            <td><strong>BERT</strong></td>
+            <td>Contextual</td>
+            <td>768-1024 (dense)</td>
+            <td>Yes (Transformer)</td>
+            <td>WordPiece subwords</td>
+            <td>Deep bidirectional context</td>
+            <td>Compute-heavy, max 512 tokens</td>
+          </tr>
+          <tr>
+            <td><strong>Sentence-BERT</strong></td>
+            <td>Contextual</td>
+            <td>384-1024 (dense)</td>
+            <td>Yes (Transformer)</td>
+            <td>Subword tokenizer</td>
+            <td>Sentence-level semantics</td>
+            <td>Needs fine-tuning per domain</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Tokenizer Comparison <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Comparison of modern tokenization algorithms and their properties.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Tokenizer</th>
+            <th>Algorithm</th>
+            <th>Used By</th>
+            <th>Vocab Size</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Word-level</strong></td>
+            <td>Whitespace/punctuation split</td>
+            <td>Classical NLP, topic models</td>
+            <td>100K-200K+</td>
+          </tr>
+          <tr>
+            <td><strong>BPE</strong></td>
+            <td>Merge most frequent pairs</td>
+            <td>GPT-2/3/4, LLaMA, Mistral</td>
+            <td>32K-100K</td>
+          </tr>
+          <tr>
+            <td><strong>WordPiece</strong></td>
+            <td>Merge by likelihood gain</td>
+            <td>BERT, DistilBERT, ELECTRA</td>
+            <td>~30K</td>
+          </tr>
+          <tr>
+            <td><strong>Unigram</strong></td>
+            <td>Prune by likelihood loss</td>
+            <td>T5, ALBERT, XLNet, mBART</td>
+            <td>32K-64K</td>
+          </tr>
+          <tr>
+            <td><strong>Byte-level BPE</strong></td>
+            <td>BPE on UTF-8 bytes</td>
+            <td>GPT-2/3/4, RoBERTa</td>
+            <td>50K-100K</td>
+          </tr>
+          <tr>
+            <td><strong>Tiktoken</strong></td>
+            <td>BPE with regex pre-split</td>
+            <td>GPT-3.5/4, Claude</td>
+            <td>~100K</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Embedding Dimensions vs Performance <span class="tag tag-math">Math</span></h3>
+      <p class="desc">How embedding dimensionality affects downstream task performance. More dimensions capture more information but with diminishing returns.</p>
+      <div id="plot-dim-perf" class="plot-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== SCRIPTS ========== -->
+<script>
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+
+  // ---- Plotly: TF-IDF Distribution ----
+  const terms = ['the', 'is', 'of', 'data', 'machine', 'learning', 'neural', 'transformer', 'attention', 'backpropagation'];
+  const tfVals = [0.08, 0.06, 0.05, 0.03, 0.025, 0.02, 0.015, 0.01, 0.012, 0.005];
+  const idfVals = [0.1, 0.15, 0.12, 1.8, 2.5, 2.3, 3.1, 3.8, 3.5, 4.2];
+  const tfidfVals = tfVals.map((tf, i) => +(tf * idfVals[i]).toFixed(4));
+
+  Plotly.newPlot('plot-tfidf', [
+    {
+      x: terms, y: tfidfVals, type: 'bar',
+      marker: { color: tfidfVals.map(v => v > 0.03 ? '#58a6ff' : v > 0.01 ? '#d29922' : '#8b949e') },
+      hovertemplate: '%{x}<br>TF-IDF: %{y:.4f}<extra></extra>'
+    }
+  ], {
+    title: { text: 'TF-IDF Scores: Stop Words vs Discriminative Terms', font: { color: '#e6edf3', size: 13 } },
+    xaxis: { color: '#8b949e', tickfont: { color: '#8b949e' }, tickangle: -30 },
+    yaxis: { title: 'TF-IDF Score', color: '#8b949e', tickfont: { color: '#8b949e' }, gridcolor: '#30363d' },
+    paper_bgcolor: '#0d1117', plot_bgcolor: '#0d1117',
+    margin: { t: 40, r: 20, b: 70, l: 60 }, height: 320
+  }, { responsive: true, displayModeBar: false });
+
+  // ---- Plotly: Embedding Space ----
+  const categories = {
+    'Royalty': { words: ['king', 'queen', 'prince', 'princess', 'crown'], x: [2.1, 2.5, 1.8, 2.3, 2.7], y: [3.2, 3.5, 2.8, 3.0, 3.8], color: '#58a6ff' },
+    'Animals': { words: ['cat', 'dog', 'mouse', 'fish', 'bird'], x: [-1.5, -1.2, -1.8, -0.8, -1.0], y: [-0.5, -0.2, -0.8, 0.2, 0.5], color: '#3fb950' },
+    'Food': { words: ['pizza', 'pasta', 'bread', 'cake', 'rice'], x: [0.5, 0.8, 0.2, 1.0, -0.2], y: [-2.5, -2.2, -2.8, -1.8, -2.0], color: '#d29922' },
+    'Tech': { words: ['computer', 'software', 'algorithm', 'neural', 'data'], x: [-3.0, -2.8, -3.2, -2.5, -2.2], y: [1.5, 1.8, 1.2, 2.0, 0.8], color: '#bc8cff' }
+  };
+
+  const embTraces = Object.entries(categories).map(([name, cat]) => ({
+    x: cat.x, y: cat.y, mode: 'markers+text', type: 'scatter',
+    text: cat.words, textposition: 'top center',
+    textfont: { color: cat.color, size: 11 },
+    marker: { color: cat.color, size: 10, line: { width: 1, color: '#30363d' } },
+    name: name
+  }));
+
+  Plotly.newPlot('plot-embeddings', embTraces, {
+    title: { text: '2D Projection of Word Embeddings (t-SNE-like)', font: { color: '#e6edf3', size: 13 } },
+    xaxis: { title: 'Dim 1', color: '#8b949e', tickfont: { color: '#8b949e' }, gridcolor: '#30363d', zeroline: false },
+    yaxis: { title: 'Dim 2', color: '#8b949e', tickfont: { color: '#8b949e' }, gridcolor: '#30363d', zeroline: false },
+    paper_bgcolor: '#0d1117', plot_bgcolor: '#0d1117',
+    legend: { font: { color: '#8b949e' }, bgcolor: 'rgba(0,0,0,0)' },
+    margin: { t: 40, r: 20, b: 60, l: 60 }, height: 380
+  }, { responsive: true, displayModeBar: false });
+
+  // ---- Plotly: Dimension vs Performance ----
+  const dims = [25, 50, 100, 150, 200, 250, 300, 400, 500, 600];
+  const w2vPerf = [72, 78, 84, 87, 89, 90, 90.5, 90.8, 91, 91];
+  const glovePerf = [70, 76, 82, 86, 88, 89.5, 90, 90.5, 90.8, 90.8];
+  const ftPerf = [74, 80, 85, 88, 90, 91, 91.5, 91.8, 92, 92];
+
+  Plotly.newPlot('plot-dim-perf', [
+    { x: dims, y: w2vPerf, mode: 'lines+markers', name: 'Word2Vec', line: { color: '#58a6ff' }, marker: { size: 6 } },
+    { x: dims, y: glovePerf, mode: 'lines+markers', name: 'GloVe', line: { color: '#3fb950' }, marker: { size: 6 } },
+    { x: dims, y: ftPerf, mode: 'lines+markers', name: 'FastText', line: { color: '#d29922' }, marker: { size: 6 } }
+  ], {
+    title: { text: 'Downstream Task Accuracy vs Embedding Dimension', font: { color: '#e6edf3', size: 13 } },
+    xaxis: { title: 'Embedding Dimension', color: '#8b949e', tickfont: { color: '#8b949e' }, gridcolor: '#30363d' },
+    yaxis: { title: 'Accuracy (%)', color: '#8b949e', tickfont: { color: '#8b949e' }, gridcolor: '#30363d', range: [65, 95] },
+    paper_bgcolor: '#0d1117', plot_bgcolor: '#0d1117',
+    legend: { font: { color: '#8b949e' }, bgcolor: 'rgba(0,0,0,0)' },
+    margin: { t: 40, r: 20, b: 60, l: 60 }, height: 320
+  }, { responsive: true, displayModeBar: false });
+});
+</script>
+
+</body>
+</html>

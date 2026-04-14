@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Speech &amp; Audio</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--accent:#58a6ff;--accent-dim:rgba(88,166,255,0.15);--green:#3fb950;--orange:#d29922;--red:#f85149;--purple:#bc8cff}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.6}
+  .container{max-width:1200px;margin:0 auto;padding:1.5rem}
+  header{text-align:center;padding:2rem 0 1rem}
+  header h1{font-size:2.2rem;color:var(--accent);margin-bottom:0.3rem}
+  .back-link{color:var(--accent);text-decoration:none;font-size:0.95rem;opacity:0.85}
+  .back-link:hover{opacity:1;text-decoration:underline}
+
+  /* Tabs */
+  .tab-bar{display:flex;gap:4px;border-bottom:1px solid var(--border);margin:1.5rem 0 1rem}
+  .tab-btn{background:none;border:none;color:var(--text);padding:0.6rem 1.2rem;cursor:pointer;font-size:0.95rem;border-bottom:2px solid transparent;opacity:0.7;transition:all .2s}
+  .tab-btn:hover{opacity:1}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);opacity:1}
+  .tab-panel{display:none}
+  .tab-panel.active{display:block}
+
+  /* Card grid */
+  .card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem;margin-top:1rem}
+  @media(max-width:800px){.card-grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.4rem;transition:border-color .2s}
+  .card:hover{border-color:var(--accent)}
+  .card h3{color:var(--accent);margin-bottom:0.6rem;font-size:1.1rem}
+  .card h4{color:var(--green);margin:0.8rem 0 0.4rem;font-size:0.95rem}
+  .card p,.card li{font-size:0.9rem;color:var(--text);opacity:0.92}
+  .card ul{padding-left:1.2rem;margin:0.4rem 0}
+  .card ol{padding-left:1.2rem;margin:0.4rem 0}
+  .card code{background:rgba(88,166,255,0.1);padding:0.15rem 0.4rem;border-radius:4px;font-size:0.85rem;color:var(--accent)}
+  .card .equation{margin:0.7rem 0;text-align:center;overflow-x:auto}
+  .card .highlight{background:var(--accent-dim);border-left:3px solid var(--accent);padding:0.5rem 0.8rem;border-radius:0 6px 6px 0;margin:0.6rem 0;font-size:0.88rem}
+  .card .warn{background:rgba(210,153,34,0.12);border-left:3px solid var(--orange);padding:0.5rem 0.8rem;border-radius:0 6px 6px 0;margin:0.6rem 0;font-size:0.88rem}
+  .card-wide{grid-column:1/-1}
+  .plot-container{width:100%;height:300px;margin:0.6rem 0;border-radius:6px;overflow:hidden}
+  .pipeline-flow{display:flex;align-items:center;flex-wrap:wrap;gap:0.3rem;margin:0.6rem 0;font-size:0.85rem}
+  .pipeline-flow .step{background:var(--accent-dim);border:1px solid var(--accent);border-radius:6px;padding:0.3rem 0.7rem;color:var(--accent)}
+  .pipeline-flow .arrow{color:var(--accent);font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Speech &amp; Audio</h1>
+    <a class="back-link" href="index.html">Back to Index</a>
+  </header>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="features">Audio Features &amp; Spectrograms</button>
+    <button class="tab-btn" data-tab="models">Speech Models &amp; TTS</button>
+  </div>
+
+  <!-- ============ TAB 1: Audio Features ============ -->
+  <div id="features" class="tab-panel active">
+    <div class="card-grid">
+
+      <!-- MFCC Pipeline Overview -->
+      <div class="card card-wide">
+        <h3>MFCC Extraction Pipeline</h3>
+        <p>Mel-Frequency Cepstral Coefficients (MFCCs) capture the spectral envelope of audio in a compact, perceptually motivated representation. The full pipeline:</p>
+        <div class="pipeline-flow">
+          <span class="step">Waveform</span><span class="arrow">&rarr;</span>
+          <span class="step">Pre-emphasis</span><span class="arrow">&rarr;</span>
+          <span class="step">Framing &amp; Windowing</span><span class="arrow">&rarr;</span>
+          <span class="step">FFT</span><span class="arrow">&rarr;</span>
+          <span class="step">Mel Filterbank</span><span class="arrow">&rarr;</span>
+          <span class="step">Log</span><span class="arrow">&rarr;</span>
+          <span class="step">DCT</span><span class="arrow">&rarr;</span>
+          <span class="step">MFCCs</span>
+        </div>
+        <div class="highlight">Typically 13 MFCCs (plus deltas and double-deltas = 39 features) are used per frame for speech recognition.</div>
+      </div>
+
+      <!-- Pre-emphasis & Framing -->
+      <div class="card">
+        <h3>Step 1-2: Pre-emphasis &amp; Framing</h3>
+        <h4>Pre-emphasis Filter</h4>
+        <p>Boosts high frequencies to balance the spectrum and improve SNR:</p>
+        <div class="equation">$$y[n] = x[n] - \alpha \, x[n-1], \quad \alpha \approx 0.97$$</div>
+        <h4>Framing &amp; Windowing</h4>
+        <p>Audio is split into overlapping frames (typically 25ms window, 10ms hop). Each frame is multiplied by a Hamming window:</p>
+        <div class="equation">$$w[n] = 0.54 - 0.46 \cos\!\left(\frac{2\pi n}{N-1}\right)$$</div>
+        <p>Windowing reduces spectral leakage at frame boundaries.</p>
+      </div>
+
+      <!-- Frame Parameters -->
+      <div class="card">
+        <h3>Frame Parameters: Why These Values?</h3>
+        <p>Standard speech processing uses a specific set of framing parameters chosen to match the physics of human speech production:</p>
+        <h4>Typical Values</h4>
+        <ul>
+          <li><strong>Frame length</strong>: 25 ms (400 samples at 16 kHz)</li>
+          <li><strong>Hop size (frame shift)</strong>: 10 ms (160 samples at 16 kHz) &mdash; 60% overlap between consecutive frames</li>
+          <li><strong>FFT points (n_fft)</strong>: 512 or 1024 (zero-padded from 400 samples for frequency resolution)</li>
+          <li><strong>Sampling rate</strong>: 16 kHz (speech), 22.05 kHz or 44.1 kHz (music/general audio)</li>
+        </ul>
+        <h4>Why 25 ms?</h4>
+        <p>The vocal tract changes shape relatively slowly. Over ~25 ms, the articulatory configuration is approximately stationary (<strong>quasi-stationary assumption</strong>). This window is:</p>
+        <ul>
+          <li>Long enough to capture 2-3 pitch periods of a typical male voice (~125 Hz fundamental) for reliable spectral estimation</li>
+          <li>Short enough that the vocal tract shape does not change significantly within a single frame</li>
+        </ul>
+        <h4>Why 10 ms hop?</h4>
+        <p>The 10 ms hop (60% overlap) provides smooth temporal resolution &mdash; capturing rapid transitions such as plosive bursts and formant movements while keeping computational cost manageable.</p>
+        <h4>FFT Size Trade-off</h4>
+        <div class="equation">$$\Delta f = \frac{f_s}{N_{\text{FFT}}}$$</div>
+        <p>With \(f_s = 16000\) Hz and \(N_{\text{FFT}} = 512\): \(\Delta f \approx 31.25\) Hz. Using \(N_{\text{FFT}} = 1024\): \(\Delta f \approx 15.6\) Hz. Larger FFTs give finer frequency resolution but add computation.</p>
+        <div class="highlight">These parameters are deeply baked into speech toolkits (librosa, torchaudio, Kaldi) and model architectures (Whisper uses 25ms/10ms). Changing them can silently break pre-trained models.</div>
+      </div>
+
+      <!-- FFT & Power Spectrum -->
+      <div class="card">
+        <h3>Step 3: FFT &amp; Power Spectrum</h3>
+        <p>Each windowed frame is transformed via the Discrete Fourier Transform (typically \(N=512\)):</p>
+        <div class="equation">$$X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j2\pi kn/N}$$</div>
+        <h4>Power Spectrum</h4>
+        <div class="equation">$$P[k] = \frac{1}{N}|X[k]|^2$$</div>
+        <p>We keep only the first \(N/2 + 1\) bins (positive frequencies) since the input is real-valued.</p>
+        <div class="highlight">The power spectrum tells us which frequencies are present but discards phase information, which is largely irrelevant for perception.</div>
+      </div>
+
+      <!-- Mel Filterbank -->
+      <div class="card">
+        <h3>Step 4: Mel Filterbank</h3>
+        <p>Apply a bank of ~26-40 triangular filters spaced on the mel scale. The mel scale approximates human pitch perception:</p>
+        <div class="equation">$$m = 2595 \log_{10}\!\left(1 + \frac{f}{700}\right)$$</div>
+        <p>Inverse mapping:</p>
+        <div class="equation">$$f = 700\left(10^{m/2595} - 1\right)$$</div>
+        <h4>Filter Energy</h4>
+        <div class="equation">$$s[m] = \sum_{k} H_m[k] \cdot P[k]$$</div>
+        <p>where \(H_m[k]\) is the \(m\)-th triangular filter. Filters are narrow at low frequencies (fine resolution) and wide at high frequencies (coarse resolution), matching human auditory sensitivity.</p>
+        <div id="plot-mel" class="plot-container"></div>
+      </div>
+
+      <!-- Log & DCT -->
+      <div class="card">
+        <h3>Step 5-6: Log Compression &amp; DCT</h3>
+        <h4>Log Compression</h4>
+        <div class="equation">$$\hat{s}[m] = \log(s[m])$$</div>
+        <p>Mimics the logarithmic loudness perception of the human ear and compresses dynamic range.</p>
+        <h4>Discrete Cosine Transform</h4>
+        <div class="equation">$$c[n] = \sum_{m=0}^{M-1} \hat{s}[m] \cos\!\left(\frac{\pi n(2m+1)}{2M}\right)$$</div>
+        <p>The DCT decorrelates the mel filterbank energies. The first 13 coefficients (\(c_0\) through \(c_{12}\)) are the MFCCs.</p>
+        <ul>
+          <li>\(c_0\): overall energy (often replaced with log-energy)</li>
+          <li>\(c_1\!-\!c_4\): broad spectral shape (vowel identity)</li>
+          <li>\(c_5\!-\!c_{12}\): finer spectral details</li>
+        </ul>
+        <div class="warn">Higher cepstral coefficients capture fast spectral fluctuations (noise). Liftering or truncation at 13 acts as a low-pass filter on the spectrum.</div>
+      </div>
+
+      <!-- Delta Features -->
+      <div class="card">
+        <h3>Delta &amp; Double-Delta Features</h3>
+        <p>Static MFCCs capture a snapshot. Dynamics are added via finite-difference approximations:</p>
+        <h4>Delta (velocity)</h4>
+        <div class="equation">$$\Delta c_t = \frac{\sum_{n=1}^{N} n\,(c_{t+n} - c_{t-n})}{2\sum_{n=1}^{N} n^2}$$</div>
+        <h4>Double-Delta (acceleration)</h4>
+        <p>Apply the same formula to the delta features.</p>
+        <p>The final feature vector per frame: <code>[13 MFCCs, 13 deltas, 13 double-deltas] = 39 dims</code></p>
+        <div class="highlight">Modern end-to-end models (Wav2Vec2, Whisper) learn features directly from raw waveforms, making hand-crafted MFCCs less critical -- but MFCCs remain the standard for HMM-based and smaller models.</div>
+      </div>
+
+      <!-- Spectrograms -->
+      <div class="card">
+        <h3>Spectrograms</h3>
+        <p>A spectrogram is the magnitude of the STFT displayed as a 2D image (time vs. frequency, intensity as color).</p>
+        <h4>Short-Time Fourier Transform</h4>
+        <div class="equation">$$\text{STFT}(t, f) = \sum_{n} x[n]\, w[n - t]\, e^{-j2\pi fn}$$</div>
+        <ul>
+          <li><strong>Linear spectrogram</strong>: frequency axis in Hz, shows harmonics clearly</li>
+          <li><strong>Log-frequency spectrogram</strong>: frequency axis on log scale, better for music</li>
+          <li><strong>Power spectrogram</strong>: \(|\text{STFT}|^2\), often in dB: \(10 \log_{10}(|\text{STFT}|^2)\)</li>
+        </ul>
+        <div class="warn">Time-frequency trade-off: longer windows give better frequency resolution but worse time resolution (and vice versa). Typical speech: 25ms window, 10ms hop.</div>
+      </div>
+
+      <!-- Mel Spectrogram -->
+      <div class="card">
+        <h3>Mel Spectrogram</h3>
+        <p>Apply the mel filterbank to each frame of the power spectrogram. This is the standard input for modern speech and audio models.</p>
+        <div class="equation">$$\mathbf{S}_{\text{mel}}(t, m) = \log\!\left(\sum_k H_m[k]\,|X_t[k]|^2 + \epsilon\right)$$</div>
+        <h4>Typical Parameters</h4>
+        <ul>
+          <li><strong>n_fft</strong>: 512 or 1024</li>
+          <li><strong>hop_length</strong>: 160 (10ms at 16kHz) or 256</li>
+          <li><strong>n_mels</strong>: 80 (Whisper, Wav2Vec2) or 128</li>
+          <li><strong>fmin</strong>: 0 Hz, <strong>fmax</strong>: 8000 Hz (speech) or Nyquist</li>
+        </ul>
+        <div id="plot-spectrogram" class="plot-container"></div>
+        <div class="highlight">Whisper uses 80 mel bins with a 25ms window and 10ms hop at 16kHz sampling rate. The mel spectrogram is the <em>only</em> input to the encoder.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ TAB 2: Speech Models ============ -->
+  <div id="models" class="tab-panel">
+    <div class="card-grid">
+
+      <!-- CTC Loss -->
+      <div class="card">
+        <h3>CTC Loss</h3>
+        <p>Connectionist Temporal Classification allows training sequence models <em>without</em> pre-segmented alignments between input frames and output labels.</p>
+        <h4>Key Idea</h4>
+        <p>Introduce a <strong>blank token</strong> \(\varnothing\). The model outputs a distribution over \(\{labels \cup \varnothing\}\) at every input time step. CTC marginalizes over <em>all</em> valid alignments:</p>
+        <div class="equation">$$P(Y|X) = \sum_{\pi \in \mathcal{B}^{-1}(Y)} \prod_{t=1}^{T} P(\pi_t | X)$$</div>
+        <p>where \(\mathcal{B}\) is a many-to-one mapping that (1) removes repeated characters and (2) removes blanks.</p>
+        <h4>The Blank Token Mechanism</h4>
+        <p>The blank token \(\varnothing\) serves two critical roles:</p>
+        <ul>
+          <li><strong>Separator</strong>: distinguishes repeated characters. Without it, "hello" and "helo" would produce the same collapsed output. The path <code>h-e-l-&empty;-l-o</code> collapses to "hello" while <code>h-e-l-l-o</code> collapses to "helo".</li>
+          <li><strong>Absorber</strong>: allows the model to emit "nothing" at time steps where no character transition occurs. Most frames in continuous speech correspond to blanks, since audio frames (10ms) are much finer-grained than character durations (~80ms).</li>
+        </ul>
+        <p>The blank token is <em>not</em> a space character &mdash; it is a special symbol internal to CTC that never appears in the final output.</p>
+        <h4>Properties</h4>
+        <ul>
+          <li><strong>Conditional independence</strong>: assumes output at each time step is independent (no language model)</li>
+          <li><strong>Monotonic alignment</strong>: input and output must be in the same order</li>
+          <li><strong>Output length</strong>: \(|Y| \leq T\) (output cannot be longer than input)</li>
+        </ul>
+        <div class="warn">CTC's independence assumption means it cannot model inter-character dependencies. Beam search with an external LM is typically used at inference.</div>
+      </div>
+
+      <!-- CTC Decoding -->
+      <div class="card">
+        <h3>CTC Decoding &amp; Training</h3>
+        <h4>Forward-Backward Algorithm</h4>
+        <p>Efficient computation via dynamic programming. Define forward variable \(\alpha(t, s)\) = probability of emitting the first \(s\) labels by time \(t\). Complexity: \(O(T \cdot |Y|)\).</p>
+        <h4>Decoding Strategies</h4>
+        <ol>
+          <li><strong>Greedy</strong>: \(\hat{y}_t = \arg\max P(\cdot|X)\) at each step, then collapse</li>
+          <li><strong>Beam search</strong>: maintain top-\(k\) prefix hypotheses</li>
+          <li><strong>Beam search + LM</strong>: score hypotheses with external language model</li>
+        </ol>
+        <h4>CTC Prefix Beam Search</h4>
+        <p>Standard beam search over CTC outputs must handle the fact that multiple alignment paths can map to the same output. CTC prefix beam search (Graves & Jaitly, 2014) merges hypotheses that share the same prefix by tracking two probabilities for each prefix \(\ell\):</p>
+        <ul>
+          <li>\(P_b(t, \ell)\): probability of all paths ending in blank at time \(t\) that collapse to \(\ell\)</li>
+          <li>\(P_{nb}(t, \ell)\): probability of all paths ending in a non-blank at time \(t\) that collapse to \(\ell\)</li>
+        </ul>
+        <p>The total prefix probability is \(P(t, \ell) = P_b(t, \ell) + P_{nb}(t, \ell)\). At each time step, the algorithm extends each prefix by blank, by the last character (which requires special handling to avoid collapsing), or by a new character. The top-\(k\) prefixes by total probability are retained.</p>
+        <div class="equation">$$\hat{Y} = \arg\max_Y \log P_{\text{CTC}}(Y|X) + \lambda \log P_{\text{LM}}(Y) + \beta |Y|$$</div>
+        <p>where \(\lambda\) weights the LM and \(\beta\) is a word insertion bonus to prevent short outputs.</p>
+        <div class="highlight">CTC was introduced by Graves et al. (2006) and is still used in production systems (e.g., DeepSpeech, initial Wav2Vec2 fine-tuning).</div>
+      </div>
+
+      <!-- Wav2Vec2 -->
+      <div class="card">
+        <h3>Wav2Vec 2.0</h3>
+        <p>A <strong>self-supervised</strong> framework for learning speech representations from unlabeled audio (Facebook AI, 2020).</p>
+        <h4>Architecture</h4>
+        <ol>
+          <li><strong>Feature encoder</strong>: 7-layer 1D CNN converts raw waveform to latent representations \(\mathbf{z}_t\) (one per 20ms)</li>
+          <li><strong>Quantization module</strong>: product quantization maps \(\mathbf{z}_t\) to discrete tokens \(\mathbf{q}_t\) from a learned codebook</li>
+          <li><strong>Context network</strong>: 12/24-layer Transformer over masked \(\mathbf{z}_t\) produces contextualized representations \(\mathbf{c}_t\)</li>
+        </ol>
+        <h4>Pre-training Objective</h4>
+        <p>Contrastive loss: identify the true quantized target \(\mathbf{q}_t\) among distractors, plus a codebook diversity penalty:</p>
+        <div class="equation">$$\mathcal{L} = -\log \frac{\exp(\text{sim}(\mathbf{c}_t, \mathbf{q}_t)/\kappa)}{\sum_{\tilde{q}} \exp(\text{sim}(\mathbf{c}_t, \tilde{\mathbf{q}})/\kappa)} + \alpha \mathcal{L}_{\text{diversity}}$$</div>
+        <div class="highlight">With only 10 minutes of labeled data, Wav2Vec2-Large achieves a WER competitive with 100 hours of supervised training, demonstrating the power of self-supervised pre-training.</div>
+      </div>
+
+      <!-- Conformer -->
+      <div class="card">
+        <h3>Conformer</h3>
+        <p>Combines <strong>convolution</strong> (local patterns) and <strong>self-attention</strong> (global dependencies) in a single block (Google, 2020).</p>
+        <h4>Conformer Block</h4>
+        <div class="pipeline-flow">
+          <span class="step">FFN &frac12;</span><span class="arrow">&rarr;</span>
+          <span class="step">Multi-Head Self-Attention</span><span class="arrow">&rarr;</span>
+          <span class="step">Conv Module</span><span class="arrow">&rarr;</span>
+          <span class="step">FFN &frac12;</span><span class="arrow">&rarr;</span>
+          <span class="step">LayerNorm</span>
+        </div>
+        <p>The "macaron" structure uses two half-step feed-forward layers flanking the attention and convolution.</p>
+        <h4>Convolution Module</h4>
+        <ul>
+          <li>Pointwise conv &rarr; GLU activation &rarr; Depthwise conv (kernel=31) &rarr; BatchNorm &rarr; Swish &rarr; Pointwise conv</li>
+        </ul>
+        <div class="equation">$$\mathbf{y} = \text{LN}\!\left(\mathbf{x} + \tfrac{1}{2}\text{FFN}_1 + \text{MHSA} + \text{Conv} + \tfrac{1}{2}\text{FFN}_2\right)$$</div>
+        <div class="highlight">Conformer-L achieves 1.9%/3.9% WER on LibriSpeech test-clean/other with an external LM, outperforming pure Transformer and pure CNN baselines.</div>
+      </div>
+
+      <!-- Whisper -->
+      <div class="card card-wide">
+        <h3>Whisper (OpenAI, 2022)</h3>
+        <p>A large-scale <strong>weakly supervised</strong> encoder-decoder model trained on 680,000 hours of multilingual audio-text pairs from the web.</p>
+        <h4>Architecture</h4>
+        <div class="pipeline-flow">
+          <span class="step">Log-Mel Spectrogram (80 bins)</span><span class="arrow">&rarr;</span>
+          <span class="step">2x Conv1D (stride 2)</span><span class="arrow">&rarr;</span>
+          <span class="step">Transformer Encoder</span><span class="arrow">&rarr;</span>
+          <span class="step">Transformer Decoder</span><span class="arrow">&rarr;</span>
+          <span class="step">Text Tokens</span>
+        </div>
+        <h4>Key Design Decisions</h4>
+        <ul>
+          <li><strong>Multitask format</strong>: special tokens for language ID, task (transcribe/translate), timestamps, no-speech</li>
+          <li><strong>30-second chunks</strong>: audio is padded/truncated to exactly 30s per segment</li>
+          <li><strong>No CTC</strong>: pure seq2seq with cross-attention, trained with standard cross-entropy loss</li>
+          <li><strong>Robustness</strong>: diverse training data yields strong zero-shot performance across domains and accents</li>
+        </ul>
+        <div id="plot-whisper" class="plot-container"></div>
+        <div class="warn">Whisper can hallucinate (generate plausible but incorrect text) especially on silence, music, or heavily noisy segments. Timestamp tokens and VAD filtering help mitigate this.</div>
+      </div>
+
+      <!-- TTS Basics -->
+      <div class="card">
+        <h3>Text-to-Speech (TTS) Pipeline</h3>
+        <p>Modern TTS follows a two-stage architecture:</p>
+        <div class="pipeline-flow">
+          <span class="step">Text</span><span class="arrow">&rarr;</span>
+          <span class="step">Text Analysis</span><span class="arrow">&rarr;</span>
+          <span class="step">Acoustic Model</span><span class="arrow">&rarr;</span>
+          <span class="step">Mel Spectrogram</span><span class="arrow">&rarr;</span>
+          <span class="step">Vocoder</span><span class="arrow">&rarr;</span>
+          <span class="step">Waveform</span>
+        </div>
+        <h4>Text Analysis (Front-end)</h4>
+        <ul>
+          <li>Text normalization (numbers, abbreviations, dates)</li>
+          <li>Grapheme-to-phoneme (G2P) conversion</li>
+          <li>Prosody prediction (stress, intonation, phrasing)</li>
+        </ul>
+        <h4>Acoustic Model (text &rarr; mel)</h4>
+        <ul>
+          <li><strong>Tacotron 2</strong>: autoregressive encoder-decoder with location-sensitive attention</li>
+          <li><strong>FastSpeech 2</strong>: non-autoregressive, uses duration/pitch/energy predictors for parallel generation</li>
+          <li><strong>VITS</strong>: end-to-end (text &rarr; waveform) via variational inference + adversarial training</li>
+        </ul>
+      </div>
+
+      <!-- Vocoders -->
+      <div class="card">
+        <h3>Vocoders (Mel &rarr; Waveform)</h3>
+        <p>Convert mel spectrograms to time-domain audio. This is a challenging inverse problem since phase is discarded.</p>
+        <h4>Key Vocoders</h4>
+        <ul>
+          <li><strong>WaveNet</strong> (2016): autoregressive, high quality, very slow (sample-by-sample generation)</li>
+          <li><strong>WaveRNN</strong>: single-layer RNN, faster than WaveNet, suitable for on-device</li>
+          <li><strong>WaveGlow</strong>: flow-based, parallel generation, large model</li>
+          <li><strong>HiFi-GAN</strong> (2020): GAN-based, fast parallel synthesis, near-WaveNet quality -- current standard</li>
+          <li><strong>Vocos</strong> (2023): predicts Fourier coefficients instead of waveform samples, very efficient</li>
+        </ul>
+        <h4>HiFi-GAN Loss</h4>
+        <div class="equation">$$\mathcal{L}_G = \mathcal{L}_{\text{adv}}(G) + \lambda_{\text{fm}} \mathcal{L}_{\text{feature\_match}} + \lambda_{\text{mel}} \mathcal{L}_{\text{mel}}$$</div>
+        <p>Uses multi-period and multi-scale discriminators for both fine-grained and coarse audio quality.</p>
+        <div class="highlight">HiFi-GAN generates 16kHz audio >100x faster than real-time on a single GPU, making it the go-to vocoder for production TTS systems.</div>
+      </div>
+
+      <!-- Interview Tips -->
+      <div class="card card-wide">
+        <h3>Interview Tips &amp; Mnemonics: Speech/Audio</h3>
+        <ul>
+          <li><strong>Mnemonic for MFCC pipeline:</strong> &ldquo;<strong>P</strong>re-emphasis, <strong>F</strong>rame, <strong>F</strong>FT, <strong>M</strong>el, <strong>L</strong>og, <strong>D</strong>CT &mdash; <em>Please Feed Five Monkeys Lots of Donuts</em>.&rdquo;</li>
+          <li><strong>&ldquo;Why mel scale, not linear frequency?&rdquo;</strong> &mdash; Human pitch perception is approximately logarithmic. The mel scale allocates more resolution to lower frequencies where we perceive more detail, matching auditory neuroscience.</li>
+          <li><strong>&ldquo;CTC vs. attention-based seq2seq for ASR?&rdquo;</strong> &mdash; CTC assumes frame-level independence (needs external LM for language modeling), enforces monotonic alignment, and can&rsquo;t model output dependencies. Attention seq2seq (Whisper) models output dependencies natively but is slower and can hallucinate. Many production systems use CTC + attention hybrid.</li>
+          <li><strong>&ldquo;Why does Whisper generalize better than fine-tuned ASR models?&rdquo;</strong> &mdash; Training on 680K hours of diverse, noisy web data makes it robust to domain shift, accents, and background noise. Specialized models overfit to clean speech distributions.</li>
+          <li><strong>&ldquo;Why 25ms windows and 10ms hops?&rdquo;</strong> &mdash; 25ms captures 2-3 pitch periods (quasi-stationary assumption). 10ms hop (60% overlap) provides smooth temporal tracking of rapid articulatory movements. These values are deeply baked into pretrained models.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// KaTeX rendering
+renderMathInElement(document.body, {
+  delimiters: [
+    {left: '$$', right: '$$', display: true},
+    {left: '\\(', right: '\\)', display: false}
+  ],
+  throwOnError: false
+});
+
+// Plotly defaults
+const plotLayout = {
+  paper_bgcolor: '#161b22', plot_bgcolor: '#161b22',
+  font: {color: '#e6edf3', size: 12},
+  margin: {l: 50, r: 30, t: 40, b: 45},
+  xaxis: {gridcolor: '#30363d', zerolinecolor: '#30363d'},
+  yaxis: {gridcolor: '#30363d', zerolinecolor: '#30363d'}
+};
+const plotConfig = {responsive: true, displayModeBar: false};
+
+// Plot 1: Mel filterbank
+(function() {
+  const nFilters = 10, nFreq = 257, sr = 16000;
+  const fMax = sr / 2;
+  const melMax = 2595 * Math.log10(1 + fMax / 700);
+  const melPoints = [];
+  for (let i = 0; i <= nFilters + 1; i++) melPoints.push(i * melMax / (nFilters + 1));
+  const freqPoints = melPoints.map(m => 700 * (Math.pow(10, m / 2595) - 1));
+  const binPoints = freqPoints.map(f => Math.floor((nFreq - 1) * 2 * f / sr));
+  const freqAxis = Array.from({length: nFreq}, (_, i) => i * fMax / (nFreq - 1));
+  const traces = [];
+  const colors = ['#58a6ff','#3fb950','#d29922','#f85149','#bc8cff','#58a6ff','#3fb950','#d29922','#f85149','#bc8cff'];
+  for (let m = 0; m < nFilters; m++) {
+    const y = new Array(nFreq).fill(0);
+    const left = binPoints[m], center = binPoints[m + 1], right = binPoints[m + 2];
+    for (let k = left; k <= center; k++) y[k] = (k - left) / (center - left || 1);
+    for (let k = center; k <= right; k++) y[k] = (right - k) / (right - center || 1);
+    traces.push({x: freqAxis, y: y, type: 'scatter', mode: 'lines', line: {color: colors[m], width: 1.5}, name: 'Filter ' + (m + 1), showlegend: false});
+  }
+  Plotly.newPlot('plot-mel', traces, {...plotLayout, title: {text: 'Mel Filterbank (10 filters)', font: {size: 14}}, xaxis: {...plotLayout.xaxis, title: 'Frequency (Hz)'}, yaxis: {...plotLayout.yaxis, title: 'Weight'}}, plotConfig);
+})();
+
+// Plot 2: Synthetic mel spectrogram
+(function() {
+  const nMels = 40, nFrames = 80;
+  const z = [];
+  for (let m = 0; m < nMels; m++) {
+    const row = [];
+    for (let t = 0; t < nFrames; t++) {
+      const formant1 = Math.exp(-0.5 * Math.pow((m - 8 - 3 * Math.sin(t * 0.15)) / 3, 2));
+      const formant2 = 0.6 * Math.exp(-0.5 * Math.pow((m - 20 + 2 * Math.cos(t * 0.1)) / 4, 2));
+      const formant3 = 0.3 * Math.exp(-0.5 * Math.pow((m - 32) / 5, 2));
+      row.push(formant1 + formant2 + formant3 + 0.05 * Math.random());
+    }
+    z.push(row);
+  }
+  const trace = {z: z, type: 'heatmap', colorscale: [[0,'#0d1117'],[0.25,'#161b53'],[0.5,'#58a6ff'],[0.75,'#d29922'],[1,'#f85149']], showscale: false};
+  Plotly.newPlot('plot-spectrogram', [trace], {...plotLayout, title: {text: 'Synthetic Mel Spectrogram', font: {size: 14}}, xaxis: {...plotLayout.xaxis, title: 'Time Frame'}, yaxis: {...plotLayout.yaxis, title: 'Mel Bin'}}, plotConfig);
+})();
+
+// Plot 3: Whisper model sizes
+(function() {
+  const models = ['Tiny', 'Base', 'Small', 'Medium', 'Large-v3'];
+  const params = [39, 74, 244, 769, 1550];
+  const wer = [7.6, 5.0, 3.4, 2.7, 2.0];
+  const trace1 = {x: models, y: params, type: 'bar', name: 'Parameters (M)', marker: {color: '#58a6ff'}, yaxis: 'y'};
+  const trace2 = {x: models, y: wer, type: 'scatter', mode: 'lines+markers', name: 'WER % (LS test-clean)', marker: {color: '#3fb950', size: 8}, line: {color: '#3fb950', width: 2}, yaxis: 'y2'};
+  Plotly.newPlot('plot-whisper', [trace1, trace2], {
+    ...plotLayout,
+    title: {text: 'Whisper: Model Size vs. WER', font: {size: 14}},
+    xaxis: {...plotLayout.xaxis, title: 'Model'},
+    yaxis: {title: 'Parameters (M)', titlefont: {color: '#58a6ff'}, tickfont: {color: '#58a6ff'}, gridcolor: '#30363d', side: 'left'},
+    yaxis2: {title: 'WER %', titlefont: {color: '#3fb950'}, tickfont: {color: '#3fb950'}, overlaying: 'y', side: 'right', gridcolor: 'transparent'},
+    legend: {x: 0.35, y: 1.12, orientation: 'h', font: {size: 11}},
+    barmode: 'group'
+  }, plotConfig);
+})();
+</script>
+</body>
+</html>

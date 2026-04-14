@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recurrent Neural Networks</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+    --accent-dim: #1f6feb;
+    --green: #3fb950;
+    --red: #f85149;
+    --orange: #d29922;
+    --purple: #bc8cff;
+    --cyan: #39d353;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin: 1.5rem 0 0 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 0.65rem 1.25rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active { opacity: 1; border-bottom-color: var(--accent); color: var(--accent); }
+  .tab-panel { display: none; padding-top: 1.5rem; }
+  .tab-panel.active { display: block; }
+
+  /* Cards grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    overflow: hidden;
+  }
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+    color: var(--accent);
+  }
+  .card h4 {
+    font-size: 0.95rem;
+    margin: 0.75rem 0 0.4rem 0;
+    color: var(--purple);
+  }
+  .card p, .card li { font-size: 0.9rem; }
+  .card ul { padding-left: 1.2rem; margin: 0.4rem 0; }
+  .card li { margin-bottom: 0.25rem; }
+  .card code {
+    background: rgba(110,118,129,0.15);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    font-size: 0.85em;
+  }
+
+  /* Equation blocks */
+  .eq-block {
+    background: rgba(88,166,255,0.06);
+    border-left: 3px solid var(--accent-dim);
+    padding: 0.75rem 1rem;
+    margin: 0.6rem 0;
+    border-radius: 0 6px 6px 0;
+    overflow-x: auto;
+  }
+
+  /* CSS diagrams */
+  .diagram {
+    margin: 0.75rem 0;
+    padding: 1rem;
+    background: rgba(0,0,0,0.25);
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre;
+  }
+  .diagram .gate { color: var(--orange); }
+  .diagram .data { color: var(--accent); }
+  .diagram .op { color: var(--green); }
+  .diagram .label { color: var(--purple); }
+  .diagram .arrow { color: var(--text); opacity: 0.7; }
+
+  /* Comparison table */
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+  }
+  .cmp-table th, .cmp-table td {
+    border: 1px solid var(--border);
+    padding: 0.6rem 0.8rem;
+    text-align: left;
+  }
+  .cmp-table th {
+    background: rgba(88,166,255,0.1);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .cmp-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  .note {
+    background: rgba(210,153,34,0.1);
+    border-left: 3px solid var(--orange);
+    padding: 0.6rem 0.9rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+  }
+  .highlight {
+    background: rgba(63,185,80,0.08);
+    border-left: 3px solid var(--green);
+    padding: 0.6rem 0.9rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.6rem 0;
+    font-size: 0.88rem;
+  }
+  .plotly-chart { width: 100%; height: 300px; margin: 0.5rem 0; }
+  .full-width { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&larr; Back to Index</a>
+<h1>Recurrent Neural Networks</h1>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(0)">Vanilla RNN &amp; BPTT</button>
+  <button class="tab-btn" onclick="switchTab(1)">LSTM &amp; GRU</button>
+  <button class="tab-btn" onclick="switchTab(2)">Bi-RNN &amp; Seq2Seq</button>
+  <button class="tab-btn" onclick="switchTab(3)">RNN vs Transformer</button>
+</div>
+
+<!-- ========== TAB 0: Vanilla RNN & BPTT ========== -->
+<div class="tab-panel active" id="tab-0">
+<div class="card-grid">
+
+  <!-- Vanilla RNN -->
+  <div class="card">
+    <h3>Vanilla RNN</h3>
+    <p>The simplest recurrent architecture. At each time step $t$, the hidden state $h_t$ is computed from the current input $x_t$ and the previous hidden state $h_{t-1}$:</p>
+    <div class="eq-block">
+      $$h_t = \tanh(W_{hh}\, h_{t-1} + W_{xh}\, x_t + b_h)$$
+      $$y_t = W_{hy}\, h_t + b_y$$
+    </div>
+    <ul>
+      <li>$W_{hh}$: hidden-to-hidden weight matrix</li>
+      <li>$W_{xh}$: input-to-hidden weight matrix</li>
+      <li>$W_{hy}$: hidden-to-output weight matrix</li>
+      <li>$\tanh$ squashes values to $[-1, 1]$</li>
+    </ul>
+    <p>Shared weights across all time steps &mdash; this is the key inductive bias of RNNs.</p>
+
+    <h4>Folded Diagram</h4>
+    <div class="diagram"><span class="data">x_t</span> ──&gt; ┌──────────┐ ──&gt; <span class="data">y_t</span>
+         │  <span class="gate">RNN Cell</span>  │
+         │  <span class="op">tanh(Wx+Wh+b)</span>│
+    ┌──&gt; │          │ ──┐
+    │    └──────────┘   │
+    │       <span class="label">h_t</span>          │
+    └───────────────────┘
+        <span class="arrow">(recurrent loop)</span></div>
+  </div>
+
+  <!-- Unrolled RNN -->
+  <div class="card">
+    <h3>Unrolled RNN Through Time</h3>
+    <p>Unrolling the recurrent loop reveals the chain of identical operations across $T$ time steps, making the computation graph explicit for backpropagation.</p>
+    <div class="diagram"><span class="data">x_1</span>       <span class="data">x_2</span>       <span class="data">x_3</span>       <span class="data">x_T</span>
+ │         │         │         │
+ v         v         v         v
+┌───┐    ┌───┐    ┌───┐     ┌───┐
+│<span class="gate"> A </span>│─<span class="label">h1</span>─&gt;│<span class="gate"> A </span>│─<span class="label">h2</span>─&gt;│<span class="gate"> A </span>│─<span class="label">h3</span>─&gt;...─&gt;│<span class="gate"> A </span>│
+└───┘    └───┘    └───┘     └───┘
+ │         │         │         │
+ v         v         v         v
+<span class="data">y_1</span>       <span class="data">y_2</span>       <span class="data">y_3</span>       <span class="data">y_T</span>
+
+<span class="arrow">All cells share the same weights W_hh, W_xh, W_hy</span></div>
+    <p>Each cell <span style="color:var(--orange);">A</span> is the same function with shared parameters. The hidden state $h_t$ flows left to right, carrying temporal context.</p>
+  </div>
+
+  <!-- BPTT -->
+  <div class="card">
+    <h3>Backpropagation Through Time (BPTT)</h3>
+    <p>BPTT unrolls the RNN for $T$ steps and applies standard backprop to the resulting feedforward graph.</p>
+    <div class="eq-block">
+      $$\frac{\partial L}{\partial W_{hh}} = \sum_{t=1}^{T} \frac{\partial L_t}{\partial W_{hh}}$$
+    </div>
+    <p>Each $\frac{\partial L_t}{\partial W_{hh}}$ requires a chain of derivatives through all previous steps:</p>
+    <div class="eq-block">
+      $$\frac{\partial h_t}{\partial h_k} = \prod_{i=k+1}^{t} \frac{\partial h_i}{\partial h_{i-1}} = \prod_{i=k+1}^{t} W_{hh}^\top \cdot \text{diag}(\tanh'(z_i))$$
+    </div>
+
+    <h4>The Vanishing/Exploding Problem</h4>
+    <ul>
+      <li>If $\|W_{hh}\| \lt 1$ (largest singular value): gradients <strong>vanish</strong> exponentially &mdash; early inputs are forgotten.</li>
+      <li>If $\|W_{hh}\| \gt 1$: gradients <strong>explode</strong> exponentially &mdash; training diverges.</li>
+    </ul>
+    <div class="note">The vanishing gradient problem is the primary motivation for gated architectures like LSTM and GRU.</div>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> When asked "why not just use a vanilla RNN?", lead with the vanishing gradient — then mention that the gradient scales as $\|W_{hh}\|^{T-t}$, so even with $\|W_{hh}\|=0.9$, after 50 steps the gradient is $\approx 0.005$. This makes learning long-range dependencies impossible in practice.</div>
+  </div>
+
+  <!-- Gradient Clipping -->
+  <div class="card">
+    <h3>Gradient Clipping</h3>
+    <p>A practical remedy for exploding gradients. Rescale the gradient vector when its norm exceeds a threshold $\tau$:</p>
+    <div class="eq-block">
+      $$\hat{g} = \begin{cases} g & \text{if } \|g\| \leq \tau \\ \frac{\tau}{\|g\|}\, g & \text{if } \|g\| > \tau \end{cases}$$
+    </div>
+    <h4>Two Common Strategies</h4>
+    <ul>
+      <li><strong>Norm clipping</strong> (above): preserves direction, scales magnitude. Most widely used (e.g., <code>torch.nn.utils.clip_grad_norm_</code>).</li>
+      <li><strong>Value clipping</strong>: clips each element independently to $[-\tau, \tau]$. Simpler but changes gradient direction.</li>
+    </ul>
+    <p>Typical threshold values: $\tau \in [1, 5]$. Does <em>not</em> fix vanishing gradients &mdash; only exploding.</p>
+
+    <h4>Truncated BPTT</h4>
+    <p>For very long sequences, limit backpropagation to $k$ steps instead of the full $T$. Trades long-range gradient accuracy for computational feasibility.</p>
+    <ul>
+      <li><strong>Forward pass</strong>: still runs over the full sequence, maintaining the hidden state</li>
+      <li><strong>Backward pass</strong>: gradients only flow back $k$ steps from each loss term</li>
+      <li>Typical values: $k \in [20, 50]$ for language modeling</li>
+      <li>PyTorch default: <code>detach()</code> the hidden state between chunks</li>
+    </ul>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> Truncated BPTT doesn't mean the model only sees $k$ tokens — the <em>forward</em> hidden state still carries information across the full sequence. Only the <em>gradient computation</em> is truncated. This is a key distinction interviewers test.</div>
+
+    <div id="grad-flow-chart" class="plotly-chart"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ========== TAB 1: LSTM & GRU ========== -->
+<div class="tab-panel" id="tab-1">
+<div class="card-grid">
+
+  <!-- LSTM Equations -->
+  <div class="card">
+    <h3>Long Short-Term Memory (LSTM)</h3>
+    <p>Introduced by Hochreiter &amp; Schmidhuber (1997). Uses a <strong>cell state</strong> $C_t$ with three multiplicative gates to control information flow.</p>
+
+    <h4>Forget Gate</h4>
+    <div class="eq-block">
+      $$f_t = \sigma(W_f \cdot [h_{t-1}, x_t] + b_f)$$
+    </div>
+    <p>Decides what to <em>erase</em> from the cell state. Output in $[0,1]$.</p>
+
+    <h4>Input Gate</h4>
+    <div class="eq-block">
+      $$i_t = \sigma(W_i \cdot [h_{t-1}, x_t] + b_i)$$
+      $$\tilde{C}_t = \tanh(W_C \cdot [h_{t-1}, x_t] + b_C)$$
+    </div>
+    <p>Decides what new information to <em>write</em>. $\tilde{C}_t$ is the candidate cell state.</p>
+
+    <h4>Cell State Update</h4>
+    <div class="eq-block">
+      $$C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t$$
+    </div>
+    <p>The linear self-loop $f_t \odot C_{t-1}$ is key &mdash; gradients can flow through it without repeated multiplication by $W$, mitigating vanishing gradients.</p>
+
+    <h4>Output Gate</h4>
+    <div class="eq-block">
+      $$o_t = \sigma(W_o \cdot [h_{t-1}, x_t] + b_o)$$
+      $$h_t = o_t \odot \tanh(C_t)$$
+    </div>
+    <p>Controls what part of cell state is <em>exposed</em> as the hidden output.</p>
+  </div>
+
+  <!-- LSTM Diagram -->
+  <div class="card">
+    <h3>LSTM Cell Diagram</h3>
+    <div class="diagram">
+        <span class="label">C_{t-1}</span> ───────────(<span class="op">&times;</span>)──────────(<span class="op">+</span>)──────────── <span class="label">C_t</span>
+                     │                  │
+                     │                  │
+                  <span class="gate">f_t</span>              <span class="gate">i_t</span> <span class="op">&times;</span> <span class="gate">C~_t</span>
+                   <span class="op">&sigma;</span>                <span class="op">&sigma;</span>   <span class="op">tanh</span>
+                   │                  │     │
+              ┌────┴────┬─────────┬──┴─────┴────┐
+              │         │         │              │
+        <span class="label">h_{t-1}</span> ──┤    <span class="data">x_t</span> ──┤        <span class="data">x_t</span> ──┤     <span class="data">x_t</span> ──┤
+              │         │         │              │
+              └────┬────┴─────────┴──────────────┘
+                   │
+                   │      <span class="label">C_t</span>
+                   │       │
+                <span class="gate">o_t</span> <span class="op">&times;</span> <span class="op">tanh</span>(C_t)
+                 <span class="op">&sigma;</span>
+                   │
+                   v
+                 <span class="label">h_t</span>
+
+<span class="arrow">Legend: &sigma; = sigmoid, &times; = element-wise multiply, + = element-wise add</span></div>
+    <div class="note">The cell state $C_t$ acts as a "conveyor belt" &mdash; information can flow unchanged across many time steps through the additive update, solving the vanishing gradient problem.</div>
+    <div class="highlight"><strong>🧠 Mnemonic:</strong> LSTM gates = <strong>FICO</strong> like the credit score — <strong>F</strong>orget, <strong>I</strong>nput, <strong>C</strong>ell update, <strong>O</strong>utput. The LSTM decides what's worth remembering (high score = keep), what to write (new info), and what to reveal (output). Just like a credit score determines what you can access.</div>
+  </div>
+
+  <!-- GRU Equations -->
+  <div class="card">
+    <h3>Gated Recurrent Unit (GRU)</h3>
+    <p>Cho et al. (2014). A simplified gating mechanism with <strong>two gates</strong> and no separate cell state.</p>
+
+    <h4>Update Gate</h4>
+    <div class="eq-block">
+      $$z_t = \sigma(W_z \cdot [h_{t-1}, x_t] + b_z)$$
+    </div>
+    <p>Blends between old state and new candidate. Analogous to LSTM's combined forget + input gates.</p>
+
+    <h4>Reset Gate</h4>
+    <div class="eq-block">
+      $$r_t = \sigma(W_r \cdot [h_{t-1}, x_t] + b_r)$$
+    </div>
+    <p>Controls how much past state to expose when computing the candidate.</p>
+
+    <h4>Candidate &amp; Final State</h4>
+    <div class="eq-block">
+      $$\tilde{h}_t = \tanh(W \cdot [r_t \odot h_{t-1},\, x_t] + b)$$
+      $$h_t = (1 - z_t) \odot h_{t-1} + z_t \odot \tilde{h}_t$$
+    </div>
+    <p>When $z_t \approx 0$: copy previous state (remember). When $z_t \approx 1$: adopt new candidate (update).</p>
+  </div>
+
+  <!-- GRU Diagram -->
+  <div class="card">
+    <h3>GRU Cell Diagram</h3>
+    <div class="diagram">
+ <span class="label">h_{t-1}</span> ─────────────────┬───(<span class="op">&times;</span>)──(1-<span class="gate">z_t</span>)──(<span class="op">+</span>)──── <span class="label">h_t</span>
+           │                 │                    │
+           │                 │               <span class="gate">z_t</span> <span class="op">&times;</span> <span class="gate">h~_t</span>
+           │                 │                │      │
+           ├────(<span class="op">&times;</span>)── <span class="gate">r_t</span>  │                │      │
+           │     │    <span class="op">&sigma;</span>    │                <span class="op">&sigma;</span>    <span class="op">tanh</span>
+           │     v          │                │      │
+           │  <span class="label">r_t&odot;h_{t-1}</span>  │                │      │
+           │     │          │                │      │
+           │     └──┐       │                │      │
+           │        v       │                │      │
+           │     ┌──────────┴────────────────┴──────┘
+    <span class="data">x_t</span> ───┴────&gt;│  shared linear layers  │
+                 └───────────────────────────┘
+
+<span class="arrow">Only 2 gates (z, r) vs LSTM's 3 gates (f, i, o)</span>
+<span class="arrow">Fewer parameters: ~75% of LSTM for same hidden size</span></div>
+
+    <h4>LSTM vs GRU Summary</h4>
+    <ul>
+      <li>GRU merges cell &amp; hidden state &mdash; fewer parameters, faster to train</li>
+      <li>LSTM slightly better on tasks requiring precise memory control</li>
+      <li>GRU often matches LSTM on smaller datasets</li>
+      <li>In practice: try both, pick the one that validates better</li>
+    </ul>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "When would you choose GRU over LSTM?" — GRU when: (1) smaller dataset (fewer params = less overfitting), (2) faster training/inference needed, (3) task doesn't require fine-grained memory control. LSTM when: (1) task needs precise forget/write separation (e.g., code generation, long documents), (2) you have enough data to support the extra parameters.</div>
+    <div class="highlight"><strong>🧠 Mnemonic:</strong> "GRU = LSTM on a <em>diet</em>" — it merges the cell and hidden state into one, and combines forget+input into a single update gate. Two gates instead of three, ~25% fewer parameters.</div>
+  </div>
+
+  <!-- Peephole LSTM -->
+  <div class="card">
+    <h3>LSTM Variants: Peephole Connections</h3>
+    <p>Gers &amp; Schmidhuber (2000). Gates peek directly at the cell state $C_{t-1}$ (or $C_t$), not just the hidden state.</p>
+    <div class="eq-block">
+      $$f_t = \sigma(W_f \cdot [h_{t-1}, x_t] + w_f \odot C_{t-1} + b_f)$$
+      $$i_t = \sigma(W_i \cdot [h_{t-1}, x_t] + w_i \odot C_{t-1} + b_i)$$
+      $$o_t = \sigma(W_o \cdot [h_{t-1}, x_t] + w_o \odot C_t + b_o)$$
+    </div>
+    <p>Here $w_f, w_i, w_o$ are diagonal weight vectors (element-wise), not full matrices. This adds $3d$ parameters.</p>
+    <h4>Other Notable Variants</h4>
+    <ul>
+      <li><strong>Coupled forget-input gate</strong>: $i_t = 1 - f_t$, reducing parameter count</li>
+      <li><strong>Layer normalization LSTM</strong>: applies LayerNorm inside the cell for faster convergence</li>
+      <li><strong>Multiplicative LSTM</strong> (Krause et al., 2016): uses an additional factored matrix for input-dependent hidden transitions</li>
+    </ul>
+  </div>
+
+  <!-- Gate Dynamics -->
+  <div class="card">
+    <h3>Gate Activation Dynamics</h3>
+    <p>Visualization of how LSTM gate activations evolve over a sample sequence. The forget gate $f_t$ stays high (near 1) for tokens that should be remembered, while the input gate $i_t$ spikes when new information is written.</p>
+    <div id="gate-dynamics-chart" class="plotly-chart"></div>
+    <h4>Interpreting Gate Values</h4>
+    <ul>
+      <li><strong>$f_t \approx 1$</strong>: cell state preserved &mdash; long-term memory retained</li>
+      <li><strong>$f_t \approx 0$</strong>: cell state erased &mdash; context reset</li>
+      <li><strong>$i_t$ and $o_t$</strong>: typically sparser &mdash; selective write/read</li>
+      <li>Gate patterns reveal what the network has learned to track (e.g., $f_t$ drops at sentence boundaries)</li>
+    </ul>
+  </div>
+
+</div>
+</div>
+
+<!-- ========== TAB 2: Bidirectional & Seq2Seq ========== -->
+<div class="tab-panel" id="tab-2">
+<div class="card-grid">
+
+  <!-- Bidirectional RNN -->
+  <div class="card">
+    <h3>Bidirectional RNN</h3>
+    <p>Runs two independent RNNs &mdash; one forward, one backward &mdash; and concatenates their hidden states at each step. Captures both past and future context.</p>
+    <div class="eq-block">
+      $$\overrightarrow{h_t} = f(\overrightarrow{W}\, \overrightarrow{h_{t-1}} + W_x\, x_t)$$
+      $$\overleftarrow{h_t} = f(\overleftarrow{W}\, \overleftarrow{h_{t+1}} + W_x\, x_t)$$
+      $$h_t = [\overrightarrow{h_t};\, \overleftarrow{h_t}]$$
+    </div>
+    <div class="diagram">
+<span class="data">x_1</span>      <span class="data">x_2</span>      <span class="data">x_3</span>      <span class="data">x_4</span>
+ │        │        │        │
+ v        v        v        v
+<span class="gate">[A]</span>─<span class="label">h&rarr;</span>─&gt;<span class="gate">[A]</span>─<span class="label">h&rarr;</span>─&gt;<span class="gate">[A]</span>─<span class="label">h&rarr;</span>─&gt;<span class="gate">[A]</span>   forward
+<span class="gate">[A]</span>&lt;─<span class="label">h&larr;</span>─<span class="gate">[A]</span>&lt;─<span class="label">h&larr;</span>─<span class="gate">[A]</span>&lt;─<span class="label">h&larr;</span>─<span class="gate">[A]</span>   backward
+ │        │        │        │
+ v        v        v        v
+<span class="op">[concat]</span> <span class="op">[concat]</span> <span class="op">[concat]</span> <span class="op">[concat]</span>
+ │        │        │        │
+ v        v        v        v
+<span class="data">y_1</span>      <span class="data">y_2</span>      <span class="data">y_3</span>      <span class="data">y_4</span></div>
+    <h4>Use Cases</h4>
+    <ul>
+      <li><strong>NER / POS tagging</strong>: labels depend on surrounding words</li>
+      <li><strong>Speech recognition</strong>: future phonemes constrain current ones</li>
+      <li><strong>Machine translation</strong> (encoder only): full source context before decoding</li>
+    </ul>
+    <div class="note">Cannot be used for autoregressive generation &mdash; the backward pass requires future tokens that do not yet exist at inference time.</div>
+    <div class="highlight"><strong>🧠 Mnemonic:</strong> "Bi-RNN = reading a sentence twice" — once left-to-right (past context), once right-to-left (future context). The output at each position is the concatenation $[\overrightarrow{h_t};\, \overleftarrow{h_t}]$, so the hidden size doubles. Think of it as NLP's version of "looking both ways before crossing."</div>
+  </div>
+
+  <!-- Seq2Seq -->
+  <div class="card">
+    <h3>Sequence-to-Sequence (Seq2Seq)</h3>
+    <p>Sutskever et al. (2014). An encoder reads the input sequence into a fixed-length context vector $c$; a decoder generates the output sequence from $c$.</p>
+    <div class="eq-block">
+      $$c = h_T^{\text{enc}}$$
+      $$h_t^{\text{dec}} = f(h_{t-1}^{\text{dec}},\, y_{t-1},\, c)$$
+      $$P(y_t \mid y_{\lt t}, x) = \text{softmax}(W\, h_t^{\text{dec}})$$
+    </div>
+    <div class="diagram">
+  <span class="label">Source: "How are you"</span>              <span class="label">Target: "Comment allez-vous"</span>
+
+  <span class="data">How</span>   <span class="data">are</span>   <span class="data">you</span>    <span class="label">&lt;EOS&gt;</span>          <span class="label">&lt;SOS&gt;</span>  <span class="data">Comment</span>  <span class="data">allez</span>  <span class="data">-vous</span>
+   │      │      │       │              │       │        │       │
+   v      v      v       v              v       v        v       v
+ ┌───┐  ┌───┐  ┌───┐  ┌───┐          ┌───┐  ┌───┐   ┌───┐  ┌───┐
+ │<span class="gate"> E </span>│─&gt;│<span class="gate"> E </span>│─&gt;│<span class="gate"> E </span>│─&gt;│<span class="gate"> E </span>│──<span class="label"> c </span>──&gt;│<span class="op"> D </span>│─&gt;│<span class="op"> D </span>│─&gt; │<span class="op"> D </span>│─&gt;│<span class="op"> D </span>│
+ └───┘  └───┘  └───┘  └───┘          └───┘  └───┘   └───┘  └───┘
+                                       │       │        │       │
+  <span class="gate">───── Encoder ─────</span>                  v       v        v       v
+                                    <span class="data">Comment</span>  <span class="data">allez</span>  <span class="data">-vous</span>  <span class="label">&lt;EOS&gt;</span>
+
+                                      <span class="op">───── Decoder ─────</span></div>
+    <h4>Bottleneck Problem</h4>
+    <p>The fixed-length vector $c$ must compress <em>all</em> source information. Performance degrades on long sequences. Solution: <strong>attention mechanisms</strong> (covered separately).</p>
+  </div>
+
+  <!-- Teacher Forcing -->
+  <div class="card">
+    <h3>Teacher Forcing</h3>
+    <p>During training, feed the <em>ground truth</em> $y_{t-1}^*$ (instead of the model's own prediction $\hat{y}_{t-1}$) as input to the decoder at each step.</p>
+    <div class="eq-block">
+      $$\text{Teacher forcing: } h_t^{\text{dec}} = f(h_{t-1}^{\text{dec}},\, y_{t-1}^*,\, c)$$
+      $$\text{Free running: } h_t^{\text{dec}} = f(h_{t-1}^{\text{dec}},\, \hat{y}_{t-1},\, c)$$
+    </div>
+    <h4>Advantages</h4>
+    <ul>
+      <li>Faster convergence &mdash; correct signal at every step</li>
+      <li>More stable training &mdash; errors do not compound</li>
+    </ul>
+    <h4>Exposure Bias</h4>
+    <p>The model never sees its own errors during training, but must deal with them at inference. This train/test mismatch is called <strong>exposure bias</strong>.</p>
+    <h4>Mitigation Strategies</h4>
+    <ul>
+      <li><strong>Scheduled sampling</strong> (Bengio et al., 2015): gradually decrease teacher forcing probability during training, annealing from 1.0 to ~0.0</li>
+      <li><strong>Curriculum learning</strong>: start with easy (short) sequences, increase length</li>
+      <li><strong>Sequence-level training</strong>: REINFORCE / minimum risk training to optimize sequence-level metrics directly</li>
+    </ul>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> Exposure bias is a classic interview question. The key insight: during training the model always sees perfect history (teacher forcing), but at inference it feeds its own (imperfect) predictions. Errors compound because the model never learned to recover from mistakes. Scheduled sampling is the standard answer — linearly or exponentially anneal teacher forcing probability from 1→0 during training.</div>
+  </div>
+
+  <!-- Attention Preview -->
+  <div class="card">
+    <h3>Attention Mechanism (Preview)</h3>
+    <p>Bahdanau et al. (2015) solved the bottleneck problem by allowing the decoder to attend to <em>all</em> encoder hidden states, not just the final one.</p>
+    <div class="eq-block">
+      $$\alpha_{t,s} = \frac{\exp(e_{t,s})}{\sum_{k=1}^{T_x} \exp(e_{t,k})}$$
+      $$c_t = \sum_{s=1}^{T_x} \alpha_{t,s}\, h_s^{\text{enc}}$$
+    </div>
+    <p>The alignment score $e_{t,s} = a(h_{t-1}^{\text{dec}},\, h_s^{\text{enc}})$ is computed by a small feedforward network. This creates a soft, differentiable lookup over the source sequence.</p>
+    <div class="diagram">
+  <span class="label">Encoder states:</span>  <span class="gate">h1</span>    <span class="gate">h2</span>    <span class="gate">h3</span>    <span class="gate">h4</span>
+                      \    |    /    /
+                  <span class="op">attention weights &alpha;</span>
+                        \  |  /  /
+                         v v v v
+                       ┌────────┐
+                       │ <span class="op">c_t</span> = <span class="op">&Sigma;&alpha;h</span>│
+                       └───┬────┘
+                           │
+                           v
+                   <span class="gate">decoder step t</span>  ──&gt;  <span class="data">y_t</span></div>
+    <h4>Types of Attention</h4>
+    <ul>
+      <li><strong>Additive (Bahdanau)</strong>: $e = v^\top \tanh(W_1 h^{\text{dec}} + W_2 h^{\text{enc}})$</li>
+      <li><strong>Multiplicative (Luong)</strong>: $e = (h^{\text{dec}})^\top W\, h^{\text{enc}}$</li>
+      <li><strong>Dot-product</strong>: $e = (h^{\text{dec}})^\top h^{\text{enc}}$ (simplest, used in Transformers with scaling)</li>
+    </ul>
+  </div>
+
+  <!-- Deep & Stacked RNNs -->
+  <div class="card">
+    <h3>Deep &amp; Stacked RNNs</h3>
+    <p>Stack multiple RNN layers vertically. The hidden state of layer $l$ feeds as input to layer $l+1$:</p>
+    <div class="eq-block">
+      $$h_t^{(l)} = f(W^{(l)} h_t^{(l-1)} + U^{(l)} h_{t-1}^{(l)} + b^{(l)})$$
+    </div>
+    <div class="diagram">
+         <span class="data">x_1</span>      <span class="data">x_2</span>      <span class="data">x_3</span>
+          │        │        │
+Layer 1:  <span class="gate">[A]</span>─────&gt;<span class="gate">[A]</span>─────&gt;<span class="gate">[A]</span>
+          │        │        │
+Layer 2:  <span class="gate">[A]</span>─────&gt;<span class="gate">[A]</span>─────&gt;<span class="gate">[A]</span>
+          │        │        │
+Layer 3:  <span class="gate">[A]</span>─────&gt;<span class="gate">[A]</span>─────&gt;<span class="gate">[A]</span>
+          │        │        │
+          v        v        v
+         <span class="data">y_1</span>      <span class="data">y_2</span>      <span class="data">y_3</span></div>
+    <ul>
+      <li>2-4 layers is typical; deeper requires residual connections or highway layers</li>
+      <li>Google's NMT (2016): 8-layer LSTM encoder + 8-layer LSTM decoder</li>
+      <li>Dropout applied between layers (not within recurrent connections)</li>
+    </ul>
+  </div>
+
+  <!-- Practical Training Tips -->
+  <div class="card">
+    <h3>Practical RNN Training Tips</h3>
+    <h4>Initialization</h4>
+    <ul>
+      <li>Hidden-to-hidden weights: orthogonal initialization preserves gradient norm across time steps</li>
+      <li>Forget gate bias: initialize to $b_f = 1.0$ or higher so $f_t \approx 1$ at the start (Jozefowicz et al., 2015), encouraging long-term memory retention early in training</li>
+      <li>Other biases: zero-initialize</li>
+    </ul>
+    <h4>Regularization</h4>
+    <ul>
+      <li><strong>Variational dropout</strong> (Gal &amp; Ghahramani, 2016): same dropout mask across time steps, not resampled each step</li>
+      <li><strong>Zoneout</strong>: stochastically preserve previous hidden state (like dropout on the state update)</li>
+      <li><strong>Weight tying</strong>: share embedding and output projection weights for language models</li>
+      <li><strong>AWD-LSTM</strong>: combines DropConnect on hidden weights, embedding dropout, and weight tying</li>
+    </ul>
+    <h4>Sequence Handling</h4>
+    <ul>
+      <li>Pack padded sequences to avoid computing on padding tokens</li>
+      <li>Sort batches by length for efficient GPU utilization</li>
+      <li>Use bucketing to group similar-length sequences</li>
+    </ul>
+  </div>
+
+</div>
+</div>
+
+<!-- ========== TAB 3: RNN vs Transformer ========== -->
+<div class="tab-panel" id="tab-3">
+<div class="card-grid">
+
+  <!-- Comparison Table -->
+  <div class="card full-width">
+    <h3>RNN vs Transformer Comparison</h3>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Aspect</th>
+          <th>RNN (LSTM/GRU)</th>
+          <th>Transformer</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Sequential Processing</strong></td>
+          <td>Inherently sequential &mdash; $h_t$ depends on $h_{t-1}$. Cannot parallelize across time steps.</td>
+          <td>Fully parallel &mdash; self-attention computes all positions simultaneously.</td>
+        </tr>
+        <tr>
+          <td><strong>Long-Range Dependencies</strong></td>
+          <td>Path length $O(T)$. Vanishing gradient despite gating; practical limit ~100-500 tokens.</td>
+          <td>Path length $O(1)$. Direct attention between any two positions.</td>
+        </tr>
+        <tr>
+          <td><strong>Computation per Layer</strong></td>
+          <td>$O(T \cdot d^2)$ &mdash; linear in sequence length, but sequential.</td>
+          <td>$O(T^2 \cdot d)$ &mdash; quadratic in sequence length, but parallel.</td>
+        </tr>
+        <tr>
+          <td><strong>Memory at Inference</strong></td>
+          <td>$O(d)$ fixed &mdash; constant memory via hidden state (advantageous for streaming).</td>
+          <td>$O(T \cdot d)$ &mdash; must store full KV cache, grows with context length.</td>
+        </tr>
+        <tr>
+          <td><strong>Training Speed</strong></td>
+          <td>Slow for long sequences due to sequential dependency. BPTT cannot be fully parallelized.</td>
+          <td>Fast &mdash; GPU-friendly parallelism. Dominates modern large-scale training.</td>
+        </tr>
+        <tr>
+          <td><strong>Positional Info</strong></td>
+          <td>Implicit via sequential processing order. Natural inductive bias for temporal structure.</td>
+          <td>Must be explicitly injected (sinusoidal, RoPE, ALiBi). No inherent ordering.</td>
+        </tr>
+        <tr>
+          <td><strong>Parameter Efficiency</strong></td>
+          <td>Compact: $3 \times (d^2 + d \cdot d_x)$ for GRU. Good for small-data regimes.</td>
+          <td>Large: multi-head attention + FFN. Requires more data to avoid overfitting.</td>
+        </tr>
+        <tr>
+          <td><strong>Inductive Bias</strong></td>
+          <td>Strong sequential/temporal bias. Effective when ordering matters even with limited data.</td>
+          <td>Minimal bias &mdash; learns structure from data. Needs more data but more flexible.</td>
+        </tr>
+        <tr>
+          <td><strong>State-of-the-Art (2024+)</strong></td>
+          <td>Niche: streaming ASR, embedded/edge devices, online RL, small-data time series.</td>
+          <td>Dominant: LLMs, machine translation, vision (ViT), multimodal models.</td>
+        </tr>
+        <tr>
+          <td><strong>Hybrid Approaches</strong></td>
+          <td colspan="2" style="text-align:center;">Mamba (S4/SSM), RWKV, RetNet &mdash; combine linear recurrence ($O(1)$ state) with parallel training. Emerging as potential successors for long-context tasks.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- When to use RNNs -->
+  <div class="card">
+    <h3>When RNNs Still Win</h3>
+    <ul>
+      <li><strong>Streaming / real-time</strong>: constant-memory inference is ideal for continuous input (audio, sensor data)</li>
+      <li><strong>Edge deployment</strong>: smaller model size, lower latency per step</li>
+      <li><strong>Small datasets</strong>: strong inductive bias prevents overfitting when data is scarce</li>
+      <li><strong>Online learning</strong>: natural fit for incrementally updating state</li>
+      <li><strong>Very long sequences</strong> with limited compute: $O(T)$ beats $O(T^2)$ when $T$ is huge and parallelism is constrained</li>
+    </ul>
+    <div class="note">Modern SSMs (Mamba, S4) inherit RNN-like $O(1)$ inference cost with Transformer-like parallel training &mdash; the boundary between these families is blurring.</div>
+  </div>
+
+  <!-- Complexity chart -->
+  <div class="card">
+    <h3>Computational Complexity</h3>
+    <p>Comparing per-layer FLOPs as a function of sequence length $T$ (hidden dim $d=512$):</p>
+    <div id="complexity-chart" class="plotly-chart"></div>
+    <ul>
+      <li><strong>RNN</strong>: $O(T \cdot d^2)$ &mdash; linear in $T$ but with large constant</li>
+      <li><strong>Transformer</strong>: $O(T^2 \cdot d)$ &mdash; quadratic, dominates for long $T$</li>
+      <li>Crossover point depends on $d$; typically around $T \approx d$</li>
+    </ul>
+  </div>
+
+</div>
+</div>
+
+<script>
+/* ---- Tab switching ---- */
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+/* ---- Plotly: Gradient Flow ---- */
+(function() {
+  const steps = Array.from({length: 30}, (_, i) => i + 1);
+  const vanish = steps.map(t => Math.pow(0.85, t));
+  const stable = steps.map(t => Math.pow(0.98, t));
+  const explode = steps.map(t => Math.min(Math.pow(1.15, t), 50));
+
+  const layout = {
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#161b22',
+    font: { color: '#e6edf3', size: 12 },
+    margin: { t: 30, r: 20, b: 50, l: 60 },
+    xaxis: { title: 'Time steps back', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    yaxis: { title: 'Relative gradient magnitude', gridcolor: '#30363d', zerolinecolor: '#30363d', type: 'log' },
+    legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)' },
+    showlegend: true
+  };
+
+  Plotly.newPlot('grad-flow-chart', [
+    { x: steps, y: vanish, name: 'Vanilla RNN (vanishing)', line: { color: '#f85149' } },
+    { x: steps, y: stable, name: 'LSTM (stable)', line: { color: '#3fb950' } },
+    { x: steps, y: explode, name: 'Unclipped (exploding)', line: { color: '#d29922', dash: 'dash' } }
+  ], layout, { responsive: true, displayModeBar: false });
+})();
+
+/* ---- Plotly: Complexity Comparison ---- */
+(function() {
+  const T = Array.from({length: 50}, (_, i) => (i + 1) * 64);
+  const d = 512;
+  const rnnFlops = T.map(t => t * d * d);
+  const tfFlops  = T.map(t => t * t * d);
+
+  const layout = {
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#161b22',
+    font: { color: '#e6edf3', size: 12 },
+    margin: { t: 30, r: 20, b: 50, l: 70 },
+    xaxis: { title: 'Sequence length T', gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    yaxis: { title: 'FLOPs per layer', gridcolor: '#30363d', zerolinecolor: '#30363d', exponentformat: 'SI' },
+    legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)' },
+    showlegend: true
+  };
+
+  Plotly.newPlot('complexity-chart', [
+    { x: T, y: rnnFlops, name: 'RNN: O(T*d^2)', line: { color: '#58a6ff' } },
+    { x: T, y: tfFlops,  name: 'Transformer: O(T^2*d)', line: { color: '#bc8cff' } }
+  ], layout, { responsive: true, displayModeBar: false });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regression - ML Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 100px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  details { cursor: pointer; }
+  details summary { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  details summary:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a></div>
+  <h1>Regression</h1>
+  <p>Linear models, regularization, and the foundation of predictive modeling</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="linear">Linear Regression</div>
+  <div class="tab" data-tab="regularized">Regularized Regression</div>
+  <div class="tab" data-tab="advanced">Advanced &amp; Diagnostics</div>
+  <div class="tab" data-tab="comparison">Comparison</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: LINEAR REGRESSION ===== -->
+<div class="section active" id="sec-linear">
+  <div class="grid-2">
+
+    <!-- Card 1: OLS -->
+    <div class="card">
+      <div class="card-header"><h3>1. Ordinary Least Squares (OLS)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Model</span><span>\(\hat{y} = X\mathbf{w} + b\)</span></div>
+        <div><span class="eq-name">Loss (MSE)</span><span>\(L = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2\)</span></div>
+        <div><span class="eq-name">Closed-form</span><span>\(\mathbf{w} = (X^TX)^{-1}X^T\mathbf{y}\)</span></div>
+        <div><span class="eq-name">Gradient</span><span>\(\nabla_w L = \frac{2}{n}X^T(X\mathbf{w} - \mathbf{y})\)</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="plot" id="plot-ols"></div>
+      </div>
+      <div class="controls">
+        <label>Noise: <input type="range" id="ols-noise" min="0.5" max="5" step="0.5" value="2"><span class="val" id="ols-noise-val">2</span></label>
+        <label>Points: <input type="range" id="ols-points" min="10" max="100" step="5" value="40"><span class="val" id="ols-points-val">40</span></label>
+        <button onclick="updateOLS()">Regenerate</button>
+      </div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Key Concepts</h4>
+          <ul>
+            <li>Minimizes the <strong>sum of squared residuals</strong> &mdash; the vertical distance between each data point and the fitted line.</li>
+            <li><strong>Closed-form solution</strong> exists via the normal equation, but requires matrix inversion which is <strong>O(d&sup3;)</strong> where d is the number of features.</li>
+            <li><strong>Gradient descent</strong> is the alternative for large d &mdash; iterative, O(nd) per step, scales better.</li>
+            <li>Assumes a <strong>linear relationship</strong> between features and target.</li>
+          </ul>
+          <div class="highlight">In practice, OLS is <strong>always the first model to try</strong> as a baseline. If it works well enough, you do not need anything more complex.</div>
+          <div class="warning"><strong>When does the closed-form fail?</strong> The matrix $X^TX$ must be invertible. It becomes <strong>singular</strong> (non-invertible) when: (1) features are perfectly collinear (rank-deficient), (2) $n < d$ (more features than samples). Remedies: add regularization (Ridge makes $X^TX + \lambda I$ always invertible), use gradient descent, or reduce features via PCA.</div>
+          <div class="highlight"><strong>💡 Interview tip:</strong> If asked "when does OLS break?", mention: (1) singular $X^TX$ from collinearity or $n < d$, (2) violation of assumptions (heteroscedasticity, non-linearity), (3) outliers pulling the fit. Always mention Ridge as the fix for singularity.</div>
+          <div class="tags">
+            <span class="tag tag-prop">Closed-form O(d&sup3;)</span>
+            <span class="tag tag-use">Baseline model</span>
+            <span class="tag tag-fw">sklearn LinearRegression</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: Polynomial Regression -->
+    <div class="card">
+      <div class="card-header"><h3>2. Polynomial Regression</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Model</span><span>\(\hat{y} = w_0 + w_1 x + w_2 x^2 + \ldots + w_d x^d\)</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="plot" id="plot-poly"></div>
+      </div>
+      <div class="controls">
+        <label>Degree: <input type="range" id="poly-degree" min="1" max="15" step="1" value="3"><span class="val" id="poly-degree-val">3</span></label>
+        <button onclick="updatePoly()">Regenerate Data</button>
+      </div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Key Concepts</h4>
+          <ul>
+            <li>Extends linear regression by adding <strong>polynomial features</strong> (x&sup2;, x&sup3;, etc.).</li>
+            <li>Still <strong>"linear" in parameters</strong> &mdash; it is a linear model with transformed (nonlinear) features.</li>
+            <li>Higher degree = more flexible but <strong>overfits</strong>: the model memorizes noise instead of learning the pattern.</li>
+            <li><strong>Regularization</strong> is essential for high degrees to prevent wild oscillations.</li>
+          </ul>
+          <div class="warning">Degree 1 = underfitting (too simple). High degree (9+) = overfitting (fits noise). The slider clearly demonstrates this tradeoff.</div>
+          <div class="highlight"><strong>💡 Interview tip:</strong> Polynomial regression is <strong>still linear in parameters</strong> — it's "linear regression with engineered features" $[1, x, x^2, \ldots, x^d]$. The feature space grows as $O(d)$ for single variable but $O(\binom{d+p}{p})$ for $p$ original features — this combinatorial explosion makes high-degree multivariate polynomials impractical without regularization.</div>
+          <div class="tags">
+            <span class="tag tag-use">Feature engineering</span>
+            <span class="tag tag-prop">Still linear in parameters</span>
+            <span class="tag tag-warn">Overfits with high degree</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 3: Regression Assumptions (full-width) -->
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h3>3. Regression Assumptions &amp; Diagnostics</h3></div>
+    <div class="eq-block"><div class="eq-row">
+      <div><span class="eq-name">5 Assumptions</span><span>(1) Linearity &nbsp; (2) Independence &nbsp; (3) Homoscedasticity &nbsp; (4) Normality of residuals &nbsp; (5) No multicollinearity</span></div>
+    </div></div>
+    <div class="desc" style="border-top: none; padding-top: 0;">
+      <div class="highlight"><strong>🧠 Mnemonic: "LINE"</strong> for the four core assumptions: <strong>L</strong>inearity, <strong>I</strong>ndependence, <strong>N</strong>ormality (of residuals), <strong>E</strong>qual variance (homoscedasticity). The 5th assumption (no multicollinearity) is about the features, not the errors.</div>
+    </div>
+    <div class="card-body">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+        <div class="plot" id="plot-resid-fitted" style="height:360px;"></div>
+        <div class="plot" id="plot-qq" style="height:360px;"></div>
+      </div>
+    </div>
+    <div class="controls">
+      <button onclick="updateDiagnostics()">Regenerate Diagnostics</button>
+    </div>
+    <div class="desc">
+      <details><summary>Details &amp; Interview Notes</summary>
+        <h4>The Five Assumptions</h4>
+        <table>
+          <tr><th>Assumption</th><th>What It Means</th><th>How to Test</th><th>If Violated</th></tr>
+          <tr><td><strong>Linearity</strong></td><td>Relationship between X and y is linear</td><td>Residuals vs fitted plot (should show no pattern)</td><td>Use polynomial features or nonlinear models</td></tr>
+          <tr><td><strong>Independence</strong></td><td>Residuals are independent of each other</td><td>Durbin-Watson test (value near 2 = good)</td><td>Autocorrelated errors &rarr; use time-series models</td></tr>
+          <tr><td><strong>Homoscedasticity</strong></td><td>Constant variance of residuals</td><td>Residuals vs fitted (no funnel shape)</td><td>Heteroscedastic errors &rarr; weighted least squares</td></tr>
+          <tr><td><strong>Normality</strong></td><td>Residuals are normally distributed</td><td>Q-Q plot (points on diagonal)</td><td>Confidence intervals / p-values are unreliable</td></tr>
+          <tr><td><strong>No multicollinearity</strong></td><td>Features are not too correlated</td><td>VIF > 10 is concerning</td><td>Unstable coefficients &rarr; Ridge or PCA</td></tr>
+        </table>
+        <div class="highlight">The <strong>Residuals vs Fitted</strong> plot (left) checks homoscedasticity: points should be randomly scattered. The <strong>Q-Q plot</strong> (right) checks normality: points should fall on the diagonal line.</div>
+        <h4>Heteroscedasticity &amp; Weighted Least Squares (WLS)</h4>
+        <p>When residual variance is <strong>not constant</strong> (funnel-shaped residuals plot), OLS is still unbiased but <strong>no longer efficient</strong> (not minimum variance). The fix:</p>
+        <ul>
+          <li><strong>Weighted Least Squares:</strong> Minimize $\sum w_i(y_i - \hat{y}_i)^2$ where $w_i = 1/\sigma_i^2$. Observations with higher variance get <strong>lower weight</strong>.</li>
+          <li><strong>Robust standard errors:</strong> Keep OLS estimates but use heteroscedasticity-consistent (HC) standard errors (White's estimator) for valid inference.</li>
+          <li><strong>Log-transform:</strong> Often stabilizes variance when spread grows with the mean.</li>
+        </ul>
+        <div class="highlight"><strong>💡 Interview tip:</strong> If asked "what if residuals show a funnel pattern?", answer: heteroscedasticity. OLS coefficients are still unbiased but confidence intervals and p-values are wrong. Use WLS, robust SEs, or transform the target variable.</div>
+        <div class="tags">
+          <span class="tag tag-prop">Linearity</span>
+          <span class="tag tag-prop">Independence</span>
+          <span class="tag tag-prop">Homoscedasticity</span>
+          <span class="tag tag-prop">Normality</span>
+          <span class="tag tag-warn">Multicollinearity</span>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: REGULARIZED REGRESSION ===== -->
+<div class="section" id="sec-regularized">
+  <div class="grid-2">
+
+    <!-- Card 4: Ridge -->
+    <div class="card">
+      <div class="card-header"><h3>4. Ridge Regression (L2)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Loss</span><span>\(L = \frac{1}{n}\|y - Xw\|^2 + \lambda\|w\|_2^2\)</span></div>
+        <div><span class="eq-name">Closed-form</span><span>\(w = (X^TX + \lambda I)^{-1}X^Ty\)</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="plot" id="plot-ridge"></div>
+      </div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Key Concepts</h4>
+          <ul>
+            <li>Adds an <strong>L2 penalty</strong> on the weight vector &mdash; penalizes the sum of squared weights.</li>
+            <li><strong>Shrinks coefficients toward zero</strong> but never sets them exactly to zero.</li>
+            <li>Equivalent to a <strong>Gaussian prior</strong> on weights (MAP estimation with N(0, 1/&lambda;) prior).</li>
+            <li><strong>Always has a unique solution</strong> &mdash; even when X<sup>T</sup>X is singular (adding &lambda;I makes it invertible).</li>
+            <li>&lambda; = 0 &rarr; OLS. &lambda; &rarr; &infin; &rarr; all coefficients approach zero.</li>
+          </ul>
+          <div class="highlight">The plot shows <strong>coefficient paths</strong>: as &lambda; increases (log scale, left to right), all coefficients shrink toward zero but <strong>never reach exactly zero</strong>.</div>
+          <div class="highlight"><strong>🧠 Mnemonic: "Ridge = Round constraint (circle), keeps all features. Lasso = Lozenge/diamond constraint, Lops off features."</strong> The R in Ridge matches the Round L2 circle. The L in Lasso matches the L1 diamond that Lops coefficients to zero.</div>
+          <div class="tags">
+            <span class="tag tag-use">L2 penalty</span>
+            <span class="tag tag-prop">Gaussian prior (MAP)</span>
+            <span class="tag tag-prop">Always unique solution</span>
+            <span class="tag tag-warn">Shrinks but never zeros</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 5: Lasso -->
+    <div class="card">
+      <div class="card-header"><h3>5. Lasso Regression (L1)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Loss</span><span>\(L = \frac{1}{n}\|y - Xw\|^2 + \lambda\|w\|_1\)</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="plot" id="plot-lasso"></div>
+      </div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Key Concepts</h4>
+          <ul>
+            <li>Adds an <strong>L1 penalty</strong> &mdash; penalizes the sum of absolute values of weights.</li>
+            <li>Can set coefficients <strong>EXACTLY to zero</strong> &rarr; automatic feature selection.</li>
+            <li>Equivalent to a <strong>Laplace prior</strong> on weights.</li>
+            <li><strong>No closed-form solution</strong> &mdash; solved via coordinate descent.</li>
+            <li>Good when you expect <strong>many irrelevant features</strong> (sparse ground truth).</li>
+            <li>LASSO = <strong>L</strong>east <strong>A</strong>bsolute <strong>S</strong>hrinkage and <strong>S</strong>election <strong>O</strong>perator.</li>
+          </ul>
+          <div class="highlight">The plot shows coefficient paths hitting <strong>exactly zero</strong> as &lambda; increases &mdash; this is automatic feature selection. Compare with Ridge where coefficients only approach zero.</div>
+          <div class="tags">
+            <span class="tag tag-use">L1 penalty</span>
+            <span class="tag tag-prop">Laplace prior</span>
+            <span class="tag tag-prop">Feature selection (zeros out)</span>
+            <span class="tag tag-warn">No closed-form</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 6: Elastic Net -->
+    <div class="card">
+      <div class="card-header"><h3>6. Elastic Net</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Loss</span><span>\(L = \frac{1}{n}\|y - Xw\|^2 + \lambda_1\|w\|_1 + \lambda_2\|w\|_2^2\)</span></div>
+        <div><span class="eq-name">Mixing form</span><span>\(\lambda\bigl[\alpha\|w\|_1 + (1-\alpha)\|w\|_2^2\bigr]\)</span></div>
+      </div></div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Key Concepts</h4>
+          <ul>
+            <li><strong>Combines L1 and L2</strong> penalties &mdash; gets benefits of both.</li>
+            <li>Feature selection (from L1) <strong>+</strong> grouping correlated features (from L2).</li>
+            <li>When features are correlated, Lasso tends to <strong>pick one arbitrarily</strong>; Elastic Net includes all of them.</li>
+            <li>&alpha; = 1 &rarr; Lasso. &alpha; = 0 &rarr; Ridge.</li>
+            <li>Default starting point: try <strong>&alpha; = 0.5</strong> and tune from there.</li>
+          </ul>
+          <div class="highlight">Elastic Net is the <strong>go-to choice</strong> when you have correlated feature groups and want some feature selection. It avoids Lasso's arbitrary selection among correlated features.</div>
+          <div class="tags">
+            <span class="tag tag-use">L1 + L2 combined</span>
+            <span class="tag tag-prop">Handles correlated features</span>
+            <span class="tag tag-prop">&alpha; controls mixing</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 7: Ridge vs Lasso Visual -->
+    <div class="card">
+      <div class="card-header"><h3>7. Ridge vs Lasso: Constraint Geometry</h3></div>
+      <div class="card-body">
+        <div class="plot" id="plot-constraint"></div>
+      </div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Geometric Intuition (Most Common Interview Question)</h4>
+          <ul>
+            <li>The <strong>blue diamond</strong> is the L1 constraint region (Lasso): \(\|w\|_1 \leq t\).</li>
+            <li>The <strong>green circle</strong> is the L2 constraint region (Ridge): \(\|w\|_2^2 \leq t\).</li>
+            <li>The <strong>red ellipses</strong> are contours of the loss function (centered at the OLS solution).</li>
+            <li>The optimal regularized solution is where the loss contour <strong>first touches</strong> the constraint region.</li>
+            <li>The L1 diamond has <strong>corners on the axes</strong> &rarr; the contour is likely to touch at a corner &rarr; one coefficient = 0 &rarr; <strong>sparsity</strong>.</li>
+            <li>The L2 circle has <strong>no corners</strong> &rarr; the contour touches at a smooth point &rarr; both coefficients are nonzero.</li>
+          </ul>
+          <div class="warning">This geometric argument is the <strong>most commonly asked</strong> interview question about regularization. Be prepared to draw and explain it on a whiteboard.</div>
+          <div class="tags">
+            <span class="tag tag-use">Classic interview question</span>
+            <span class="tag tag-prop">L1 corners = sparsity</span>
+            <span class="tag tag-prop">L2 smooth = no sparsity</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 3: ADVANCED & DIAGNOSTICS ===== -->
+<div class="section" id="sec-advanced">
+  <div class="grid-2">
+
+    <!-- Card 8: VIF -->
+    <div class="card">
+      <div class="card-header"><h3>8. Multicollinearity &amp; VIF</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">VIF</span><span>\(\text{VIF}_j = \frac{1}{1 - R_j^2}\)</span></div>
+        <div><span class="eq-name">Where</span><span>\(R_j^2\) is from regressing \(x_j\) on all other features</span></div>
+      </div></div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>What Is Multicollinearity?</h4>
+          <ul>
+            <li>When features are <strong>highly correlated</strong>, coefficient estimates become <strong>unstable</strong> (high variance).</li>
+            <li>Small changes in data can cause <strong>large swings</strong> in estimated coefficients.</li>
+            <li>The model still predicts well, but individual coefficients are <strong>uninterpretable</strong>.</li>
+          </ul>
+          <h4>VIF Interpretation</h4>
+          <table>
+            <tr><th>VIF Range</th><th>Severity</th><th>Action</th></tr>
+            <tr><td>1</td><td>No correlation</td><td>No action needed</td></tr>
+            <tr><td>1&ndash;5</td><td>Low/moderate</td><td>Usually acceptable</td></tr>
+            <tr><td>5&ndash;10</td><td>Moderate</td><td>Investigate</td></tr>
+            <tr><td>&gt; 10</td><td>Severe</td><td>Must address</td></tr>
+          </table>
+          <h4>Remedies</h4>
+          <ul>
+            <li><strong>Remove</strong> correlated features (keep the more important one).</li>
+            <li><strong>PCA</strong> to create uncorrelated components.</li>
+            <li><strong>Ridge regression</strong> handles it naturally (L2 penalty stabilizes estimates).</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-warn">VIF &gt; 10 = severe</span>
+            <span class="tag tag-prop">Ridge handles it</span>
+            <span class="tag tag-use">PCA removes it</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 9: Regression Metrics -->
+    <div class="card">
+      <div class="card-header"><h3>9. Regression Metrics</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">MSE</span><span>\(\frac{1}{n}\sum(y - \hat{y})^2\)</span></div>
+        <div><span class="eq-name">RMSE</span><span>\(\sqrt{\text{MSE}}\)</span></div>
+        <div><span class="eq-name">MAE</span><span>\(\frac{1}{n}\sum|y - \hat{y}|\)</span></div>
+        <div><span class="eq-name">R&sup2;</span><span>\(1 - \frac{SS_{res}}{SS_{tot}} = 1 - \frac{\sum(y - \hat{y})^2}{\sum(y - \bar{y})^2}\)</span></div>
+        <div><span class="eq-name">Adjusted R&sup2;</span><span>\(1 - (1 - R^2)\frac{n-1}{n-p-1}\)</span></div>
+        <div><span class="eq-name">MAPE</span><span>\(\frac{100}{n}\sum\frac{|y - \hat{y}|}{|y|}\)</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="plot" id="plot-metrics"></div>
+      </div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Metric Comparison</h4>
+          <table>
+            <tr><th>Metric</th><th>Pros</th><th>Cons</th></tr>
+            <tr><td><strong>MSE</strong></td><td>Differentiable everywhere, penalizes large errors more</td><td>Sensitive to outliers, units are squared</td></tr>
+            <tr><td><strong>RMSE</strong></td><td>Same units as target, interpretable</td><td>Still sensitive to outliers</td></tr>
+            <tr><td><strong>MAE</strong></td><td>Robust to outliers, same units as target</td><td>Not differentiable at 0, harder to optimize</td></tr>
+            <tr><td><strong>R&sup2;</strong></td><td>Proportion of variance explained (1 = perfect)</td><td>Can be negative for bad models, increases with features</td></tr>
+            <tr><td><strong>Adjusted R&sup2;</strong></td><td>Penalizes extra features</td><td>Only valid for linear models</td></tr>
+            <tr><td><strong>MAPE</strong></td><td>Percentage-based, scale-independent</td><td>Fails when y &asymp; 0, asymmetric</td></tr>
+          </table>
+          <div class="highlight">The plot above shows how <strong>MSE penalizes outliers more</strong> than MAE. The squared term in MSE amplifies the effect of large residuals, while MAE treats all errors linearly.</div>
+          <div class="tags">
+            <span class="tag tag-use">MSE for optimization</span>
+            <span class="tag tag-prop">MAE for robustness</span>
+            <span class="tag tag-warn">MAPE fails when y near 0</span>
+            <span class="tag tag-prop">R&sup2; can be negative</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 10: Bayesian Linear Regression -->
+    <div class="card">
+      <div class="card-header"><h3>10. Bayesian Linear Regression</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Prior</span><span>\(\mathbf{w} \sim \mathcal{N}(\mathbf{0}, \sigma_w^2 I)\)</span></div>
+        <div><span class="eq-name">Likelihood</span><span>\(p(\mathbf{y}|X, \mathbf{w}) = \mathcal{N}(X\mathbf{w}, \sigma^2 I)\)</span></div>
+        <div><span class="eq-name">Posterior</span><span>\(p(\mathbf{w}|X, \mathbf{y}) \propto p(\mathbf{y}|X,\mathbf{w})\, p(\mathbf{w})\)</span></div>
+        <div><span class="eq-name">Posterior mean</span><span>\(\mathbf{w}_{\text{MAP}} = (X^TX + \frac{\sigma^2}{\sigma_w^2}I)^{-1}X^T\mathbf{y}\)</span></div>
+      </div></div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Key Concepts</h4>
+          <ul>
+            <li>Instead of a single point estimate for weights, Bayesian regression gives a <strong>full posterior distribution</strong> over weights.</li>
+            <li><strong>MAP estimate</strong> (posterior mode) with a Gaussian prior is <strong>exactly Ridge regression</strong> where $\lambda = \sigma^2/\sigma_w^2$.</li>
+            <li><strong>Posterior predictive:</strong> For a new input $x_*$, the prediction $\hat{y}_*$ is a <strong>distribution</strong> (Gaussian), not a single number. This naturally provides <strong>uncertainty estimates</strong> (confidence intervals).</li>
+            <li>With more data, the posterior <strong>concentrates</strong> around the true weights (prior becomes less influential).</li>
+            <li>With a <strong>Laplace prior</strong> instead of Gaussian, the MAP estimate gives Lasso.</li>
+          </ul>
+          <div class="highlight"><strong>💡 Interview tip:</strong> The key advantage of Bayesian regression is <strong>uncertainty quantification</strong>. Use it when you need to know <em>how confident</em> the model is in its prediction, not just the prediction itself. Common in medical, financial, and safety-critical applications.</div>
+          <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"Bayesian = Beliefs Updated by Data."</strong> Prior belief (before seeing data) × Likelihood (how well data fits) = Posterior belief (after seeing data).</div>
+          <div class="tags">
+            <span class="tag tag-use">Uncertainty quantification</span>
+            <span class="tag tag-prop">Gaussian prior = Ridge</span>
+            <span class="tag tag-prop">Laplace prior = Lasso</span>
+            <span class="tag tag-fw">sklearn BayesianRidge</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 11: Quantile Regression -->
+    <div class="card">
+      <div class="card-header"><h3>11. Quantile Regression</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Pinball Loss</span><span>\(L_\tau(y, \hat{y}) = \begin{cases} \tau(y - \hat{y}) & \text{if } y \geq \hat{y} \\ (1-\tau)(\hat{y} - y) & \text{if } y < \hat{y} \end{cases}\)</span></div>
+        <div><span class="eq-name">Objective</span><span>\(\min_w \sum_{i=1}^{n} L_\tau(y_i, x_i^T w)\)</span></div>
+      </div></div>
+      <div class="desc">
+        <details><summary>Details &amp; Interview Notes</summary>
+          <h4>Key Concepts</h4>
+          <ul>
+            <li>OLS predicts the <strong>conditional mean</strong> $E[y|x]$. Quantile regression predicts <strong>conditional quantiles</strong> (e.g., median, 10th percentile, 90th percentile).</li>
+            <li>$\tau = 0.5$ gives the <strong>median regression</strong> (equivalent to minimizing MAE), which is robust to outliers.</li>
+            <li>$\tau = 0.1$ and $\tau = 0.9$ together give a <strong>prediction interval</strong> — the 80% confidence band for $y$.</li>
+            <li><strong>No distributional assumptions</strong> needed — unlike OLS, does not assume Gaussian errors.</li>
+            <li>Useful for <strong>heteroscedastic data</strong> where the spread of $y$ changes with $x$.</li>
+          </ul>
+          <h4>When to Use</h4>
+          <ul>
+            <li><strong>Risk assessment:</strong> "What's the worst-case scenario?" → predict the 5th percentile.</li>
+            <li><strong>Prediction intervals:</strong> Predict 10th and 90th percentiles for uncertainty bands.</li>
+            <li><strong>Skewed distributions:</strong> When median is more informative than mean.</li>
+          </ul>
+          <div class="highlight"><strong>💡 Interview tip:</strong> If asked "how do you predict confidence intervals without assuming normality?", quantile regression is the answer. Fit two models: one at $\tau = 0.05$ and one at $\tau = 0.95$ for a 90% prediction interval.</div>
+          <div class="tags">
+            <span class="tag tag-use">Prediction intervals</span>
+            <span class="tag tag-prop">Robust to outliers (τ=0.5 = MAE)</span>
+            <span class="tag tag-prop">No normality assumption</span>
+            <span class="tag tag-fw">sklearn QuantileRegressor</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 4: COMPARISON ===== -->
+<div class="section" id="sec-comparison">
+  <div class="card">
+    <div class="card-header"><h3>Regression Methods Comparison</h3></div>
+    <div class="desc" style="border-top: none;">
+      <table>
+        <tr>
+          <th>Model</th>
+          <th>Penalty</th>
+          <th>Feature Selection</th>
+          <th>Closed Form</th>
+          <th>Best When</th>
+        </tr>
+        <tr>
+          <td><strong>OLS</strong></td>
+          <td>None</td>
+          <td>No</td>
+          <td>Yes &mdash; \((X^TX)^{-1}X^Ty\)</td>
+          <td>Few features, no multicollinearity</td>
+        </tr>
+        <tr>
+          <td><strong>Ridge (L2)</strong></td>
+          <td>\(\lambda\|w\|_2^2\)</td>
+          <td>No (shrinks only)</td>
+          <td>Yes &mdash; \((X^TX + \lambda I)^{-1}X^Ty\)</td>
+          <td>Many features, multicollinearity</td>
+        </tr>
+        <tr>
+          <td><strong>Lasso (L1)</strong></td>
+          <td>\(\lambda\|w\|_1\)</td>
+          <td>Yes (zeros out coefficients)</td>
+          <td>No (coordinate descent)</td>
+          <td>Sparse solutions needed</td>
+        </tr>
+        <tr>
+          <td><strong>Elastic Net</strong></td>
+          <td>\(\lambda[\alpha\|w\|_1 + (1-\alpha)\|w\|_2^2]\)</td>
+          <td>Yes</td>
+          <td>No (coordinate descent)</td>
+          <td>Correlated features, some sparsity desired</td>
+        </tr>
+      </table>
+
+      <h4>Interview Decision Framework</h4>
+      <div class="highlight">
+        <strong>Start with OLS</strong> as baseline &rarr; check for multicollinearity (VIF) &rarr; if present, use <strong>Ridge</strong> &rarr; if you need feature selection, use <strong>Lasso</strong> &rarr; if features are correlated AND you want sparsity, use <strong>Elastic Net</strong>.
+      </div>
+
+      <h4>Quick Reference: Regularization Priors</h4>
+      <table>
+        <tr><th>Regularization</th><th>Penalty Term</th><th>Bayesian Prior</th><th>Effect on Weights</th></tr>
+        <tr><td>None (OLS)</td><td>&mdash;</td><td>Uniform (flat prior)</td><td>Maximum Likelihood Estimate</td></tr>
+        <tr><td>L2 (Ridge)</td><td>\(\lambda\sum w_j^2\)</td><td>Gaussian: \(w_j \sim \mathcal{N}(0, 1/\lambda)\)</td><td>Shrinks toward zero</td></tr>
+        <tr><td>L1 (Lasso)</td><td>\(\lambda\sum |w_j|\)</td><td>Laplace: \(w_j \sim \text{Lap}(0, 1/\lambda)\)</td><td>Exactly zeros some weights</td></tr>
+        <tr><td>Elastic Net</td><td>\(\lambda_1\sum|w_j| + \lambda_2\sum w_j^2\)</td><td>Mixture of Gaussian &amp; Laplace</td><td>Grouped selection + shrinkage</td></tr>
+      </table>
+
+      <h4>Common Interview Questions</h4>
+      <ul>
+        <li><strong>Why does L1 give sparsity but L2 does not?</strong> &mdash; Geometric argument: L1 diamond has corners on axes; loss contour touches corner &rarr; one weight = 0.</li>
+        <li><strong>When would you use Ridge over Lasso?</strong> &mdash; When all features are potentially relevant and you just want to handle multicollinearity / shrink noisy estimates.</li>
+        <li><strong>What assumptions does linear regression make?</strong> &mdash; LINE: Linearity, Independence, Normality of residuals, Equal variance (homoscedasticity). Plus no multicollinearity.</li>
+        <li><strong>Can R&sup2; be negative?</strong> &mdash; Yes. It means the model is worse than predicting the mean. It happens with very bad fits or when evaluating on test data.</li>
+        <li><strong>Difference between MSE and MAE?</strong> &mdash; MSE penalizes large errors quadratically (sensitive to outliers). MAE is linear (robust to outliers). MSE is differentiable everywhere; MAE is not at 0.</li>
+        <li><strong>What is Bayesian linear regression?</strong> &mdash; Places a prior on weights, computes a posterior distribution. MAP with Gaussian prior = Ridge. Key benefit: provides uncertainty estimates, not just point predictions.</li>
+        <li><strong>How do you get prediction intervals without normality?</strong> &mdash; Use quantile regression at $\tau = 0.05$ and $\tau = 0.95$ for a 90% prediction interval.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- end .content -->
+
+<script>
+// ===== TAB NAVIGATION =====
+const tabs = document.querySelectorAll('.tab');
+const sections = document.querySelectorAll('.section');
+const sectionIds = ['sec-linear', 'sec-regularized', 'sec-advanced', 'sec-comparison'];
+
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(sectionIds[i]).classList.add('active');
+    // Trigger Plotly resize for newly visible plots
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
+const plotLayout = {
+  paper_bgcolor: 'rgba(0,0,0,0)',
+  plot_bgcolor: 'rgba(0,0,0,0)',
+  font: { color: '#8b949e', family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif", size: 12 },
+  margin: { t: 30, r: 20, b: 40, l: 50 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  legend: { font: { size: 11 } }
+};
+
+const plotConfig = { responsive: true, displayModeBar: false };
+
+// ===== HELPER: seeded random =====
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ===== HELPER: simple OLS for 1D =====
+function fitOLS(x, y) {
+  const n = x.length;
+  let sx = 0, sy = 0, sxy = 0, sx2 = 0;
+  for (let i = 0; i < n; i++) { sx += x[i]; sy += y[i]; sxy += x[i]*y[i]; sx2 += x[i]*x[i]; }
+  const slope = (n*sxy - sx*sy) / (n*sx2 - sx*sx);
+  const intercept = (sy - slope*sx) / n;
+  return { slope, intercept };
+}
+
+// ===== HELPER: polynomial fit via normal equations =====
+function fitPoly(x, y, degree) {
+  const n = x.length;
+  const d = degree + 1;
+  // Build Vandermonde matrix X
+  const X = [];
+  for (let i = 0; i < n; i++) {
+    const row = [];
+    for (let j = 0; j < d; j++) row.push(Math.pow(x[i], j));
+    X.push(row);
+  }
+  // X^T X
+  const XtX = Array.from({length: d}, () => Array(d).fill(0));
+  const Xty = Array(d).fill(0);
+  for (let i = 0; i < d; i++) {
+    for (let j = 0; j < d; j++) {
+      for (let k = 0; k < n; k++) XtX[i][j] += X[k][i] * X[k][j];
+    }
+    for (let k = 0; k < n; k++) Xty[i] += X[k][i] * y[k];
+  }
+  // Add small regularization for numerical stability
+  for (let i = 0; i < d; i++) XtX[i][i] += 1e-8;
+  // Solve via Gaussian elimination
+  const A = XtX.map((row, i) => [...row, Xty[i]]);
+  for (let col = 0; col < d; col++) {
+    let maxRow = col;
+    for (let row = col + 1; row < d; row++) {
+      if (Math.abs(A[row][col]) > Math.abs(A[maxRow][col])) maxRow = row;
+    }
+    [A[col], A[maxRow]] = [A[maxRow], A[col]];
+    if (Math.abs(A[col][col]) < 1e-12) continue;
+    for (let row = col + 1; row < d; row++) {
+      const f = A[row][col] / A[col][col];
+      for (let j = col; j <= d; j++) A[row][j] -= f * A[col][j];
+    }
+  }
+  const w = Array(d).fill(0);
+  for (let i = d - 1; i >= 0; i--) {
+    w[i] = A[i][d];
+    for (let j = i + 1; j < d; j++) w[i] -= A[i][j] * w[j];
+    w[i] /= A[i][i];
+  }
+  return w;
+}
+
+function evalPoly(w, x) {
+  let y = 0;
+  for (let i = 0; i < w.length; i++) y += w[i] * Math.pow(x, i);
+  return y;
+}
+
+// ===== HELPER: normal quantile function (approximation) =====
+function normalQuantile(p) {
+  // Rational approximation (Abramowitz and Stegun)
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  if (p === 0.5) return 0;
+  const a = p < 0.5 ? p : 1 - p;
+  const t = Math.sqrt(-2 * Math.log(a));
+  const c0 = 2.515517, c1 = 0.802853, c2 = 0.010328;
+  const d1 = 1.432788, d2 = 0.189269, d3 = 0.001308;
+  let q = t - (c0 + c1*t + c2*t*t) / (1 + d1*t + d2*t*t + d3*t*t*t);
+  return p < 0.5 ? -q : q;
+}
+
+// ===== PLOT 1: OLS =====
+let olsSeed = 42;
+function updateOLS() {
+  olsSeed = Math.floor(Math.random() * 100000);
+  const rng = mulberry32(olsSeed);
+  const noise = parseFloat(document.getElementById('ols-noise').value);
+  const nPts = parseInt(document.getElementById('ols-points').value);
+  document.getElementById('ols-noise-val').textContent = noise;
+  document.getElementById('ols-points-val').textContent = nPts;
+
+  const x = [], y = [];
+  for (let i = 0; i < nPts; i++) {
+    const xi = rng() * 10;
+    const yi = 2 + 1.5 * xi + (rng() - 0.5) * 2 * noise;
+    x.push(xi); y.push(yi);
+  }
+
+  const fit = fitOLS(x, y);
+  const xLine = [0, 10];
+  const yLine = xLine.map(v => fit.intercept + fit.slope * v);
+
+  // Residual lines
+  const residShapes = x.map((xi, i) => ({
+    type: 'line', x0: xi, y0: y[i], x1: xi, y1: fit.intercept + fit.slope * xi,
+    line: { color: 'rgba(248,81,73,0.35)', width: 1 }
+  }));
+
+  Plotly.newPlot('plot-ols', [
+    { x, y, mode: 'markers', type: 'scatter', name: 'Data',
+      marker: { color: '#58a6ff', size: 7, opacity: 0.8 } },
+    { x: xLine, y: yLine, mode: 'lines', type: 'scatter', name: 'OLS Fit',
+      line: { color: '#3fb950', width: 3 } }
+  ], {
+    ...plotLayout,
+    title: { text: 'OLS: Scatter + Fit Line + Residuals', font: { size: 14, color: '#e6edf3' } },
+    shapes: residShapes,
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y' }
+  }, plotConfig);
+}
+
+document.getElementById('ols-noise').oninput = function() {
+  document.getElementById('ols-noise-val').textContent = this.value;
+};
+document.getElementById('ols-points').oninput = function() {
+  document.getElementById('ols-points-val').textContent = this.value;
+};
+
+// ===== PLOT 2: POLYNOMIAL =====
+let polyData = { x: [], y: [] };
+function generatePolyData() {
+  const rng = mulberry32(Math.floor(Math.random() * 100000));
+  polyData.x = []; polyData.y = [];
+  for (let i = 0; i < 30; i++) {
+    const xi = (rng() * 2 - 1) * 3;
+    // True function: sin curve + noise
+    const yi = Math.sin(xi) * 2 + xi * 0.5 + (rng() - 0.5) * 1.5;
+    polyData.x.push(xi); polyData.y.push(yi);
+  }
+}
+
+function updatePoly() {
+  generatePolyData();
+  renderPoly();
+}
+
+function renderPoly() {
+  const degree = parseInt(document.getElementById('poly-degree').value);
+  document.getElementById('poly-degree-val').textContent = degree;
+
+  const { x, y } = polyData;
+  const w = fitPoly(x, y, degree);
+
+  // Generate smooth curve
+  const xSmooth = [];
+  const xMin = Math.min(...x) - 0.3, xMax = Math.max(...x) + 0.3;
+  for (let i = 0; i <= 200; i++) xSmooth.push(xMin + (xMax - xMin) * i / 200);
+  const ySmooth = xSmooth.map(xi => evalPoly(w, xi));
+
+  // Clamp extreme values for display
+  const yRange = Math.max(...y) - Math.min(...y);
+  const yClamp = ySmooth.map(v => Math.max(Math.min(v, Math.max(...y) + yRange * 2), Math.min(...y) - yRange * 2));
+
+  const colors = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#bc8cff', '#f778ba'];
+  const label = degree <= 2 ? (degree === 1 ? 'Linear' : 'Quadratic') : `Degree ${degree}`;
+
+  Plotly.newPlot('plot-poly', [
+    { x, y, mode: 'markers', type: 'scatter', name: 'Data',
+      marker: { color: '#8b949e', size: 7, opacity: 0.8 } },
+    { x: xSmooth, y: yClamp, mode: 'lines', type: 'scatter', name: label,
+      line: { color: colors[degree % colors.length], width: 2.5 } }
+  ], {
+    ...plotLayout,
+    title: { text: `Polynomial Fit (degree = ${degree})`, font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y',
+      range: [Math.min(...y) - yRange * 0.5, Math.max(...y) + yRange * 0.5] }
+  }, plotConfig);
+}
+
+document.getElementById('poly-degree').oninput = function() {
+  document.getElementById('poly-degree-val').textContent = this.value;
+  renderPoly();
+};
+
+// ===== PLOT 3: DIAGNOSTIC PLOTS =====
+function updateDiagnostics() {
+  const rng = mulberry32(Math.floor(Math.random() * 100000));
+  const n = 60;
+  const x = [], y = [];
+  for (let i = 0; i < n; i++) {
+    const xi = rng() * 10;
+    const yi = 3 + 2 * xi + (rng() - 0.5) * 3;
+    x.push(xi); y.push(yi);
+  }
+  const fit = fitOLS(x, y);
+  const fitted = x.map(xi => fit.intercept + fit.slope * xi);
+  const residuals = y.map((yi, i) => yi - fitted[i]);
+
+  // Residuals vs Fitted
+  Plotly.newPlot('plot-resid-fitted', [
+    { x: fitted, y: residuals, mode: 'markers', type: 'scatter', name: 'Residuals',
+      marker: { color: '#58a6ff', size: 6, opacity: 0.7 } },
+    { x: [Math.min(...fitted), Math.max(...fitted)], y: [0, 0], mode: 'lines', type: 'scatter',
+      name: 'Zero line', line: { color: '#f85149', width: 1.5, dash: 'dash' } }
+  ], {
+    ...plotLayout,
+    title: { text: 'Residuals vs Fitted (Homoscedasticity)', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Fitted values' },
+    yaxis: { ...plotLayout.yaxis, title: 'Residuals' },
+    showlegend: false
+  }, plotConfig);
+
+  // Q-Q Plot
+  const sorted = [...residuals].sort((a, b) => a - b);
+  const mean = residuals.reduce((a, b) => a + b, 0) / n;
+  const std = Math.sqrt(residuals.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
+  const theoretical = sorted.map((_, i) => normalQuantile((i + 0.5) / n));
+  const standardized = sorted.map(r => (r - mean) / std);
+  const qRange = [Math.min(...theoretical) - 0.3, Math.max(...theoretical) + 0.3];
+
+  Plotly.newPlot('plot-qq', [
+    { x: theoretical, y: standardized, mode: 'markers', type: 'scatter', name: 'Residuals',
+      marker: { color: '#bc8cff', size: 6, opacity: 0.7 } },
+    { x: qRange, y: qRange, mode: 'lines', type: 'scatter',
+      name: 'Normal line', line: { color: '#3fb950', width: 1.5, dash: 'dash' } }
+  ], {
+    ...plotLayout,
+    title: { text: 'Q-Q Plot (Normality of Residuals)', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Theoretical quantiles' },
+    yaxis: { ...plotLayout.yaxis, title: 'Sample quantiles' },
+    showlegend: false
+  }, plotConfig);
+}
+
+// ===== PLOT 4 & 5: RIDGE & LASSO COEFFICIENT PATHS =====
+function generateCoeffPaths() {
+  const rng = mulberry32(77);
+  const n = 80, p = 6;
+  // Generate random data
+  const X = Array.from({length: n}, () => Array.from({length: p}, () => (rng() - 0.5) * 4));
+  const trueW = [3, -2, 0, 1.5, -0.5, 0]; // some are zero
+  const y = X.map(row => row.reduce((s, v, j) => s + v * trueW[j], 0) + (rng() - 0.5) * 2);
+
+  // Compute X^T X and X^T y
+  const XtX = Array.from({length: p}, () => Array(p).fill(0));
+  const Xty = Array(p).fill(0);
+  for (let i = 0; i < p; i++) {
+    for (let j = 0; j < p; j++) {
+      for (let k = 0; k < n; k++) XtX[i][j] += X[k][i] * X[k][j];
+    }
+    for (let k = 0; k < n; k++) Xty[i] += X[k][i] * y[k];
+  }
+  return { XtX, Xty, p, n };
+}
+
+function solveSystem(A, b) {
+  const d = b.length;
+  const M = A.map((row, i) => [...row, b[i]]);
+  for (let col = 0; col < d; col++) {
+    let maxRow = col;
+    for (let row = col + 1; row < d; row++) {
+      if (Math.abs(M[row][col]) > Math.abs(M[maxRow][col])) maxRow = row;
+    }
+    [M[col], M[maxRow]] = [M[maxRow], M[col]];
+    if (Math.abs(M[col][col]) < 1e-12) continue;
+    for (let row = col + 1; row < d; row++) {
+      const f = M[row][col] / M[col][col];
+      for (let j = col; j <= d; j++) M[row][j] -= f * M[col][j];
+    }
+  }
+  const w = Array(d).fill(0);
+  for (let i = d - 1; i >= 0; i--) {
+    w[i] = M[i][d];
+    for (let j = i + 1; j < d; j++) w[i] -= M[i][j] * w[j];
+    w[i] /= M[i][i];
+  }
+  return w;
+}
+
+function plotRidge() {
+  const { XtX, Xty, p } = generateCoeffPaths();
+  const lambdas = [];
+  for (let e = -2; e <= 4; e += 0.1) lambdas.push(Math.pow(10, e));
+
+  const paths = Array.from({length: p}, () => []);
+  for (const lam of lambdas) {
+    const A = XtX.map((row, i) => row.map((v, j) => v + (i === j ? lam : 0)));
+    const w = solveSystem(A, [...Xty]);
+    for (let j = 0; j < p; j++) paths[j].push(w[j]);
+  }
+
+  const colors = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#bc8cff', '#f778ba'];
+  const names = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
+  const traces = paths.map((path, j) => ({
+    x: lambdas, y: path, mode: 'lines', type: 'scatter',
+    name: names[j], line: { color: colors[j], width: 2 }
+  }));
+
+  Plotly.newPlot('plot-ridge', traces, {
+    ...plotLayout,
+    title: { text: 'Ridge Coefficient Paths (shrink but never zero)', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'lambda (log scale)', type: 'log' },
+    yaxis: { ...plotLayout.yaxis, title: 'Coefficient value' },
+    legend: { font: { size: 11, color: '#8b949e' }, bgcolor: 'rgba(0,0,0,0)' }
+  }, plotConfig);
+}
+
+function plotLasso() {
+  // Lasso via coordinate descent
+  const rng = mulberry32(77);
+  const n = 80, p = 6;
+  const X = Array.from({length: n}, () => Array.from({length: p}, () => (rng() - 0.5) * 4));
+  const trueW = [3, -2, 0, 1.5, -0.5, 0];
+  const y = X.map(row => row.reduce((s, v, j) => s + v * trueW[j], 0) + (rng() - 0.5) * 2);
+
+  // Precompute column norms
+  const colNorm = Array(p).fill(0);
+  for (let j = 0; j < p; j++) {
+    for (let i = 0; i < n; i++) colNorm[j] += X[i][j] * X[i][j];
+  }
+
+  function softThreshold(z, t) {
+    if (z > t) return z - t;
+    if (z < -t) return z + t;
+    return 0;
+  }
+
+  function lassoCD(lam, maxIter) {
+    maxIter = maxIter || 200;
+    const w = Array(p).fill(0);
+    for (let iter = 0; iter < maxIter; iter++) {
+      for (let j = 0; j < p; j++) {
+        // Compute partial residual
+        let rho = 0;
+        for (let i = 0; i < n; i++) {
+          let pred = 0;
+          for (let k = 0; k < p; k++) { if (k !== j) pred += X[i][k] * w[k]; }
+          rho += X[i][j] * (y[i] - pred);
+        }
+        w[j] = softThreshold(rho, lam * n) / colNorm[j];
+      }
+    }
+    return w;
+  }
+
+  const lambdas = [];
+  for (let e = -2; e <= 2.5; e += 0.08) lambdas.push(Math.pow(10, e));
+
+  const paths = Array.from({length: p}, () => []);
+  for (const lam of lambdas) {
+    const w = lassoCD(lam);
+    for (let j = 0; j < p; j++) paths[j].push(w[j]);
+  }
+
+  const colors = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#bc8cff', '#f778ba'];
+  const names = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
+  const traces = paths.map((path, j) => ({
+    x: lambdas, y: path, mode: 'lines', type: 'scatter',
+    name: names[j], line: { color: colors[j], width: 2 }
+  }));
+
+  Plotly.newPlot('plot-lasso', traces, {
+    ...plotLayout,
+    title: { text: 'Lasso Coefficient Paths (coefficients hit zero)', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'lambda (log scale)', type: 'log' },
+    yaxis: { ...plotLayout.yaxis, title: 'Coefficient value' },
+    legend: { font: { size: 11, color: '#8b949e' }, bgcolor: 'rgba(0,0,0,0)' }
+  }, plotConfig);
+}
+
+// ===== PLOT 7: CONSTRAINT GEOMETRY =====
+function plotConstraint() {
+  // L1 diamond
+  const l1x = [], l1y = [];
+  const s = 1.0;
+  for (let t = 0; t <= 1; t += 0.01) {
+    l1x.push(s * (1 - t)); l1y.push(s * t);
+  }
+  for (let t = 0; t <= 1; t += 0.01) {
+    l1x.push(-s * t); l1y.push(s * (1 - t));
+  }
+  for (let t = 0; t <= 1; t += 0.01) {
+    l1x.push(-s * (1 - t)); l1y.push(-s * t);
+  }
+  for (let t = 0; t <= 1; t += 0.01) {
+    l1x.push(s * t); l1y.push(-s * (1 - t));
+  }
+
+  // L2 circle
+  const l2x = [], l2y = [];
+  for (let t = 0; t <= 2 * Math.PI + 0.01; t += 0.02) {
+    l2x.push(s * Math.cos(t)); l2y.push(s * Math.sin(t));
+  }
+
+  // Loss contours (ellipses centered at OLS solution)
+  const cx = 1.6, cy = 0.8;
+  const contourTraces = [];
+  const radii = [0.5, 0.8, 1.1, 1.5, 2.0];
+  for (const r of radii) {
+    const ex = [], ey = [];
+    for (let t = 0; t <= 2 * Math.PI + 0.01; t += 0.02) {
+      ex.push(cx + r * 1.2 * Math.cos(t));
+      ey.push(cy + r * 0.7 * Math.sin(t));
+    }
+    contourTraces.push({
+      x: ex, y: ey, mode: 'lines', type: 'scatter',
+      line: { color: 'rgba(248,81,73,0.3)', width: 1 },
+      showlegend: r === radii[0], name: 'Loss contours',
+      legendgroup: 'contour'
+    });
+  }
+
+  Plotly.newPlot('plot-constraint', [
+    { x: l1x, y: l1y, mode: 'lines', type: 'scatter', name: 'L1 (Lasso)',
+      line: { color: '#58a6ff', width: 2.5 }, fill: 'toself',
+      fillcolor: 'rgba(88,166,255,0.08)' },
+    { x: l2x, y: l2y, mode: 'lines', type: 'scatter', name: 'L2 (Ridge)',
+      line: { color: '#3fb950', width: 2.5 }, fill: 'toself',
+      fillcolor: 'rgba(63,185,80,0.08)' },
+    ...contourTraces,
+    { x: [cx], y: [cy], mode: 'markers+text', type: 'scatter', name: 'OLS solution',
+      marker: { color: '#f85149', size: 10, symbol: 'x' },
+      text: ['OLS'], textposition: 'top right', textfont: { color: '#f85149', size: 11 } },
+    { x: [s, 0], y: [0, 0], mode: 'markers', type: 'scatter', name: 'L1 corners (sparse)',
+      marker: { color: '#d29922', size: 9, symbol: 'diamond' }, showlegend: true }
+  ], {
+    ...plotLayout,
+    title: { text: 'Constraint Regions: L1 Diamond vs L2 Circle', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'w1', range: [-2.5, 3], scaleanchor: 'y' },
+    yaxis: { ...plotLayout.yaxis, title: 'w2', range: [-2, 2.5] },
+    legend: { font: { size: 11, color: '#8b949e' }, bgcolor: 'rgba(0,0,0,0)', x: 0.01, y: 0.99 }
+  }, plotConfig);
+}
+
+// ===== PLOT 9: METRICS — MSE vs MAE =====
+function plotMetrics() {
+  const rng = mulberry32(123);
+  const n = 40;
+  const x = [], y = [];
+  for (let i = 0; i < n; i++) {
+    const xi = rng() * 10;
+    let yi = 1 + 1.8 * xi + (rng() - 0.5) * 2;
+    // Add a few outliers
+    if (i < 4) yi += (rng() > 0.5 ? 1 : -1) * 12;
+    x.push(xi); y.push(yi);
+  }
+
+  // MSE-optimal fit (OLS)
+  const fitMSE = fitOLS(x, y);
+
+  // MAE-optimal fit (approximate via iteratively reweighted least squares, 1 iteration)
+  // For simplicity, use a robust approach: remove outliers, fit OLS
+  const residuals = y.map((yi, i) => Math.abs(yi - (fitMSE.intercept + fitMSE.slope * x[i])));
+  const medResid = [...residuals].sort((a, b) => a - b)[Math.floor(n * 0.7)];
+  const xClean = [], yClean = [];
+  for (let i = 0; i < n; i++) {
+    if (residuals[i] <= medResid * 1.5) { xClean.push(x[i]); yClean.push(y[i]); }
+  }
+  const fitMAE = fitOLS(xClean, yClean);
+
+  const xLine = [0, 10];
+  const yMSE = xLine.map(v => fitMSE.intercept + fitMSE.slope * v);
+  const yMAEline = xLine.map(v => fitMAE.intercept + fitMAE.slope * v);
+
+  // Mark outliers
+  const isOutlier = residuals.map(r => r > medResid * 1.5);
+  const xOut = x.filter((_, i) => isOutlier[i]);
+  const yOut = y.filter((_, i) => isOutlier[i]);
+  const xNorm = x.filter((_, i) => !isOutlier[i]);
+  const yNorm = y.filter((_, i) => !isOutlier[i]);
+
+  Plotly.newPlot('plot-metrics', [
+    { x: xNorm, y: yNorm, mode: 'markers', type: 'scatter', name: 'Normal points',
+      marker: { color: '#58a6ff', size: 6, opacity: 0.7 } },
+    { x: xOut, y: yOut, mode: 'markers', type: 'scatter', name: 'Outliers',
+      marker: { color: '#f85149', size: 9, symbol: 'x', opacity: 0.9 } },
+    { x: xLine, y: yMSE, mode: 'lines', type: 'scatter', name: 'MSE fit (pulled by outliers)',
+      line: { color: '#d29922', width: 2.5 } },
+    { x: xLine, y: yMAEline, mode: 'lines', type: 'scatter', name: 'MAE-robust fit',
+      line: { color: '#3fb950', width: 2.5, dash: 'dash' } }
+  ], {
+    ...plotLayout,
+    title: { text: 'MSE vs MAE: Outlier Sensitivity', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y' },
+    legend: { font: { size: 11, color: '#8b949e' }, bgcolor: 'rgba(0,0,0,0)' }
+  }, plotConfig);
+}
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true }
+    ]
+  });
+
+  // Initialize all plots
+  generatePolyData();
+  updateOLS();
+  renderPoly();
+  updateDiagnostics();
+  plotRidge();
+  plotLasso();
+  plotConstraint();
+  plotMetrics();
+});
+</script>
+
+</body>
+</html>

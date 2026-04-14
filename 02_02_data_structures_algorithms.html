@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Structures &amp; Algorithms for ML</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+    --accent-dim: #1f6feb;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --radius: 8px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back-link { display: inline-block; margin-bottom: 1rem; font-size: 0.9rem; }
+  h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  .subtitle { color: #8b949e; margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+  /* Tabs */
+  .tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 0.6rem 1.2rem;
+    background: transparent;
+    color: #8b949e;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Card grid */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(520px, 1fr)); gap: 1.25rem; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+  .card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; color: var(--accent); }
+  .card p, .card li { font-size: 0.9rem; color: #c9d1d9; }
+  .card ul { padding-left: 1.2rem; }
+  .card ul li { margin-bottom: 0.3rem; }
+  .card code {
+    background: #1c2129;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    color: var(--green);
+  }
+
+  /* Tags */
+  .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+  .tag {
+    font-size: 0.75rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 12px;
+    background: var(--accent-dim);
+    color: var(--text);
+  }
+  .tag.green { background: #238636; }
+  .tag.orange { background: #9e6a03; }
+  .tag.red { background: #a1231e; }
+  .tag.purple { background: #6e40c9; }
+
+  /* Details / expandable */
+  details {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    padding-top: 0.5rem;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  details summary:hover { text-decoration: underline; }
+  details[open] summary { margin-bottom: 0.5rem; }
+  details .detail-body { font-size: 0.88rem; color: #c9d1d9; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; margin: 0.75rem 0; font-size: 0.88rem; }
+  th, td { padding: 0.5rem 0.75rem; border: 1px solid var(--border); text-align: left; }
+  th { background: #1c2129; color: var(--accent); font-weight: 600; }
+  td { color: #c9d1d9; }
+  tr:nth-child(even) td { background: #111820; }
+
+  /* Plotly container */
+  .plotly-chart { width: 100%; height: 420px; margin: 1rem 0; border-radius: var(--radius); }
+
+  /* Pre / code block */
+  pre {
+    background: #1c2129;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    overflow-x: auto;
+    font-size: 0.85rem;
+    margin: 0.75rem 0;
+    color: #c9d1d9;
+  }
+
+  /* Interview tips */
+  .interview-tip {
+    background: #1a2233;
+    border-left: 3px solid var(--accent);
+    padding: 0.5rem 0.75rem;
+    margin: 0.6rem 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.85rem;
+    color: #c9d1d9;
+  }
+  .interview-tip::before {
+    content: '\1F4A1 Interview Tip: ';
+    font-weight: 700;
+    color: var(--accent);
+  }
+  /* Mnemonics */
+  .mnemonic {
+    background: #1c2129;
+    border-left: 3px solid var(--orange);
+    padding: 0.5rem 0.75rem;
+    margin: 0.6rem 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.85rem;
+    color: #d29922;
+    font-weight: 600;
+  }
+  .mnemonic::before {
+    content: '\1F9E0 Mnemonic: ';
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    .card-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&larr; Back to Index</a>
+<h1>Data Structures &amp; Algorithms for ML</h1>
+<p class="subtitle">Core CS foundations that underpin efficient ML systems, from data layout to graph algorithms and complexity analysis.</p>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(event,'tab-ds')">Data Structures</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-graphs')">Graphs</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-patterns')">Patterns</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-complexity')">Complexity</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: Data Structures                                       -->
+<!-- ============================================================ -->
+<div id="tab-ds" class="tab-panel active">
+  <div class="card-grid">
+
+    <!-- Arrays vs Linked Lists -->
+    <div class="card">
+      <h3>Arrays vs Linked Lists</h3>
+      <p>The two fundamental linear containers, each with distinct memory layout and performance profiles critical for ML workloads.</p>
+      <table>
+        <tr><th>Operation</th><th>Array</th><th>Linked List</th></tr>
+        <tr><td>Access by index</td><td><code>O(1)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Search (unsorted)</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Insert at head</td><td><code>O(n)</code></td><td><code>O(1)</code></td></tr>
+        <tr><td>Insert at tail</td><td><code>O(1)*</code></td><td><code>O(1)</code></td></tr>
+        <tr><td>Delete by value</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Cache locality</td><td>Excellent</td><td>Poor</td></tr>
+      </table>
+      <p style="font-size:0.8rem;color:#8b949e;">* Amortized for dynamic arrays (e.g., Python list, std::vector).</p>
+      <details>
+        <summary>ML relevance &amp; details</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>NumPy arrays</strong> store contiguous float32/64 blocks; vectorized ops exploit SIMD &amp; cache lines &mdash; always prefer arrays for tensor data.</li>
+            <li><strong>Linked lists</strong> appear in LRU caches (feature stores), streaming token buffers, and adjacency-list graph representations.</li>
+            <li>GPU memory is strictly array-based; misaligned access patterns degrade throughput by 10&ndash;100&times;.</li>
+            <li>Dynamic arrays double capacity on overflow: amortized $O(1)$ append, but occasional $O(n)$ copy.</li>
+          </ul>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">arrays</span>
+        <span class="tag green">NumPy</span>
+        <span class="tag">cache-locality</span>
+        <span class="tag purple">GPU</span>
+      </div>
+    </div>
+
+    <!-- Hash Tables -->
+    <div class="card">
+      <h3>Hash Tables &mdash; O(1) Average Lookup</h3>
+      <p>Maps keys to values via a hash function. Expected $O(1)$ insert, delete, and lookup under uniform hashing.</p>
+      <table>
+        <tr><th>Operation</th><th>Average</th><th>Worst</th></tr>
+        <tr><td>Insert</td><td><code>O(1)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Search</td><td><code>O(1)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Delete</td><td><code>O(1)</code></td><td><code>O(n)</code></td></tr>
+      </table>
+      <p>Worst case occurs with hash collisions. Strategies: <strong>chaining</strong> (linked list per bucket) or <strong>open addressing</strong> (linear/quadratic probing, double hashing).</p>
+      <div class="interview-tip">Know the trade-offs: <strong>Chaining</strong> is simpler and degrades gracefully (list per bucket), but has pointer overhead and poor cache locality. <strong>Open addressing</strong> (probing) has better cache performance and no extra pointers, but suffers from clustering and requires careful deletion (tombstones). Python dicts use open addressing; Java HashMap uses chaining (with tree fallback at 8+ collisions).</div>
+      <details>
+        <summary>Hash function design &amp; ML use cases</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Feature hashing (hashing trick)</strong>: map high-cardinality features to a fixed-size vector without a dictionary &mdash; used in Vowpal Wabbit, scikit-learn's <code>HashingVectorizer</code>.</li>
+            <li><strong>Locality-Sensitive Hashing (LSH)</strong>: approximate nearest-neighbor search in high dimensions; critical for retrieval-augmented generation (RAG) and recommendation. Key idea: similar items hash to the same bucket with high probability. Families include random projections (cosine similarity), MinHash (Jaccard similarity), and SimHash.</li>
+            <li><strong>Embedding lookup tables</strong> in PyTorch/TensorFlow are essentially hash maps from token IDs to dense vectors.</li>
+            <li>Load factor $\alpha = n/m$ should stay below 0.75; Python dicts resize at $\alpha = 2/3$. Amortized $O(1)$: individual inserts are $O(1)$, occasional resize is $O(n)$, but averaged over $n$ inserts the cost per operation is $O(1)$.</li>
+            <li>A good hash distributes keys uniformly: $h(k) = ((a \cdot k + b) \bmod p) \bmod m$.</li>
+            <li><strong>Consistent hashing</strong>: maps both keys and servers to a ring; when a node joins/leaves, only $O(K/n)$ keys remap. Essential for distributed ML feature stores, parameter servers, and sharded model serving. Virtual nodes improve balance.</li>
+          </ul>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">O(1)-lookup</span>
+        <span class="tag green">feature-hashing</span>
+        <span class="tag purple">LSH</span>
+        <span class="tag orange">collisions</span>
+      </div>
+    </div>
+
+    <!-- Trees (BST) -->
+    <div class="card">
+      <h3>Trees &amp; Binary Search Trees</h3>
+      <p>Hierarchical structures where each node has at most two children. BSTs maintain sorted order: left child &lt; parent &lt; right child.</p>
+      <table>
+        <tr><th>Operation</th><th>Balanced BST</th><th>Unbalanced (worst)</th></tr>
+        <tr><td>Search</td><td><code>O(log n)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Insert</td><td><code>O(log n)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Delete</td><td><code>O(log n)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>In-order traversal</td><td><code>O(n)</code></td><td><code>O(n)</code></td></tr>
+      </table>
+      <p>Self-balancing variants: <strong>AVL trees</strong> (strict height balance &mdash; height diff $\leq 1$, faster lookups), <strong>Red-Black trees</strong> (relaxed &mdash; no path is $>2\times$ the shortest, faster inserts/deletes, used in <code>std::map</code>, Java <code>TreeMap</code>), <strong>B-trees</strong> (disk-optimized, high branching factor, used in databases and filesystems).</p>
+      <div class="interview-tip">AVL vs Red-Black: AVL is more strictly balanced so lookups are faster; Red-Black does fewer rotations so inserts/deletes are faster. In practice, Red-Black trees dominate in standard libraries.</div>
+      <details>
+        <summary>Trees in ML systems</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Decision trees</strong> (CART, C4.5) recursively partition feature space; each node tests a feature threshold.</li>
+            <li><strong>KD-trees</strong>: $O(\log n)$ nearest-neighbor search in low dimensions; degrade in $d > 20$.</li>
+            <li><strong>Ball trees</strong>: metric-space alternative to KD-trees, handle higher dimensions better.</li>
+            <li><strong>Trie / prefix tree</strong>: used in tokenizer vocabulary lookup (BPE merge rules), autocompletion. Lookup time: $O(L)$ where $L$ = key length, independent of the number of stored keys. Space-efficient variant: radix tree (compressed trie).</li>
+            <li><strong>Merkle trees</strong>: verify data integrity in distributed training checkpoints.</li>
+            <li>Traversals: <em>in-order</em> (sorted output), <em>pre-order</em> (serialize), <em>post-order</em> (delete), <em>level-order</em> (BFS).</li>
+          </ul>
+          <div class="mnemonic">Traversal order by when you &ldquo;visit&rdquo; the root: <strong>Pre</strong>-order = root <em>first</em>; <strong>In</strong>-order = root in the <em>middle</em>; <strong>Post</strong>-order = root <em>last</em>.</div>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">BST</span>
+        <span class="tag green">decision-trees</span>
+        <span class="tag">KD-tree</span>
+        <span class="tag purple">trie</span>
+      </div>
+    </div>
+
+    <!-- Heaps -->
+    <div class="card">
+      <h3>Heaps &amp; Priority Queues</h3>
+      <p>A complete binary tree satisfying the heap property: parent $\leq$ children (min-heap) or $\geq$ (max-heap). Stored as a flat array for cache efficiency.</p>
+      <table>
+        <tr><th>Operation</th><th>Time</th></tr>
+        <tr><td>Find min/max</td><td><code>O(1)</code></td></tr>
+        <tr><td>Insert</td><td><code>O(log n)</code></td></tr>
+        <tr><td>Extract min/max</td><td><code>O(log n)</code></td></tr>
+        <tr><td>Build heap</td><td><code>O(n)</code></td></tr>
+        <tr><td>Heap sort</td><td><code>O(n log n)</code></td></tr>
+      </table>
+      <p>Array layout: for node at index $i$, left child = $2i+1$, right child = $2i+2$, parent = $\lfloor(i-1)/2\rfloor$.</p>
+      <div class="mnemonic">"Heapify is $O(n)$, not $O(n \log n)$" &mdash; most nodes are near the bottom and sift down very little. Top-$k$: use a min-heap of size $k$; if new element &gt; heap min, replace. Final heap = top $k$ in $O(n \log k)$.</div>
+      <div class="interview-tip">Top-$k$ from $n$ elements: <strong>don't sort</strong> ($O(n \log n)$). Use a min-heap of size $k$: $O(n \log k)$. Or use quickselect for $O(n)$ average. <code>heapq.nlargest(k, data)</code> in Python does exactly this.</div>
+      <details>
+        <summary>Beam search &amp; ML applications</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Beam search decoding</strong>: maintain a min-heap of size $k$ (beam width) holding the top-$k$ partial sequences by log-probability. At each step, expand all beams, score candidates, and retain the best $k$ via heap operations.</li>
+            <li>Beam search time: $O(k \cdot V \cdot T \cdot \log k)$ where $V$ = vocab size, $T$ = sequence length.</li>
+            <li><strong>Top-k sampling</strong> in LLMs: use a max-heap to extract the $k$ highest-probability tokens.</li>
+            <li><strong>Dijkstra's algorithm</strong> uses a min-heap for shortest-path computation in knowledge graphs.</li>
+            <li><strong>Huffman coding</strong>: build optimal prefix codes via repeated heap extract-min; used in data compression pipelines.</li>
+            <li>Python: <code>heapq</code> module provides a min-heap; negate values for max-heap behavior.</li>
+          </ul>
+<pre>import heapq
+
+# Beam search: keep top-k candidates
+beam_width = 5
+heap = []  # min-heap of (score, sequence)
+for candidate_score, candidate_seq in all_candidates:
+    if len(heap) &lt; beam_width:
+        heapq.heappush(heap, (candidate_score, candidate_seq))
+    elif candidate_score &gt; heap[0][0]:
+        heapq.heapreplace(heap, (candidate_score, candidate_seq))
+# heap now contains top-k sequences</pre>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">priority-queue</span>
+        <span class="tag green">beam-search</span>
+        <span class="tag orange">top-k</span>
+        <span class="tag purple">Dijkstra</span>
+      </div>
+    </div>
+
+    <!-- Bloom Filters -->
+    <div class="card">
+      <h3>Bloom Filters &amp; Probabilistic Structures</h3>
+      <p>A space-efficient probabilistic data structure for set membership testing. Can return <strong>false positives</strong> but <strong>never false negatives</strong>.</p>
+      <table>
+        <tr><th>Operation</th><th>Time</th><th>Space</th></tr>
+        <tr><td>Insert</td><td><code>O(k)</code></td><td rowspan="3">$m$ bits, where $m = -\frac{n \ln p}{(\ln 2)^2}$</td></tr>
+        <tr><td>Query</td><td><code>O(k)</code></td></tr>
+        <tr><td>Delete</td><td>N/A (standard)</td></tr>
+      </table>
+      <p>Uses $k$ hash functions mapping elements to $m$-bit array. Optimal $k = \frac{m}{n} \ln 2$. False positive rate: $p \approx (1 - e^{-kn/m})^k$.</p>
+      <div class="mnemonic">"Bloom says <em>maybe yes, definitely no</em>" &mdash; it can wrongly say an element is present, but never wrongly says it's absent.</div>
+      <details>
+        <summary>ML &amp; systems applications</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Training data deduplication</strong>: filter duplicate documents in large-scale web crawls (Common Crawl, C4) before LLM training.</li>
+            <li><strong>Feature existence checks</strong>: quickly test if a feature ID exists in a sparse feature store without a full lookup.</li>
+            <li><strong>Cache filtering</strong>: avoid expensive cache misses &mdash; check Bloom filter before querying a slow backing store.</li>
+            <li><strong>Recommendation systems</strong>: filter already-seen items without storing full user history.</li>
+            <li><strong>Counting Bloom filter</strong>: uses counters instead of bits, supports deletion. Used in streaming frequency estimation.</li>
+            <li><strong>Cuckoo filter</strong>: supports deletion, better space efficiency at low false-positive rates.</li>
+          </ul>
+          <div class="interview-tip">When asked about deduplication at scale, mention Bloom filters. For 1 billion items at 1% FP rate, you need only ~1.2 GB &mdash; vs. storing all items which could take 100&times; more.</div>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">probabilistic</span>
+        <span class="tag green">deduplication</span>
+        <span class="tag orange">false-positive</span>
+        <span class="tag purple">streaming</span>
+      </div>
+    </div>
+
+    <!-- Skip Lists -->
+    <div class="card">
+      <h3>Skip Lists</h3>
+      <p>A randomized data structure of layered linked lists providing expected $O(\log n)$ search, insert, and delete &mdash; a simpler alternative to balanced BSTs.</p>
+      <table>
+        <tr><th>Operation</th><th>Expected</th><th>Worst</th><th>Space</th></tr>
+        <tr><td>Search</td><td><code>O(log n)</code></td><td><code>O(n)</code></td><td rowspan="3"><code>O(n)</code> expected</td></tr>
+        <tr><td>Insert</td><td><code>O(log n)</code></td><td><code>O(n)</code></td></tr>
+        <tr><td>Delete</td><td><code>O(log n)</code></td><td><code>O(n)</code></td></tr>
+      </table>
+      <p>Each element is promoted to the next level with probability $p = 1/2$, creating an expected $O(\log n)$ hierarchy of express lanes.</p>
+      <details>
+        <summary>Why skip lists matter</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Simpler concurrency</strong>: lock-free skip lists are easier to implement than lock-free red-black trees &mdash; used in Redis sorted sets (<code>ZRANGEBYSCORE</code>) and LevelDB/RocksDB memtables.</li>
+            <li><strong>Range queries</strong>: naturally support efficient range scans via the bottom-level linked list.</li>
+            <li><strong>ML relevance</strong>: in-memory sorted indices for feature stores, priority scheduling in distributed training job queues.</li>
+            <li>No rotations needed (unlike AVL/Red-Black) &mdash; randomization provides balance in expectation.</li>
+          </ul>
+          <div class="interview-tip">If asked &ldquo;alternatives to balanced BSTs,&rdquo; skip lists are the go-to answer. Highlight their use in Redis and LevelDB as real-world evidence.</div>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">randomized</span>
+        <span class="tag green">Redis</span>
+        <span class="tag orange">range-queries</span>
+        <span class="tag purple">concurrent</span>
+      </div>
+    </div>
+
+  </div><!-- /card-grid -->
+</div><!-- /tab-ds -->
+
+<!-- ============================================================ -->
+<!-- TAB 2: Graphs                                                -->
+<!-- ============================================================ -->
+<div id="tab-graphs" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Graph Representations -->
+    <div class="card">
+      <h3>Graph Representations</h3>
+      <p>A graph $G = (V, E)$ with $|V| = n$ vertices and $|E| = m$ edges can be stored in multiple ways, each with different space/time trade-offs.</p>
+      <table>
+        <tr><th>Representation</th><th>Space</th><th>Edge lookup</th><th>Iterate neighbors</th></tr>
+        <tr><td>Adjacency Matrix</td><td>$O(n^2)$</td><td>$O(1)$</td><td>$O(n)$</td></tr>
+        <tr><td>Adjacency List</td><td>$O(n + m)$</td><td>$O(\deg v)$</td><td>$O(\deg v)$</td></tr>
+        <tr><td>Edge List</td><td>$O(m)$</td><td>$O(m)$</td><td>$O(m)$</td></tr>
+        <tr><td>CSR (Compressed Sparse Row)</td><td>$O(n + m)$</td><td>$O(\log \deg v)$</td><td>$O(\deg v)$</td></tr>
+      </table>
+      <details>
+        <summary>ML relevance &amp; when to use each</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Adjacency matrix</strong>: dense graphs, GNN message-passing with dense attention (Transformer = fully-connected graph).</li>
+            <li><strong>Adjacency list</strong>: default for sparse real-world graphs (social networks, citation graphs, knowledge graphs).</li>
+            <li><strong>CSR format</strong>: used by PyG (PyTorch Geometric) and DGL for batched sparse operations on GPU.</li>
+            <li><strong>COO (coordinate) format</strong>: edge_index tensors in PyG are COO &mdash; shape <code>[2, num_edges]</code>.</li>
+            <li>For GNNs, neighborhood sampling (GraphSAGE) relies on efficient adjacency list traversal.</li>
+          </ul>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">adjacency-matrix</span>
+        <span class="tag green">CSR</span>
+        <span class="tag purple">GNN</span>
+        <span class="tag">sparse</span>
+      </div>
+    </div>
+
+    <!-- BFS / DFS -->
+    <div class="card">
+      <h3>BFS &amp; DFS Traversals</h3>
+      <p>Two fundamental graph exploration strategies, both running in $O(V + E)$ time.</p>
+      <table>
+        <tr><th>Property</th><th>BFS</th><th>DFS</th></tr>
+        <tr><td>Data structure</td><td>Queue (FIFO)</td><td>Stack (LIFO) / recursion</td></tr>
+        <tr><td>Space</td><td>$O(V)$</td><td>$O(V)$</td></tr>
+        <tr><td>Shortest path (unweighted)</td><td>Yes</td><td>No</td></tr>
+        <tr><td>Cycle detection</td><td>Yes</td><td>Yes (back edges)</td></tr>
+        <tr><td>Topological sort</td><td>Kahn's (BFS)</td><td>Reverse post-order</td></tr>
+      </table>
+      <div class="mnemonic">BFS = <strong>B</strong>readth = <strong>Q</strong>ueue (both have a letter with a tail); DFS = <strong>D</strong>epth = <strong>S</strong>tack (or recursion). &ldquo;Go wide, stand in line; go deep, stack and climb.&rdquo;</div>
+      <div class="interview-tip">If asked &ldquo;shortest path in unweighted graph&rdquo; &rarr; BFS. If asked to explore all paths or detect cycles &rarr; DFS. Both are $O(V+E)$, so the choice is about what information you need, not speed.</div>
+      <details>
+        <summary>Algorithms &amp; ML applications</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>BFS</strong>: shortest path in unweighted graphs, connected components, level-order tree traversal, <strong>k-hop neighborhood</strong> in GNNs.</li>
+            <li><strong>DFS</strong>: topological sort of computation graphs, cycle detection in DAGs, strongly connected components (Tarjan, Kosaraju).</li>
+            <li><strong>Random walks</strong> (DeepWalk, Node2Vec) are randomized DFS variants for learning node embeddings.</li>
+            <li><strong>Bidirectional BFS</strong>: search from source and target simultaneously; reduces exploration from $O(b^d)$ to $O(b^{d/2})$.</li>
+          </ul>
+<pre># BFS in Python
+from collections import deque
+def bfs(graph, start):
+    visited, queue = {start}, deque([start])
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for neighbor in graph[node]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    return order</pre>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">BFS</span>
+        <span class="tag">DFS</span>
+        <span class="tag green">node-embeddings</span>
+        <span class="tag orange">cycle-detection</span>
+      </div>
+    </div>
+
+    <!-- Dijkstra -->
+    <div class="card">
+      <h3>Dijkstra's Shortest Path</h3>
+      <p>Finds shortest paths from a single source in a graph with <strong>non-negative</strong> edge weights. Uses a priority queue (min-heap).</p>
+      <p>Time: $O((V + E) \log V)$ with a binary heap; $O(V^2)$ with a simple array (better for dense graphs).</p>
+      <details>
+        <summary>Algorithm walkthrough &amp; variants</summary>
+        <div class="detail-body">
+          <ol style="padding-left:1.2rem;">
+            <li>Initialize: $\text{dist}[s] = 0$, all others $\infty$. Push $(0, s)$ onto min-heap.</li>
+            <li>Extract min-distance node $u$. For each neighbor $v$: if $\text{dist}[u] + w(u,v) < \text{dist}[v]$, update and push.</li>
+            <li>Repeat until heap is empty or target reached.</li>
+          </ol>
+          <ul style="margin-top:0.5rem;">
+            <li><strong>A* search</strong>: Dijkstra + admissible heuristic $h(v)$; explores fewer nodes. Used in game AI and robotics path planning.</li>
+            <li><strong>Bellman-Ford</strong>: handles negative weights, $O(VE)$; detects negative cycles.</li>
+            <li><strong>ML applications</strong>: knowledge graph reasoning (shortest semantic path), network flow optimization, reinforcement learning (shortest path in state-space graphs).</li>
+          </ul>
+<pre>import heapq
+def dijkstra(graph, start):
+    dist = {start: 0}
+    heap = [(0, start)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if d > dist.get(u, float('inf')):
+            continue
+        for v, w in graph[u]:
+            nd = d + w
+            if nd &lt; dist.get(v, float('inf')):
+                dist[v] = nd
+                heapq.heappush(heap, (nd, v))
+    return dist</pre>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">shortest-path</span>
+        <span class="tag green">A*</span>
+        <span class="tag orange">Bellman-Ford</span>
+        <span class="tag purple">knowledge-graphs</span>
+      </div>
+    </div>
+
+    <!-- Topological Sort -->
+    <div class="card">
+      <h3>Topological Sort</h3>
+      <p>Linear ordering of vertices in a <strong>directed acyclic graph (DAG)</strong> such that for every edge $(u, v)$, $u$ comes before $v$. Only defined for DAGs.</p>
+      <table>
+        <tr><th>Algorithm</th><th>Approach</th><th>Time</th></tr>
+        <tr><td>Kahn's</td><td>BFS with in-degree tracking</td><td>$O(V + E)$</td></tr>
+        <tr><td>DFS-based</td><td>Reverse post-order of DFS</td><td>$O(V + E)$</td></tr>
+      </table>
+      <details>
+        <summary>Computation graphs &amp; ML pipelines</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Autograd engines</strong> (PyTorch, TensorFlow) topologically sort the computation graph to determine the order of backward passes.</li>
+            <li><strong>DAG schedulers</strong> (Airflow, Kubeflow Pipelines) use topological sort to sequence ML pipeline stages: data ingest &rarr; feature engineering &rarr; training &rarr; evaluation &rarr; deployment.</li>
+            <li><strong>Dependency resolution</strong>: package managers (pip, conda) topologically sort dependency graphs to determine install order.</li>
+            <li>If Kahn's algorithm processes fewer than $|V|$ nodes, the graph contains a cycle.</li>
+          </ul>
+<pre># Kahn's algorithm
+from collections import deque
+def topo_sort(graph, n):
+    in_deg = [0] * n
+    for u in range(n):
+        for v in graph[u]:
+            in_deg[v] += 1
+    queue = deque(v for v in range(n) if in_deg[v] == 0)
+    order = []
+    while queue:
+        u = queue.popleft()
+        order.append(u)
+        for v in graph[u]:
+            in_deg[v] -= 1
+            if in_deg[v] == 0:
+                queue.append(v)
+    return order if len(order) == n else []  # empty = cycle</pre>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">DAG</span>
+        <span class="tag green">autograd</span>
+        <span class="tag orange">Airflow</span>
+        <span class="tag purple">dependency-resolution</span>
+      </div>
+    </div>
+
+  </div><!-- /card-grid -->
+</div><!-- /tab-graphs -->
+
+<!-- ============================================================ -->
+<!-- TAB 3: Patterns                                              -->
+<!-- ============================================================ -->
+<div id="tab-patterns" class="tab-panel">
+  <div class="card-grid">
+
+    <!-- Dynamic Programming -->
+    <div class="card">
+      <h3>Dynamic Programming</h3>
+      <p>Solve problems by breaking them into overlapping sub-problems and caching results. Two approaches: <strong>top-down</strong> (memoization) or <strong>bottom-up</strong> (tabulation).</p>
+      <p>Key conditions: <strong>optimal substructure</strong> + <strong>overlapping sub-problems</strong>.</p>
+      <div class="mnemonic"><strong>Top-down (Memoization)</strong> = recursion + cache ("ask and remember"). <strong>Bottom-up (Tabulation)</strong> = iterative table filling ("build from base"). Top-down is often easier to write; bottom-up avoids recursion stack limits and can be more cache-friendly.</div>
+      <div class="interview-tip">Start with the recurrence relation. If you can write the recursive solution, add <code>@functools.lru_cache</code> for instant memoization. Convert to bottom-up only if stack depth is a concern or if the interviewer asks for it.</div>
+      <details>
+        <summary>Edit distance (Levenshtein)</summary>
+        <div class="detail-body">
+          <p>Minimum number of single-character edits (insert, delete, replace) to transform string $a$ into string $b$.</p>
+          <p>Recurrence:</p>
+          <p>$$dp[i][j] = \begin{cases} j & i = 0 \\ i & j = 0 \\ dp[i-1][j-1] & a[i] = b[j] \\ 1 + \min(dp[i-1][j],\, dp[i][j-1],\, dp[i-1][j-1]) & \text{otherwise} \end{cases}$$</p>
+          <p>Time: $O(mn)$, Space: $O(mn)$ (reducible to $O(\min(m,n))$).</p>
+          <ul>
+            <li>Used in NLP for spelling correction, fuzzy string matching, and evaluating machine translation (WER, CER).</li>
+            <li>Bioinformatics: sequence alignment (Needleman-Wunsch is a generalization).</li>
+          </ul>
+<pre>def edit_distance(a, b):
+    m, n = len(a), len(b)
+    dp = list(range(n + 1))
+    for i in range(1, m + 1):
+        prev, dp[0] = dp[0], i
+        for j in range(1, n + 1):
+            temp = dp[j]
+            if a[i-1] == b[j-1]:
+                dp[j] = prev
+            else:
+                dp[j] = 1 + min(prev, dp[j], dp[j-1])
+            prev = temp
+    return dp[n]</pre>
+        </div>
+      </details>
+      <details>
+        <summary>Viterbi algorithm (HMMs)</summary>
+        <div class="detail-body">
+          <p>Finds the most likely sequence of hidden states in a Hidden Markov Model. A classic DP algorithm over a trellis graph.</p>
+          <p>$$v_t(j) = \max_i \big[ v_{t-1}(i) \cdot a_{ij} \big] \cdot b_j(o_t)$$</p>
+          <p>where $v_t(j)$ = probability of the most likely path ending in state $j$ at time $t$, $a_{ij}$ = transition probability, $b_j(o_t)$ = emission probability.</p>
+          <ul>
+            <li>Time: $O(T \cdot S^2)$ where $T$ = sequence length, $S$ = number of states.</li>
+            <li>Used in POS tagging, speech recognition, gene finding, and CRF decoding.</li>
+            <li>CTC decoding in speech models is a Viterbi variant.</li>
+          </ul>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">memoization</span>
+        <span class="tag green">edit-distance</span>
+        <span class="tag orange">Viterbi</span>
+        <span class="tag purple">HMM</span>
+      </div>
+    </div>
+
+    <!-- Sorting -->
+    <div class="card">
+      <h3>Sorting Algorithms</h3>
+      <p>Comparison-based sorting has a lower bound of $\Omega(n \log n)$. Non-comparison sorts (radix, counting) can achieve $O(n)$ under certain conditions.</p>
+      <table>
+        <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr>
+        <tr><td>Merge Sort</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n)$</td><td>Yes</td></tr>
+        <tr><td>Quick Sort</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n^2)$</td><td>$O(\log n)$</td><td>No</td></tr>
+        <tr><td>Heap Sort</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(1)$</td><td>No</td></tr>
+        <tr><td>Tim Sort</td><td>$O(n)$</td><td>$O(n \log n)$</td><td>$O(n \log n)$</td><td>$O(n)$</td><td>Yes</td></tr>
+        <tr><td>Counting Sort</td><td>$O(n+k)$</td><td>$O(n+k)$</td><td>$O(n+k)$</td><td>$O(k)$</td><td>Yes</td></tr>
+        <tr><td>Radix Sort</td><td>$O(nk)$</td><td>$O(nk)$</td><td>$O(nk)$</td><td>$O(n+k)$</td><td>Yes</td></tr>
+      </table>
+      <details>
+        <summary>ML context &amp; practical notes</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Tim Sort</strong> (Python's built-in, Java's Arrays.sort for objects): hybrid merge+insertion sort optimized for real-world data with existing runs.</li>
+            <li><strong>Argsort</strong>: returns sorted indices &mdash; essential for ranking metrics (NDCG, MAP), top-k selection, and feature importance ordering.</li>
+            <li><strong>Partial sort</strong> / <code>numpy.argpartition</code>: $O(n)$ average to find top-k elements without fully sorting &mdash; faster for large arrays when only top-k matters.</li>
+            <li><strong>Sorting networks</strong>: fixed comparison sequences suitable for GPU-parallel sorting (bitonic sort).</li>
+            <li>Stability matters when sorting by multiple keys (e.g., sort predictions by score, then by class).</li>
+            <li><strong>External sort</strong>: sort data larger than memory by splitting into sorted chunks that fit in RAM, writing to disk, then merging via a $k$-way merge (min-heap of size $k$). Time: $O(n \log n)$ with $O(n/M)$ I/O passes where $M$ = memory. Used for sorting massive training datasets, log files, and feature tables that don't fit in RAM.</li>
+            <li><strong>Counting sort</strong>: $O(n+k)$ for integer keys in range $[0, k)$. Ideal when $k = O(n)$ &mdash; e.g., sorting token IDs in a vocabulary, binning discrete labels.</li>
+          </ul>
+          <div class="mnemonic">Quicksort &ldquo;pivots in place&rdquo; (in-place, not stable); Mergesort &ldquo;merges copies&rdquo; (stable, needs $O(n)$ space). Need stable? &rarr; Merge. Need in-place? &rarr; Quick. Need guaranteed? &rarr; Merge or Heap.</div>
+          <div class="interview-tip">When asked &ldquo;sort 100 GB of log data on a machine with 8 GB RAM,&rdquo; the answer is <strong>external merge sort</strong>. Split into ~13 sorted chunks, then $k$-way merge with a min-heap.</div>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">comparison-sort</span>
+        <span class="tag green">Tim-Sort</span>
+        <span class="tag orange">argsort</span>
+        <span class="tag purple">partial-sort</span>
+      </div>
+    </div>
+
+    <!-- Binary Search -->
+    <div class="card">
+      <h3>Binary Search</h3>
+      <p>Efficiently find a target in a <strong>sorted</strong> array or search space in $O(\log n)$ time. Extends far beyond simple array lookup.</p>
+      <details>
+        <summary>Variants &amp; ML applications</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Classic binary search</strong>: find exact value in sorted array. Left/right boundary variants find first/last occurrence.</li>
+            <li><strong>Binary search on answer</strong>: minimize/maximize a value where the feasibility function is monotonic. Example: find optimal learning rate threshold where validation loss drops below target.</li>
+            <li><strong>Bisection method</strong>: root-finding for continuous functions; convergence rate $O(\log(1/\epsilon))$.</li>
+            <li><strong>Hyperparameter search</strong>: binary search over a single hyperparameter when the objective is unimodal.</li>
+            <li><strong>Quantile computation</strong>: binary search over value space to find the $p$-th percentile in streaming data.</li>
+            <li><strong>Threshold tuning</strong>: binary search for the optimal classification threshold on a calibrated model.</li>
+          </ul>
+<pre>def binary_search(arr, target):
+    lo, hi = 0, len(arr) - 1
+    while lo &lt;= hi:
+        mid = lo + (hi - lo) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1  # not found
+
+# Lower bound: first index where arr[i] >= target
+import bisect
+idx = bisect.bisect_left(arr, target)</pre>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">O(log n)</span>
+        <span class="tag green">bisection</span>
+        <span class="tag orange">threshold-tuning</span>
+        <span class="tag">monotonic</span>
+      </div>
+    </div>
+
+    <!-- More DP Patterns -->
+    <div class="card">
+      <h3>More DP Patterns in ML</h3>
+      <p>Beyond edit distance and Viterbi, several DP patterns recur throughout ML systems.</p>
+      <details>
+        <summary>Knapsack &amp; resource allocation</summary>
+        <div class="detail-body">
+          <p><strong>0/1 Knapsack</strong>: given $n$ items with weights and values, maximize value subject to capacity $W$.</p>
+          <p>$$dp[i][w] = \max(dp[i-1][w],\; dp[i-1][w - w_i] + v_i)$$</p>
+          <ul>
+            <li>Time: $O(nW)$, pseudo-polynomial.</li>
+            <li><strong>ML application</strong>: model compression &mdash; select which layers/components to keep given a parameter budget.</li>
+            <li>Feature selection with a computational budget constraint is a knapsack variant.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>Longest Common Subsequence (LCS)</summary>
+        <div class="detail-body">
+          <p>Find the longest subsequence common to two sequences. Core of ROUGE-L metric for text summarization evaluation.</p>
+          <p>$$dp[i][j] = \begin{cases} dp[i-1][j-1] + 1 & x_i = y_j \\ \max(dp[i-1][j],\, dp[i][j-1]) & \text{otherwise} \end{cases}$$</p>
+          <ul>
+            <li>Time: $O(mn)$, same as edit distance.</li>
+            <li>ROUGE-L recall = $\text{LCS}(X,Y) / |Y|$.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary>Matrix chain multiplication</summary>
+        <div class="detail-body">
+          <p>Optimal parenthesization of matrix products to minimize scalar multiplications. Relevant for optimizing einsum contractions and tensor network computations.</p>
+          <p>$$dp[i][j] = \min_{i \leq k < j} \big( dp[i][k] + dp[k+1][j] + p_i \cdot p_{k+1} \cdot p_{j+1} \big)$$</p>
+          <ul>
+            <li>NumPy/PyTorch <code>einsum</code> optimizers use similar DP to find optimal contraction orders.</li>
+            <li><code>opt_einsum</code> library implements this for tensor networks.</li>
+          </ul>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">knapsack</span>
+        <span class="tag green">ROUGE-L</span>
+        <span class="tag orange">einsum</span>
+        <span class="tag purple">resource-allocation</span>
+      </div>
+    </div>
+
+    <!-- Reservoir Sampling -->
+    <div class="card">
+      <h3>Reservoir Sampling</h3>
+      <p>Maintain a uniform random sample of $k$ items from a stream of unknown (or very large) length $n$, using only $O(k)$ memory.</p>
+      <p><strong>Algorithm R</strong>: fill reservoir with first $k$ items. For the $i$-th item ($i > k$), include it with probability $k/i$, replacing a random reservoir element.</p>
+      <p>Each item ends up in the sample with probability exactly $k/n$ &mdash; proven by induction.</p>
+      <details>
+        <summary>ML applications &amp; code</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Streaming data sampling</strong>: sample training examples from a data pipeline when the total dataset size is unknown (e.g., reading from Kafka, Pub/Sub).</li>
+            <li><strong>Stochastic gradient estimation</strong>: maintain a random mini-batch from a non-replayable stream.</li>
+            <li><strong>A/B test logging</strong>: sample a fraction of inference requests for evaluation without storing all traffic.</li>
+            <li><strong>Weighted reservoir sampling</strong>: variant where items have importance weights; sample proportional to weight. Used in importance sampling for off-policy RL.</li>
+          </ul>
+<pre>import random
+def reservoir_sample(stream, k):
+    reservoir = []
+    for i, item in enumerate(stream):
+        if i &lt; k:
+            reservoir.append(item)
+        else:
+            j = random.randint(0, i)
+            if j &lt; k:
+                reservoir[j] = item
+    return reservoir</pre>
+          <div class="interview-tip">Classic interview question: &ldquo;Pick a random line from a file of unknown length in one pass.&rdquo; Answer: reservoir sampling with $k=1$. For line $i$, keep it with probability $1/i$.</div>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">streaming</span>
+        <span class="tag green">random-sampling</span>
+        <span class="tag orange">O(k)-memory</span>
+        <span class="tag purple">single-pass</span>
+      </div>
+    </div>
+
+  </div><!-- /card-grid -->
+</div><!-- /tab-patterns -->
+
+<!-- ============================================================ -->
+<!-- TAB 4: Complexity                                            -->
+<!-- ============================================================ -->
+<div id="tab-complexity" class="tab-panel">
+  <div class="card-grid" style="grid-template-columns:1fr;">
+
+    <!-- Plotly Chart -->
+    <div class="card">
+      <h3>Growth Rate Comparison</h3>
+      <p>Visualizing how common complexity classes scale as input size $n$ increases.</p>
+      <div id="complexity-chart" class="plotly-chart"></div>
+    </div>
+
+    <!-- Cheat Sheet Table -->
+    <div class="card">
+      <h3>Complexity Cheat Sheet</h3>
+      <table>
+        <tr><th>Class</th><th>Name</th><th>Example Operations</th><th>n=10</th><th>n=100</th><th>n=1000</th></tr>
+        <tr><td><code>O(1)</code></td><td>Constant</td><td>Hash lookup, array index</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td><code>O(log n)</code></td><td>Logarithmic</td><td>Binary search, balanced BST</td><td>3.3</td><td>6.6</td><td>10</td></tr>
+        <tr><td><code>O(n)</code></td><td>Linear</td><td>Linear scan, single pass</td><td>10</td><td>100</td><td>1,000</td></tr>
+        <tr><td><code>O(n log n)</code></td><td>Linearithmic</td><td>Merge sort, FFT</td><td>33</td><td>664</td><td>10,000</td></tr>
+        <tr><td><code>O(n&sup2;)</code></td><td>Quadratic</td><td>Bubble sort, pairwise distances</td><td>100</td><td>10,000</td><td>1,000,000</td></tr>
+        <tr><td><code>O(n&sup3;)</code></td><td>Cubic</td><td>Matrix multiply (naive), Floyd-Warshall</td><td>1,000</td><td>1,000,000</td><td>10<sup>9</sup></td></tr>
+        <tr><td><code>O(2<sup>n</sup>)</code></td><td>Exponential</td><td>Subset enumeration, brute-force SAT</td><td>1,024</td><td>1.27&times;10<sup>30</sup></td><td>&mdash;</td></tr>
+      </table>
+      <details>
+        <summary>Amortized, average, &amp; worst-case analysis</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Worst-case</strong>: upper bound for any input; guarantees performance. Used for real-time systems.</li>
+            <li><strong>Average-case</strong>: expected time over a distribution of inputs. Quick Sort is $O(n \log n)$ on average but $O(n^2)$ worst.</li>
+            <li><strong>Amortized</strong>: average cost per operation over a sequence of operations. Dynamic array append is $O(1)$ amortized despite occasional $O(n)$ resizes.</li>
+            <li><strong>Big-O</strong> ($O$): upper bound. <strong>Big-Omega</strong> ($\Omega$): lower bound. <strong>Big-Theta</strong> ($\Theta$): tight bound.</li>
+          </ul>
+          <p style="margin-top:0.5rem;font-weight:600;color:var(--accent);">Three methods of amortized analysis:</p>
+          <ul>
+            <li><strong>Aggregate method</strong>: compute total cost of $n$ operations, divide by $n$. Example: $n$ dynamic array appends cost at most $O(2n) = O(n)$ total, so $O(1)$ each.</li>
+            <li><strong>Accounting (banker's) method</strong>: assign each operation a &ldquo;charge&rdquo; (amortized cost). Cheap ops overpay, building credit; expensive ops spend the credit. The credit must never go negative.</li>
+            <li><strong>Potential method</strong>: define a potential function $\Phi$ on the data structure state. Amortized cost = actual cost + $\Delta\Phi$. For dynamic arrays: $\Phi = 2n - m$ where $n$ = size, $m$ = capacity.</li>
+          </ul>
+          <div class="interview-tip">If asked &ldquo;how is hash table insert $O(1)$ if resizing is $O(n)$?&rdquo; &mdash; explain amortized analysis. Doubling strategy means each element is copied at most $O(\log n)$ times total across all resizes, giving $O(1)$ amortized per insert.</div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ML-specific complexity -->
+    <div class="card">
+      <h3>Complexity of Common ML Operations</h3>
+      <table>
+        <tr><th>Operation</th><th>Time Complexity</th><th>Notes</th></tr>
+        <tr><td>Matrix multiply $(m \times k) \cdot (k \times n)$</td><td>$O(mkn)$</td><td>Strassen: $O(n^{2.807})$; practical for very large $n$</td></tr>
+        <tr><td>Self-attention (Transformer)</td><td>$O(n^2 d)$</td><td>$n$ = seq len, $d$ = dim; Flash Attention reduces memory to $O(n)$</td></tr>
+        <tr><td>Softmax</td><td>$O(n)$</td><td>Two passes: max subtraction + exp + normalize</td></tr>
+        <tr><td>KNN brute force</td><td>$O(nd)$</td><td>$n$ points, $d$ dimensions per query</td></tr>
+        <tr><td>KNN with KD-tree</td><td>$O(d \cdot \log n)$</td><td>Degrades for $d > 20$</td></tr>
+        <tr><td>SVD (truncated, rank $k$)</td><td>$O(mnk)$</td><td>Randomized SVD: $O(mn \log k)$</td></tr>
+        <tr><td>Gradient descent (1 epoch)</td><td>$O(np)$</td><td>$n$ samples, $p$ parameters</td></tr>
+        <tr><td>SGD (1 epoch)</td><td>$O(np)$</td><td>Same total work, but $n$ updates of size $O(p)$</td></tr>
+        <tr><td>Adam optimizer (1 step)</td><td>$O(p)$</td><td>Maintains two moment estimates per parameter</td></tr>
+        <tr><td>Convolution ($k \times k$ filter)</td><td>$O(k^2 \cdot C_{in} \cdot C_{out} \cdot H \cdot W)$</td><td>FFT-based: $O(HW \log(HW) \cdot C)$ for large kernels</td></tr>
+      </table>
+      <details>
+        <summary>Space complexity considerations</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Activations in backprop</strong>: must store all intermediate activations &mdash; $O(L \cdot n \cdot d)$ for $L$ layers. Gradient checkpointing trades compute ($2\times$) for memory ($O(\sqrt{L})$).</li>
+            <li><strong>Optimizer states</strong>: Adam stores 2 tensors per parameter &mdash; $3\times$ the model size in memory.</li>
+            <li><strong>Mixed precision</strong>: FP16/BF16 halves memory for activations and gradients; master weights remain FP32.</li>
+            <li><strong>Attention memory</strong>: standard attention stores $O(n^2)$ attention matrix; FlashAttention computes in tiles, $O(n)$ memory.</li>
+          </ul>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">attention</span>
+        <span class="tag green">FlashAttention</span>
+        <span class="tag orange">gradient-checkpointing</span>
+        <span class="tag purple">mixed-precision</span>
+      </div>
+    </div>
+
+    <!-- P vs NP -->
+    <div class="card">
+      <h3>Complexity Classes &amp; ML</h3>
+      <p>Understanding intractability helps identify when exact solutions are infeasible and approximations are necessary.</p>
+      <table>
+        <tr><th>Class</th><th>Definition</th><th>ML Example</th></tr>
+        <tr><td><strong>P</strong></td><td>Solvable in polynomial time</td><td>Linear regression, sorting, shortest path</td></tr>
+        <tr><td><strong>NP</strong></td><td>Verifiable in polynomial time</td><td>Feature subset selection, graph coloring</td></tr>
+        <tr><td><strong>NP-hard</strong></td><td>At least as hard as any NP problem</td><td>Optimal neural architecture search, k-means (exact)</td></tr>
+        <tr><td><strong>NP-complete</strong></td><td>In NP and NP-hard</td><td>Optimal decision tree construction, SAT</td></tr>
+      </table>
+      <details>
+        <summary>Implications for ML practice</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>k-means clustering</strong> is NP-hard in general but Lloyd's algorithm provides a fast heuristic converging to a local optimum.</li>
+            <li><strong>Feature selection</strong> (find best subset of $k$ from $d$ features) is NP-hard; use greedy forward selection, L1 regularization, or mutual information as approximations.</li>
+            <li><strong>Neural architecture search</strong>: exponential search space; addressed via reinforcement learning, evolutionary algorithms, or differentiable methods (DARTS).</li>
+            <li><strong>Training neural networks</strong>: finding global optima is NP-hard, but SGD finds good local minima in practice due to the loss landscape structure of overparameterized models.</li>
+          </ul>
+        </div>
+      </details>
+      <div class="tags">
+        <span class="tag">P-vs-NP</span>
+        <span class="tag green">approximation</span>
+        <span class="tag red">NP-hard</span>
+        <span class="tag purple">NAS</span>
+      </div>
+    </div>
+
+  </div><!-- /card-grid -->
+</div><!-- /tab-complexity -->
+
+<!-- ============================================================ -->
+<!-- JavaScript: Tabs + Plotly Chart                              -->
+<!-- ============================================================ -->
+<script>
+function switchTab(evt, tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  evt.currentTarget.classList.add('active');
+  if (tabId === 'tab-complexity') renderComplexityChart();
+}
+
+let chartRendered = false;
+function renderComplexityChart() {
+  if (chartRendered) return;
+  chartRendered = true;
+
+  const n = [];
+  for (let i = 1; i <= 50; i++) n.push(i);
+
+  const O1      = n.map(() => 1);
+  const Ologn   = n.map(x => Math.log2(x));
+  const On      = n.map(x => x);
+  const Onlogn  = n.map(x => x * Math.log2(x));
+  const On2     = n.map(x => x * x);
+  const On3     = n.map(x => Math.min(x * x * x, 150000));
+  const O2n     = n.map(x => x <= 17 ? Math.pow(2, x) : null);
+
+  const common = { mode: 'lines', line: { width: 2.5 } };
+
+  const traces = [
+    { ...common, x: n, y: O1,     name: 'O(1)',       line: { ...common.line, color: '#3fb950' } },
+    { ...common, x: n, y: Ologn,  name: 'O(log n)',   line: { ...common.line, color: '#58a6ff' } },
+    { ...common, x: n, y: On,     name: 'O(n)',       line: { ...common.line, color: '#d2a8ff' } },
+    { ...common, x: n, y: Onlogn, name: 'O(n log n)', line: { ...common.line, color: '#d29922' } },
+    { ...common, x: n, y: On2,    name: 'O(n\u00B2)', line: { ...common.line, color: '#f0883e' } },
+    { ...common, x: n, y: On3,    name: 'O(n\u00B3)', line: { ...common.line, color: '#f85149' } },
+    { ...common, x: n, y: O2n,    name: 'O(2\u207F)', line: { ...common.line, color: '#ff7b72', dash: 'dash' }, connectgaps: false },
+  ];
+
+  const layout = {
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif' },
+    title: { text: 'Algorithm Growth Rates', font: { size: 16 } },
+    xaxis: {
+      title: 'Input size (n)',
+      gridcolor: '#30363d',
+      zerolinecolor: '#30363d',
+      range: [0, 50],
+    },
+    yaxis: {
+      title: 'Operations (relative)',
+      gridcolor: '#30363d',
+      zerolinecolor: '#30363d',
+      type: 'log',
+      range: [0, 5],
+    },
+    legend: { orientation: 'h', y: -0.2, x: 0.5, xanchor: 'center' },
+    margin: { l: 60, r: 30, t: 50, b: 80 },
+  };
+
+  Plotly.newPlot('complexity-chart', traces, layout, { responsive: true, displayModeBar: false });
+}
+</script>
+
+</body>
+</html>

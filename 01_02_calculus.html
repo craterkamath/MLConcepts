@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculus for ML | MPS Knowledge Base</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+:root {
+  --bg: #0d1117; --surface: #161b22; --border: #30363d;
+  --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+  --green: #3fb950; --orange: #d29922; --red: #f85149;
+  --purple: #bc8cff; --pink: #f778ba; --cyan: #39d2c0;
+  --yellow: #e3b341;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  background: var(--bg); color: var(--text); line-height: 1.6;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Header */
+.header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 2rem 2rem 1rem;
+}
+.header .back-link { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; display: inline-block; }
+.header h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.25rem; }
+.header .subtitle { color: var(--muted); font-size: 1.05rem; }
+
+/* Tabs */
+.tabs {
+  display: flex; gap: 0; background: var(--surface);
+  border-bottom: 1px solid var(--border); padding: 0 2rem;
+  overflow-x: auto;
+}
+.tab-btn {
+  background: none; border: none; color: var(--muted);
+  padding: 0.75rem 1.25rem; font-size: 0.9rem; cursor: pointer;
+  border-bottom: 2px solid transparent; white-space: nowrap;
+  font-family: inherit; transition: color 0.2s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+/* Content */
+.content { max-width: 1400px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Grid */
+.grid-2 {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+@media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+
+/* Cards */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; overflow: hidden;
+}
+.card-header {
+  padding: 1rem 1.25rem 0.75rem; border-bottom: 1px solid var(--border);
+  font-size: 1.1rem; font-weight: 600;
+}
+.card-header .card-num { color: var(--accent); margin-right: 0.4rem; font-size: 0.85rem; }
+.eq-block {
+  padding: 1rem 1.25rem; background: rgba(13,17,23,0.6);
+  border-bottom: 1px solid var(--border); overflow-x: auto;
+  font-size: 0.95rem; line-height: 2;
+}
+.eq-block .katex-display { margin: 0.4rem 0; }
+.card-body { padding: 0.75rem 1rem; min-height: 120px; }
+.card-body .plot { width: 100%; min-height: 300px; }
+.controls {
+  padding: 0.5rem 1.25rem 0.75rem;
+  border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;
+}
+.controls label { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
+.controls input[type=range] { width: 120px; accent-color: var(--accent); }
+.controls select {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 4px; padding: 2px 6px; font-size: 0.8rem;
+}
+.controls .val { color: var(--accent); min-width: 3em; font-variant-numeric: tabular-nums; }
+
+/* Description */
+.desc {
+  border-top: 1px solid var(--border); padding: 0;
+}
+.desc details { padding: 0; }
+.desc summary {
+  padding: 0.75rem 1.25rem; cursor: pointer; font-size: 0.85rem;
+  color: var(--muted); list-style: none; user-select: none;
+}
+.desc summary::before { content: "Details  \25B6"; }
+.desc details[open] summary::before { content: "Details  \25BC"; }
+.desc summary::-webkit-details-marker { display: none; }
+.desc .desc-body { padding: 0 1.25rem 1rem; font-size: 0.88rem; color: var(--text); line-height: 1.7; }
+.desc .desc-body ul { padding-left: 1.2rem; margin: 0.3rem 0; }
+.desc .desc-body li { margin-bottom: 0.2rem; }
+
+/* Tags */
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.75rem; }
+.tag {
+  display: inline-block; font-size: 0.72rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 12px;
+}
+.tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+.tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+.tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+.tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+
+/* Full-width card */
+.card.full-width { grid-column: 1 / -1; }
+
+/* Computation graph */
+.comp-graph {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0; padding: 1.5rem 1rem; flex-wrap: wrap; position: relative;
+  min-height: 200px;
+}
+.cg-node {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 0.25rem; position: relative; z-index: 2;
+}
+.cg-node .cg-box {
+  background: var(--bg); border: 2px solid var(--border);
+  border-radius: 8px; padding: 0.5rem 1rem; text-align: center;
+  font-size: 0.82rem; font-weight: 600; min-width: 90px;
+}
+.cg-node .cg-grad {
+  font-size: 0.7rem; color: var(--red); font-weight: 500;
+  background: rgba(248,81,73,0.1); padding: 1px 6px; border-radius: 4px;
+}
+.cg-node .cg-val {
+  font-size: 0.7rem; color: var(--accent); font-weight: 500;
+}
+.cg-arrow {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 2px; padding: 0 0.5rem; z-index: 1;
+}
+.cg-arrow .fwd { color: var(--accent); font-size: 1.4rem; line-height: 1; }
+.cg-arrow .bwd { color: var(--red); font-size: 1.1rem; line-height: 1; }
+.cg-arrow .label { font-size: 0.65rem; color: var(--muted); }
+
+/* Highlight callouts */
+.highlight {
+  background: rgba(88,166,255,0.08); border-left: 3px solid var(--accent);
+  padding: 0.6rem 1rem; margin: 0.6rem 0; border-radius: 0 6px 6px 0;
+  font-size: 0.85rem; line-height: 1.6;
+}
+.highlight-tip {
+  background: rgba(63,185,80,0.08); border-left: 3px solid var(--green);
+  padding: 0.6rem 1rem; margin: 0.6rem 0; border-radius: 0 6px 6px 0;
+  font-size: 0.85rem; line-height: 1.6;
+}
+
+/* Inline math helpers */
+.eq-row { margin: 0.3rem 0; }
+.eq-small { font-size: 0.85rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a href="index.html" class="back-link">&larr; Back to Index</a>
+  <h1>Calculus for ML</h1>
+  <p class="subtitle">Derivatives, gradients, and optimization &mdash; the engine behind learning</p>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="tab-deriv">Derivatives &amp; Chain Rule</button>
+  <button class="tab-btn" data-tab="tab-grad">Gradients &amp; Higher Derivatives</button>
+  <button class="tab-btn" data-tab="tab-optim">Optimization Essentials</button>
+  <button class="tab-btn" data-tab="tab-taylor">Taylor &amp; Approximations</button>
+</div>
+
+<div class="content">
+
+<!-- ========== TAB 1: Derivatives & Chain Rule ========== -->
+<div class="tab-panel active" id="tab-deriv">
+<div class="grid-2">
+
+<!-- Card 1: Derivatives -->
+<div class="card">
+  <div class="card-header"><span class="card-num">01</span>Derivatives (Single Variable)</div>
+  <div class="eq-block">
+    <div class="eq-row">$$f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$$</div>
+    <div class="eq-row eq-small">Power: $\frac{d}{dx}x^n = nx^{n-1}$ &nbsp; Exp: $\frac{d}{dx}e^x = e^x$ &nbsp; Log: $\frac{d}{dx}\ln x = \frac{1}{x}$</div>
+    <div class="eq-row eq-small">Chain: $\frac{d}{dx}f(g(x)) = f'(g(x))\cdot g'(x)$</div>
+  </div>
+  <div class="card-body"><div id="plot-deriv" class="plot"></div></div>
+  <div class="controls">
+    <label>x position: <input type="range" id="deriv-x" min="-2.5" max="2.5" step="0.05" value="1"> <span class="val" id="deriv-x-val">1.00</span></label>
+    <label>Slope: <span class="val" id="deriv-slope-val"></span></label>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>The derivative measures the <strong>instantaneous rate of change</strong> of a function &mdash; the slope of the tangent line at a point.</li>
+      <li><strong>Critical points</strong> occur where $f'(x) = 0$; the second derivative test classifies them (min if $f'' > 0$, max if $f'' < 0$).</li>
+      <li>In ML, derivatives tell us <strong>how the loss changes with respect to each parameter</strong>, which is the foundation of all gradient-based optimization.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">Backpropagation foundation</span>
+      <span class="tag tag-prop">Critical points</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 2: Partial Derivatives -->
+<div class="card">
+  <div class="card-header"><span class="card-num">02</span>Partial Derivatives</div>
+  <div class="eq-block">
+    <div class="eq-row">$$\frac{\partial f}{\partial x_i} = \lim_{h \to 0}\frac{f(\ldots, x_i + h, \ldots) - f(\ldots, x_i, \ldots)}{h}$$</div>
+    <div class="eq-row eq-small">Derivative w.r.t. one variable, holding all others constant.</div>
+  </div>
+  <div class="card-body"><div id="plot-partial" class="plot"></div></div>
+  <div class="controls">
+    <label>Slice at y=: <input type="range" id="partial-y" min="-2" max="2" step="0.1" value="0.5"> <span class="val" id="partial-y-val">0.50</span></label>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>Extends derivatives to <strong>multivariate functions</strong>: take the derivative w.r.t. one variable while holding all others fixed.</li>
+      <li>Each partial derivative $\partial f / \partial x_i$ tells the <strong>sensitivity</strong> of the output to changes in input $x_i$.</li>
+      <li>In ML: $\partial L / \partial w_i$ tells how the loss changes when weight $w_i$ is perturbed &mdash; this is exactly what we need for each weight update.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">Multi-variable</span>
+      <span class="tag tag-prop">Weight updates</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 3: Chain Rule -->
+<div class="card full-width">
+  <div class="card-header"><span class="card-num">03</span>Chain Rule (Critical for Backpropagation)</div>
+  <div class="eq-block">
+    <div class="eq-row">Single-variable: $\;\dfrac{dz}{dx} = \dfrac{dz}{dy}\cdot\dfrac{dy}{dx}$ &nbsp;&nbsp; Multi-variable: $\;\dfrac{\partial L}{\partial w} = \dfrac{\partial L}{\partial y}\cdot\dfrac{\partial y}{\partial z}\cdot\dfrac{\partial z}{\partial w}$</div>
+  </div>
+  <div class="card-body">
+    <div class="comp-graph">
+      <div class="cg-node">
+        <div class="cg-box" style="border-color:var(--accent);">Input $x$</div>
+        <div class="cg-val">value: $x$</div>
+        <div class="cg-grad">$\frac{\partial L}{\partial x} = \frac{\partial L}{\partial z}\cdot w$</div>
+      </div>
+      <div class="cg-arrow">
+        <div class="fwd">&rarr;</div>
+        <div class="label">forward</div>
+        <div class="bwd">&larr;</div>
+        <div class="label" style="color:var(--red);">backward</div>
+      </div>
+      <div class="cg-node">
+        <div class="cg-box" style="border-color:var(--cyan);">Linear<br>$z = wx + b$</div>
+        <div class="cg-val">$z = wx + b$</div>
+        <div class="cg-grad">$\frac{\partial L}{\partial z} = \frac{\partial L}{\partial a}\cdot\sigma'(z)$</div>
+      </div>
+      <div class="cg-arrow">
+        <div class="fwd">&rarr;</div>
+        <div class="label">forward</div>
+        <div class="bwd">&larr;</div>
+        <div class="label" style="color:var(--red);">backward</div>
+      </div>
+      <div class="cg-node">
+        <div class="cg-box" style="border-color:var(--green);">Activation<br>$a = \sigma(z)$</div>
+        <div class="cg-val">$a = \sigma(z)$</div>
+        <div class="cg-grad">$\frac{\partial L}{\partial a}$</div>
+      </div>
+      <div class="cg-arrow">
+        <div class="fwd">&rarr;</div>
+        <div class="label">forward</div>
+        <div class="bwd">&larr;</div>
+        <div class="label" style="color:var(--red);">backward</div>
+      </div>
+      <div class="cg-node">
+        <div class="cg-box" style="border-color:var(--red);">Loss<br>$L = \ell(a, y)$</div>
+        <div class="cg-val">$L$ (scalar)</div>
+        <div class="cg-grad">$\frac{\partial L}{\partial L} = 1$</div>
+      </div>
+    </div>
+    <div style="text-align:center; padding: 0.5rem 1rem; font-size:0.82rem; color:var(--muted);">
+      <span style="color:var(--accent);">&mdash; Forward pass (blue)</span> &nbsp; computes values left-to-right &nbsp;&nbsp;
+      <span style="color:var(--red);">&mdash; Backward pass (red)</span> &nbsp; propagates gradients right-to-left via chain rule
+    </div>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li><strong>THE fundamental concept behind backpropagation.</strong> The chain rule allows computing gradients through composed functions.</li>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "Peel the onion" &mdash; differentiate the outer function first, then multiply by the derivative of the inner. For $f(g(h(x)))$: peel $f'$, times $g'$, times $h'$. Each backward step peels one layer.</div>
+      <li><strong>Computational graph perspective:</strong> each node computes a simple operation. In the forward pass, values flow left-to-right. In the backward pass, each node multiplies its <em>local gradient</em> by the upstream gradient.</li>
+      <li>The weight gradient is: $\frac{\partial L}{\partial w} = \frac{\partial L}{\partial a}\cdot\frac{\partial a}{\partial z}\cdot\frac{\partial z}{\partial w} = \frac{\partial L}{\partial a}\cdot\sigma'(z)\cdot x$</li>
+      <li>Frameworks like PyTorch and JAX build dynamic/static computation graphs and apply the chain rule automatically (<strong>autograd</strong>).</li>
+    </ul>
+    <h4>Numerical Gradient Checking (Debugging Backprop)</h4>
+    <p>To verify your analytical gradients are correct, compare against the <strong>centered finite difference</strong> approximation:</p>
+    <p>$$\frac{\partial L}{\partial w_i} \approx \frac{L(w_i + \epsilon) - L(w_i - \epsilon)}{2\epsilon}$$</p>
+    <ul>
+      <li>Use $\epsilon \approx 10^{-5}$ to $10^{-7}$. Too small and floating-point errors dominate; too large and the approximation is inaccurate.</li>
+      <li>Check relative error: $\frac{|g_{\text{analytic}} - g_{\text{numeric}}|}{|g_{\text{analytic}}| + |g_{\text{numeric}}|} < 10^{-5}$ is good.</li>
+      <li>One-sided difference ($\frac{f(x+\epsilon) - f(x)}{\epsilon}$) is $O(\epsilon)$ error; centered difference is $O(\epsilon^2)$ &mdash; always prefer centered.</li>
+      <li>This is $O(n)$ per parameter, so only use for debugging, never in production.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">Backpropagation</span>
+      <span class="tag tag-prop">Computational graph</span>
+      <span class="tag tag-fw">autograd</span>
+    </div>
+  </div></details></div>
+</div>
+
+</div><!-- grid -->
+</div><!-- tab-panel -->
+
+<!-- ========== TAB 2: Gradients & Higher Derivatives ========== -->
+<div class="tab-panel" id="tab-grad">
+<div class="grid-2">
+
+<!-- Card 4: Gradient Vector -->
+<div class="card">
+  <div class="card-header"><span class="card-num">04</span>Gradient Vector</div>
+  <div class="eq-block">
+    <div class="eq-row">$$\nabla f = \begin{bmatrix}\frac{\partial f}{\partial x_1} \\ \frac{\partial f}{\partial x_2} \\ \vdots \\ \frac{\partial f}{\partial x_n}\end{bmatrix}$$</div>
+    <div class="eq-row eq-small">Gradient descent update: $w_{t+1} = w_t - \eta\,\nabla L(w_t)$</div>
+  </div>
+  <div class="card-body"><div id="plot-gradient" class="plot"></div></div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>The gradient vector points in the <strong>direction of steepest ascent</strong>; its magnitude equals the rate of steepest ascent.</li>
+      <li><strong>Gradient descent</strong> moves in the <em>opposite</em> direction: $w_{t+1} = w_t - \eta\,\nabla L(w_t)$.</li>
+      <li>In the plot, arrows show $\nabla f$ at various points on the contour of $f(x,y) = x^2 + 4y^2$. Notice they are perpendicular to level curves and point outward (steepest ascent).</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">Gradient descent</span>
+      <span class="tag tag-prop">Direction of steepest ascent</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 5: Jacobian -->
+<div class="card">
+  <div class="card-header"><span class="card-num">05</span>Jacobian Matrix</div>
+  <div class="eq-block">
+    <div class="eq-row">$$\mathbf{f}: \mathbb{R}^n \to \mathbb{R}^m \qquad J_{ij} = \frac{\partial f_i}{\partial x_j}$$</div>
+    <div class="eq-row eq-small">Shape: $m \times n$ &mdash; rows are gradients of each output component</div>
+    <div class="eq-row eq-small">$$J = \begin{bmatrix} \nabla f_1^T \\ \nabla f_2^T \\ \vdots \\ \nabla f_m^T \end{bmatrix} = \begin{bmatrix} \frac{\partial f_1}{\partial x_1} & \cdots & \frac{\partial f_1}{\partial x_n} \\ \vdots & \ddots & \vdots \\ \frac{\partial f_m}{\partial x_1} & \cdots & \frac{\partial f_m}{\partial x_n} \end{bmatrix}$$</div>
+  </div>
+  <div class="card-body" style="padding:1.25rem;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:1rem;">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--accent); margin-bottom:0.5rem;">JVP (Forward-mode)</div>
+        <div style="font-size:0.82rem;">$J \cdot v$ &mdash; push tangent vector forward</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:0.5rem;">Efficient when $n \ll m$ (few inputs, many outputs). Used in JAX's <code>jvp</code>.</div>
+      </div>
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:1rem;">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--red); margin-bottom:0.5rem;">VJP (Reverse-mode)</div>
+        <div style="font-size:0.82rem;">$v^T \cdot J$ &mdash; pull cotangent vector backward</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:0.5rem;">Efficient when $m \ll n$ (few outputs, many inputs). This is <strong>backpropagation</strong>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>The Jacobian generalizes the gradient to <strong>vector-valued functions</strong>. Each row is the gradient of one output component.</li>
+      <li>In ML, the Jacobian of a layer maps input perturbations to output perturbations.</li>
+      <li><strong>JVP</strong> (Jacobian-vector product) = forward-mode AD; <strong>VJP</strong> (vector-Jacobian product) = reverse-mode AD = backpropagation.</li>
+      <li>Since ML has many parameters (large $n$) and scalar loss ($m=1$), VJP/reverse-mode is vastly more efficient &mdash; one backward pass gets all $n$ gradients.</li>
+    </ul>
+    <h4>Jacobian Determinant &amp; Change of Variables</h4>
+    <ul>
+      <li>The <strong>Jacobian determinant</strong> $|\det J|$ measures how a transformation scales volumes. For a mapping $z = f(x)$, a small volume $dx$ maps to $|\det J_f| \, dx$.</li>
+      <li><strong>Change of variables formula:</strong> $p_Z(z) = p_X(f^{-1}(z))\,|\det J_{f^{-1}}(z)|$</li>
+      <li><strong>Normalizing flows</strong> use this to transform simple distributions into complex ones while maintaining a tractable density. The log-likelihood decomposes as: $$\log p_Z(z) = \log p_X(x) - \log |\det J_f(x)|$$</li>
+      <li>Computing $\det J$ is $O(n^3)$ in general. Normalizing flow architectures (RealNVP, GLOW, autoregressive flows) use transformations with <strong>triangular Jacobians</strong> so $\det J = \prod_i J_{ii}$, reducing cost to $O(n)$.</li>
+    </ul>
+    <div class="highlight-tip"><strong>🎯 Interview Tip:</strong> If asked "how do normalizing flows work?", the key insight is: the Jacobian determinant corrects for volume distortion when mapping between distributions. Triangular Jacobians make this tractable.</div>
+    <div class="tags">
+      <span class="tag tag-use">Vector-valued functions</span>
+      <span class="tag tag-fw">autograd (JVP/VJP)</span>
+      <span class="tag tag-prop">Shape: m x n</span>
+      <span class="tag tag-use">Normalizing flows</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 6: Hessian -->
+<div class="card full-width">
+  <div class="card-header"><span class="card-num">06</span>Hessian Matrix</div>
+  <div class="eq-block">
+    <div class="eq-row">$$H_{ij} = \frac{\partial^2 f}{\partial x_i \,\partial x_j}$$</div>
+    <div class="eq-row eq-small">Symmetric if $f$ is twice continuously differentiable (Schwarz's theorem). Eigenvalues determine curvature.</div>
+    <div class="eq-row eq-small">Newton's update: $x_{k+1} = x_k - H^{-1}\nabla f(x_k)$ &emsp; Convexity: $H \succeq 0$ (PSD) $\Leftrightarrow$ $f$ is convex</div>
+  </div>
+  <div class="card-body"><div id="plot-hessian" class="plot"></div></div>
+  <div class="controls">
+    <label>Surface:
+      <select id="hessian-fn">
+        <option value="bowl">Bowl (PD Hessian &mdash; local min)</option>
+        <option value="saddle" selected>Saddle (Indefinite)</option>
+        <option value="flat">Nearly flat</option>
+      </select>
+    </label>
+    <span class="val" id="hessian-info" style="font-size:0.78rem;"></span>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>The Hessian is the <strong>matrix of second derivatives</strong>, encoding curvature information.</li>
+      <li><strong>Eigenvalue analysis:</strong> all positive = local min (bowl), all negative = local max, mixed signs = saddle point.</li>
+      <li><strong>Condition number</strong> $\kappa(H) = \lambda_{\max}/\lambda_{\min}$: high $\kappa$ means an elongated valley, making optimization difficult (GD oscillates).</li>
+      <li><strong>Newton's method</strong> uses $H^{-1}$ for second-order updates: $w \leftarrow w - H^{-1}\nabla L$. Converges faster but $O(n^2)$ memory and $O(n^3)$ inversion &mdash; impractical for large models.</li>
+      <li>Approximations: L-BFGS, Gauss-Newton, Fisher information matrix, Kronecker-factored (K-FAC).</li>
+    </ul>
+    <h4>Why Second-Order Methods Are Impractical for Deep Learning</h4>
+    <ul>
+      <li><strong>Memory</strong>: The Hessian for a model with $n$ parameters is an $n \times n$ matrix. For GPT-3 ($n = 175$B), that is $\sim10^{22}$ entries &mdash; impossible to store.</li>
+      <li><strong>Computation</strong>: Inverting the Hessian is $O(n^3)$. Even Hessian-vector products (which avoid storing $H$) add $\sim$2x the cost of a backward pass.</li>
+      <li><strong>Stochasticity</strong>: Mini-batch Hessians are noisy; second-order info from a small batch may be misleading.</li>
+      <li><strong>Practical alternatives</strong>: L-BFGS (low-rank Hessian approx, $O(mn)$ with $m \ll n$), diagonal approximations (Adagrad, Adam approximate the diagonal of $H^{-1}$), K-FAC (Kronecker-factored Fisher).</li>
+    </ul>
+    <h4>Convexity and Global Optimality</h4>
+    <p>A function $f$ is <strong>convex</strong> if for all $x, y$ and $\lambda \in [0,1]$:</p>
+    <p>$$f(\lambda x + (1-\lambda)y) \leq \lambda f(x) + (1-\lambda) f(y)$$</p>
+    <ul>
+      <li>Equivalently: the Hessian is PSD everywhere: $H \succeq 0$.</li>
+      <li><strong>Why convexity matters</strong>: Any local minimum of a convex function is a <em>global</em> minimum. Gradient descent is guaranteed to converge to the optimum.</li>
+      <li><strong>Convex ML losses</strong>: Linear regression (MSE), logistic regression (log-loss), SVM hinge loss.</li>
+      <li><strong>Non-convex</strong>: Neural network losses. GD finds local minima / saddle points, but in practice these tend to generalize well (lottery ticket hypothesis, loss landscape flatness).</li>
+      <li><strong>Strongly convex</strong> ($H \succeq mI$, $m > 0$): Guarantees $O(1/t)$ convergence for GD. L2 regularization makes losses strongly convex.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">Curvature</span>
+      <span class="tag tag-fw">Newton's method</span>
+      <span class="tag tag-warn">Saddle points</span>
+      <span class="tag tag-prop">Condition number</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card: Softmax & Cross-Entropy Gradients -->
+<div class="card full-width">
+  <div class="card-header"><span class="card-num">06b</span>Softmax &amp; Cross-Entropy Gradients (Interview Favorite)</div>
+  <div class="eq-block">
+    <div class="eq-row">Softmax: $\;\sigma_i = \dfrac{e^{z_i}}{\sum_k e^{z_k}}$ &emsp; Cross-entropy: $\;L = -\sum_i y_i \log \hat{y}_i$</div>
+    <div class="eq-row eq-small">Gradient of softmax: $\dfrac{\partial \sigma_i}{\partial z_j} = \sigma_i(\delta_{ij} - \sigma_j)$ &emsp; where $\delta_{ij}$ is the Kronecker delta</div>
+    <div class="eq-row">$$\text{Combined gradient: } \frac{\partial L}{\partial z_i} = \hat{y}_i - y_i$$</div>
+  </div>
+  <div class="card-body" style="padding:1.25rem;">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:1rem;">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--cyan); margin-bottom:0.5rem;">Softmax Jacobian</div>
+        <div style="font-size:0.82rem;">$$\frac{\partial \sigma_i}{\partial z_j} = \begin{cases} \sigma_i(1 - \sigma_i) & i = j \\ -\sigma_i \sigma_j & i \neq j \end{cases}$$</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:0.5rem;">Compact form: $J = \text{diag}(\sigma) - \sigma\sigma^T$</div>
+      </div>
+      <div style="background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:1rem;">
+        <div style="font-size:0.8rem; font-weight:600; color:var(--green); margin-bottom:0.5rem;">Why the combined gradient is elegant</div>
+        <div style="font-size:0.82rem;">Applying chain rule through softmax + cross-entropy cancels complexity:</div>
+        <div style="font-size:0.82rem; margin-top:0.4rem;">$\frac{\partial L}{\partial z_i} = \sum_j \frac{\partial L}{\partial \hat{y}_j}\cdot\frac{\partial \hat{y}_j}{\partial z_i} = \hat{y}_i - y_i$</div>
+        <div style="font-size:0.75rem; color:var(--muted); margin-top:0.5rem;">The gradient is simply <strong>prediction minus target</strong>.</div>
+      </div>
+    </div>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <div class="highlight"><strong>🧠 Mnemonic:</strong> "Prediction minus truth" &mdash; the gradient of softmax + cross-entropy is just $\hat{y} - y$. The more wrong the prediction, the larger the gradient. It's the simplest possible error signal.</div>
+    <ul>
+      <li><strong>Derivation sketch:</strong> For the correct class $c$, $L = -\log \hat{y}_c$. Then $\frac{\partial L}{\partial z_i} = -\frac{1}{\hat{y}_c}\cdot\frac{\partial \hat{y}_c}{\partial z_i}$. Using the softmax Jacobian: for $i = c$, this gives $\hat{y}_c - 1$; for $i \neq c$, this gives $\hat{y}_i$. Combining: $\hat{y}_i - y_i$ (where $y$ is one-hot).</li>
+      <li><strong>Numerical stability:</strong> Always compute softmax as $\sigma_i = \frac{e^{z_i - \max(z)}}{\sum_k e^{z_k - \max(z)}}$ to avoid overflow. Similarly, use <code>log_softmax</code> for numerical stability in the loss.</li>
+      <li><strong>Temperature scaling:</strong> $\sigma_i = \frac{e^{z_i / T}}{\sum_k e^{z_k / T}}$. $T \to 0$: argmax (hard), $T \to \infty$: uniform. Used in knowledge distillation and sampling.</li>
+    </ul>
+    <div class="highlight-tip"><strong>🎯 Interview Tip:</strong> "Derive the gradient of cross-entropy with softmax" is one of the most common ML interview questions. Know the result $\hat{y}_i - y_i$ by heart and be able to sketch the derivation using the softmax Jacobian.</div>
+    <div class="tags">
+      <span class="tag tag-use">Classification</span>
+      <span class="tag tag-prop">$\hat{y} - y$ gradient</span>
+      <span class="tag tag-warn">Numerical stability</span>
+      <span class="tag tag-fw">CrossEntropyLoss</span>
+    </div>
+  </div></details></div>
+</div>
+
+</div><!-- grid -->
+</div><!-- tab-panel -->
+
+<!-- ========== TAB 3: Optimization Essentials ========== -->
+<div class="tab-panel" id="tab-optim">
+<div class="grid-2">
+
+<!-- Card 7: GD Variants -->
+<div class="card">
+  <div class="card-header"><span class="card-num">07</span>Gradient Descent Variants</div>
+  <div class="eq-block">
+    <div class="eq-row eq-small">Batch: $w_{t+1} = w_t - \eta\,\nabla L(w_t)$</div>
+    <div class="eq-row eq-small">Momentum: $v_t = \gamma v_{t-1} + \eta\,\nabla L, \quad w_t = w_{t-1} - v_t$</div>
+    <div class="eq-row eq-small">Nesterov: evaluate gradient at $w_{t-1} - \gamma v_{t-1}$ (look-ahead)</div>
+  </div>
+  <div class="card-body"><div id="plot-gd" class="plot"></div></div>
+  <div class="controls">
+    <label>Learning rate: <input type="range" id="gd-lr" min="0.001" max="0.08" step="0.001" value="0.02"> <span class="val" id="gd-lr-val">0.020</span></label>
+    <button id="gd-run" style="background:var(--accent); color:#000; border:none; border-radius:4px; padding:3px 12px; cursor:pointer; font-size:0.8rem;">Run</button>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li><strong>Batch GD:</strong> uses the full dataset gradient. Stable but slow for large data.</li>
+      <li><strong>SGD:</strong> uses one sample (or mini-batch). Noisy but fast; noise can help escape local minima.</li>
+      <li><strong>Momentum:</strong> accumulates past gradients like a heavy ball rolling downhill. Accelerates through narrow valleys.</li>
+      <li><strong>Nesterov:</strong> "look-ahead" variant &mdash; evaluates gradient at the projected position. Slightly better convergence.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">SGD</span>
+      <span class="tag tag-use">Momentum</span>
+      <span class="tag tag-warn">Learning rate</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 8: Adaptive Optimizers -->
+<div class="card">
+  <div class="card-header"><span class="card-num">08</span>Adaptive Optimizers (Adam, RMSProp)</div>
+  <div class="eq-block">
+    <div class="eq-row eq-small">$m_t = \beta_1 m_{t-1} + (1-\beta_1)g_t$ &emsp; (1st moment)</div>
+    <div class="eq-row eq-small">$v_t = \beta_2 v_{t-1} + (1-\beta_2)g_t^2$ &emsp; (2nd moment)</div>
+    <div class="eq-row eq-small">$\hat{m}_t = \frac{m_t}{1-\beta_1^t},\quad \hat{v}_t = \frac{v_t}{1-\beta_2^t}$ &emsp; (bias correction)</div>
+    <div class="eq-row">$$w_t = w_{t-1} - \eta\frac{\hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$</div>
+  </div>
+  <div class="card-body" style="padding:1.25rem;">
+    <table style="width:100%; font-size:0.82rem; border-collapse:collapse;">
+      <thead><tr style="border-bottom:1px solid var(--border);">
+        <th style="text-align:left; padding:6px; color:var(--muted);">Optimizer</th>
+        <th style="text-align:left; padding:6px; color:var(--muted);">Key idea</th>
+        <th style="text-align:left; padding:6px; color:var(--muted);">When to use</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="padding:6px; color:var(--yellow);">Adagrad</td><td style="padding:6px;">Accumulates all past squared gradients</td><td style="padding:6px;">Sparse features (NLP)</td></tr>
+        <tr style="border-top:1px solid var(--border);"><td style="padding:6px; color:var(--cyan);">RMSProp</td><td style="padding:6px;">EMA of squared gradients (fixes Adagrad decay)</td><td style="padding:6px;">RNNs, non-stationary</td></tr>
+        <tr style="border-top:1px solid var(--border);"><td style="padding:6px; color:var(--green);">Adam</td><td style="padding:6px;">Momentum + RMSProp + bias correction</td><td style="padding:6px;">Default choice (lr=3e-4)</td></tr>
+        <tr style="border-top:1px solid var(--border);"><td style="padding:6px; color:var(--accent);">AdamW</td><td style="padding:6px;">Decoupled weight decay (not L2 reg)</td><td style="padding:6px;">Transformers, LLMs</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li><strong>Adagrad:</strong> adapts LR per-parameter based on accumulated squared gradients. Good for sparse features but LR decays to zero.</li>
+      <li><strong>RMSProp:</strong> fixes Adagrad with exponential moving average of squared gradients.</li>
+      <li><strong>Adam:</strong> combines momentum (1st moment) and RMSProp (2nd moment) with bias correction. The practical default.</li>
+      <li><strong>AdamW:</strong> decouples weight decay from the gradient update. Preferred for transformers.</li>
+      <li>Defaults: $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">Adam (default)</span>
+      <span class="tag tag-fw">AdamW for transformers</span>
+      <span class="tag tag-prop">&beta;1=0.9, &beta;2=0.999</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 9: LR Schedules -->
+<div class="card">
+  <div class="card-header"><span class="card-num">09</span>Learning Rate Schedules</div>
+  <div class="eq-block">
+    <div class="eq-row eq-small">Cosine: $\eta_t = \eta_{\min} + \frac{1}{2}(\eta_{\max}-\eta_{\min})(1 + \cos(\pi t / T))$</div>
+    <div class="eq-row eq-small">Warmup: $\eta_t = \eta_{\max}\cdot t / T_{\text{warmup}}$ for $t < T_{\text{warmup}}$</div>
+  </div>
+  <div class="card-body"><div id="plot-lr" class="plot"></div></div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li><strong>Too high LR</strong> &rarr; divergence. <strong>Too low</strong> &rarr; slow convergence, stuck in local minima.</li>
+      <li><strong>Warmup:</strong> start with a small LR and ramp up. Prevents large, destabilizing updates before the model has learned reasonable representations.</li>
+      <li><strong>Warmup justification via Taylor expansion:</strong> Gradient descent implicitly assumes the loss is well-approximated by its first-order Taylor expansion: $L(w - \eta\nabla L) \approx L(w) - \eta\|\nabla L\|^2$. This approximation is only valid when $\eta$ is small relative to the curvature ($\eta < 2/L$ where $L$ is the Lipschitz constant of the gradient). At initialization, curvature is poorly estimated and can be very large, so a small LR keeps us within the valid region of the linear approximation until the loss landscape stabilizes.</li>
+      <li><strong>Cosine annealing:</strong> smooth decay from $\eta_{\max}$ to ~0. Popular for vision and language models.</li>
+      <li><strong>Cyclical LR:</strong> oscillates between bounds. Can help escape local minima.</li>
+      <li><strong>One-cycle policy:</strong> warmup to max LR then cosine decay. Fast convergence with super-convergence.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">Warmup</span>
+      <span class="tag tag-use">Cosine annealing</span>
+      <span class="tag tag-fw">OneCycleLR</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 10: Lagrange Multipliers -->
+<div class="card">
+  <div class="card-header"><span class="card-num">10</span>Lagrange Multipliers &amp; Constrained Optimization</div>
+  <div class="eq-block">
+    <div class="eq-row">$$\mathcal{L}(x, \lambda) = f(x) - \lambda\, g(x)$$</div>
+    <div class="eq-row eq-small">Optimality: $\nabla f = \lambda\,\nabla g$ &emsp; (gradients must be parallel at the solution)</div>
+  </div>
+  <div class="card-body"><div id="plot-lagrange" class="plot"></div></div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>Find optima of $f(x)$ subject to the equality constraint $g(x) = 0$.</li>
+      <li>At the solution, $\nabla f$ and $\nabla g$ are <strong>parallel</strong> &mdash; you cannot improve $f$ while staying on the constraint surface.</li>
+      <li>$\lambda$ is the <strong>Lagrange multiplier</strong> (shadow price): how much the optimal value of $f$ changes per unit relaxation of the constraint.</li>
+      <li><strong>KKT conditions</strong> extend this to inequality constraints: $g(x) \le 0$ with complementary slackness $\lambda\, g(x) = 0$.</li>
+      <li>In ML: SVM dual formulation, constrained optimization, maximum-entropy distributions.</li>
+    </ul>
+    <div class="tags">
+      <span class="tag tag-use">SVM dual</span>
+      <span class="tag tag-prop">KKT conditions</span>
+      <span class="tag tag-warn">Constrained optimization</span>
+    </div>
+  </div></details></div>
+</div>
+
+</div><!-- grid -->
+</div><!-- tab-panel -->
+
+<!-- ========== TAB 4: Taylor & Approximations ========== -->
+<div class="tab-panel" id="tab-taylor">
+<div class="grid-2">
+
+<!-- Card 11: Taylor Series -->
+<div class="card full-width">
+  <div class="card-header"><span class="card-num">11</span>Taylor Series</div>
+  <div class="eq-block">
+    <div class="eq-row">$$f(x) \approx \sum_{n=0}^{N}\frac{f^{(n)}(a)}{n!}(x-a)^n = f(a) + f'(a)(x-a) + \frac{f''(a)}{2!}(x-a)^2 + \cdots$$</div>
+    <div class="eq-row eq-small">1st order = linear approximation (gradient descent) &emsp; 2nd order = quadratic (Newton's method)</div>
+  </div>
+  <div class="card-body"><div id="plot-taylor" class="plot"></div></div>
+  <div class="controls">
+    <label>Center $a$: <input type="range" id="taylor-a" min="-2" max="2" step="0.1" value="0"> <span class="val" id="taylor-a-val">0.0</span></label>
+    <label>Max degree:
+      <select id="taylor-n">
+        <option value="1">1</option>
+        <option value="2">2</option>
+        <option value="3" selected>3</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+      </select>
+    </label>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>Taylor series approximate any smooth function <strong>locally</strong> using polynomial terms derived from derivatives at a single point.</li>
+      <li><strong>1st-order approximation</strong> (tangent line) is exactly what gradient descent uses &mdash; it assumes the loss is locally linear.</li>
+      <li><strong>2nd-order approximation</strong> (quadratic) is what Newton's method uses, incorporating curvature for faster convergence.</li>
+      <li>Higher-order terms improve accuracy over a wider range but are computationally expensive to compute in high dimensions.</li>
+      <li>The radius of convergence determines where the approximation is valid. For $e^x$, the Taylor series converges everywhere.</li>
+    </ul>
+    <h4>Multivariate Taylor Expansion (Used in Optimization Theory)</h4>
+    <ul>
+      <li><strong>1st order</strong> (gradient descent assumption): $f(x + \Delta x) \approx f(x) + \nabla f(x)^T \Delta x$</li>
+      <li><strong>2nd order</strong> (Newton's method assumption): $f(x + \Delta x) \approx f(x) + \nabla f(x)^T \Delta x + \frac{1}{2}\Delta x^T H(x) \Delta x$</li>
+      <li>Setting the gradient of the 2nd-order approximation to zero gives the Newton step: $\Delta x^* = -H^{-1}\nabla f$.</li>
+      <li>The <strong>trust region</strong> idea: the quadratic approximation is only valid within a neighborhood. Trust region methods limit $\|\Delta x\|$ to stay in the region where the approximation is accurate.</li>
+    </ul>
+    <div class="highlight"><strong>🧠 Mnemonic:</strong> "GD is linear, Newton is quadratic" &mdash; gradient descent uses the 1st-order Taylor expansion (tangent plane), Newton's method uses the 2nd-order (quadratic bowl). More curvature info = better steps but higher cost.</div>
+    <div class="tags">
+      <span class="tag tag-use">Local approximation</span>
+      <span class="tag tag-fw">Newton's method</span>
+      <span class="tag tag-prop">Trust regions</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 12: Key Integration Results -->
+<div class="card">
+  <div class="card-header"><span class="card-num">12</span>Key Integration Results for ML</div>
+  <div class="eq-block">
+    <div class="eq-row">$$\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}$$</div>
+    <div class="eq-row eq-small">Gaussian: $\int_{-\infty}^{\infty} e^{-\frac{(x-\mu)^2}{2\sigma^2}}\,dx = \sigma\sqrt{2\pi}$ &emsp; (normalizing constant of the Gaussian)</div>
+    <div class="eq-row eq-small">Gamma: $\int_0^{\infty} x^{\alpha-1}e^{-x}\,dx = \Gamma(\alpha)$ &emsp; Beta: $B(\alpha,\beta) = \int_0^1 x^{\alpha-1}(1-x)^{\beta-1}\,dx$</div>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>The <strong>Gaussian integral</strong> $\int e^{-x^2}dx = \sqrt{\pi}$ is the basis for the normalizing constant of normal distributions. Proof uses the polar coordinates trick (squaring the integral and converting to $r, \theta$).</li>
+      <li>The <strong>Gamma function</strong> $\Gamma(n) = (n-1)!$ generalizes the factorial. Appears in Bayesian priors (Gamma, Dirichlet distributions).</li>
+      <li><strong>Moment-generating functions</strong>: $M_X(t) = E[e^{tX}] = \int e^{tx}p(x)\,dx$. The $k$-th derivative at $t=0$ gives the $k$-th moment.</li>
+    </ul>
+    <div class="highlight-tip"><strong>🎯 Interview Tip:</strong> "Why is $\sqrt{2\pi\sigma^2}$ in the Gaussian PDF?" &mdash; it's the normalization constant from the Gaussian integral, ensuring the density integrates to 1.</div>
+    <div class="tags">
+      <span class="tag tag-use">Probability distributions</span>
+      <span class="tag tag-prop">Normalization constants</span>
+    </div>
+  </div></details></div>
+</div>
+
+<!-- Card 13: Leibniz Integral Rule -->
+<div class="card">
+  <div class="card-header"><span class="card-num">13</span>Leibniz Integral Rule &amp; Differentiating Under the Integral</div>
+  <div class="eq-block">
+    <div class="eq-row">$$\frac{d}{d\theta}\int_{a(\theta)}^{b(\theta)} f(x, \theta)\,dx = \int_{a}^{b}\frac{\partial f}{\partial \theta}\,dx + f(b,\theta)\,b'(\theta) - f(a,\theta)\,a'(\theta)$$</div>
+    <div class="eq-row eq-small">Fixed limits simplification: $\frac{d}{d\theta}\int f(x,\theta)\,dx = \int \frac{\partial f}{\partial \theta}\,dx$</div>
+  </div>
+  <div class="desc"><details><summary></summary><div class="desc-body">
+    <ul>
+      <li>Allows <strong>swapping differentiation and integration</strong> &mdash; critical in variational inference and policy gradient methods.</li>
+      <li><strong>REINFORCE / score function estimator:</strong> $\nabla_\theta \mathbb{E}_{p_\theta}[f(x)] = \mathbb{E}_{p_\theta}[f(x)\,\nabla_\theta \log p_\theta(x)]$. Derived by applying Leibniz rule to $\int f(x)\,p_\theta(x)\,dx$.</li>
+      <li><strong>Reparameterization trick</strong> (VAEs): Instead of differentiating through a sampling operation, write $z = \mu + \sigma \epsilon$ where $\epsilon \sim \mathcal{N}(0,1)$. This moves the $\theta$-dependence inside the integrand, allowing standard backprop.</li>
+      <li><strong>ELBO gradient</strong> in variational inference relies on exchanging $\nabla_\theta$ and $\int$ to make the optimization tractable.</li>
+    </ul>
+    <div class="highlight"><strong>🧠 Mnemonic:</strong> "Move the derivative inside" &mdash; Leibniz says you can differentiate under the integral sign when limits are fixed (plus boundary terms when they move). This is the math behind REINFORCE and the reparameterization trick.</div>
+    <div class="tags">
+      <span class="tag tag-use">Variational inference</span>
+      <span class="tag tag-use">Policy gradients</span>
+      <span class="tag tag-fw">REINFORCE / VAE</span>
+    </div>
+  </div></details></div>
+</div>
+
+</div><!-- grid -->
+</div><!-- tab-panel -->
+
+</div><!-- content -->
+
+<script>
+// ====== Tab switching ======
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
+// ====== Plotly defaults ======
+const plotlyLayout = {
+  paper_bgcolor: '#161b22', plot_bgcolor: '#0d1117',
+  font: { color: '#e6edf3', family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif", size: 12 },
+  margin: { l: 50, r: 20, t: 30, b: 40 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' }
+};
+const plotlyCfg = { responsive: true, displayModeBar: false };
+
+// ====== KaTeX render ======
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '$', right: '$', display: false }
+    ],
+    throwOnError: false
+  });
+  initPlots();
+});
+
+function initPlots() {
+  plotDerivative();
+  plotPartial();
+  plotGradient();
+  plotHessian();
+  plotGD();
+  plotLR();
+  plotLagrange();
+  plotTaylor();
+}
+
+// ====== Card 1: Derivative ======
+function plotDerivative() {
+  const xVals = [], fVals = [], fpVals = [];
+  for (let x = -3; x <= 3; x += 0.05) {
+    xVals.push(x);
+    fVals.push(x*x*x - 3*x);
+    fpVals.push(3*x*x - 3);
+  }
+  const xSlider = document.getElementById('deriv-x');
+  const xValSpan = document.getElementById('deriv-x-val');
+  const slopeSpan = document.getElementById('deriv-slope-val');
+
+  function update() {
+    const x0 = parseFloat(xSlider.value);
+    xValSpan.textContent = x0.toFixed(2);
+    const y0 = x0*x0*x0 - 3*x0;
+    const m = 3*x0*x0 - 3;
+    slopeSpan.textContent = m.toFixed(2);
+    const tXs = [], tYs = [];
+    for (let dx = -1.5; dx <= 1.5; dx += 0.05) {
+      tXs.push(x0 + dx);
+      tYs.push(y0 + m * dx);
+    }
+    const traces = [
+      { x: xVals, y: fVals, name: 'f(x) = x\u00B3 - 3x', line: { color: '#58a6ff', width: 2 } },
+      { x: xVals, y: fpVals, name: "f'(x) = 3x\u00B2 - 3", line: { color: '#3fb950', width: 2, dash: 'dash' } },
+      { x: tXs, y: tYs, name: 'Tangent', line: { color: '#f85149', width: 2 } },
+      { x: [x0], y: [y0], mode: 'markers', name: 'Point', marker: { color: '#f85149', size: 10 }, showlegend: false }
+    ];
+    Plotly.react('plot-deriv', traces, {
+      ...plotlyLayout, title: { text: 'Function, Derivative & Tangent Line', font: { size: 13 } },
+      legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(0,0,0,0)' },
+      yaxis: { ...plotlyLayout.yaxis, range: [-8, 8] }
+    }, plotlyCfg);
+  }
+  xSlider.addEventListener('input', update);
+  update();
+}
+
+// ====== Card 2: Partial Derivatives ======
+function plotPartial() {
+  const n = 40;
+  const xs = [], ys = [], zs = [];
+  for (let i = 0; i <= n; i++) {
+    const x = -3 + 6 * i / n;
+    xs.push(x);
+    ys.push(x);
+  }
+  for (let j = 0; j <= n; j++) {
+    const row = [];
+    for (let i = 0; i <= n; i++) {
+      row.push(xs[i]*xs[i] + ys[j]*ys[j]);
+    }
+    zs.push(row);
+  }
+  const ySlider = document.getElementById('partial-y');
+  const yValSpan = document.getElementById('partial-y-val');
+
+  function update() {
+    const y0 = parseFloat(ySlider.value);
+    yValSpan.textContent = y0.toFixed(2);
+    const sliceX = [], sliceZ = [];
+    for (let x = -3; x <= 3; x += 0.1) {
+      sliceX.push(x);
+      sliceZ.push(x*x + y0*y0);
+    }
+    const traces = [
+      { z: zs, x: xs, y: ys, type: 'surface', colorscale: [[0,'#0d1117'],[0.5,'#58a6ff'],[1,'#bc8cff']], opacity: 0.7, showscale: false },
+      { x: sliceX, y: sliceX.map(() => y0), z: sliceZ, type: 'scatter3d', mode: 'lines', line: { color: '#f85149', width: 5 }, name: 'Slice at y=' + y0.toFixed(1) }
+    ];
+    Plotly.react('plot-partial', traces, {
+      ...plotlyLayout,
+      title: { text: 'f(x,y) = x\u00B2 + y\u00B2 with partial slice', font: { size: 13 } },
+      scene: {
+        xaxis: { title: 'x', gridcolor: '#30363d', color: '#8b949e' },
+        yaxis: { title: 'y', gridcolor: '#30363d', color: '#8b949e' },
+        zaxis: { title: 'f', gridcolor: '#30363d', color: '#8b949e' },
+        bgcolor: '#0d1117',
+        camera: { eye: { x: 1.8, y: 1.8, z: 1.2 } }
+      },
+      margin: { l: 0, r: 0, t: 30, b: 0 }
+    }, plotlyCfg);
+  }
+  ySlider.addEventListener('input', update);
+  update();
+}
+
+// ====== Card 4: Gradient Vector ======
+function plotGradient() {
+  const n = 60;
+  const xs = [], ys = [], zs = [];
+  for (let i = 0; i <= n; i++) { xs.push(-3 + 6*i/n); ys.push(-3 + 6*i/n); }
+  for (let j = 0; j <= n; j++) {
+    const row = [];
+    for (let i = 0; i <= n; i++) { row.push(xs[i]*xs[i] + 4*ys[j]*ys[j]); }
+    zs.push(row);
+  }
+  // Arrow annotations
+  const arrows = [];
+  const pts = [-2, -1, 0, 1, 2];
+  for (const px of pts) {
+    for (const py of pts) {
+      if (px === 0 && py === 0) continue;
+      const gx = 2 * px, gy = 8 * py;
+      const mag = Math.sqrt(gx*gx + gy*gy);
+      const scale = 0.4;
+      arrows.push({
+        x: px, y: py, ax: px + scale*gx/mag, ay: py + scale*gy/mag
+      });
+    }
+  }
+  const arrowXs = [], arrowYs = [];
+  arrows.forEach(a => {
+    arrowXs.push(a.x, a.ax, null);
+    arrowYs.push(a.y, a.ay, null);
+  });
+  const traces = [
+    { z: zs, x: xs, y: ys, type: 'contour', colorscale: [[0,'#0d1117'],[0.5,'#1a3a5c'],[1,'#58a6ff']], showscale: false,
+      contours: { coloring: 'heatmap' }, line: { color: '#30363d', width: 0.5 } },
+    { x: arrowXs, y: arrowYs, mode: 'lines', line: { color: '#f85149', width: 2 }, showlegend: false }
+  ];
+  // Add arrowheads as markers at the tip
+  const tipXs = [], tipYs = [];
+  arrows.forEach(a => { tipXs.push(a.ax); tipYs.push(a.ay); });
+  traces.push({ x: tipXs, y: tipYs, mode: 'markers', marker: { color: '#f85149', size: 5, symbol: 'triangle-up' }, showlegend: false });
+
+  Plotly.react('plot-gradient', traces, {
+    ...plotlyLayout,
+    title: { text: 'Gradient field of f(x,y) = x\u00B2 + 4y\u00B2', font: { size: 13 } },
+    xaxis: { ...plotlyLayout.xaxis, title: 'x', range: [-3,3] },
+    yaxis: { ...plotlyLayout.yaxis, title: 'y', range: [-3,3], scaleanchor: 'x' }
+  }, plotlyCfg);
+}
+
+// ====== Card 6: Hessian ======
+function plotHessian() {
+  const sel = document.getElementById('hessian-fn');
+  const info = document.getElementById('hessian-info');
+
+  function build() {
+    const choice = sel.value;
+    const n = 40;
+    const xs = [], ys = [], zs = [];
+    for (let i = 0; i <= n; i++) { xs.push(-2 + 4*i/n); ys.push(-2 + 4*i/n); }
+    let title, eigenInfo;
+    for (let j = 0; j <= n; j++) {
+      const row = [];
+      for (let i = 0; i <= n; i++) {
+        const x = xs[i], y = ys[j];
+        if (choice === 'bowl') { row.push(x*x + y*y); }
+        else if (choice === 'saddle') { row.push(x*x - y*y); }
+        else { row.push(0.05*x*x + 0.05*y*y); }
+      }
+      zs.push(row);
+    }
+    if (choice === 'bowl') { title = 'Bowl: f = x\u00B2 + y\u00B2'; eigenInfo = 'H = [[2,0],[0,2]], eigenvalues: 2, 2 (positive definite \u2192 local min)'; }
+    else if (choice === 'saddle') { title = 'Saddle: f = x\u00B2 \u2212 y\u00B2'; eigenInfo = 'H = [[2,0],[0,-2]], eigenvalues: 2, -2 (indefinite \u2192 saddle point)'; }
+    else { title = 'Nearly flat: f = 0.05x\u00B2 + 0.05y\u00B2'; eigenInfo = 'H = [[0.1,0],[0,0.1]], eigenvalues: 0.1, 0.1 (nearly flat \u2192 slow convergence)'; }
+    info.textContent = eigenInfo;
+
+    Plotly.react('plot-hessian', [{
+      z: zs, x: xs, y: ys, type: 'surface',
+      colorscale: [[0,'#0d1117'],[0.25,'#1a3a5c'],[0.5,'#58a6ff'],[0.75,'#bc8cff'],[1,'#f778ba']],
+      showscale: false
+    }], {
+      ...plotlyLayout,
+      title: { text: title, font: { size: 13 } },
+      scene: {
+        xaxis: { title: 'x', gridcolor: '#30363d', color: '#8b949e' },
+        yaxis: { title: 'y', gridcolor: '#30363d', color: '#8b949e' },
+        zaxis: { title: 'f', gridcolor: '#30363d', color: '#8b949e' },
+        bgcolor: '#0d1117',
+        camera: { eye: { x: 1.6, y: 1.6, z: 1.2 } }
+      },
+      margin: { l: 0, r: 0, t: 30, b: 0 }
+    }, plotlyCfg);
+  }
+  sel.addEventListener('change', build);
+  build();
+}
+
+// ====== Card 7: GD Variants ======
+function plotGD() {
+  const lrSlider = document.getElementById('gd-lr');
+  const lrVal = document.getElementById('gd-lr-val');
+  const runBtn = document.getElementById('gd-run');
+
+  // f(x,y) = x^2 + 50*y^2  (narrow valley)
+  function f(x, y) { return x*x + 50*y*y; }
+  function gx(x) { return 2*x; }
+  function gy(y) { return 100*y; }
+
+  function runOptim() {
+    const lr = parseFloat(lrSlider.value);
+    lrVal.textContent = lr.toFixed(3);
+    const steps = 80;
+    const start = [-2.5, 0.6];
+
+    // Basic GD
+    let bx = start[0], by = start[1];
+    const bPath = [[bx, by]];
+    for (let i = 0; i < steps; i++) {
+      bx -= lr * gx(bx); by -= lr * gy(by);
+      bPath.push([bx, by]);
+    }
+
+    // Momentum
+    let mx = start[0], my = start[1], mvx = 0, mvy = 0;
+    const gamma = 0.9;
+    const mPath = [[mx, my]];
+    for (let i = 0; i < steps; i++) {
+      mvx = gamma * mvx + lr * gx(mx);
+      mvy = gamma * mvy + lr * gy(my);
+      mx -= mvx; my -= mvy;
+      mPath.push([mx, my]);
+    }
+
+    // Nesterov
+    let nx = start[0], ny = start[1], nvx = 0, nvy = 0;
+    const nPath = [[nx, ny]];
+    for (let i = 0; i < steps; i++) {
+      const laX = nx - gamma * nvx, laY = ny - gamma * nvy;
+      nvx = gamma * nvx + lr * gx(laX);
+      nvy = gamma * nvy + lr * gy(laY);
+      nx -= nvx; ny -= nvy;
+      nPath.push([nx, ny]);
+    }
+
+    // Contour
+    const cn = 80;
+    const cxs = [], cys = [], czs = [];
+    for (let i = 0; i <= cn; i++) { cxs.push(-3 + 6*i/cn); cys.push(-1 + 2*i/cn); }
+    for (let j = 0; j <= cn; j++) {
+      const row = [];
+      for (let i = 0; i <= cn; i++) { row.push(f(cxs[i], cys[j])); }
+      czs.push(row);
+    }
+
+    const traces = [
+      { z: czs, x: cxs, y: cys, type: 'contour', colorscale: [[0,'#0d1117'],[0.5,'#1a3a5c'],[1,'#58a6ff']], showscale: false,
+        contours: { coloring: 'heatmap' }, line: { color: '#30363d', width: 0.5 } },
+      { x: bPath.map(p=>p[0]), y: bPath.map(p=>p[1]), mode: 'lines+markers', name: 'Basic GD',
+        line: { color: '#f85149', width: 2 }, marker: { size: 3 } },
+      { x: mPath.map(p=>p[0]), y: mPath.map(p=>p[1]), mode: 'lines+markers', name: 'Momentum',
+        line: { color: '#3fb950', width: 2 }, marker: { size: 3 } },
+      { x: nPath.map(p=>p[0]), y: nPath.map(p=>p[1]), mode: 'lines+markers', name: 'Nesterov',
+        line: { color: '#e3b341', width: 2 }, marker: { size: 3 } }
+    ];
+
+    Plotly.react('plot-gd', traces, {
+      ...plotlyLayout,
+      title: { text: 'GD on f(x,y) = x\u00B2 + 50y\u00B2 (narrow valley)', font: { size: 13 } },
+      xaxis: { ...plotlyLayout.xaxis, title: 'x', range: [-3, 3] },
+      yaxis: { ...plotlyLayout.yaxis, title: 'y', range: [-1, 1] },
+      legend: { x: 0.6, y: 0.99, bgcolor: 'rgba(0,0,0,0.5)' }
+    }, plotlyCfg);
+  }
+
+  lrSlider.addEventListener('input', () => { lrVal.textContent = parseFloat(lrSlider.value).toFixed(3); });
+  runBtn.addEventListener('click', runOptim);
+  runOptim();
+}
+
+// ====== Card 9: LR Schedules ======
+function plotLR() {
+  const T = 200;
+  const etaMax = 0.01, etaMin = 1e-5;
+  const warmup = 20;
+  const xs = [];
+  const constant = [], stepDecay = [], cosine = [], warmupCosine = [], cyclical = [];
+
+  for (let t = 0; t <= T; t++) {
+    xs.push(t);
+    // Constant
+    constant.push(etaMax);
+    // Step decay (halve every 50 steps)
+    stepDecay.push(etaMax * Math.pow(0.5, Math.floor(t / 50)));
+    // Cosine
+    cosine.push(etaMin + 0.5 * (etaMax - etaMin) * (1 + Math.cos(Math.PI * t / T)));
+    // Warmup + cosine
+    if (t < warmup) {
+      warmupCosine.push(etaMax * t / warmup);
+    } else {
+      warmupCosine.push(etaMin + 0.5 * (etaMax - etaMin) * (1 + Math.cos(Math.PI * (t - warmup) / (T - warmup))));
+    }
+    // Cyclical
+    const cycle = Math.floor(1 + t / (2 * 40));
+    const xc = Math.abs(t / 40 - 2 * cycle + 1);
+    cyclical.push(etaMin + (etaMax - etaMin) * Math.max(0, 1 - xc));
+  }
+
+  const traces = [
+    { x: xs, y: constant, name: 'Constant', line: { color: '#8b949e', width: 2 } },
+    { x: xs, y: stepDecay, name: 'Step Decay', line: { color: '#f85149', width: 2 } },
+    { x: xs, y: cosine, name: 'Cosine', line: { color: '#58a6ff', width: 2 } },
+    { x: xs, y: warmupCosine, name: 'Warmup + Cosine', line: { color: '#3fb950', width: 2 } },
+    { x: xs, y: cyclical, name: 'Cyclical', line: { color: '#d29922', width: 2 } }
+  ];
+
+  Plotly.react('plot-lr', traces, {
+    ...plotlyLayout,
+    title: { text: 'Learning Rate Schedules', font: { size: 13 } },
+    xaxis: { ...plotlyLayout.xaxis, title: 'Training Step' },
+    yaxis: { ...plotlyLayout.yaxis, title: 'Learning Rate', type: 'log' },
+    legend: { x: 0.6, y: 0.99, bgcolor: 'rgba(0,0,0,0.5)' }
+  }, plotlyCfg);
+}
+
+// ====== Card 10: Lagrange Multipliers ======
+function plotLagrange() {
+  // f(x,y) = x + y, constraint: x^2 + y^2 = 1
+  const n = 80;
+  const cxs = [], cys = [], czs = [];
+  for (let i = 0; i <= n; i++) { cxs.push(-2 + 4*i/n); cys.push(-2 + 4*i/n); }
+  for (let j = 0; j <= n; j++) {
+    const row = [];
+    for (let i = 0; i <= n; i++) { row.push(cxs[i] + cys[j]); }
+    czs.push(row);
+  }
+  // Constraint circle
+  const cx = [], cy = [];
+  for (let t = 0; t <= 2*Math.PI + 0.1; t += 0.05) {
+    cx.push(Math.cos(t)); cy.push(Math.sin(t));
+  }
+  // Optimal points: (1/sqrt(2), 1/sqrt(2)) for max, (-1/sqrt(2), -1/sqrt(2)) for min
+  const s2 = 1 / Math.sqrt(2);
+
+  const traces = [
+    { z: czs, x: cxs, y: cys, type: 'contour', colorscale: [[0,'#0d1117'],[0.5,'#1a3a5c'],[1,'#58a6ff']], showscale: false,
+      contours: { coloring: 'heatmap', start: -3, end: 3, size: 0.3 }, line: { color: '#30363d', width: 0.5 } },
+    { x: cx, y: cy, mode: 'lines', name: 'g(x,y)=0: x\u00B2+y\u00B2=1', line: { color: '#f85149', width: 3 } },
+    { x: [s2, -s2], y: [s2, -s2], mode: 'markers+text', name: 'Optimal', marker: { color: '#e3b341', size: 12, symbol: 'star' },
+      text: ['max', 'min'], textposition: 'top right', textfont: { color: '#e3b341', size: 11 } },
+    // Gradient arrows at max point
+    { x: [s2, s2 + 0.5], y: [s2, s2 + 0.5], mode: 'lines', line: { color: '#3fb950', width: 2 }, name: '\u2207f', showlegend: true },
+    { x: [s2, s2 + 0.5*s2], y: [s2, s2 + 0.5*s2], mode: 'lines', line: { color: '#bc8cff', width: 2, dash: 'dash' }, name: '\u03BB\u2207g', showlegend: true }
+  ];
+
+  Plotly.react('plot-lagrange', traces, {
+    ...plotlyLayout,
+    title: { text: 'f = x + y, constraint: x\u00B2 + y\u00B2 = 1', font: { size: 13 } },
+    xaxis: { ...plotlyLayout.xaxis, title: 'x', range: [-2, 2] },
+    yaxis: { ...plotlyLayout.yaxis, title: 'y', range: [-2, 2], scaleanchor: 'x' },
+    legend: { x: 0.01, y: 0.01, bgcolor: 'rgba(0,0,0,0.5)' }
+  }, plotlyCfg);
+}
+
+// ====== Card 11: Taylor Series ======
+function plotTaylor() {
+  const aSlider = document.getElementById('taylor-a');
+  const aVal = document.getElementById('taylor-a-val');
+  const nSel = document.getElementById('taylor-n');
+
+  // f(x) = e^x
+  function f(x) { return Math.exp(x); }
+  // n-th derivative of e^x at a is e^a
+  function taylorTerm(a, x, n) {
+    let term = Math.exp(a);
+    let fact = 1;
+    let pow = 1;
+    let result = term; // n=0 term
+    for (let k = 1; k <= n; k++) {
+      fact *= k;
+      pow *= (x - a);
+      result += term * pow / fact; // e^a * (x-a)^k / k!
+    }
+    return result;
+  }
+
+  function update() {
+    const a = parseFloat(aSlider.value);
+    aVal.textContent = a.toFixed(1);
+    const maxN = parseInt(nSel.value);
+
+    const xVals = [];
+    for (let x = -4; x <= 4; x += 0.05) xVals.push(x);
+
+    const traces = [{
+      x: xVals, y: xVals.map(f), name: 'e^x (exact)', line: { color: '#e6edf3', width: 3 }
+    }];
+
+    const colors = ['#f85149', '#d29922', '#3fb950', '#58a6ff', '#bc8cff'];
+    const degrees = [1, 2, 3, 5, 10].filter(d => d <= maxN);
+    degrees.forEach((deg, i) => {
+      traces.push({
+        x: xVals,
+        y: xVals.map(x => {
+          const v = taylorTerm(a, x, deg);
+          return Math.abs(v) > 50 ? null : v; // clip for readability
+        }),
+        name: 'Degree ' + deg,
+        line: { color: colors[i % colors.length], width: 2, dash: i > 0 ? 'dash' : 'solid' }
+      });
+    });
+
+    // Mark center point
+    traces.push({
+      x: [a], y: [f(a)], mode: 'markers', marker: { color: '#f778ba', size: 10 },
+      name: 'Center a', showlegend: true
+    });
+
+    Plotly.react('plot-taylor', traces, {
+      ...plotlyLayout,
+      title: { text: 'Taylor approximations of e^x', font: { size: 13 } },
+      xaxis: { ...plotlyLayout.xaxis, title: 'x', range: [-4, 4] },
+      yaxis: { ...plotlyLayout.yaxis, title: 'f(x)', range: [-5, 30] },
+      legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(0,0,0,0.5)' }
+    }, plotlyCfg);
+  }
+
+  aSlider.addEventListener('input', update);
+  nSel.addEventListener('change', update);
+  update();
+}
+</script>
+</body>
+</html>

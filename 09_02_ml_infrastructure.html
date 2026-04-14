@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Infrastructure & Tooling</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+    --accent-dim: #1f6feb;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --pink: #f778ba;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 0 1rem 3rem;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 0 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  header h1 { font-size: 1.8rem; font-weight: 600; }
+
+  header a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  header a:hover { text-decoration: underline; }
+
+  .tabs {
+    max-width: 1200px;
+    margin: 1.5rem auto 0;
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active {
+    opacity: 1;
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .tab-content { display: none; max-width: 1200px; margin: 1.5rem auto 0; }
+  .tab-content.active { display: block; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(540px, 1fr));
+    gap: 1.25rem;
+    margin-top: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+  }
+
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.1rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+
+  .card p, .card li { font-size: 0.9rem; color: #b1bac4; }
+  .card ul { padding-left: 1.25rem; }
+  .card li { margin-bottom: 0.3rem; }
+  .card code {
+    background: #1c2129;
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-size: 0.85em;
+    color: var(--green);
+  }
+
+  /* CSS pipeline diagram */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0;
+    margin: 1rem 0;
+    padding: 1rem;
+    background: #0d1117;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+  }
+
+  .pipeline-stage {
+    background: var(--accent-dim);
+    color: var(--text);
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-align: center;
+    min-width: 110px;
+    white-space: nowrap;
+  }
+
+  .pipeline-arrow {
+    font-size: 1.3rem;
+    color: var(--accent);
+    padding: 0 0.3rem;
+    flex-shrink: 0;
+  }
+
+  .pipeline-branch {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .pipeline-branch .pipeline-stage {
+    background: var(--green);
+    color: #0d1117;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+  }
+
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+
+  th {
+    background: #1c2129;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  td { color: #b1bac4; }
+
+  tr:nth-child(even) td { background: #0d1117; }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15em 0.5em;
+    border-radius: 3px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .badge-green  { background: #0f291a; color: var(--green); }
+  .badge-orange { background: #2a1f07; color: var(--orange); }
+  .badge-red    { background: #2d0e0e; color: var(--red); }
+  .badge-blue   { background: #0c2545; color: var(--accent); }
+  .badge-purple { background: #1e0e3a; color: var(--purple); }
+
+  .section-title {
+    font-size: 1.15rem;
+    color: var(--text);
+    margin: 1.5rem 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .note-box {
+    background: #0c2545;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+    color: #b1bac4;
+  }
+
+  .plotly-chart { width: 100%; min-height: 380px; margin: 1rem 0; }
+
+  .katex-display { margin: 0.75rem 0; }
+
+  @media (max-width: 700px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; gap: 0.5rem; }
+    .pipeline-arrow { transform: rotate(90deg); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ML Infrastructure &amp; Tooling</h1>
+  <a href="index.html">&larr; Back to Index</a>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(event,'tab-features')">Feature Stores</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-experiment')">Experiment Tracking</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-orchestration')">Orchestration &amp; HPO</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-comparison')">Tool Comparison</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: Feature Stores                                        -->
+<!-- ============================================================ -->
+<div id="tab-features" class="tab-content active">
+  <h2 class="section-title">Feature Store Architecture</h2>
+
+  <div class="note-box">
+    A <strong>feature store</strong> is a centralized repository for storing, managing, and serving
+    ML features. It bridges the gap between data engineering and model training/serving by
+    providing consistent feature computation and low-latency retrieval.
+  </div>
+
+  <h3 style="color:var(--accent);margin:1.25rem 0 0.5rem;">Feature Pipeline Flow</h3>
+  <div class="pipeline">
+    <div class="pipeline-stage">Data Sources<br><small>DBs, Streams, APIs</small></div>
+    <div class="pipeline-arrow">&rarr;</div>
+    <div class="pipeline-stage" style="background:var(--purple);color:#0d1117;">Feature Pipelines<br><small>Transform &amp; Validate</small></div>
+    <div class="pipeline-arrow">&rarr;</div>
+    <div class="pipeline-stage" style="background:var(--orange);color:#0d1117;">Feature Store<br><small>Registry + Storage</small></div>
+    <div class="pipeline-arrow">&rarr;</div>
+    <div class="pipeline-branch">
+      <div class="pipeline-stage">Training<br><small>Batch retrieval</small></div>
+      <div class="pipeline-stage" style="background:var(--accent);color:#0d1117;">Online Serving<br><small>Low-latency lookup</small></div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>Core Concepts</h3>
+      <ul>
+        <li><strong>Feature:</strong> A measurable property used as model input, e.g., <code>user_avg_session_duration_7d</code></li>
+        <li><strong>Feature Group:</strong> Logically related features sharing the same entity key and data source</li>
+        <li><strong>Entity:</strong> The primary key(s) for feature lookup (user_id, item_id, etc.)</li>
+        <li><strong>Online Store:</strong> Low-latency KV store (Redis, DynamoDB) for real-time serving</li>
+        <li><strong>Offline Store:</strong> Columnar storage (Parquet, BigQuery, Redshift) for batch training</li>
+        <li><strong>Feature View:</strong> A logical definition mapping data sources to feature values and their schemas</li>
+        <li><strong>Point-in-time Join:</strong> Historical feature retrieval that prevents data leakage by respecting event timestamps</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Why Feature Stores Matter</h3>
+      <ul>
+        <li><strong>Training/Serving Skew:</strong> Without a feature store, feature logic is often duplicated between training (Python/SQL) and serving (Java/C++), leading to subtle bugs</li>
+        <li><strong>Feature Reuse:</strong> Teams can discover and reuse features instead of recomputing, reducing cost by 30&ndash;60%</li>
+        <li><strong>Time-Travel Queries:</strong> Retrieve feature values as they existed at a specific point in time</li>
+        <li><strong>Monitoring:</strong> Track feature freshness, drift, and data quality centrally</li>
+      </ul>
+      <div class="note-box" style="margin-top:0.75rem;">
+        Training/serving skew is quantified as:
+        $$\text{Skew} = \frac{1}{N}\sum_{i=1}^{N}\left|f_{\text{train}}(x_i) - f_{\text{serve}}(x_i)\right|$$
+        A feature store minimizes this by using the same transformation code in both paths.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Feast (Open Source)</h3>
+      <ul>
+        <li><span class="badge badge-green">OSS</span> Originally by Gojek/Google, now Linux Foundation project</li>
+        <li><strong>Architecture:</strong> Python SDK + Registry (file/SQL/cloud) + Online store (Redis/DynamoDB/SQLite) + Offline store (BigQuery/Snowflake/Redshift/file)</li>
+        <li><strong>Workflow:</strong> Define features in Python &rarr; <code>feast apply</code> to register &rarr; <code>feast materialize</code> to push offline &rarr; online</li>
+        <li><strong>Strengths:</strong> Cloud-agnostic, no infrastructure to manage, Git-based registry, strong community</li>
+        <li><strong>Limitations:</strong> No built-in feature transformation engine; relies on external compute (Spark, dbt); real-time features require custom streaming</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Tecton (Managed Platform)</h3>
+      <ul>
+        <li><span class="badge badge-blue">Managed</span> Founded by creators of Uber Michelangelo</li>
+        <li><strong>Architecture:</strong> Declarative Python SDK + managed Spark/Flink compute + DynamoDB online store + S3/Delta offline store</li>
+        <li><strong>Real-time Features:</strong> Native streaming ingestion from Kafka/Kinesis with exactly-once semantics</li>
+        <li><strong>Strengths:</strong> Built-in transformations (batch, streaming, real-time), automatic backfills, monitoring, RBAC</li>
+        <li><strong>Limitations:</strong> Commercial (expensive at scale), AWS-centric (Azure/GCP support growing), vendor lock-in risk</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Hopsworks</h3>
+      <ul>
+        <li><span class="badge badge-purple">Hybrid</span> Open-source core with managed cloud offering</li>
+        <li><strong>Architecture:</strong> Python/Java SDK + Hive offline store + RonDB (MySQL NDB Cluster) online store + built-in feature pipeline engine</li>
+        <li><strong>Unique Features:</strong> Integrated data validation (Great Expectations), built-in feature monitoring, time-travel API, multi-modal features (embeddings, images)</li>
+        <li><strong>Strengths:</strong> Tight Spark/Flink integration, feature lineage tracking, on-prem deployment option</li>
+        <li><strong>Limitations:</strong> Smaller community than Feast, Java-heavy backend, steeper learning curve for custom deployments</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Feature Store Selection Criteria</h3>
+      <table>
+        <tr><th>Criterion</th><th>Feast</th><th>Tecton</th><th>Hopsworks</th></tr>
+        <tr><td>Real-time features</td><td><span class="badge badge-orange">Manual</span></td><td><span class="badge badge-green">Native</span></td><td><span class="badge badge-green">Native</span></td></tr>
+        <tr><td>Managed infra</td><td><span class="badge badge-red">Self-host</span></td><td><span class="badge badge-green">Fully</span></td><td><span class="badge badge-blue">Optional</span></td></tr>
+        <tr><td>Cost</td><td><span class="badge badge-green">Free</span></td><td><span class="badge badge-red">$$$</span></td><td><span class="badge badge-orange">$$</span></td></tr>
+        <tr><td>Multi-cloud</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-orange">Mostly AWS</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>Transformations</td><td><span class="badge badge-orange">External</span></td><td><span class="badge badge-green">Built-in</span></td><td><span class="badge badge-green">Built-in</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: Experiment Tracking                                   -->
+<!-- ============================================================ -->
+<div id="tab-experiment" class="tab-content">
+  <h2 class="section-title">Experiment Tracking &amp; Data Versioning</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>MLflow</h3>
+      <ul>
+        <li><span class="badge badge-green">OSS</span> Created by Databricks; the most widely adopted open-source ML platform</li>
+        <li><strong>Tracking:</strong> Log parameters, metrics, artifacts, and tags per run. Supports auto-logging for sklearn, PyTorch, TensorFlow, XGBoost</li>
+        <li><strong>UI:</strong> Built-in web UI with run comparison, metric plots, and artifact browser</li>
+        <li><strong>Backend Stores:</strong> SQLite/PostgreSQL/MySQL for metadata; S3/GCS/ADLS/local for artifacts</li>
+        <li><strong>API:</strong> Python, R, Java, REST; <code>mlflow.log_param()</code>, <code>mlflow.log_metric()</code>, <code>mlflow.log_artifact()</code></li>
+        <li><strong>Strengths:</strong> Framework-agnostic, simple setup, Databricks integration, large community</li>
+        <li><strong>Limitations:</strong> Basic collaboration features in OSS, limited experiment organization, no built-in HPO</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Weights &amp; Biases (W&amp;B)</h3>
+      <ul>
+        <li><span class="badge badge-blue">SaaS</span> Leading commercial experiment tracker with strong community</li>
+        <li><strong>Tracking:</strong> Auto-log metrics, system metrics (GPU util, memory), media (images, audio, video, 3D), and tables</li>
+        <li><strong>Sweeps:</strong> Built-in HPO with Bayesian, grid, random search; early stopping</li>
+        <li><strong>Reports:</strong> Collaborative markdown reports embedding live charts, run comparisons, and code diffs</li>
+        <li><strong>Artifacts:</strong> Dataset/model versioning with lineage DAG and deduplication</li>
+        <li><strong>Strengths:</strong> Beautiful UI, real-time collaboration, excellent visualization, strong integrations (HuggingFace, PyTorch Lightning)</li>
+        <li><strong>Limitations:</strong> SaaS-first (self-hosted option limited), cost scales with team size, potential data privacy concerns</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Neptune.ai</h3>
+      <ul>
+        <li><span class="badge badge-blue">SaaS</span> Metadata store for MLOps teams</li>
+        <li><strong>Tracking:</strong> Flexible metadata structure (nested namespaces), supports any Python object logging</li>
+        <li><strong>Querying:</strong> Powerful NQL (Neptune Query Language) for filtering experiments: <code>metrics/val_loss &lt; 0.5 AND params/lr &gt; 0.001</code></li>
+        <li><strong>Integrations:</strong> 25+ integrations including all major frameworks, Optuna, Kedro, ZenML</li>
+        <li><strong>Strengths:</strong> Handles millions of runs, excellent search/filter, lightweight SDK, good for large teams</li>
+        <li><strong>Limitations:</strong> No free self-hosted tier, less community content than MLflow/W&amp;B, UI less polished than W&amp;B</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Experiment Tracking Best Practices</h3>
+      <ul>
+        <li><strong>Log everything:</strong> Hyperparameters, metrics at each step, git commit SHA, environment info, random seeds</li>
+        <li><strong>Naming conventions:</strong> Consistent experiment/run naming (e.g., <code>{model}_{dataset}_{date}_{description}</code>)</li>
+        <li><strong>Tag runs:</strong> Use tags for filtering (e.g., <code>stage:production</code>, <code>team:ads</code>, <code>priority:high</code>)</li>
+        <li><strong>Artifact versioning:</strong> Always version model checkpoints, config files, and evaluation outputs</li>
+        <li><strong>Reproducibility:</strong> Log the full config, code version, and data version for every run</li>
+      </ul>
+      <div class="note-box">
+        The reproducibility equation: <br>
+        $$\text{Run} = f(\text{Code}_v, \text{Data}_v, \text{Config}_v, \text{Env}_v)$$
+        where subscript \(v\) denotes a versioned snapshot of each component.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Model Registry</h3>
+      <p>A model registry is a central catalog for managing ML model lifecycle stages.</p>
+      <table>
+        <tr><th>Stage</th><th>Description</th></tr>
+        <tr><td><span class="badge badge-blue">Development</span></td><td>Model under active experimentation; not deployed</td></tr>
+        <tr><td><span class="badge badge-orange">Staging</span></td><td>Candidate model undergoing validation, A/B testing, shadow scoring</td></tr>
+        <tr><td><span class="badge badge-green">Production</span></td><td>Approved model serving live traffic</td></tr>
+        <tr><td><span class="badge badge-red">Archived</span></td><td>Retired model kept for auditing and rollback</td></tr>
+      </table>
+      <ul style="margin-top:0.75rem;">
+        <li><strong>MLflow Model Registry:</strong> Stage transitions, model versioning, annotations, webhooks for CI/CD triggers</li>
+        <li><strong>W&amp;B Model Registry:</strong> Linked artifacts, lineage visualization, automated promotion via webhooks</li>
+        <li><strong>SageMaker Model Registry:</strong> Tight AWS integration, approval workflows, model packages with metadata</li>
+        <li><strong>Vertex AI Model Registry:</strong> Auto-generated model cards, evaluation metrics, deployment endpoints</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Data Versioning</h3>
+      <p>Tracking changes to datasets is critical for reproducibility and debugging model regressions.</p>
+
+      <h4 style="color:var(--green);margin:0.75rem 0 0.4rem;">DVC (Data Version Control)</h4>
+      <ul>
+        <li>Git-like CLI for data: <code>dvc add</code>, <code>dvc push</code>, <code>dvc pull</code></li>
+        <li>Stores data pointers (<code>.dvc</code> files) in Git; actual data in S3/GCS/ADLS/SSH</li>
+        <li>Pipeline DAG: <code>dvc.yaml</code> defines stages with dependencies and outputs</li>
+        <li><strong>dvc repro</strong>: Reruns only changed stages (like Make for ML)</li>
+      </ul>
+
+      <h4 style="color:var(--green);margin:0.75rem 0 0.4rem;">LakeFS</h4>
+      <ul>
+        <li>Git-like branching for data lakes: <code>branch</code>, <code>commit</code>, <code>merge</code>, <code>diff</code></li>
+        <li>Works directly with S3/GCS/ADLS &mdash; no data copying on branch</li>
+        <li>Zero-copy branching via metadata pointers (copy-on-write)</li>
+        <li>Pre-commit hooks for data quality checks (schema validation, null checks)</li>
+        <li>Best for: Large data lakes where multiple teams need isolated workspaces</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: Orchestration & HPO                                   -->
+<!-- ============================================================ -->
+<div id="tab-orchestration" class="tab-content">
+  <h2 class="section-title">Pipeline Orchestration</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>Apache Airflow</h3>
+      <ul>
+        <li><span class="badge badge-green">OSS</span> The most widely deployed workflow orchestrator; created at Airbnb (2014)</li>
+        <li><strong>Core Concept:</strong> DAGs (Directed Acyclic Graphs) defined in Python; each node is a Task using an Operator</li>
+        <li><strong>Operators:</strong> <code>PythonOperator</code>, <code>BashOperator</code>, <code>KubernetesPodOperator</code>, cloud-specific (GCP, AWS, Azure)</li>
+        <li><strong>Scheduler:</strong> Cron-based scheduling; supports sensors for event-driven triggers</li>
+        <li><strong>Strengths:</strong> Massive ecosystem (1000+ operators/hooks), proven at scale, excellent monitoring UI, managed options (MWAA, Cloud Composer, Astronomer)</li>
+        <li><strong>Limitations:</strong> Not designed for data-aware scheduling; DAGs can become complex; task-level (not data-level) lineage; no native ML concepts</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Kubeflow Pipelines</h3>
+      <ul>
+        <li><span class="badge badge-green">OSS</span> Kubernetes-native ML pipeline platform by Google</li>
+        <li><strong>Core Concept:</strong> Pipelines defined with Python SDK; each step runs as an isolated container on K8s</li>
+        <li><strong>ML-Specific:</strong> Built-in experiment tracking, artifact lineage, model serving (KFServing/KServe), HPO (Katib)</li>
+        <li><strong>Caching:</strong> Automatic step-level caching based on inputs/code hash</li>
+        <li><strong>Strengths:</strong> True containerized isolation, GPU scheduling, Vertex AI Pipelines managed option, artifact/metadata tracking</li>
+        <li><strong>Limitations:</strong> Requires Kubernetes expertise, complex local development, heavyweight for simple pipelines, slower iteration</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Dagster</h3>
+      <ul>
+        <li><span class="badge badge-green">OSS</span> Data-aware orchestrator with software-defined assets</li>
+        <li><strong>Core Concept:</strong> Software-Defined Assets (SDAs) &mdash; declare what you want to produce, not how to schedule it</li>
+        <li><strong>Type System:</strong> I/O managers, type checks, and schemas at every boundary; catches errors early</li>
+        <li><strong>Dev Experience:</strong> Dagit web UI, local execution, unit-testable ops/assets, strong IDE support</li>
+        <li><strong>Strengths:</strong> Asset-centric lineage, excellent developer ergonomics, built-in partitioning, backfill support, freshness policies</li>
+        <li><strong>Limitations:</strong> Younger ecosystem, fewer pre-built integrations than Airflow, learning curve for asset-centric paradigm</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Orchestrator Selection Guide</h3>
+      <table>
+        <tr><th>Factor</th><th>Airflow</th><th>Kubeflow</th><th>Dagster</th></tr>
+        <tr><td>Best for</td><td>General ETL/ML</td><td>K8s ML workloads</td><td>Data asset pipelines</td></tr>
+        <tr><td>Learning curve</td><td><span class="badge badge-orange">Medium</span></td><td><span class="badge badge-red">Steep</span></td><td><span class="badge badge-orange">Medium</span></td></tr>
+        <tr><td>Local dev</td><td><span class="badge badge-orange">Docker</span></td><td><span class="badge badge-red">Minikube</span></td><td><span class="badge badge-green">Native</span></td></tr>
+        <tr><td>Managed options</td><td><span class="badge badge-green">Many</span></td><td><span class="badge badge-blue">Vertex AI</span></td><td><span class="badge badge-blue">Dagster+</span></td></tr>
+        <tr><td>Scalability</td><td><span class="badge badge-green">High</span></td><td><span class="badge badge-green">High</span></td><td><span class="badge badge-green">High</span></td></tr>
+        <tr><td>Community size</td><td><span class="badge badge-green">Huge</span></td><td><span class="badge badge-orange">Medium</span></td><td><span class="badge badge-orange">Growing</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h2 class="section-title">Hyperparameter Optimization (HPO)</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>HPO Methods Overview</h3>
+      <p>Given a search space \(\mathcal{X}\) and objective \(f: \mathcal{X} \to \mathbb{R}\), HPO seeks:</p>
+      <div style="text-align:center;margin:0.75rem 0;">
+        $$x^* = \arg\min_{x \in \mathcal{X}} f(x)$$
+      </div>
+      <p>where \(f(x)\) is typically validation loss, evaluated by training a model with hyperparameters \(x\).</p>
+
+      <table style="margin-top:0.75rem;">
+        <tr><th>Method</th><th>Strategy</th><th>Trials Needed</th><th>Parallelizable</th></tr>
+        <tr>
+          <td><strong>Grid Search</strong></td>
+          <td>Exhaustive evaluation of all combinations on a discrete grid</td>
+          <td><span class="badge badge-red">\(O(\prod_i n_i)\)</span></td>
+          <td><span class="badge badge-green">Fully</span></td>
+        </tr>
+        <tr>
+          <td><strong>Random Search</strong></td>
+          <td>Sample hyperparameters uniformly at random from the space</td>
+          <td><span class="badge badge-orange">User-defined</span></td>
+          <td><span class="badge badge-green">Fully</span></td>
+        </tr>
+        <tr>
+          <td><strong>Bayesian (BO)</strong></td>
+          <td>Fit a surrogate model (GP/TPE) and optimize acquisition function</td>
+          <td><span class="badge badge-green">Fewest</span></td>
+          <td><span class="badge badge-orange">Limited</span></td>
+        </tr>
+        <tr>
+          <td><strong>Hyperband</strong></td>
+          <td>Successive halving: allocate budget, evaluate, prune worst half</td>
+          <td><span class="badge badge-green">Efficient</span></td>
+          <td><span class="badge badge-green">Yes (within bracket)</span></td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Bayesian Optimization Details</h3>
+      <p>BO uses a probabilistic surrogate model \(\hat{f}\) and acquisition function \(\alpha\):</p>
+      <div style="text-align:center;margin:0.75rem 0;">
+        $$x_{t+1} = \arg\max_{x \in \mathcal{X}} \alpha(x; \hat{f}, \mathcal{D}_{1:t})$$
+      </div>
+      <p><strong>Surrogate models:</strong></p>
+      <ul>
+        <li><strong>Gaussian Process (GP):</strong> Exact posterior, expensive for high-dim (\(O(n^3)\)); used by BoTorch/Spearmint</li>
+        <li><strong>Tree-structured Parzen Estimator (TPE):</strong> Models \(p(x|y)\) and \(p(y)\) separately; handles conditionals well; used by Optuna/Hyperopt</li>
+        <li><strong>Random Forest:</strong> SMAC approach; handles mixed types, robust to noise</li>
+      </ul>
+      <p style="margin-top:0.5rem;"><strong>Acquisition functions:</strong></p>
+      <ul>
+        <li><strong>Expected Improvement (EI):</strong> \(\text{EI}(x) = \mathbb{E}[\max(0, f^* - \hat{f}(x))]\)</li>
+        <li><strong>Upper Confidence Bound (UCB):</strong> \(\mu(x) - \kappa \cdot \sigma(x)\) (exploration-exploitation tradeoff)</li>
+        <li><strong>Probability of Improvement (PI):</strong> \(\Phi\bigl(\frac{f^* - \mu(x)}{\sigma(x)}\bigr)\)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Hyperband &amp; ASHA</h3>
+      <p>Hyperband frames HPO as a resource allocation problem. Given budget \(B\) and elimination rate \(\eta\):</p>
+      <div style="text-align:center;margin:0.75rem 0;">
+        $$s_{\max} = \lfloor \log_\eta(B) \rfloor, \quad n = \lceil \frac{B \cdot \eta^s}{s_{\max} + 1} \rceil$$
+      </div>
+      <ul>
+        <li>Each bracket \(s\) starts with \(n\) configurations trained for \(r = B/n\) epochs</li>
+        <li>After each rung, keep top \(1/\eta\) fraction; increase budget by \(\eta\times\)</li>
+        <li><strong>ASHA</strong> (Asynchronous SHA) enables async parallelism &mdash; workers promote configs independently without synchronization barriers</li>
+      </ul>
+      <div class="note-box" style="margin-top:0.75rem;">
+        With \(\eta = 3\) and \(B = 81\) epochs, bracket 0 starts 81 configs at 1 epoch each,
+        progressively halving down to 1 config trained for 81 epochs. This is exponentially
+        more efficient than grid search when most hyperparameter configs can be identified as
+        poor performers early in training.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>HPO Method Comparison</h3>
+      <table>
+        <tr><th>Property</th><th>Grid</th><th>Random</th><th>Bayesian</th><th>Hyperband</th></tr>
+        <tr><td>Sample efficiency</td><td><span class="badge badge-red">Low</span></td><td><span class="badge badge-orange">Medium</span></td><td><span class="badge badge-green">High</span></td><td><span class="badge badge-green">High</span></td></tr>
+        <tr><td>Handles &gt;10 dims</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-orange">Difficult</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>Early stopping</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-orange">External</span></td><td><span class="badge badge-green">Native</span></td></tr>
+        <tr><td>Conditional params</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-orange">Manual</span></td><td><span class="badge badge-green">TPE</span></td><td><span class="badge badge-orange">Manual</span></td></tr>
+        <tr><td>Implementation</td><td>Trivial</td><td>Trivial</td><td>Complex</td><td>Medium</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <h3 style="color:var(--accent);margin:1.5rem 0 0.5rem;max-width:1200px;margin-left:auto;margin-right:auto;">Grid Search vs Random Search in 2D</h3>
+  <div class="note-box" style="max-width:1200px;margin:0 auto 0.75rem;">
+    Random search is often more efficient than grid search because it explores more unique values per
+    dimension. In the plot below, both methods use 25 samples in a 2D space, but random search covers
+    the important dimension more thoroughly (Bergstra &amp; Bengio, 2012).
+  </div>
+  <div id="plotly-grid-vs-random" class="plotly-chart" style="max-width:1200px;margin:0 auto;"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 4: Tool Comparison                                       -->
+<!-- ============================================================ -->
+<div id="tab-comparison" class="tab-content">
+  <h2 class="section-title">Training Infrastructure</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>GPU Comparison for ML Training</h3>
+      <table>
+        <tr><th>Spec</th><th>V100</th><th>A100</th><th>H100</th></tr>
+        <tr><td>Architecture</td><td>Volta (2017)</td><td>Ampere (2020)</td><td>Hopper (2022)</td></tr>
+        <tr><td>FP16 TFLOPS</td><td>125</td><td>312</td><td>990</td></tr>
+        <tr><td>BF16 TFLOPS</td><td>—</td><td>312</td><td>990</td></tr>
+        <tr><td>FP8 TFLOPS</td><td>—</td><td>—</td><td>1,979</td></tr>
+        <tr><td>GPU Memory</td><td>16/32 GB HBM2</td><td>40/80 GB HBM2e</td><td>80 GB HBM3</td></tr>
+        <tr><td>Memory BW</td><td>900 GB/s</td><td>2.0 TB/s</td><td>3.35 TB/s</td></tr>
+        <tr><td>Interconnect</td><td>NVLink 300 GB/s</td><td>NVLink 600 GB/s</td><td>NVLink 900 GB/s</td></tr>
+        <tr><td>Transformer Engine</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>Typical Use</td><td>Legacy workloads</td><td>General LLM training</td><td>Frontier model training</td></tr>
+      </table>
+      <div class="note-box">
+        <strong>Rule of thumb:</strong> H100 is ~3x faster than A100 for transformer training (due to FP8 + Transformer Engine). A100 is ~2.5x faster than V100 for mixed-precision training.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Distributed Training Strategies</h3>
+      <table>
+        <tr><th>Strategy</th><th>What’s Split</th><th>Communication</th><th>Best For</th></tr>
+        <tr><td><strong>Data Parallelism</strong></td><td>Data (batches)</td><td>AllReduce gradients</td><td>Models that fit in 1 GPU</td></tr>
+        <tr><td><strong>Model Parallelism</strong></td><td>Model layers across GPUs</td><td>Activations between stages</td><td>Very large models</td></tr>
+        <tr><td><strong>Pipeline Parallelism</strong></td><td>Model into sequential stages</td><td>Micro-batch activations</td><td>Deep models, multiple nodes</td></tr>
+        <tr><td><strong>Tensor Parallelism</strong></td><td>Individual layer tensors</td><td>Partial sums (AllReduce)</td><td>Wide layers (LLM attention)</td></tr>
+        <tr><td><strong>ZeRO (DeepSpeed)</strong></td><td>Optimizer states / gradients / params</td><td>Gather on demand</td><td>Memory-efficient data parallelism</td></tr>
+        <tr><td><strong>FSDP (PyTorch)</strong></td><td>Parameters sharded across ranks</td><td>AllGather before forward</td><td>PyTorch-native ZeRO-3</td></tr>
+      </table>
+      <div class="note-box">
+        Training throughput formula:<br>
+        $$\text{Throughput (samples/sec)} = \frac{\text{batch\_size} \times N_{\text{GPUs}}}{\text{step\_time (sec)}}$$
+        Effective throughput scales sub-linearly due to communication overhead. Monitor <strong>MFU</strong> (Model FLOPs Utilization) — ratio of achieved to theoretical peak FLOPS. Good MFU: 40–60% for LLM training.
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Comprehensive Tool Comparisons</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>Experiment Tracking Platforms</h3>
+      <table>
+        <tr><th>Feature</th><th>MLflow</th><th>W&amp;B</th><th>Neptune</th></tr>
+        <tr><td>License</td><td><span class="badge badge-green">Apache 2.0</span></td><td><span class="badge badge-blue">Freemium</span></td><td><span class="badge badge-blue">Freemium</span></td></tr>
+        <tr><td>Self-hosted</td><td><span class="badge badge-green">Full</span></td><td><span class="badge badge-orange">Enterprise</span></td><td><span class="badge badge-red">No</span></td></tr>
+        <tr><td>Auto-logging</td><td>15+ frameworks</td><td>25+ frameworks</td><td>25+ frameworks</td></tr>
+        <tr><td>Media logging</td><td>Basic artifacts</td><td>Images, audio, video, 3D, tables</td><td>Images, HTML</td></tr>
+        <tr><td>Collaboration</td><td>Basic</td><td>Reports, teams, comments</td><td>Workspaces, sharing</td></tr>
+        <tr><td>Built-in HPO</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-green">Sweeps</span></td><td><span class="badge badge-red">No</span></td></tr>
+        <tr><td>Model Registry</td><td><span class="badge badge-green">Built-in</span></td><td><span class="badge badge-green">Built-in</span></td><td><span class="badge badge-green">Built-in</span></td></tr>
+        <tr><td>Scalability</td><td>Depends on backend</td><td>Tested at 10M+ runs</td><td>Tested at 1M+ runs</td></tr>
+        <tr><td>Pricing</td><td>Free</td><td>Free tier &rarr; $50/user/mo</td><td>Free tier &rarr; $49/user/mo</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Data Versioning Tools</h3>
+      <table>
+        <tr><th>Feature</th><th>DVC</th><th>LakeFS</th><th>Delta Lake</th></tr>
+        <tr><td>Paradigm</td><td>Git for data files</td><td>Git for data lakes</td><td>ACID on data lakes</td></tr>
+        <tr><td>Branching</td><td>Via Git branches</td><td><span class="badge badge-green">Native</span></td><td><span class="badge badge-red">No</span></td></tr>
+        <tr><td>Zero-copy</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>Pipeline DAG</td><td><span class="badge badge-green">Built-in</span></td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td></tr>
+        <tr><td>Storage backend</td><td>S3/GCS/ADLS/SSH</td><td>S3/GCS/ADLS</td><td>S3/GCS/ADLS</td></tr>
+        <tr><td>Granularity</td><td>File-level</td><td>Object-level</td><td>Row-level</td></tr>
+        <tr><td>Pre-commit hooks</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td><td>Via constraints</td></tr>
+        <tr><td>Best for</td><td>ML repos</td><td>Multi-team lakes</td><td>Lakehouse analytics</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Feature Store Comparison</h3>
+      <table>
+        <tr><th>Feature</th><th>Feast</th><th>Tecton</th><th>Hopsworks</th><th>Vertex AI FS</th></tr>
+        <tr><td>License</td><td><span class="badge badge-green">Apache 2.0</span></td><td><span class="badge badge-blue">Commercial</span></td><td><span class="badge badge-purple">AGPL + Cloud</span></td><td><span class="badge badge-blue">GCP Managed</span></td></tr>
+        <tr><td>Online latency</td><td>&lt;10ms</td><td>&lt;5ms</td><td>&lt;5ms</td><td>&lt;10ms</td></tr>
+        <tr><td>Streaming</td><td>Manual</td><td><span class="badge badge-green">Native</span></td><td><span class="badge badge-green">Native</span></td><td><span class="badge badge-green">Native</span></td></tr>
+        <tr><td>Monitoring</td><td>External</td><td>Built-in</td><td>Built-in</td><td>Built-in</td></tr>
+        <tr><td>Point-in-time</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>Multi-cloud</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-orange">AWS focus</span></td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-red">GCP only</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Orchestration Comparison</h3>
+      <table>
+        <tr><th>Feature</th><th>Airflow</th><th>Kubeflow</th><th>Dagster</th><th>Prefect</th></tr>
+        <tr><td>Paradigm</td><td>Task DAGs</td><td>Container steps</td><td>Asset-centric</td><td>Dynamic flows</td></tr>
+        <tr><td>Language</td><td>Python</td><td>Python SDK</td><td>Python</td><td>Python</td></tr>
+        <tr><td>Scheduling</td><td>Cron + sensors</td><td>Cron + events</td><td>Freshness policies</td><td>Cron + events</td></tr>
+        <tr><td>Containerized</td><td>Optional (K8s)</td><td><span class="badge badge-green">Native</span></td><td>Optional (Docker)</td><td>Optional</td></tr>
+        <tr><td>Data lineage</td><td>Task-level</td><td>Artifact-level</td><td><span class="badge badge-green">Asset-level</span></td><td>Task-level</td></tr>
+        <tr><td>Testing</td><td>DAG validation</td><td>Component test</td><td><span class="badge badge-green">Unit testable</span></td><td>Flow testing</td></tr>
+        <tr><td>Managed service</td><td>MWAA, Composer, Astronomer</td><td>Vertex AI</td><td>Dagster+</td><td>Prefect Cloud</td></tr>
+        <tr><td>GitHub stars</td><td>~37k</td><td>~14k</td><td>~12k</td><td>~17k</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>HPO Frameworks</h3>
+      <table>
+        <tr><th>Framework</th><th>Methods</th><th>Parallelism</th><th>Pruning</th><th>Integration</th></tr>
+        <tr>
+          <td><strong>Optuna</strong></td>
+          <td>TPE, CMA-ES, Grid, Random, GP</td>
+          <td>Distributed (RDB/Redis)</td>
+          <td><span class="badge badge-green">MedianPruner, Hyperband, SHA</span></td>
+          <td>MLflow, W&amp;B, PyTorch Lightning, Keras</td>
+        </tr>
+        <tr>
+          <td><strong>Ray Tune</strong></td>
+          <td>BO, PBT, ASHA, BOHB, HyperOpt</td>
+          <td><span class="badge badge-green">Ray cluster</span></td>
+          <td><span class="badge badge-green">ASHA, PBT, Hyperband</span></td>
+          <td>All major frameworks</td>
+        </tr>
+        <tr>
+          <td><strong>W&amp;B Sweeps</strong></td>
+          <td>Bayesian, Grid, Random</td>
+          <td>Agent-based</td>
+          <td><span class="badge badge-orange">Early termination</span></td>
+          <td>W&amp;B native</td>
+        </tr>
+        <tr>
+          <td><strong>Hyperopt</strong></td>
+          <td>TPE, Random, Adaptive TPE</td>
+          <td>Spark/MongoDB</td>
+          <td><span class="badge badge-red">No</span></td>
+          <td>MLflow, SparkTrials</td>
+        </tr>
+        <tr>
+          <td><strong>Keras Tuner</strong></td>
+          <td>Bayesian, Hyperband, Random</td>
+          <td>Oracle-based</td>
+          <td><span class="badge badge-green">Hyperband</span></td>
+          <td>Keras/TensorFlow</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>End-to-End ML Platforms</h3>
+      <table>
+        <tr><th>Platform</th><th>Strengths</th><th>Weaknesses</th><th>Pricing</th></tr>
+        <tr>
+          <td><strong>SageMaker</strong></td>
+          <td>Full lifecycle, built-in algos, training jobs, endpoints</td>
+          <td>AWS lock-in, complex pricing, notebook UX</td>
+          <td>Pay per use</td>
+        </tr>
+        <tr>
+          <td><strong>Vertex AI</strong></td>
+          <td>AutoML, Pipelines (KFP), Feature Store, Model Garden</td>
+          <td>GCP lock-in, less mature than SageMaker</td>
+          <td>Pay per use</td>
+        </tr>
+        <tr>
+          <td><strong>Azure ML</strong></td>
+          <td>SDK v2, Managed Endpoints, Designer, Responsible AI</td>
+          <td>SDK churn (v1&rarr;v2), complex workspace setup</td>
+          <td>Pay per use</td>
+        </tr>
+        <tr>
+          <td><strong>Databricks</strong></td>
+          <td>Unified lakehouse, MLflow native, Delta + UC, Unity Catalog</td>
+          <td>Spark-centric, expensive compute, complex governance</td>
+          <td>DBU-based</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// Tab switching
+// ================================================================
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// ================================================================
+// KaTeX auto-render
+// ================================================================
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true }
+    ],
+    throwOnError: false
+  });
+});
+
+// ================================================================
+// Plotly: Grid Search vs Random Search in 2D
+// ================================================================
+(function() {
+  // Grid search: 5x5 = 25 points on a regular lattice
+  var gridX = [], gridY = [];
+  for (var i = 0; i < 5; i++) {
+    for (var j = 0; j < 5; j++) {
+      gridX.push(0.1 + i * 0.2);
+      gridY.push(0.1 + j * 0.2);
+    }
+  }
+
+  // Random search: 25 random points
+  // Use a seeded pseudo-random for reproducibility
+  function seededRandom(seed) {
+    var x = Math.sin(seed) * 10000;
+    return x - Math.floor(x);
+  }
+  var randX = [], randY = [];
+  for (var k = 0; k < 25; k++) {
+    randX.push(seededRandom(k * 7 + 1));
+    randY.push(seededRandom(k * 13 + 3));
+  }
+
+  // Objective function: f(x,y) = sin(3*pi*x)^2 + (x-1)^2 * (1 + sin(3*pi*y)^2)
+  // The function depends much more on x than y (simulating unequal importance)
+  var resolution = 60;
+  var xRange = [], yRange = [], zSurface = [];
+  for (var ix = 0; ix < resolution; ix++) {
+    var xv = ix / (resolution - 1);
+    xRange.push(xv);
+  }
+  for (var iy = 0; iy < resolution; iy++) {
+    var yv = iy / (resolution - 1);
+    yRange.push(yv);
+  }
+  for (var iy2 = 0; iy2 < resolution; iy2++) {
+    var row = [];
+    var yv2 = yRange[iy2];
+    for (var ix2 = 0; ix2 < resolution; ix2++) {
+      var xv2 = xRange[ix2];
+      var val = Math.pow(Math.sin(3 * Math.PI * xv2), 2)
+              + Math.pow(xv2 - 0.5, 2) * (1 + Math.pow(Math.sin(3 * Math.PI * yv2), 2));
+      row.push(val);
+    }
+    zSurface.push(row);
+  }
+
+  // Evaluate objective at sample points
+  function evalObj(x, y) {
+    return Math.pow(Math.sin(3 * Math.PI * x), 2)
+         + Math.pow(x - 0.5, 2) * (1 + Math.pow(Math.sin(3 * Math.PI * y), 2));
+  }
+  var gridZ = gridX.map(function(x, i) { return evalObj(x, gridY[i]); });
+  var randZ = randX.map(function(x, i) { return evalObj(x, randY[i]); });
+
+  var contourTrace = {
+    x: xRange, y: yRange, z: zSurface,
+    type: 'contour',
+    colorscale: [
+      [0, '#0d1117'], [0.2, '#1f6feb'], [0.4, '#58a6ff'],
+      [0.6, '#d29922'], [0.8, '#f85149'], [1, '#ff7b72']
+    ],
+    opacity: 0.6,
+    showscale: false,
+    contours: { coloring: 'heatmap' },
+    hoverinfo: 'skip',
+    xaxis: 'x', yaxis: 'y'
+  };
+
+  var contourTrace2 = {
+    x: xRange, y: yRange, z: zSurface,
+    type: 'contour',
+    colorscale: [
+      [0, '#0d1117'], [0.2, '#1f6feb'], [0.4, '#58a6ff'],
+      [0.6, '#d29922'], [0.8, '#f85149'], [1, '#ff7b72']
+    ],
+    opacity: 0.6,
+    showscale: false,
+    contours: { coloring: 'heatmap' },
+    hoverinfo: 'skip',
+    xaxis: 'x2', yaxis: 'y2'
+  };
+
+  var gridTrace = {
+    x: gridX, y: gridY,
+    mode: 'markers',
+    type: 'scatter',
+    marker: { size: 8, color: '#3fb950', symbol: 'square', line: { width: 1, color: '#e6edf3' } },
+    name: 'Grid samples',
+    text: gridZ.map(function(z) { return 'f = ' + z.toFixed(3); }),
+    hoverinfo: 'text+x+y',
+    xaxis: 'x', yaxis: 'y'
+  };
+
+  var randTrace = {
+    x: randX, y: randY,
+    mode: 'markers',
+    type: 'scatter',
+    marker: { size: 8, color: '#f778ba', symbol: 'circle', line: { width: 1, color: '#e6edf3' } },
+    name: 'Random samples',
+    text: randZ.map(function(z) { return 'f = ' + z.toFixed(3); }),
+    hoverinfo: 'text+x+y',
+    xaxis: 'x2', yaxis: 'y2'
+  };
+
+  // Projections on x-axis (unique values explored)
+  var gridUniqueX = [...new Set(gridX.map(function(v) { return v.toFixed(3); }))].length;
+  var randUniqueX = [...new Set(randX.map(function(v) { return v.toFixed(2); }))].length;
+
+  var layout = {
+    grid: { rows: 1, columns: 2, pattern: 'independent', xgap: 0.08 },
+    annotations: [
+      {
+        text: 'Grid Search (5x5 = 25 pts)<br><span style="font-size:11px;color:#b1bac4;">' + gridUniqueX + ' unique x-values explored</span>',
+        xref: 'x domain', yref: 'y domain', x: 0.5, y: 1.12,
+        showarrow: false, font: { color: '#3fb950', size: 14 }
+      },
+      {
+        text: 'Random Search (25 pts)<br><span style="font-size:11px;color:#b1bac4;">' + randUniqueX + ' unique x-values explored</span>',
+        xref: 'x2 domain', yref: 'y2 domain', x: 0.5, y: 1.12,
+        showarrow: false, font: { color: '#f778ba', size: 14 }
+      }
+    ],
+    xaxis:  { title: 'Hyperparameter 1 (important)', range: [0,1], gridcolor: '#21262d', zerolinecolor: '#30363d', tickfont: { color: '#8b949e' }, titlefont: { color: '#b1bac4' } },
+    yaxis:  { title: 'Hyperparameter 2 (unimportant)', range: [0,1], gridcolor: '#21262d', zerolinecolor: '#30363d', tickfont: { color: '#8b949e' }, titlefont: { color: '#b1bac4' } },
+    xaxis2: { title: 'Hyperparameter 1 (important)', range: [0,1], gridcolor: '#21262d', zerolinecolor: '#30363d', tickfont: { color: '#8b949e' }, titlefont: { color: '#b1bac4' } },
+    yaxis2: { title: 'Hyperparameter 2 (unimportant)', range: [0,1], gridcolor: '#21262d', zerolinecolor: '#30363d', tickfont: { color: '#8b949e' }, titlefont: { color: '#b1bac4' } },
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3' },
+    showlegend: false,
+    margin: { t: 60, b: 50, l: 60, r: 20 },
+    height: 380
+  };
+
+  Plotly.newPlot('plotly-grid-vs-random',
+    [contourTrace, gridTrace, contourTrace2, randTrace],
+    layout,
+    { responsive: true, displayModeBar: false }
+  );
+})();
+</script>
+</body>
+</html>

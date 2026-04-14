@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training at Scale</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--accent:#58a6ff;
+    --accent2:#3fb950;--accent3:#d2a8ff;--accent4:#f78166;--accent5:#ffa657}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;padding:0 1rem 3rem}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  header{max-width:1200px;margin:0 auto;padding:1.5rem 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+  header h1{font-size:1.8rem;font-weight:700}
+  .tab-bar{max-width:1200px;margin:1.5rem auto 0;display:flex;gap:.5rem;border-bottom:1px solid var(--border);overflow-x:auto}
+  .tab-btn{background:none;border:none;color:var(--text);padding:.6rem 1.2rem;cursor:pointer;
+    font-size:.95rem;border-bottom:2px solid transparent;opacity:.7;white-space:nowrap;transition:.2s}
+  .tab-btn:hover{opacity:1}
+  .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent);opacity:1}
+  .tab-content{display:none;max-width:1200px;margin:0 auto}
+  .tab-content.active{display:block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:1.2rem;margin-top:1.5rem}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.4rem;transition:border-color .2s}
+  .card:hover{border-color:var(--accent)}
+  .card h3{color:var(--accent);margin-bottom:.8rem;font-size:1.15rem}
+  .card h4{color:var(--accent3);margin:1rem 0 .5rem;font-size:1rem}
+  .card p,.card li{font-size:.92rem;margin-bottom:.5rem}
+  .card ul{margin-left:1.2rem}
+  .card code{background:#1c2333;padding:.15rem .4rem;border-radius:4px;font-size:.85rem;color:var(--accent5)}
+  .card pre{background:#1c2333;border:1px solid var(--border);border-radius:6px;padding:.8rem;
+    overflow-x:auto;font-size:.82rem;margin:.6rem 0;color:var(--text)}
+  .katex-display{margin:.8rem 0!important;overflow-x:auto}
+  /* CSS Diagrams */
+  .diagram{background:#1c2333;border:1px solid var(--border);border-radius:8px;padding:1rem;
+    margin:.8rem 0;overflow-x:auto}
+  .diagram-title{text-align:center;font-weight:600;color:var(--accent3);margin-bottom:.8rem;font-size:.9rem}
+  .gpu-row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin:.5rem 0}
+  .gpu-box{background:var(--surface);border:2px solid var(--accent);border-radius:8px;padding:.6rem .9rem;
+    text-align:center;min-width:110px;font-size:.8rem}
+  .gpu-box.highlight{border-color:var(--accent2)}
+  .gpu-label{font-weight:700;color:var(--accent);margin-bottom:.3rem}
+  .arrow-down{text-align:center;color:var(--accent3);font-size:1.3rem;margin:.3rem 0}
+  .arrow-right{color:var(--accent3);font-size:1.2rem;display:inline-block;margin:0 .3rem}
+  .ring{display:flex;align-items:center;justify-content:center;gap:.3rem;margin:.6rem 0;flex-wrap:wrap}
+  .ring-node{background:var(--surface);border:2px solid var(--accent2);border-radius:50%;width:52px;height:52px;
+    display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--accent2)}
+  .ring-arrow{color:var(--accent4);font-size:1.1rem}
+  .pipeline-row{display:flex;gap:2px;margin:.3rem 0;align-items:center}
+  .micro-batch{border-radius:4px;padding:.3rem .6rem;font-size:.72rem;font-weight:600;text-align:center;min-width:40px}
+  .mb-f{background:#1a3a5c;color:var(--accent)}
+  .mb-b{background:#2a1a3a;color:var(--accent3)}
+  .mb-idle{background:#1c2333;color:#555;border:1px dashed #333}
+  .stage-label{font-size:.75rem;color:var(--accent5);min-width:55px;font-weight:600}
+  /* Comparison table */
+  .cmp-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:.8rem 0}
+  .cmp-table th{background:var(--surface);color:var(--accent);padding:.6rem .5rem;border:1px solid var(--border);
+    text-align:left;position:sticky;top:0}
+  .cmp-table td{padding:.5rem;border:1px solid var(--border);vertical-align:top}
+  .cmp-table tr:nth-child(even){background:rgba(22,27,34,.5)}
+  .badge{display:inline-block;padding:.15rem .5rem;border-radius:12px;font-size:.75rem;font-weight:600;margin:.1rem}
+  .badge-green{background:#1a3a2a;color:var(--accent2)}
+  .badge-blue{background:#1a2a3a;color:var(--accent)}
+  .badge-orange{background:#3a2a1a;color:var(--accent5)}
+  .badge-purple{background:#2a1a3a;color:var(--accent3)}
+  .plotly-chart{width:100%;height:340px;margin:.8rem 0}
+  .full-width{grid-column:1/-1}
+  @media(max-width:600px){.grid{grid-template-columns:1fr}.gpu-row{flex-direction:column;align-items:center}}
+  /* Highlight boxes (mnemonics, interview tips) */
+  div.highlight{background:rgba(88,166,255,0.08);border-left:3px solid var(--accent);border-radius:4px;
+    padding:.6rem 1rem;margin:.75rem 0;font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Training at Scale</h1>
+  <a href="index.html">&larr; Back to Index</a>
+</header>
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="tab1">Data Parallelism</button>
+  <button class="tab-btn" data-tab="tab2">Model Parallelism</button>
+  <button class="tab-btn" data-tab="tab3">Memory &amp; Precision</button>
+  <button class="tab-btn" data-tab="tab4">Strategy Comparison</button>
+</div>
+
+<!-- ============ TAB 1: Data Parallelism ============ -->
+<div id="tab1" class="tab-content active">
+<div class="grid">
+  <div class="card">
+    <h3>Distributed Data Parallelism (DDP)</h3>
+    <p>Each GPU holds a <strong>full copy</strong> of the model and processes a different mini-batch.
+       After the backward pass, gradients are synchronized across all workers so every replica
+       stays identical.</p>
+    <h4>Core Equation</h4>
+    <p>Effective batch size with \(N\) GPUs:</p>
+    $$B_{\text{eff}} = N \times B_{\text{local}}$$
+    <p>Each worker computes local gradients \(\nabla_{\theta}\mathcal{L}_i\), then the synchronized gradient is:</p>
+    $$\nabla_{\theta}\mathcal{L} = \frac{1}{N}\sum_{i=1}^{N}\nabla_{\theta}\mathcal{L}_i$$
+    <h4>DDP Architecture</h4>
+    <div class="diagram">
+      <div class="diagram-title">Data Parallel Training (4 GPUs)</div>
+      <div class="gpu-row">
+        <div class="gpu-box"><div class="gpu-label">GPU 0</div>Model + Batch 0</div>
+        <div class="gpu-box"><div class="gpu-label">GPU 1</div>Model + Batch 1</div>
+        <div class="gpu-box"><div class="gpu-label">GPU 2</div>Model + Batch 2</div>
+        <div class="gpu-box"><div class="gpu-label">GPU 3</div>Model + Batch 3</div>
+      </div>
+      <div class="arrow-down">&darr; backward pass &darr;</div>
+      <div class="gpu-row">
+        <div class="gpu-box highlight"><div class="gpu-label">GPU 0</div>&nabla;L<sub>0</sub></div>
+        <div class="gpu-box highlight"><div class="gpu-label">GPU 1</div>&nabla;L<sub>1</sub></div>
+        <div class="gpu-box highlight"><div class="gpu-label">GPU 2</div>&nabla;L<sub>2</sub></div>
+        <div class="gpu-box highlight"><div class="gpu-label">GPU 3</div>&nabla;L<sub>3</sub></div>
+      </div>
+      <div class="arrow-down">&darr; AllReduce &darr;</div>
+      <div class="gpu-row">
+        <div class="gpu-box" style="border-color:var(--accent2);min-width:300px">
+          <div class="gpu-label" style="color:var(--accent2)">All GPUs</div>
+          Synchronized &nabla;L = mean(&nabla;L<sub>0..3</sub>)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>AllReduce Communication</h3>
+    <p>AllReduce is the backbone of DDP. It computes a reduction (sum/mean) of tensors across
+       all workers and distributes the result back so every worker has the same value.</p>
+    <h4>Ring AllReduce</h4>
+    <div class="diagram">
+      <div class="diagram-title">Ring Topology (4 Workers)</div>
+      <div class="ring">
+        <div class="ring-node">W0</div>
+        <div class="ring-arrow">&rarr;</div>
+        <div class="ring-node">W1</div>
+        <div class="ring-arrow">&rarr;</div>
+        <div class="ring-node">W2</div>
+        <div class="ring-arrow">&rarr;</div>
+        <div class="ring-node">W3</div>
+        <div class="ring-arrow">&rarr;</div>
+        <div class="ring-node">W0</div>
+      </div>
+    </div>
+    <p>Communication volume per worker (independent of \(N\)):</p>
+    $$\text{Volume} = 2 \cdot \frac{N-1}{N} \cdot |\theta|$$
+    <p>Two phases: <strong>Scatter-Reduce</strong> (each node accumulates a chunk) then
+       <strong>All-Gather</strong> (distribute final results).</p>
+    <h4>Parameter Server (Alternative)</h4>
+    <p>An older architecture where a central server aggregates gradients from workers:</p>
+    <ul>
+      <li>Workers send gradients to the server; server averages and broadcasts updated params</li>
+      <li><strong>Bottleneck:</strong> server bandwidth scales as \(O(N \cdot |\theta|)\) &mdash; becomes a chokepoint</li>
+      <li>Ring AllReduce eliminates this bottleneck: each worker sends/receives \(O(|\theta|/N)\) per phase</li>
+    </ul>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "Ring AllReduce vs. Parameter Server?" — Ring AllReduce has \(O(|\theta|)\) communication per worker regardless of \(N\), while a parameter server has \(O(N \cdot |\theta|)\) at the server. Ring is bandwidth-optimal for dense gradients.</div>
+    <h4>Communication Primitives Cheat Sheet</h4>
+    <ul>
+      <li><strong>AllReduce:</strong> reduce + broadcast (every GPU gets the result)</li>
+      <li><strong>AllGather:</strong> each GPU sends a shard, everyone gets the full tensor</li>
+      <li><strong>ReduceScatter:</strong> reduce and distribute one shard per GPU</li>
+      <li><strong>Broadcast:</strong> one GPU sends to all</li>
+      <li>AllReduce = ReduceScatter + AllGather (Ring implements this in two passes)</li>
+    </ul>
+    <h4>Bandwidth Considerations</h4>
+    <ul>
+      <li><strong>Intra-node</strong>: NVLink (600+ GB/s on H100 SXM)</li>
+      <li><strong>Inter-node</strong>: InfiniBand (400 Gb/s HDR) or RoCE</li>
+      <li>Overlap gradient communication with backward computation via <strong>bucketed AllReduce</strong></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Gradient Accumulation</h3>
+    <p>Simulates larger batch sizes without additional GPUs by accumulating gradients over
+       multiple forward-backward passes before performing a parameter update.</p>
+    <h4>Algorithm</h4>
+    <pre>for step in range(total_steps):
+    optimizer.zero_grad()
+    for micro_step in range(accum_steps):
+        x, y = next(dataloader)
+        loss = model(x, y) / accum_steps
+        loss.backward()  # gradients accumulate
+    optimizer.step()</pre>
+    <p>Effective batch size:</p>
+    $$B_{\text{eff}} = N_{\text{GPUs}} \times B_{\text{micro}} \times K_{\text{accum}}$$
+    <h4>Trade-offs</h4>
+    <ul>
+      <li><span class="badge badge-green">Pro</span> No extra GPU memory needed</li>
+      <li><span class="badge badge-green">Pro</span> Composable with DDP and other strategies</li>
+      <li><span class="badge badge-orange">Con</span> Linear slowdown: \(K\times\) more forward/backward passes per update</li>
+      <li><span class="badge badge-orange">Con</span> BatchNorm statistics become stale (use SyncBatchNorm or GroupNorm)</li>
+    </ul>
+    <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>DDP</strong> = <strong>D</strong>uplicate model, <strong>D</strong>ivide data, synchronize via All<strong>R</strong>educe." Every GPU has the full model but a different slice of data.</div>
+  </div>
+
+  <div class="card">
+    <h3>DDP Scaling Efficiency</h3>
+    <div id="ddp-scaling-chart" class="plotly-chart"></div>
+    <p>Scaling efficiency \(\eta\) measures actual throughput vs. ideal linear scaling:</p>
+    $$\eta = \frac{T_1}{N \cdot T_N}$$
+    <p>where \(T_1\) is single-GPU time and \(T_N\) is \(N\)-GPU time. Communication overhead grows
+       with model size and inter-node bandwidth constraints.</p>
+  </div>
+</div>
+</div>
+
+<!-- ============ TAB 2: Model Parallelism ============ -->
+<div id="tab2" class="tab-content">
+<div class="grid">
+  <div class="card">
+    <h3>Tensor Parallelism (TP)</h3>
+    <p>Splits individual <strong>layers</strong> across GPUs. Each GPU holds a slice of the weight
+       matrix and computes a partial result. Results are combined via AllReduce or AllGather.</p>
+    <h4>Column-Parallel Linear</h4>
+    <p>For \(Y = XA\), partition \(A\) column-wise across \(N\) GPUs:</p>
+    $$A = [A_1 \mid A_2 \mid \ldots \mid A_N]$$
+    $$Y_i = X A_i \quad\Rightarrow\quad Y = [Y_1 \mid Y_2 \mid \ldots \mid Y_N]$$
+    <h4>Row-Parallel Linear</h4>
+    <p>Partition \(A\) row-wise; input \(X\) is split column-wise:</p>
+    $$Y = \sum_{i=1}^{N} X_i A_i \quad \text{(AllReduce)}$$
+    <h4>Transformer Block (Megatron-LM Style)</h4>
+    <ul>
+      <li>MLP: column-parallel first linear, row-parallel second linear</li>
+      <li>Self-Attention: partition heads across GPUs (each GPU handles \(h/N\) heads)</li>
+      <li>Requires only <strong>2 AllReduce</strong> ops per transformer layer (forward) and 2 in backward</li>
+    </ul>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "When do you use Tensor Parallelism vs. Pipeline Parallelism?" — TP requires high-bandwidth interconnect (NVLink, intra-node) because it communicates <em>within</em> each layer. PP uses lower-bandwidth links (inter-node) because it only passes activations <em>between</em> layer groups.</div>
+  </div>
+
+  <div class="card">
+    <h3>Pipeline Parallelism (PP)</h3>
+    <p>Splits the model <strong>layer-wise</strong> across GPUs. Each GPU (stage) processes a subset
+       of consecutive layers. Micro-batching minimizes the pipeline bubble.</p>
+    <h4>GPipe Schedule (4 Stages, 4 Micro-batches)</h4>
+    <div class="diagram">
+      <div class="diagram-title">F = Forward, B = Backward, idle = bubble</div>
+      <div class="pipeline-row">
+        <span class="stage-label">Stage 0</span>
+        <span class="micro-batch mb-f">F0</span>
+        <span class="micro-batch mb-f">F1</span>
+        <span class="micro-batch mb-f">F2</span>
+        <span class="micro-batch mb-f">F3</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-b">B0</span>
+        <span class="micro-batch mb-b">B1</span>
+        <span class="micro-batch mb-b">B2</span>
+        <span class="micro-batch mb-b">B3</span>
+      </div>
+      <div class="pipeline-row">
+        <span class="stage-label">Stage 1</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-f">F0</span>
+        <span class="micro-batch mb-f">F1</span>
+        <span class="micro-batch mb-f">F2</span>
+        <span class="micro-batch mb-f">F3</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-b">B0</span>
+        <span class="micro-batch mb-b">B1</span>
+        <span class="micro-batch mb-b">B2</span>
+        <span class="micro-batch mb-b">B3</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+      </div>
+      <div class="pipeline-row">
+        <span class="stage-label">Stage 2</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-f">F0</span>
+        <span class="micro-batch mb-f">F1</span>
+        <span class="micro-batch mb-f">F2</span>
+        <span class="micro-batch mb-f">F3</span>
+        <span class="micro-batch mb-b">B0</span>
+        <span class="micro-batch mb-b">B1</span>
+        <span class="micro-batch mb-b">B2</span>
+        <span class="micro-batch mb-b">B3</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+      </div>
+      <div class="pipeline-row">
+        <span class="stage-label">Stage 3</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-idle">&nbsp;&nbsp;</span>
+        <span class="micro-batch mb-f">F0</span>
+        <span class="micro-batch mb-f">F1</span>
+        <span class="micro-batch mb-f">F2</span>
+        <span class="micro-batch mb-f">F3</span>
+        <span class="micro-batch mb-b">B0</span>
+        <span class="micro-batch mb-b">B1</span>
+        <span class="micro-batch mb-b">B2</span>
+        <span class="micro-batch mb-b">B3</span>
+      </div>
+    </div>
+    <h4>Pipeline Bubble</h4>
+    <p>Fraction of idle time with \(p\) stages and \(m\) micro-batches:</p>
+    $$\text{Bubble} = \frac{p - 1}{m + p - 1}$$
+    <p>1F1B (one-forward-one-backward) schedule reduces memory by \(\sim p\times\) vs. GPipe
+       while maintaining similar bubble ratio.</p>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "How do you reduce the pipeline bubble?" — Increase the number of micro-batches \(m \gg p\). The bubble fraction \(\frac{p-1}{m+p-1} \to 0\) as \(m \to \infty\). Interleaved 1F1B further halves the bubble.</div>
+  </div>
+
+  <div class="card">
+    <h3>FSDP / ZeRO Stages</h3>
+    <p><strong>Fully Sharded Data Parallelism</strong> (FSDP) partitions model state across GPUs,
+       gathering parameters just-in-time. Based on DeepSpeed ZeRO (Zero Redundancy Optimizer).</p>
+    <h4>Stage Comparison</h4>
+    <div class="diagram">
+      <div class="diagram-title">Memory per GPU (Model with P params, N GPUs)</div>
+      <table class="cmp-table" style="margin:0">
+        <tr><th>Stage</th><th>What is Sharded</th><th>Memory per GPU</th></tr>
+        <tr>
+          <td><span class="badge badge-orange">ZeRO-0</span></td>
+          <td>Nothing (equivalent to DDP)</td>
+          <td>\(\text{OS} + \text{Grad} + \text{Params}\)</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">ZeRO-1</span></td>
+          <td>Optimizer states only</td>
+          <td>\(\frac{\text{OS}}{N} + \text{Grad} + \text{Params}\)</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">ZeRO-2</span></td>
+          <td>Optimizer states + Gradients</td>
+          <td>\(\frac{\text{OS} + \text{Grad}}{N} + \text{Params}\)</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">ZeRO-3 / FSDP</span></td>
+          <td>Optimizer states + Gradients + Parameters</td>
+          <td>\(\frac{\text{OS} + \text{Grad} + \text{Params}}{N}\)</td>
+        </tr>
+      </table>
+    </div>
+    <h4>Memory Breakdown (Adam, FP16/BF16 + FP32 master)</h4>
+    <p>Per parameter with mixed precision Adam: 2B (fp16 param) + 2B (fp16 grad) + 4B (fp32 master)
+       + 4B (momentum) + 4B (variance) = <strong>16 bytes</strong>.</p>
+    $$\text{Total Memory} \approx 16 P \text{ bytes (no sharding)}$$
+    <p>ZeRO-3 with \(N\) GPUs: \(\approx \frac{16P}{N}\) bytes per GPU (plus activations).</p>
+    <div class="highlight"><strong>🧠 Mnemonic — ZeRO Stages:</strong><br>
+      <strong>0</strong> = <strong>N</strong>othing sharded (plain DDP)<br>
+      <strong>1</strong> = <strong>O</strong>ptimizer states sharded<br>
+      <strong>2</strong> = + <strong>G</strong>radients sharded<br>
+      <strong>3</strong> = + <strong>P</strong>arameters sharded (everything)<br>
+      Remember: "<strong>0-N, 1-O, 2-G, 3-P</strong>" &mdash; each stage shards one more thing.</div>
+  </div>
+
+  <div class="card">
+    <h3>FSDP Communication Pattern</h3>
+    <div class="diagram">
+      <div class="diagram-title">FSDP Forward + Backward Flow</div>
+      <div style="font-size:.82rem;line-height:1.8">
+        <strong style="color:var(--accent)">Forward Pass (per layer):</strong><br>
+        1. <code>AllGather</code> full parameters from shards<br>
+        2. Compute forward output<br>
+        3. Discard non-owned parameters<br><br>
+        <strong style="color:var(--accent3)">Backward Pass (per layer):</strong><br>
+        1. <code>AllGather</code> full parameters (again)<br>
+        2. Compute gradients<br>
+        3. <code>ReduceScatter</code> gradients (each GPU keeps its shard)<br>
+        4. Discard non-owned parameters
+      </div>
+    </div>
+    <h4>Communication Volume per Layer</h4>
+    $$\text{FSDP} = 2 \times \text{AllGather} + 1 \times \text{ReduceScatter} = 3|\theta|$$
+    <p>vs. DDP which requires \(2|\theta|\) per AllReduce. FSDP trades 50% more communication
+       for dramatically reduced memory.</p>
+    <h4>Hybrid Sharding</h4>
+    <p>Shard within a node (e.g., 8 GPUs) and replicate across nodes. Reduces inter-node
+       communication while still saving memory. PyTorch: <code>ShardingStrategy.HYBRID_SHARD</code>.</p>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "FSDP vs. DDP?" — FSDP trades 50% more communication (3|P| vs 2|P|) for \(N\times\) memory savings. Use DDP when the model fits on one GPU; switch to FSDP when it doesn't.</div>
+  </div>
+</div>
+</div>
+
+<!-- ============ TAB 3: Memory & Precision ============ -->
+<div id="tab3" class="tab-content">
+<div class="grid">
+  <div class="card">
+    <h3>Gradient Checkpointing</h3>
+    <p>Also called <strong>activation recomputation</strong>. Instead of storing all activations
+       for the backward pass, discard intermediate activations and recompute them during backward.</p>
+    <h4>Memory vs. Compute Trade-off</h4>
+    <p>For a network with \(L\) layers, checkpoint every \(\sqrt{L}\) layers:</p>
+    $$\text{Activation memory: } O(L) \rightarrow O(\sqrt{L})$$
+    $$\text{Compute cost: } \sim 33\%\ \text{overhead (one extra forward pass)}$$
+    <h4>Selective Checkpointing</h4>
+    <ul>
+      <li>Checkpoint only attention layers (highest activation memory)</li>
+      <li>Keep cheap operations (LayerNorm, residuals) in memory</li>
+      <li>PyTorch: <code>torch.utils.checkpoint.checkpoint(fn, *args)</code></li>
+    </ul>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "What's the trade-off of gradient checkpointing?" — It's a <em>memory-compute trade-off</em>: saves \(O(\sqrt{L})\) activation memory at the cost of ~33% extra compute (one redundant forward pass per checkpointed segment).</div>
+    <div id="checkpoint-chart" class="plotly-chart"></div>
+  </div>
+
+  <div class="card">
+    <h3>Mixed Precision Training</h3>
+    <p>Use lower-precision formats (FP16/BF16) for forward and backward passes while maintaining
+       an FP32 master copy of weights for the optimizer update.</p>
+    <h4>Precision Formats</h4>
+    <table class="cmp-table">
+      <tr><th>Format</th><th>Bits</th><th>Exponent</th><th>Mantissa</th><th>Range</th></tr>
+      <tr><td>FP32</td><td>32</td><td>8</td><td>23</td><td>\(\pm 3.4 \times 10^{38}\)</td></tr>
+      <tr><td>FP16</td><td>16</td><td>5</td><td>10</td><td>\(\pm 6.5 \times 10^{4}\)</td></tr>
+      <tr><td>BF16</td><td>16</td><td>8</td><td>7</td><td>\(\pm 3.4 \times 10^{38}\)</td></tr>
+      <tr><td>FP8 (E4M3)</td><td>8</td><td>4</td><td>3</td><td>\(\pm 448\)</td></tr>
+      <tr><td>FP8 (E5M2)</td><td>8</td><td>5</td><td>2</td><td>\(\pm 57344\)</td></tr>
+    </table>
+    <h4>Loss Scaling</h4>
+    <p>FP16 gradients can underflow. Multiply loss by a scale factor \(S\), then unscale gradients before the optimizer step:</p>
+    $$\tilde{\mathcal{L}} = S \cdot \mathcal{L} \quad\Rightarrow\quad \nabla\theta = \frac{1}{S}\nabla_\theta \tilde{\mathcal{L}}$$
+    <p><strong>Dynamic loss scaling</strong>: start with large \(S\) (e.g., \(2^{16}\)), halve on NaN/Inf, double every \(k\) steps.</p>
+    <div class="highlight"><strong>🧠 Mnemonic — FP16 vs BF16:</strong> "FP16 = more precision (10-bit mantissa), narrow range → needs loss scaling. BF16 = less precision (7-bit mantissa), same range as FP32 → drop-in replacement, no loss scaling needed." When in doubt, prefer BF16.</div>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "What must stay in FP32?" — Master weights (for optimizer update), loss reduction, softmax logits, and layer norm. These are numerically sensitive operations where half-precision causes divergence.</div>
+  </div>
+
+  <div class="card">
+    <h3>Large Batch Training</h3>
+    <p>Scaling batch size enables faster wall-clock training, but naive scaling often degrades
+       generalization. Key techniques to maintain convergence:</p>
+    <h4>Linear Scaling Rule</h4>
+    $$\eta_{\text{new}} = \eta_{\text{base}} \times \frac{B_{\text{new}}}{B_{\text{base}}}$$
+    <h4>Learning Rate Warmup</h4>
+    <p>Gradually increase LR over the first \(T_w\) steps to stabilize early training:</p>
+    $$\eta_t = \eta_{\text{target}} \times \frac{t}{T_w} \quad \text{for } t \leq T_w$$
+    <h4>LAMB / LARS Optimizers</h4>
+    <p>Layer-wise adaptive rate scaling. LAMB normalizes the update per-layer:</p>
+    $$\theta_{t+1}^{(l)} = \theta_t^{(l)} - \eta \cdot \frac{\|\theta_t^{(l)}\|}{\|g_t^{(l)} + \lambda\theta_t^{(l)}\|} \cdot (g_t^{(l)} + \lambda\theta_t^{(l)})$$
+    <h4>Critical Batch Size</h4>
+    <p>Beyond the critical batch size \(B_{\text{crit}}\), data parallelism yields diminishing returns:</p>
+    $$B_{\text{crit}} = \frac{B_{\text{noise}}}{1 - (S_{\min}/S)}$$
+    <p>where \(B_{\text{noise}}\) is the gradient noise scale and \(S_{\min}\) is the minimum achievable loss steps.</p>
+    <div class="highlight"><strong>💡 Interview Tip:</strong> "Why does scaling the learning rate linearly with batch size work?" — With larger batches, each gradient estimate has lower variance, so you can take larger steps. But only up to the critical batch size; beyond that, you get diminishing returns.</div>
+  </div>
+
+  <div class="card">
+    <h3>Memory Budget Breakdown</h3>
+    <p>For a transformer with \(P\) parameters, sequence length \(s\), hidden dim \(h\),
+       batch size \(b\), and \(L\) layers:</p>
+    <h4>Parameters + Optimizer (Mixed Precision Adam)</h4>
+    $$M_{\text{params}} = 16P \text{ bytes}$$
+    <h4>Activations (per layer, no checkpointing)</h4>
+    $$M_{\text{act}} \approx L \cdot b \cdot s \cdot h \cdot (34 + 5 \cdot \frac{n_h \cdot s}{h}) \text{ bytes}$$
+    <p>(Approximate for standard transformer; includes attention scores, intermediate FFN, norms, residuals.)</p>
+    <h4>Practical Example: 7B Model</h4>
+    <ul>
+      <li>Parameters + Optimizer: \(16 \times 7 \times 10^9 = 112\) GB</li>
+      <li>With FSDP (8 GPUs): \(\sim 14\) GB/GPU for params+opt</li>
+      <li>Activations (bs=4, seq=2048): \(\sim 30\) GB/GPU</li>
+      <li>With gradient checkpointing: \(\sim 6\) GB/GPU activations</li>
+      <li><strong>Total per GPU (FSDP + checkpoint):</strong> \(\sim 20\) GB</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+<!-- ============ TAB 4: Strategy Comparison ============ -->
+<div id="tab4" class="tab-content">
+<div class="grid">
+  <div class="card full-width">
+    <h3>Strategy Comparison Table</h3>
+    <div style="overflow-x:auto">
+    <table class="cmp-table">
+      <tr>
+        <th>Strategy</th>
+        <th>What it Splits</th>
+        <th>Memory Savings</th>
+        <th>Comm. Overhead</th>
+        <th>Compute Overhead</th>
+        <th>When to Use</th>
+      </tr>
+      <tr>
+        <td><strong>DDP</strong></td>
+        <td>Data (batches)</td>
+        <td>None (full replica)</td>
+        <td>1 AllReduce/step = \(2|\theta|\)</td>
+        <td>None</td>
+        <td>Model fits in 1 GPU</td>
+      </tr>
+      <tr>
+        <td><strong>Grad. Accumulation</strong></td>
+        <td>Data (time-sliced)</td>
+        <td>None</td>
+        <td>None (single GPU) or deferred sync</td>
+        <td>\(K\times\) fwd+bwd</td>
+        <td>Need larger effective batch, limited GPUs</td>
+      </tr>
+      <tr>
+        <td><strong>FSDP / ZeRO-3</strong></td>
+        <td>Params + Grads + Optim</td>
+        <td>\(\sim N\times\) reduction</td>
+        <td>\(3|\theta|\) per step (AllGather + ReduceScatter)</td>
+        <td>Minimal</td>
+        <td>Model params+optim exceed 1 GPU</td>
+      </tr>
+      <tr>
+        <td><strong>Tensor Parallel</strong></td>
+        <td>Individual layers (intra-op)</td>
+        <td>\(\sim N\times\) per layer</td>
+        <td>2 AllReduce per transformer layer</td>
+        <td>Minimal</td>
+        <td>Single layers are very large; fast interconnect (NVLink)</td>
+      </tr>
+      <tr>
+        <td><strong>Pipeline Parallel</strong></td>
+        <td>Layer groups (inter-op)</td>
+        <td>\(\sim p\times\) (stages)</td>
+        <td>Point-to-point (activations only)</td>
+        <td>Bubble: \(\frac{p-1}{m+p-1}\)</td>
+        <td>Very deep models; moderate interconnect</td>
+      </tr>
+      <tr>
+        <td><strong>Grad. Checkpointing</strong></td>
+        <td>Activations (recompute)</td>
+        <td>Activations: \(O(\sqrt{L})\)</td>
+        <td>None</td>
+        <td>\(\sim 33\%\) extra fwd</td>
+        <td>Activation memory is the bottleneck</td>
+      </tr>
+      <tr>
+        <td><strong>Mixed Precision</strong></td>
+        <td>Numeric precision</td>
+        <td>\(\sim 2\times\) activations+grads</td>
+        <td>Same ops, half bandwidth</td>
+        <td>Faster on tensor cores</td>
+        <td>Always (virtually no downside with BF16)</td>
+      </tr>
+    </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Practical Configuration Guide</h3>
+    <h4>Step 1: Does the model fit in one GPU?</h4>
+    <ul>
+      <li><strong>Yes</strong>: Use DDP + mixed precision. Add gradient accumulation if you need larger batch.</li>
+      <li><strong>No</strong>: Go to Step 2.</li>
+    </ul>
+    <h4>Step 2: Does it fit with FSDP?</h4>
+    <ul>
+      <li><strong>Yes</strong>: Use FSDP (ZeRO-3) + mixed precision + gradient checkpointing.</li>
+      <li><strong>No</strong>: Go to Step 3.</li>
+    </ul>
+    <h4>Step 3: Combine parallelism dimensions (3D parallelism)</h4>
+    <ul>
+      <li><strong>TP</strong> within a node (requires NVLink)</li>
+      <li><strong>PP</strong> across nodes (lower bandwidth OK)</li>
+      <li><strong>DP/FSDP</strong> across remaining GPUs</li>
+    </ul>
+    <h4>Common Configurations</h4>
+    <pre>
+# 7B model, 8 GPUs (1 node)
+FSDP + BF16 + Gradient Checkpointing
+
+# 70B model, 64 GPUs (8 nodes)
+TP=8 (intra-node) + PP=2 + DP=4
+Or: FSDP + TP=4 + BF16 + Checkpointing
+
+# 175B+ model, 512+ GPUs
+TP=8 + PP=8 + DP=8 + BF16 + Checkpointing
+Interleaved 1F1B pipeline schedule</pre>
+    <div class="highlight"><strong>🧠 Mnemonic — 3D Parallelism:</strong> Think of it as a <strong>cube</strong>: TP (slice layers on one axis, intra-node), PP (stack layers on another axis, inter-node), DP/FSDP (replicate along the third axis). The product TP × PP × DP = total GPU count.</div>
+  </div>
+
+  <div class="card">
+    <h3>Communication Volume Comparison</h3>
+    <div id="comm-chart" class="plotly-chart"></div>
+    <h4>Key Insight: Overlap is Critical</h4>
+    <p>Modern frameworks overlap communication with computation:</p>
+    <ul>
+      <li><strong>DDP</strong>: Bucketed AllReduce overlaps with backward pass</li>
+      <li><strong>FSDP</strong>: Prefetch next layer AllGather during current layer compute</li>
+      <li><strong>TP</strong>: Sequence parallelism overlaps with attention computation</li>
+    </ul>
+    <p>With full overlap, the effective overhead approaches zero when compute dominates.</p>
+  </div>
+
+  <div class="card full-width">
+    <h3>Training Throughput vs. Model Size</h3>
+    <div id="throughput-chart" class="plotly-chart" style="height:380px"></div>
+    <p>As model size increases, the optimal parallelism strategy shifts from pure data parallelism
+       to hybrid approaches. The key is matching parallelism dimensions to hardware topology:
+       fast interconnect (NVLink) for tensor parallelism, moderate bandwidth for pipeline
+       parallelism, and the data parallelism dimension for scaling across replica groups.</p>
+  </div>
+</div>
+</div>
+
+<script>
+/* ---- Tab switching ---- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
+/* ---- KaTeX auto-render ---- */
+document.addEventListener('DOMContentLoaded',()=>{
+  renderMathInElement(document.body,{
+    delimiters:[
+      {left:'$$',right:'$$',display:true},
+      {left:'\\(',right:'\\)',display:false}
+    ],
+    throwOnError:false
+  });
+});
+
+/* ---- Plotly Charts ---- */
+const plotlyLayout={
+  paper_bgcolor:'#0d1117',plot_bgcolor:'#161b22',
+  font:{color:'#e6edf3',size:12},
+  margin:{l:55,r:25,t:40,b:45},
+  xaxis:{gridcolor:'#30363d',zerolinecolor:'#30363d'},
+  yaxis:{gridcolor:'#30363d',zerolinecolor:'#30363d'},
+  legend:{bgcolor:'rgba(0,0,0,0)'}
+};
+const plotlyConfig={responsive:true,displayModeBar:false};
+
+/* DDP Scaling Chart */
+const gpuCounts=[1,2,4,8,16,32,64,128];
+const idealSpeedup=gpuCounts.map(n=>n);
+const realSpeedup=gpuCounts.map(n=>n*Math.pow(0.97,Math.log2(n)));
+const efficiency=gpuCounts.map((n,i)=>(realSpeedup[i]/n)*100);
+Plotly.newPlot('ddp-scaling-chart',[
+  {x:gpuCounts,y:idealSpeedup,name:'Ideal',mode:'lines',line:{color:'#30363d',dash:'dash',width:2}},
+  {x:gpuCounts,y:realSpeedup,name:'Actual (high BW)',mode:'lines+markers',line:{color:'#58a6ff',width:2},marker:{size:6}},
+  {x:gpuCounts,y:gpuCounts.map(n=>n*Math.pow(0.92,Math.log2(n))),name:'Actual (low BW)',mode:'lines+markers',
+   line:{color:'#f78166',width:2},marker:{size:6}}
+],{...plotlyLayout,title:{text:'DDP Scaling: Speedup vs. GPU Count',font:{size:14}},
+  xaxis:{...plotlyLayout.xaxis,title:'Number of GPUs',type:'log'},
+  yaxis:{...plotlyLayout.yaxis,title:'Speedup'}},plotlyConfig);
+
+/* Gradient Checkpointing Chart */
+const layers=[8,16,32,48,64,96,128];
+const noCheck=layers.map(l=>l*100);
+const sqrtCheck=layers.map(l=>Math.sqrt(l)*100);
+Plotly.newPlot('checkpoint-chart',[
+  {x:layers,y:noCheck,name:'No Checkpointing',fill:'tozeroy',
+   fillcolor:'rgba(248,129,102,0.15)',line:{color:'#f78166',width:2}},
+  {x:layers,y:sqrtCheck,name:'Sqrt Checkpointing',fill:'tozeroy',
+   fillcolor:'rgba(63,185,80,0.15)',line:{color:'#3fb950',width:2}}
+],{...plotlyLayout,title:{text:'Activation Memory vs. Layer Count',font:{size:14}},
+  xaxis:{...plotlyLayout.xaxis,title:'Number of Layers'},
+  yaxis:{...plotlyLayout.yaxis,title:'Relative Activation Memory'}},plotlyConfig);
+
+/* Communication Volume Chart */
+const strategies=['DDP','FSDP','TP (per layer)','PP (per step)'];
+const commVol=[2,3,4,0.5];
+const colors=['#58a6ff','#3fb950','#d2a8ff','#ffa657'];
+Plotly.newPlot('comm-chart',[{
+  x:strategies,y:commVol,type:'bar',
+  marker:{color:colors,line:{color:colors.map(c=>c),width:1}},
+  text:commVol.map(v=>v+'|P|'),textposition:'outside',textfont:{color:'#e6edf3'}
+}],{...plotlyLayout,title:{text:'Communication Volume per Step (multiples of |P|)',font:{size:14}},
+  xaxis:{...plotlyLayout.xaxis,title:''},
+  yaxis:{...plotlyLayout.yaxis,title:'Volume (x |params|)'},
+  showlegend:false},plotlyConfig);
+
+/* Throughput Chart */
+const modelSizes=['1B','7B','13B','30B','70B','175B'];
+const ddpThroughput=[95,80,0,0,0,0];
+const fsdpThroughput=[90,92,88,75,50,0];
+const hybridThroughput=[85,90,90,88,85,82];
+Plotly.newPlot('throughput-chart',[
+  {x:modelSizes,y:ddpThroughput,name:'DDP Only',type:'bar',marker:{color:'#58a6ff'}},
+  {x:modelSizes,y:fsdpThroughput,name:'FSDP',type:'bar',marker:{color:'#3fb950'}},
+  {x:modelSizes,y:hybridThroughput,name:'3D Parallel (TP+PP+DP)',type:'bar',marker:{color:'#d2a8ff'}}
+],{...plotlyLayout,title:{text:'Training Efficiency (% of Peak FLOPS) by Strategy',font:{size:14}},
+  xaxis:{...plotlyLayout.xaxis,title:'Model Size'},
+  yaxis:{...plotlyLayout.yaxis,title:'MFU (%)'},
+  barmode:'group',bargap:0.2,bargroupgap:0.1},plotlyConfig);
+</script>
+</body>
+</html>

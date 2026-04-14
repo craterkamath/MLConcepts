@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generative Models</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plotly.com/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+  .back-link { font-size: 0.9rem; opacity: 0.8; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active {
+    opacity: 1;
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 768px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+    overflow: hidden;
+  }
+  .card.full-width {
+    grid-column: 1 / -1;
+  }
+  .card h3 {
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+  .card p, .card li {
+    font-size: 0.92rem;
+    line-height: 1.7;
+  }
+  .card ul { padding-left: 1.25rem; }
+  .card ul li { margin-bottom: 0.3rem; }
+
+  /* KaTeX blocks */
+  .math-block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  /* CSS Architecture diagrams */
+  .diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0.75rem 0;
+  }
+  .diagram .box {
+    background: var(--bg);
+    border: 2px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-align: center;
+    min-width: 80px;
+  }
+  .diagram .box.gen { border-color: #f78166; color: #f78166; }
+  .diagram .box.disc { border-color: #d2a8ff; color: #d2a8ff; }
+  .diagram .box.latent { border-color: #7ee787; color: #7ee787; }
+  .diagram .box.loss { border-color: #ffa657; color: #ffa657; }
+  .diagram .arrow {
+    font-size: 1.4rem;
+    color: var(--border);
+    line-height: 1;
+  }
+
+  /* Comparison table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  td { background: var(--surface); }
+
+  /* Highlight boxes (mnemonics, interview tips) */
+  .highlight {
+    background: rgba(88,166,255,0.08);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 0.6rem 1rem;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+
+  /* Plotly container */
+  .plotly-container {
+    width: 100%;
+    height: 380px;
+    margin-top: 0.75rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="index.html">&larr; Back to Index</a>
+  <h1>Generative Models</h1>
+  <p>Autoencoders, GANs, Diffusion Models, and their relationships</p>
+</header>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="tab-ae">Autoencoders &amp; VAEs</button>
+  <button class="tab-btn" data-tab="tab-gan">GANs</button>
+  <button class="tab-btn" data-tab="tab-diffusion">Diffusion Models</button>
+  <button class="tab-btn" data-tab="tab-compare">Comparison</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: Autoencoders & VAEs -->
+<!-- ============================================================ -->
+<div id="tab-ae" class="tab-panel active">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Vanilla Autoencoder</h3>
+      <p>An autoencoder learns a compressed latent representation by training an encoder-decoder pair to reconstruct its input.</p>
+      <div class="diagram">
+        <div class="box">Input x</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box" style="border-color:#7ee787;color:#7ee787;">Encoder</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box latent">z</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box" style="border-color:#ffa657;color:#ffa657;">Decoder</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box">x&#770;</div>
+      </div>
+      <div class="math-block">
+        \(\mathcal{L}_{\text{AE}} = \| \mathbf{x} - \hat{\mathbf{x}} \|^2\)
+      </div>
+      <ul>
+        <li>Deterministic mapping to latent space</li>
+        <li>No probabilistic structure &mdash; cannot sample new data</li>
+        <li>Useful for dimensionality reduction and denoising</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Limitations of Vanilla AE</h3>
+      <p>The latent space of a vanilla autoencoder is unstructured:</p>
+      <ul>
+        <li><strong>No continuity:</strong> nearby points in latent space may decode to very different outputs</li>
+        <li><strong>No completeness:</strong> many regions of latent space produce meaningless outputs</li>
+        <li><strong>No generation:</strong> no principled way to sample new data from the latent space</li>
+        <li><strong>Overfitting risk:</strong> the encoder may learn a trivial identity mapping if the bottleneck is too large</li>
+      </ul>
+      <p style="margin-top:0.5rem;">VAEs address these issues by imposing a probabilistic prior on the latent space.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "Why can't we just sample from a vanilla autoencoder?" — Because the latent space has no structure or continuity guarantee. Only regularized models (VAE, VQ-VAE) produce a latent space suitable for generation.</div>
+    </div>
+
+    <div class="card">
+      <h3>VAE: Evidence Lower Bound (ELBO)</h3>
+      <p>A Variational Autoencoder maximizes the Evidence Lower Bound on the log-likelihood:</p>
+      <div class="math-block">
+        \(\log p(\mathbf{x}) \geq \underbrace{\mathbb{E}_{q_\phi(\mathbf{z}|\mathbf{x})}[\log p_\theta(\mathbf{x}|\mathbf{z})]}_{\text{Reconstruction}} - \underbrace{D_{\text{KL}}\big(q_\phi(\mathbf{z}|\mathbf{x}) \,\|\, p(\mathbf{z})\big)}_{\text{Regularization}}\)
+      </div>
+      <p>The ELBO has two terms:</p>
+      <ul>
+        <li><strong>Reconstruction term:</strong> encourages accurate decoding</li>
+        <li><strong>KL divergence:</strong> regularizes \(q_\phi\) to stay close to the prior \(p(\mathbf{z}) = \mathcal{N}(0, I)\)</li>
+      </ul>
+      <div class="math-block">
+        \(D_{\text{KL}} = -\frac{1}{2}\sum_{j=1}^{J}\left(1 + \log\sigma_j^2 - \mu_j^2 - \sigma_j^2\right)\)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Reparameterization Trick</h3>
+      <p>Sampling \(\mathbf{z} \sim q_\phi(\mathbf{z}|\mathbf{x})\) is not differentiable. The reparameterization trick expresses the sample as a deterministic function of the parameters plus external noise:</p>
+      <div class="math-block">
+        \(\mathbf{z} = \boldsymbol{\mu} + \boldsymbol{\sigma} \odot \boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})\)
+      </div>
+      <div class="diagram">
+        <div class="box">x</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box" style="border-color:#7ee787;color:#7ee787;">Encoder</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box latent">&mu;, &sigma;</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box loss">&mu; + &sigma;&epsilon;</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box latent">z</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box" style="border-color:#ffa657;color:#ffa657;">Decoder</div>
+      </div>
+      <p>This allows gradients to flow through the sampling operation during backpropagation.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> The reparameterization trick is a must-know. Key insight: move the randomness <em>outside</em> the computational graph so gradients flow through \(\mu\) and \(\sigma\) but not through \(\epsilon\).</div>
+    </div>
+
+    <div class="card full-width">
+      <h3>VAE Latent Space Visualization</h3>
+      <p>A well-trained VAE produces a smooth, continuous latent space. Below: simulated 2D latent codes colored by class, showing how the KL term encourages overlap with the unit Gaussian prior.</p>
+      <div id="vae-latent-plot" class="plotly-container"></div>
+    </div>
+
+    <div class="card">
+      <h3>Beta-VAE &amp; Disentanglement</h3>
+      <p>Beta-VAE introduces a hyperparameter \(\beta\) to control the trade-off:</p>
+      <div class="math-block">
+        \(\mathcal{L}_{\beta\text{-VAE}} = \mathbb{E}_{q_\phi}[\log p_\theta(\mathbf{x}|\mathbf{z})] - \beta \, D_{\text{KL}}(q_\phi(\mathbf{z}|\mathbf{x}) \| p(\mathbf{z}))\)
+      </div>
+      <ul>
+        <li>\(\beta > 1\): stronger regularization, more disentangled latent factors, blurrier reconstructions</li>
+        <li>\(\beta < 1\): better reconstructions, less structured latent space</li>
+        <li>\(\beta = 1\): standard VAE</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>VQ-VAE: Vector Quantized</h3>
+      <p>VQ-VAE replaces the continuous latent space with a discrete codebook:</p>
+      <div class="math-block">
+        \(\mathbf{z}_q = \text{arg\,min}_{e_k \in \mathcal{C}} \| \mathbf{z}_e - e_k \|\)
+      </div>
+      <ul>
+        <li>Avoids posterior collapse common in VAEs</li>
+        <li>Codebook of \(K\) embedding vectors learned jointly</li>
+        <li>Straight-through estimator for gradient of the arg min</li>
+        <li>Used as backbone for DALL-E 1 and audio synthesis</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Posterior Collapse</h3>
+      <p>A pathology where the encoder ignores the input and the latent code carries no information:</p>
+      <ul>
+        <li>\(q_\phi(\mathbf{z}|\mathbf{x}) \approx p(\mathbf{z})\) &mdash; the KL term goes to zero</li>
+        <li>The decoder learns to model \(p(\mathbf{x})\) independently of \(\mathbf{z}\)</li>
+        <li>Common when the decoder is too powerful (e.g., autoregressive decoder)</li>
+      </ul>
+      <p><strong>Mitigations:</strong></p>
+      <ul>
+        <li><strong>KL annealing:</strong> gradually increase \(\beta\) from 0 to 1 during training</li>
+        <li><strong>Free bits:</strong> set a minimum KL per latent dimension (e.g., \(\lambda = 0.25\) nats)</li>
+        <li><strong>Weaker decoder:</strong> use a non-autoregressive decoder</li>
+        <li><strong>VQ-VAE:</strong> discrete latents sidestep the issue entirely</li>
+      </ul>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "What happens when the KL term is zero?" signals posterior collapse — the model doesn't use the latent space. This is the dual of mode collapse in GANs: one loses <em>use</em> of the latent, the other loses <em>diversity</em> in the output.</div>
+    </div>
+
+    <div class="card full-width">
+      <div class="highlight"><strong>🧠 Mnemonic — VAE Loss:</strong> "<strong>RE</strong>construct + <strong>KL</strong>ose to prior = ELBO." The two terms trade off fidelity (reconstruction) vs. regularity (KL towards \(\mathcal{N}(0,I)\)).</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: GANs -->
+<!-- ============================================================ -->
+<div id="tab-gan" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>GAN: Minimax Game</h3>
+      <p>A GAN pits a Generator \(G\) against a Discriminator \(D\) in a two-player minimax game:</p>
+      <div class="math-block">
+        \(\min_G \max_D \; \mathbb{E}_{\mathbf{x} \sim p_{\text{data}}}[\log D(\mathbf{x})] + \mathbb{E}_{\mathbf{z} \sim p(\mathbf{z})}[\log(1 - D(G(\mathbf{z})))]\)
+      </div>
+      <p>At the Nash equilibrium, \(D(\mathbf{x}) = \frac{1}{2}\) everywhere and \(p_G = p_{\text{data}}\).</p>
+      <ul>
+        <li><strong>Generator:</strong> maps noise \(\mathbf{z}\) to data space</li>
+        <li><strong>Discriminator:</strong> classifies real vs. generated samples</li>
+        <li>In practice, \(G\) maximizes \(\log D(G(\mathbf{z}))\) (non-saturating loss)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>GAN Architecture Diagram</h3>
+      <div class="diagram" style="flex-direction:column;gap:1rem;">
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div class="box latent">z ~ N(0,I)</div>
+          <div class="arrow">&rarr;</div>
+          <div class="box gen">Generator G</div>
+          <div class="arrow">&rarr;</div>
+          <div class="box gen">G(z) (fake)</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <div class="box">Real data x</div>
+          <div class="arrow" style="visibility:hidden;">&rarr;</div>
+          <div class="box" style="visibility:hidden;">-</div>
+          <div class="arrow">&searr;</div>
+          <div class="box disc">Discriminator D</div>
+          <div class="arrow">&rarr;</div>
+          <div class="box disc">Real / Fake</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-top:-0.5rem;">
+          <div class="box" style="visibility:hidden;">-</div>
+          <div class="arrow" style="visibility:hidden;">&rarr;</div>
+          <div class="box gen" style="visibility:hidden;">-</div>
+          <div class="arrow">&nearr;</div>
+          <div class="box" style="visibility:hidden;">-</div>
+        </div>
+      </div>
+      <p style="margin-top:0.5rem;">The generator and discriminator are trained alternately. The discriminator receives both real data and generated samples.</p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "GANs play <strong>cops &amp; robbers</strong>" — the Discriminator (cop) tries to catch fakes; the Generator (robber) tries to fool the cop. At equilibrium the cop flips a coin: \(D(x) = 0.5\).</div>
+    </div>
+
+    <div class="card">
+      <h3>Mode Collapse</h3>
+      <p>A common failure mode where the generator produces limited variety:</p>
+      <ul>
+        <li><strong>Complete collapse:</strong> \(G\) maps all \(\mathbf{z}\) to a single output</li>
+        <li><strong>Partial collapse:</strong> \(G\) covers only a few modes of the true distribution</li>
+      </ul>
+      <p><strong>Causes:</strong></p>
+      <ul>
+        <li>The discriminator cannot distinguish between modes</li>
+        <li>Generator finds a "safe" output that always fools \(D\)</li>
+        <li>Training dynamics oscillate rather than converge</li>
+      </ul>
+      <p><strong>Mitigations:</strong> minibatch discrimination, unrolled GANs, spectral normalization, Wasserstein loss.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Mode collapse vs. posterior collapse: GANs suffer <em>mode collapse</em> (generator ignores modes of data), VAEs suffer <em>posterior collapse</em> (encoder ignores input). Both reduce effective use of the latent space.</div>
+    </div>
+
+    <div class="card">
+      <h3>WGAN: Wasserstein GAN</h3>
+      <p>Replaces the JS divergence with the Wasserstein-1 (Earth Mover) distance:</p>
+      <div class="math-block">
+        \(W(p_{\text{data}}, p_g) = \sup_{\|f\|_L \leq 1} \mathbb{E}_{\mathbf{x} \sim p_{\text{data}}}[f(\mathbf{x})] - \mathbb{E}_{\mathbf{x} \sim p_g}[f(\mathbf{x})]\)
+      </div>
+      <ul>
+        <li>The critic \(f\) (replaces discriminator) must be 1-Lipschitz</li>
+        <li><strong>WGAN-GP:</strong> enforces Lipschitz via gradient penalty: \(\lambda \mathbb{E}_{\hat{\mathbf{x}}}[(\|\nabla_{\hat{\mathbf{x}}} f(\hat{\mathbf{x}})\|_2 - 1)^2]\)</li>
+        <li>More stable training, meaningful loss curves</li>
+        <li>No mode collapse from vanishing gradients</li>
+      </ul>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "Why is Wasserstein distance better than JS divergence?" — JS divergence saturates when distributions have non-overlapping support (discriminator is perfect → gradient is zero). Earth Mover distance always provides a meaningful gradient signal.</div>
+    </div>
+
+    <div class="card">
+      <h3>StyleGAN</h3>
+      <p>Progressive, style-based generator architecture (Karras et al., 2019):</p>
+      <ul>
+        <li><strong>Mapping network:</strong> \(\mathbf{z} \to \mathbf{w}\) (8-layer MLP), maps noise to an intermediate latent space \(\mathcal{W}\)</li>
+        <li><strong>Style injection:</strong> Adaptive Instance Normalization (AdaIN) at each layer controls visual attributes</li>
+        <li><strong>Stochastic variation:</strong> per-pixel noise inputs add fine details (hair strands, freckles)</li>
+        <li><strong>Style mixing:</strong> different \(\mathbf{w}\) vectors at different layers control coarse vs. fine features</li>
+      </ul>
+      <div class="math-block">
+        \(\text{AdaIN}(\mathbf{x}_i, \mathbf{w}) = \sigma(\mathbf{w}) \cdot \frac{\mathbf{x}_i - \mu(\mathbf{x}_i)}{\sigma(\mathbf{x}_i)} + \mu(\mathbf{w})\)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>CycleGAN &amp; Pix2Pix</h3>
+      <p><strong>Pix2Pix</strong> (Isola et al., 2017): paired image-to-image translation.</p>
+      <div class="math-block">
+        \(\mathcal{L} = \mathcal{L}_{\text{GAN}}(G, D) + \lambda \, \mathbb{E}[\| \mathbf{y} - G(\mathbf{x}) \|_1]\)
+      </div>
+      <p><strong>CycleGAN</strong> (Zhu et al., 2017): unpaired translation via cycle consistency:</p>
+      <div class="math-block">
+        \(\mathcal{L}_{\text{cyc}} = \mathbb{E}[\|F(G(\mathbf{x})) - \mathbf{x}\|_1] + \mathbb{E}[\|G(F(\mathbf{y})) - \mathbf{y}\|_1]\)
+      </div>
+      <ul>
+        <li>Two generators: \(G: X \to Y\) and \(F: Y \to X\)</li>
+        <li>Two discriminators: \(D_X\) and \(D_Y\)</li>
+        <li>Applications: horse&harr;zebra, photo&harr;painting, summer&harr;winter</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Training Tricks &amp; Stability</h3>
+      <ul>
+        <li><strong>Spectral Normalization:</strong> constrains weight matrices to have spectral norm = 1</li>
+        <li><strong>Progressive Growing:</strong> start at low resolution, add layers (ProGAN, StyleGAN)</li>
+        <li><strong>Two-Timescale Update Rule (TTUR):</strong> different learning rates for G and D</li>
+        <li><strong>Label Smoothing:</strong> use 0.9 for real labels instead of 1.0</li>
+        <li><strong>Minibatch Discrimination:</strong> D sees statistics of the batch, not just individual samples</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Conditional GANs (cGAN)</h3>
+      <p>Condition both generator and discriminator on auxiliary information \(\mathbf{y}\) (class label, text, image):</p>
+      <div class="math-block">
+        \(\min_G \max_D \; \mathbb{E}_{\mathbf{x},\mathbf{y}}[\log D(\mathbf{x}, \mathbf{y})] + \mathbb{E}_{\mathbf{z},\mathbf{y}}[\log(1 - D(G(\mathbf{z}, \mathbf{y}), \mathbf{y}))]\)
+      </div>
+      <ul>
+        <li><strong>Projection discriminator:</strong> \(D(\mathbf{x}, \mathbf{y}) = \sigma(\mathbf{v}^\top \phi(\mathbf{x}) + \mathbf{e}_y^\top \phi(\mathbf{x}))\) — more effective than concatenation</li>
+        <li><strong>BigGAN:</strong> class-conditional with truncation trick for quality/diversity trade-off</li>
+        <li>Text conditioning via CLIP or learned text encoders</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>FID (Fr&eacute;chet Inception Distance)</h3>
+      <p>The standard metric for evaluating generative image models. FID measures the distance between real and generated image distributions in the feature space of a pre-trained Inception-v3 network (pool3 layer, 2048-d).</p>
+      <div class="math-block">
+        \(\text{FID} = \|\boldsymbol{\mu}_r - \boldsymbol{\mu}_g\|^2 + \text{Tr}\!\left(\Sigma_r + \Sigma_g - 2(\Sigma_r \Sigma_g)^{1/2}\right)\)
+      </div>
+      <ul>
+        <li><strong>Lower is better</strong> &mdash; FID = 0 means identical distributions</li>
+        <li>Fit a multivariate Gaussian \(\mathcal{N}(\boldsymbol{\mu}_r, \Sigma_r)\) to real Inception features and \(\mathcal{N}(\boldsymbol{\mu}_g, \Sigma_g)\) to generated features, then compute the Fr&eacute;chet distance between them</li>
+        <li>Sensitive to both <strong>quality</strong> (mean shift) and <strong>diversity</strong> (covariance mismatch)</li>
+        <li>Requires ~50K samples for stable estimates; fewer samples inflate variance</li>
+        <li>Benchmarks: FFHQ faces FID &lt; 5 (StyleGAN2), ImageNet FID &lt; 2 (DiT, guided diffusion)</li>
+      </ul>
+      <p style="margin-top:0.5rem;"><strong>Inception Score (IS)</strong> measures quality and diversity jointly: \(\text{IS} = \exp\!\big(\mathbb{E}_{\mathbf{x}}[D_{\text{KL}}(p(y|\mathbf{x}) \,\|\, p(y))]\big)\). Higher is better. However, IS is less reliable than FID &mdash; it ignores the real data distribution entirely, rewards mode dropping (overfitting to a few classes), and is only meaningful for class-conditional generation on ImageNet-like distributions.</p>
+    </div>
+
+    <div class="card">
+      <h3>Other Evaluation Metrics</h3>
+      <ul>
+        <li><strong>Precision/Recall</strong> (Kynk&auml;&auml;nniemi et al.): precision = fraction of generated samples that fall within the real data manifold (quality), recall = fraction of real data covered by generated samples (diversity)</li>
+        <li><strong>KID (Kernel Inception Distance):</strong> unbiased alternative to FID using polynomial kernel; better for small sample sizes</li>
+        <li><strong>CLIP Score:</strong> cosine similarity between text and image CLIP embeddings; measures text-image alignment for conditional generation</li>
+        <li><strong>LPIPS:</strong> perceptual similarity between paired images using deep features; used for super-resolution and inpainting</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: Diffusion Models -->
+<!-- ============================================================ -->
+<div id="tab-diffusion" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Forward Diffusion Process</h3>
+      <p>Gradually adds Gaussian noise to data over \(T\) timesteps:</p>
+      <div class="math-block">
+        \(q(\mathbf{x}_t | \mathbf{x}_{t-1}) = \mathcal{N}(\mathbf{x}_t; \sqrt{1-\beta_t}\,\mathbf{x}_{t-1}, \beta_t \mathbf{I})\)
+      </div>
+      <p>With the noise schedule \(\alpha_t = 1 - \beta_t\) and \(\bar{\alpha}_t = \prod_{s=1}^{t} \alpha_s\), we can sample any timestep directly:</p>
+      <div class="math-block">
+        \(q(\mathbf{x}_t | \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0, (1-\bar{\alpha}_t)\mathbf{I})\)
+      </div>
+      <div class="math-block">
+        \(\mathbf{x}_t = \sqrt{\bar{\alpha}_t}\,\mathbf{x}_0 + \sqrt{1-\bar{\alpha}_t}\,\boldsymbol{\epsilon}, \quad \boldsymbol{\epsilon} \sim \mathcal{N}(\mathbf{0}, \mathbf{I})\)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Reverse Process (Denoising)</h3>
+      <p>A neural network learns to reverse the noise process step by step:</p>
+      <div class="math-block">
+        \(p_\theta(\mathbf{x}_{t-1} | \mathbf{x}_t) = \mathcal{N}(\mathbf{x}_{t-1}; \boldsymbol{\mu}_\theta(\mathbf{x}_t, t), \sigma_t^2 \mathbf{I})\)
+      </div>
+      <p>The model predicts the noise \(\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)\), and the mean is computed as:</p>
+      <div class="math-block">
+        \(\boldsymbol{\mu}_\theta(\mathbf{x}_t, t) = \frac{1}{\sqrt{\alpha_t}}\left(\mathbf{x}_t - \frac{\beta_t}{\sqrt{1-\bar{\alpha}_t}}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)\right)\)
+      </div>
+      <p>Training objective (simplified DDPM loss):</p>
+      <div class="math-block">
+        \(\mathcal{L}_{\text{simple}} = \mathbb{E}_{t, \mathbf{x}_0, \boldsymbol{\epsilon}}\left[\|\boldsymbol{\epsilon} - \boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t)\|^2\right]\)
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>DDPM (Denoising Diffusion Probabilistic Models)</h3>
+      <p>Ho et al. (2020) established the practical framework:</p>
+      <ul>
+        <li>Linear noise schedule: \(\beta_1 = 10^{-4}\) to \(\beta_T = 0.02\), \(T = 1000\)</li>
+        <li>U-Net architecture with time embedding (sinusoidal positional encoding)</li>
+        <li>Predicts noise \(\boldsymbol{\epsilon}\) rather than \(\mathbf{x}_0\) directly</li>
+        <li>Fixed variance \(\sigma_t^2 = \beta_t\) or \(\sigma_t^2 = \tilde{\beta}_t = \frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}\beta_t\)</li>
+      </ul>
+      <p><strong>Downside:</strong> requires \(T\) sequential denoising steps at inference &mdash; very slow.</p>
+      <div class="highlight"><strong>🧠 Mnemonic — Diffusion:</strong> "Forward = <strong>add salt</strong> (noise) to your image until it's pure static. Reverse = <strong>slowly reveal</strong> the image by predicting and removing the salt, one step at a time."</div>
+    </div>
+
+    <div class="card">
+      <h3>DDIM (Denoising Diffusion Implicit Models)</h3>
+      <p>Song et al. (2021) showed the forward process can be made non-Markovian, enabling:</p>
+      <div class="math-block">
+        \(\mathbf{x}_{t-1} = \sqrt{\bar{\alpha}_{t-1}}\,\hat{\mathbf{x}}_0 + \sqrt{1-\bar{\alpha}_{t-1}-\sigma_t^2}\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) + \sigma_t \boldsymbol{\epsilon}\)
+      </div>
+      <ul>
+        <li>When \(\sigma_t = 0\): fully deterministic (DDIM), enables 10-50x faster sampling by skipping steps</li>
+        <li>When \(\sigma_t = \sqrt{\frac{1-\bar{\alpha}_{t-1}}{1-\bar{\alpha}_t}} \cdot \sqrt{\beta_t}\): equivalent to DDPM</li>
+        <li>Deterministic mapping enables meaningful latent interpolation</li>
+        <li>Same trained model can be used with DDIM sampling</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Classifier-Free Guidance</h3>
+      <p>Ho &amp; Salimans (2022) eliminate the need for a separate classifier:</p>
+      <div class="math-block">
+        \(\tilde{\boldsymbol{\epsilon}}_\theta(\mathbf{x}_t, t, c) = (1 + w)\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, c) - w\,\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t, \varnothing)\)
+      </div>
+      <ul>
+        <li>\(w\): guidance scale (typically 3&ndash;15). Higher = more fidelity to condition, less diversity</li>
+        <li>\(c\): conditioning signal (text, class label); \(\varnothing\): unconditional (empty)</li>
+        <li>During training, randomly drop conditioning with probability \(p_{\text{uncond}}\) (e.g., 10%)</li>
+        <li>Single model serves both conditional and unconditional generation</li>
+      </ul>
+      <p><strong>Classifier guidance</strong> (Dhariwal &amp; Nichol, 2021) uses \(\nabla_{\mathbf{x}_t} \log p_\phi(c | \mathbf{x}_t)\) from a noisy classifier, but requires training a separate classifier on noisy data.</p>
+    </div>
+
+    <div class="card">
+      <h3>Latent Diffusion Models (LDM)</h3>
+      <p>Rombach et al. (2022) &mdash; the architecture behind Stable Diffusion:</p>
+      <div class="diagram">
+        <div class="box">Image x</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box" style="border-color:#7ee787;color:#7ee787;">Encoder E</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box latent">z = E(x)</div>
+        <div class="arrow">&harr;</div>
+        <div class="box loss">Diffusion in latent space</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box" style="border-color:#ffa657;color:#ffa657;">Decoder D</div>
+        <div class="arrow">&rarr;</div>
+        <div class="box">x&#770;</div>
+      </div>
+      <ul>
+        <li>Pre-trained VAE encoder compresses images (e.g., 512x512 &rarr; 64x64 latent)</li>
+        <li>Diffusion U-Net operates on the smaller latent space (8x cheaper)</li>
+        <li>Cross-attention layers inject text conditioning from CLIP/T5 embeddings</li>
+        <li>Vastly reduces compute while maintaining image quality</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Score-Based / SDE Framework</h3>
+      <p>Song et al. (2021) unified diffusion models under continuous-time SDEs:</p>
+      <div class="math-block">
+        \(d\mathbf{x} = \mathbf{f}(\mathbf{x}, t)\,dt + g(t)\,d\mathbf{w}\)
+      </div>
+      <p>The reverse-time SDE for generation:</p>
+      <div class="math-block">
+        \(d\mathbf{x} = [\mathbf{f}(\mathbf{x},t) - g(t)^2 \nabla_{\mathbf{x}} \log p_t(\mathbf{x})]\,dt + g(t)\,d\bar{\mathbf{w}}\)
+      </div>
+      <ul>
+        <li>\(\nabla_{\mathbf{x}} \log p_t(\mathbf{x})\) is the score function, estimated by \(\mathbf{s}_\theta(\mathbf{x}, t)\)</li>
+        <li>DDPM corresponds to a Variance Preserving (VP) SDE</li>
+        <li>Enables flexible ODE/SDE solvers for sampling (probability flow ODE)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Key Diffusion Milestones</h3>
+      <ul>
+        <li><strong>DDPM</strong> (2020): practical denoising diffusion framework</li>
+        <li><strong>Improved DDPM</strong> (2021): learned variance, cosine schedule</li>
+        <li><strong>DDIM</strong> (2021): fast deterministic sampling</li>
+        <li><strong>Guided Diffusion</strong> (2021): classifier guidance, beat GANs on ImageNet</li>
+        <li><strong>Classifier-Free Guidance</strong> (2022): no separate classifier needed</li>
+        <li><strong>Latent Diffusion / Stable Diffusion</strong> (2022): efficient latent-space diffusion</li>
+        <li><strong>DALL-E 2</strong> (2022): CLIP + diffusion prior + decoder</li>
+        <li><strong>Imagen</strong> (2022): T5 text encoder + cascaded diffusion</li>
+        <li><strong>Consistency Models</strong> (2023): single-step or few-step generation</li>
+        <li><strong>Flow Matching</strong> (2023+): ODE-based alternative with simpler training</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Connection to Score Matching</h3>
+      <p>DDPM's noise-prediction objective is equivalent to <strong>denoising score matching</strong>:</p>
+      <div class="math-block">
+        \(\boldsymbol{\epsilon}_\theta(\mathbf{x}_t, t) \approx -\sqrt{1 - \bar{\alpha}_t}\;\nabla_{\mathbf{x}_t} \log p_t(\mathbf{x}_t)\)
+      </div>
+      <p>So predicting noise \(\boldsymbol{\epsilon}\) is the same as learning the score function \(\nabla_\mathbf{x} \log p(\mathbf{x})\) — the direction that increases data likelihood. This unifies DDPM with the score-based SDE framework.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "What does a diffusion model actually learn?" — It learns the <em>score function</em> (gradient of log-density). The noise-prediction formulation is just a convenient reparameterization.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 4: Comparison -->
+<!-- ============================================================ -->
+<div id="tab-compare" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card full-width">
+      <h3>VAE vs GAN vs Diffusion Models</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>VAE</th>
+            <th>GAN</th>
+            <th>Diffusion</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Training Objective</strong></td>
+            <td>Maximize ELBO (reconstruction + KL)</td>
+            <td>Minimax adversarial game</td>
+            <td>Denoising score matching (predict noise)</td>
+          </tr>
+          <tr>
+            <td><strong>Training Stability</strong></td>
+            <td>Stable (single loss)</td>
+            <td>Unstable (adversarial dynamics, mode collapse)</td>
+            <td>Very stable (simple MSE loss)</td>
+          </tr>
+          <tr>
+            <td><strong>Sample Quality</strong></td>
+            <td>Often blurry (due to MSE + KL)</td>
+            <td>Sharp, realistic (at convergence)</td>
+            <td>State-of-the-art quality and diversity</td>
+          </tr>
+          <tr>
+            <td><strong>Mode Coverage</strong></td>
+            <td>Good coverage but blurred modes</td>
+            <td>Prone to mode collapse</td>
+            <td>Excellent coverage of all modes</td>
+          </tr>
+          <tr>
+            <td><strong>Sampling Speed</strong></td>
+            <td>Fast (single forward pass)</td>
+            <td>Fast (single forward pass)</td>
+            <td>Slow (many denoising steps; accelerated by DDIM)</td>
+          </tr>
+          <tr>
+            <td><strong>Likelihood</strong></td>
+            <td>Lower bound (ELBO) tractable</td>
+            <td>Intractable</td>
+            <td>Tractable via probability flow ODE</td>
+          </tr>
+          <tr>
+            <td><strong>Latent Space</strong></td>
+            <td>Structured, smooth, interpolable</td>
+            <td>Entangled (improved in StyleGAN \(\mathcal{W}\))</td>
+            <td>Not explicit (DDIM enables encoding)</td>
+          </tr>
+          <tr>
+            <td><strong>Architecture</strong></td>
+            <td>Encoder + Decoder</td>
+            <td>Generator + Discriminator</td>
+            <td>Single U-Net (time-conditioned)</td>
+          </tr>
+          <tr>
+            <td><strong>Conditioning</strong></td>
+            <td>Conditional VAE (concatenate label)</td>
+            <td>cGAN, projection discriminator</td>
+            <td>Cross-attention, classifier-free guidance</td>
+          </tr>
+          <tr>
+            <td><strong>Compute Cost</strong></td>
+            <td>Low</td>
+            <td>Moderate</td>
+            <td>High (many forward passes; latent diffusion helps)</td>
+          </tr>
+          <tr>
+            <td><strong>Key Weakness</strong></td>
+            <td>Blurry outputs, posterior collapse</td>
+            <td>Training instability, mode collapse</td>
+            <td>Slow generation, high memory</td>
+          </tr>
+          <tr>
+            <td><strong>Best For</strong></td>
+            <td>Representation learning, anomaly detection, drug discovery</td>
+            <td>Image synthesis, super-resolution, style transfer</td>
+            <td>Text-to-image, inpainting, video generation</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Normalizing Flows</h3>
+      <p>Flows learn an <strong>invertible</strong> mapping \(f: \mathbf{z} \to \mathbf{x}\) from a simple base distribution (e.g., Gaussian) to the data distribution, enabling exact likelihood computation via the <strong>change of variables</strong> formula:</p>
+      <div class="math-block">
+        \(\log p(\mathbf{x}) = \log p(\mathbf{z}) + \log \left| \det \frac{\partial f^{-1}}{\partial \mathbf{x}} \right|\)
+      </div>
+      <ul>
+        <li><strong>Key constraint:</strong> each layer must be invertible with a tractable Jacobian determinant</li>
+        <li><strong>RealNVP / Glow:</strong> affine coupling layers with triangular Jacobians (\(O(d)\) determinant)</li>
+        <li><strong>Neural ODE / Continuous NF:</strong> define flow via ODE: \(\frac{d\mathbf{z}}{dt} = f_\theta(\mathbf{z}(t), t)\)</li>
+        <li><strong>Pros:</strong> exact log-likelihood, exact latent inference, no adversarial training</li>
+        <li><strong>Cons:</strong> architectural constraints limit expressiveness; slower than GANs/VAEs</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Autoregressive Models</h3>
+      <p>Factor the joint distribution as a product of conditionals using the chain rule:</p>
+      <div class="math-block">
+        \(p(\mathbf{x}) = \prod_{i=1}^{d} p(x_i \mid x_1, \ldots, x_{i-1})\)
+      </div>
+      <ul>
+        <li><strong>PixelCNN / PixelRNN:</strong> generate images pixel-by-pixel with masked convolutions to enforce causal ordering</li>
+        <li><strong>WaveNet:</strong> dilated causal convolutions for raw audio; receptive field grows exponentially with depth</li>
+        <li><strong>GPT-style:</strong> text generation is autoregressive; each token conditioned on all previous tokens</li>
+        <li><strong>Pros:</strong> exact likelihood, no mode collapse, stable training</li>
+        <li><strong>Cons:</strong> sequential generation is slow (\(O(d)\) steps); no latent space for manipulation</li>
+        <li><strong>Masked Autoencoder for Distribution Estimation (MADE):</strong> uses masked connections to enforce autoregressive property in a single forward pass</li>
+      </ul>
+    </div>
+
+    <div class="card full-width">
+      <div class="highlight"><strong>🧠 Mnemonic — Generative Model Families:</strong><br>
+        <strong>G</strong>ANs = cops &amp; robbers (adversarial game)<br>
+        <strong>V</strong>AEs = compress &amp; reconstruct (variational inference)<br>
+        <strong>D</strong>iffusion = add noise, then slowly reveal (denoising)<br>
+        <strong>F</strong>lows = invertible transform with exact likelihood<br>
+        <strong>A</strong>utoregressive = one token/pixel at a time (chain rule)<br>
+        Remember: "<strong>G</strong>ood <strong>V</strong>isuals <strong>D</strong>emand <strong>F</strong>ine <strong>A</strong>rchitectures"</div>
+    </div>
+
+    <div class="card">
+      <h3>Theoretical Relationship</h3>
+      <p>All three families are connected through the lens of learning data distributions:</p>
+      <ul>
+        <li><strong>VAEs</strong> maximize a lower bound on \(\log p(\mathbf{x})\) via variational inference</li>
+        <li><strong>GANs</strong> minimize an \(f\)-divergence (JS, Wasserstein) between \(p_g\) and \(p_{\text{data}}\) implicitly</li>
+        <li><strong>Diffusion</strong> models learn the score \(\nabla_\mathbf{x} \log p_t(\mathbf{x})\) across noise levels, equivalent to denoising score matching</li>
+      </ul>
+      <p>Connections:</p>
+      <ul>
+        <li>VQ-VAE + autoregressive prior bridges VAEs and likelihood models</li>
+        <li>Latent diffusion uses a VAE encoder/decoder with a diffusion prior</li>
+        <li>Denoising diffusion GAN combines diffusion with adversarial training</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>When to Use What</h3>
+      <ul>
+        <li><strong>Use a VAE when:</strong> you need a structured latent space, representation learning, or fast generation with acceptable quality trade-offs</li>
+        <li><strong>Use a GAN when:</strong> you need very fast, high-quality single-domain generation and can invest in careful training (e.g., face synthesis)</li>
+        <li><strong>Use Diffusion when:</strong> you need best-in-class quality and diversity, especially with text conditioning; and slower generation is acceptable</li>
+        <li><strong>Hybrid approaches:</strong> Latent Diffusion (VAE + Diffusion), DALL-E (VQ-VAE + Transformer), Denoising Diffusion GAN</li>
+      </ul>
+    </div>
+
+    <div class="card full-width">
+      <h3>Evolution and Convergence</h3>
+      <p>The field has trended toward diffusion-based architectures, but ideas flow across all three families:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Era</th>
+            <th>Dominant Approach</th>
+            <th>Key Models</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>2013&ndash;2015</td>
+            <td>VAE &amp; early GAN</td>
+            <td>VAE, GAN, DCGAN, CVAE</td>
+          </tr>
+          <tr>
+            <td>2016&ndash;2019</td>
+            <td>GAN dominance</td>
+            <td>WGAN, ProGAN, StyleGAN, BigGAN, CycleGAN</td>
+          </tr>
+          <tr>
+            <td>2020&ndash;2021</td>
+            <td>Diffusion emergence</td>
+            <td>DDPM, Score SDE, DDIM, Guided Diffusion</td>
+          </tr>
+          <tr>
+            <td>2022&ndash;present</td>
+            <td>Diffusion &amp; hybrids</td>
+            <td>Stable Diffusion, DALL-E 2/3, Imagen, Sora, Consistency Models</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Scripts -->
+<!-- ============================================================ -->
+<script>
+// Tab switching
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  });
+});
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true },
+      { left: '$$', right: '$$', display: true }
+    ],
+    throwOnError: false
+  });
+});
+
+// VAE Latent Space Plotly visualization
+(function() {
+  const n = 200;
+  const classes = ['Class 0', 'Class 1', 'Class 2', 'Class 3', 'Class 4'];
+  const colors = ['#58a6ff', '#f78166', '#7ee787', '#d2a8ff', '#ffa657'];
+  const centers = [[-1.5, 1.5], [1.5, 1.5], [0, -1.8], [-2, -0.5], [2, -0.5]];
+
+  function randn() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  const traces = classes.map((cls, i) => {
+    const x = [], y = [];
+    for (let j = 0; j < n; j++) {
+      x.push(centers[i][0] + randn() * 0.7);
+      y.push(centers[i][1] + randn() * 0.7);
+    }
+    return {
+      x, y,
+      mode: 'markers',
+      type: 'scatter',
+      name: cls,
+      marker: { color: colors[i], size: 5, opacity: 0.7 }
+    };
+  });
+
+  // Add unit Gaussian contour ring
+  const theta = [];
+  for (let t = 0; t <= 2 * Math.PI; t += 0.05) theta.push(t);
+  [1, 2, 3].forEach(r => {
+    traces.push({
+      x: theta.map(t => r * Math.cos(t)),
+      y: theta.map(t => r * Math.sin(t)),
+      mode: 'lines',
+      type: 'scatter',
+      name: r + 'σ contour',
+      line: { color: '#30363d', width: 1, dash: 'dot' },
+      showlegend: r === 1
+    });
+  });
+
+  const layout = {
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3', size: 12 },
+    margin: { l: 50, r: 30, t: 30, b: 50 },
+    xaxis: {
+      title: 'z₁',
+      gridcolor: '#21262d',
+      zerolinecolor: '#30363d'
+    },
+    yaxis: {
+      title: 'z₂',
+      gridcolor: '#21262d',
+      zerolinecolor: '#30363d',
+      scaleanchor: 'x'
+    },
+    legend: { x: 1, y: 1, bgcolor: 'rgba(22,27,34,0.8)' },
+    showlegend: true
+  };
+
+  Plotly.newPlot('vae-latent-plot', traces, layout, { responsive: true });
+})();
+</script>
+
+</body>
+</html>

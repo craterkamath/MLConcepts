@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probability & Statistics for ML - #01.03</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 110px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); }
+  .desc summary { padding: 16px 20px; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; }
+  .desc summary:hover { color: var(--accent); }
+  .desc .desc-body { padding: 0 20px 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 20px; border-top: 1px solid var(--border); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a> &middot; &sect;1 Math &amp; Statistics</div>
+  <h1>01.03 &mdash; Probability &amp; Statistics for ML</h1>
+  <p>Distributions, inference, and hypothesis testing &mdash; making sense of uncertainty</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="fundamentals">Probability Fundamentals</div>
+  <div class="tab" data-tab="distributions">Common Distributions</div>
+  <div class="tab" data-tab="inference">Estimation &amp; Inference</div>
+  <div class="tab" data-tab="comparison">Comparison</div>
+</div>
+
+<div class="content">
+
+<!-- ===== PROBABILITY FUNDAMENTALS ===== -->
+<div class="section active" id="sec-fundamentals">
+  <div class="grid-2">
+
+    <!-- 1. Conditional Probability & Bayes' Theorem -->
+    <div class="card">
+      <div class="card-header"><h3>1. Conditional Probability &amp; Bayes' Theorem</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Bayes' Theorem</span><span>$$P(A|B) = \frac{P(B|A)P(A)}{P(B)}$$</span></div>
+        <div><span class="eq-name">Posterior</span><span>$$\text{posterior} \propto \text{likelihood} \times \text{prior}$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-bayes"></div></div>
+      <div class="controls">
+        <label>Observations: <input type="range" min="0" max="100" step="1" value="10" id="bayes-n"> <span class="val" id="bayes-n-val">10</span></label>
+        <label>Heads rate: <input type="range" min="0" max="1" step="0.05" value="0.6" id="bayes-p"> <span class="val" id="bayes-p-val">0.60</span></label>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Conditional Probability</h4>
+        <p><strong>P(A|B)</strong> is the probability of A given that B has occurred. Two events are <strong>independent</strong> if P(A|B) = P(A), meaning knowing B tells us nothing about A.</p>
+        <h4>Law of Total Probability &amp; Marginalization</h4>
+        <p>$$P(B) = \sum_i P(B|A_i)P(A_i)$$</p>
+        <p>This is the denominator in Bayes' theorem. <strong>Marginalization</strong> is the continuous analog: $p(x) = \int p(x, y)\,dy = \int p(x|y)p(y)\,dy$. In ML, marginalizing over latent variables is central to VAEs, EM algorithm, and Bayesian model averaging.</p>
+        <h4>Likelihood vs Probability (Common Interview Question)</h4>
+        <ul>
+          <li><strong>Probability</strong> $P(D|\theta)$: Given fixed parameters $\theta$, how probable is the data? Integrates to 1 over $D$.</li>
+          <li><strong>Likelihood</strong> $L(\theta|D) = P(D|\theta)$: Same formula, but viewed as a function of $\theta$ with data fixed. Does <strong>NOT</strong> integrate to 1 over $\theta$ &mdash; it is not a probability distribution over parameters.</li>
+          <li>MLE maximizes the likelihood; MAP maximizes likelihood times the prior.</li>
+        </ul>
+        <h4>Concrete Bayes Example: Medical Testing</h4>
+        <p>A disease has prevalence 1%. A test has 99% sensitivity (true positive rate) and 95% specificity (true negative rate). If you test positive, what is $P(\text{disease}|\text{positive})$?</p>
+        <p>$$P(D|+) = \frac{P(+|D)P(D)}{P(+|D)P(D) + P(+|\neg D)P(\neg D)} = \frac{0.99 \times 0.01}{0.99 \times 0.01 + 0.05 \times 0.99} = \frac{0.0099}{0.0594} \approx 16.7\%$$</p>
+        <div class="warning">
+          <strong>Base rate fallacy:</strong> Despite a "99% accurate" test, a positive result only means ~17% chance of disease. The low base rate (1% prevalence) dominates. This is one of the most commonly tested Bayes problems in interviews.
+        </div>
+        <h4>Bayes as Updating Beliefs</h4>
+        <ul>
+          <li><strong>Prior P(A):</strong> Initial belief before seeing data</li>
+          <li><strong>Likelihood P(B|A):</strong> How probable the data is under each hypothesis</li>
+          <li><strong>Posterior P(A|B):</strong> Updated belief after seeing data</li>
+          <li><strong>Evidence P(B):</strong> Normalizing constant (marginal likelihood)</li>
+        </ul>
+        <div class="highlight">
+          <strong>🧠 Mnemonic:</strong> <strong>"BeLIEve"</strong> — <strong>B</strong>ase rate × <strong>LI</strong>k<strong>E</strong>lihood = unnormalized Posterior. Or simply: <em>"Prior times Likelihood, then normalize."</em> The posterior always balances what you believed before (prior) with what the data says (likelihood).
+        </div>
+        <h4>Conjugate Priors</h4>
+        <p>When the prior and posterior belong to the same distribution family, we have a <strong>conjugate prior</strong>. The <strong>Beta-Binomial</strong> is the classic example: a Beta prior on p with Binomial likelihood yields a Beta posterior.</p>
+        <table>
+          <tr><th>Likelihood</th><th>Conjugate Prior</th><th>Posterior</th><th>Interpretation</th></tr>
+          <tr><td>Bernoulli / Binomial</td><td>Beta(&alpha;, &beta;)</td><td>Beta(&alpha;+h, &beta;+t)</td><td>h heads, t tails</td></tr>
+          <tr><td>Poisson</td><td>Gamma(&alpha;, &beta;)</td><td>Gamma(&alpha;+&sum;x, &beta;+n)</td><td>n observations</td></tr>
+          <tr><td>Gaussian (known &sigma;)</td><td>Gaussian(&mu;<sub>0</sub>, &sigma;<sub>0</sub>)</td><td>Gaussian (precision-weighted mean)</td><td>Weighted avg of prior and data</td></tr>
+          <tr><td>Gaussian (known &mu;)</td><td>Inverse-Gamma</td><td>Inverse-Gamma</td><td>Prior on variance</td></tr>
+          <tr><td>Categorical / Multinomial</td><td>Dirichlet(&alpha;)</td><td>Dirichlet(&alpha; + counts)</td><td>Generalization of Beta to K classes</td></tr>
+        </table>
+        <div class="highlight">
+          <strong>Interview tip:</strong> The plot above shows Bayesian updating in action. The prior is Beta(2,2), and after observing coin flips, the posterior concentrates around the true heads rate. With more data, the posterior overwhelms the prior.
+        </div>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Naive Bayes:</strong> Assumes feature independence given the class &mdash; P(x|y) = &prod; P(x_i|y)</li>
+          <li><strong>Bayesian optimization:</strong> Uses posterior over objective function to decide where to evaluate next</li>
+          <li><strong>Bayesian neural networks:</strong> Place distributions over weights instead of point estimates</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-use">Bayesian inference</span>
+        <span class="tag tag-prop">Prior/Posterior</span>
+        <span class="tag tag-fw">Naive Bayes</span>
+      </div>
+    </div>
+
+    <!-- 2. Random Variables & Expectations -->
+    <div class="card">
+      <div class="card-header"><h3>2. Random Variables &amp; Expectations</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">E[X] discrete</span><span>$$E[X] = \sum_x x\, P(X=x)$$</span></div>
+        <div><span class="eq-name">E[X] continuous</span><span>$$E[X] = \int x\, f(x)\,dx$$</span></div>
+        <div><span class="eq-name">Variance</span><span>$$\text{Var}(X) = E[X^2] - (E[X])^2$$</span></div>
+        <div><span class="eq-name">Covariance</span><span>$$\text{Cov}(X,Y) = E[XY] - E[X]E[Y]$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Random variables map outcomes of random experiments to numbers. They come in two flavors: <strong>discrete</strong> (countable outcomes, described by a PMF) and <strong>continuous</strong> (uncountable, described by a PDF). The <strong>CDF</strong> F(x) = P(X &le; x) works for both.</p>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Key Summary Statistics</h4>
+        <ul>
+          <li><strong>Expectation (mean):</strong> The "center of mass" of the distribution. Linear: E[aX + bY] = aE[X] + bE[Y]</li>
+          <li><strong>Variance:</strong> Measures spread. Var(aX) = a&sup2;Var(X). For independent RVs: Var(X+Y) = Var(X) + Var(Y)</li>
+          <li><strong>Covariance:</strong> Measures linear relationship between two RVs. Cov(X,X) = Var(X)</li>
+          <li><strong>Correlation:</strong> Normalized covariance: $$\rho = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y} \in [-1, 1]$$</li>
+        </ul>
+        <div class="warning">
+          <strong>Common pitfall:</strong> Independence implies zero correlation, but <strong>zero correlation does NOT imply independence</strong>. Example: X ~ N(0,1) and Y = X&sup2; have Cov(X,Y) = 0 but are clearly dependent.
+        </div>
+        <h4>PMF vs PDF</h4>
+        <ul>
+          <li><strong>PMF:</strong> P(X = x) &ge; 0, sums to 1 over all x</li>
+          <li><strong>PDF:</strong> f(x) &ge; 0, integrates to 1. Note: f(x) can be > 1! Only P(a &le; X &le; b) = &int; f(x)dx is a probability</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li>Feature means and variances are fundamental for <strong>normalization</strong> (StandardScaler, BatchNorm)</li>
+          <li>Covariance matrices drive <strong>PCA</strong> and <strong>Gaussian Mixture Models</strong></li>
+          <li>Correlation analysis guides <strong>feature selection</strong></li>
+        </ul>
+        <div class="highlight">
+          <strong>🧠 Mnemonic:</strong> <strong>Covariance</strong> = "how much they <em>co-vary</em>" (unbounded, scale-dependent). <strong>Correlation</strong> = "covariance on a diet" — normalized to [-1, 1] by dividing by both standard deviations: $\text{Corr}(X,Y) = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y}$.
+        </div>
+        <h4>KL Divergence &amp; Cross-Entropy</h4>
+        <p>The <strong>Kullback-Leibler divergence</strong> measures how one distribution Q differs from a reference P:</p>
+        <p>$$D_{KL}(P \| Q) = \sum_x P(x) \log \frac{P(x)}{Q(x)} = E_P\!\left[\log \frac{P(x)}{Q(x)}\right]$$</p>
+        <ul>
+          <li><strong>Non-negative:</strong> $D_{KL}(P \| Q) \geq 0$ (Gibbs' inequality), with equality iff P = Q</li>
+          <li><strong>Non-symmetric:</strong> $D_{KL}(P \| Q) \neq D_{KL}(Q \| P)$ in general — it is <em>not</em> a true metric</li>
+          <li><strong>Cross-entropy link:</strong> $H(P, Q) = H(P) + D_{KL}(P \| Q)$, so minimizing cross-entropy = minimizing KL from the true distribution</li>
+          <li><strong>In ML:</strong> KL divergence appears in the VAE loss (ELBO), knowledge distillation, and policy gradient methods (TRPO/PPO use KL constraints)</li>
+        </ul>
+        <h4>Exponential Family of Distributions</h4>
+        <p>Most common distributions (Gaussian, Bernoulli, Poisson, Gamma, Beta, Categorical) belong to the <strong>exponential family</strong>:</p>
+        <p>$$f(x|\theta) = h(x)\exp\!\left(\eta(\theta)^T T(x) - A(\theta)\right)$$</p>
+        <ul>
+          <li>$T(x)$: sufficient statistic — captures all info the data provides about $\theta$</li>
+          <li>$\eta(\theta)$: natural parameter</li>
+          <li>$A(\theta)$: log-partition function (ensures normalization)</li>
+          <li><strong>Why it matters:</strong> Exponential family distributions always have conjugate priors, their MLE has nice closed forms via sufficient statistics, and GLMs (Generalized Linear Models) are built on this family</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-prop">Mean</span>
+        <span class="tag tag-prop">Variance</span>
+        <span class="tag tag-prop">Covariance</span>
+        <span class="tag tag-use">Correlation</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== COMMON DISTRIBUTIONS ===== -->
+<div class="section" id="sec-distributions">
+  <div class="grid-2">
+
+    <!-- 3. Bernoulli, Binomial, Poisson -->
+    <div class="card">
+      <div class="card-header"><h3>3. Bernoulli, Binomial, Poisson</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Bernoulli</span><span>$$P(X=k) = p^k(1-p)^{1-k}, \quad k \in \{0,1\}$$</span></div>
+        <div><span class="eq-name">Binomial</span><span>$$P(X=k) = \binom{n}{k}p^k(1-p)^{n-k}$$</span></div>
+        <div><span class="eq-name">Poisson</span><span>$$P(X=k) = \frac{\lambda^k e^{-\lambda}}{k!}$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-discrete"></div></div>
+      <div class="controls">
+        <label>p: <input type="range" min="0.01" max="0.99" step="0.01" value="0.5" id="disc-p"> <span class="val" id="disc-p-val">0.50</span></label>
+        <label>n: <input type="range" min="1" max="50" step="1" value="20" id="disc-n"> <span class="val" id="disc-n-val">20</span></label>
+        <label>&lambda;: <input type="range" min="0.5" max="20" step="0.5" value="5" id="disc-lam"> <span class="val" id="disc-lam-val">5.0</span></label>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Bernoulli Distribution</h4>
+        <p>A single binary trial with success probability p. Mean = p, Variance = p(1-p). The building block for binary outcomes.</p>
+        <h4>Binomial Distribution</h4>
+        <p>Sum of n independent Bernoulli trials. Mean = np, Variance = np(1-p). Models "how many successes in n trials?"</p>
+        <h4>Poisson Distribution</h4>
+        <p>Models the count of rare events in a fixed interval. Mean = Variance = &lambda;. The <strong>Poisson limit theorem</strong>: as n&rarr;&infin;, p&rarr;0, np&rarr;&lambda;, Binomial(n,p) &rarr; Poisson(&lambda;).</p>
+        <div class="highlight">
+          <strong>Interview tip:</strong> Set n high and p low in the controls above, and compare Binomial with Poisson at &lambda; = np. They should look nearly identical &mdash; that is the Poisson limit theorem in action.
+        </div>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Binary classification:</strong> Output follows Bernoulli &mdash; sigmoid gives P(y=1|x)</li>
+          <li><strong>Count data:</strong> Poisson regression for modeling counts (e.g., number of clicks, events)</li>
+          <li><strong>Binomial:</strong> Multi-label classification, ensemble voting</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-prop">Discrete</span>
+        <span class="tag tag-use">Count data</span>
+        <span class="tag tag-use">Binary outcomes</span>
+      </div>
+    </div>
+
+    <!-- 4. Gaussian (Normal) Distribution -->
+    <div class="card">
+      <div class="card-header"><h3>4. Gaussian (Normal) Distribution</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">PDF</span><span>$$f(x) = \frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}$$</span></div>
+        <div><span class="eq-name">Standard normal</span><span>$$\mu=0,\; \sigma=1$$</span></div>
+        <div><span class="eq-name">68-95-99.7</span><span>$$P(\mu \pm 1\sigma) \approx 68\%,\; P(\mu \pm 2\sigma) \approx 95\%,\; P(\mu \pm 3\sigma) \approx 99.7\%$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-gaussian"></div></div>
+      <div class="controls">
+        <label>&mu;: <input type="range" min="-5" max="5" step="0.1" value="0" id="gauss-mu"> <span class="val" id="gauss-mu-val">0.0</span></label>
+        <label>&sigma;: <input type="range" min="0.3" max="3" step="0.1" value="1" id="gauss-sig"> <span class="val" id="gauss-sig-val">1.0</span></label>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Why So Important?</h4>
+        <p>The <strong>Central Limit Theorem</strong> says the sum (or mean) of many independent random variables converges to a Gaussian, regardless of the original distribution. This makes it the universal "default" distribution.</p>
+        <h4>68-95-99.7 Rule</h4>
+        <p>The shaded regions in the plot show how probability mass distributes across standard deviation bands. This is the basis for confidence intervals and outlier detection.</p>
+        <h4>Multivariate Gaussian</h4>
+        <p>Extends to d dimensions: $$\mathcal{N}(\boldsymbol{\mu}, \boldsymbol{\Sigma})$$ where &Sigma; is the d&times;d covariance matrix (must be positive semi-definite).</p>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Weight initialization:</strong> Xavier/He initialization samples from scaled Gaussians</li>
+          <li><strong>Noise modeling:</strong> Gaussian noise assumption leads to MSE loss</li>
+          <li><strong>Gaussian processes:</strong> Non-parametric Bayesian models defined by mean and covariance functions</li>
+          <li><strong>Regularization:</strong> L2 regularization = Gaussian prior on weights (MAP estimation)</li>
+          <li><strong>Batch normalization:</strong> Transforms activations to approximate N(0,1)</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-prop">Central Limit Theorem</span>
+        <span class="tag tag-use">Weight initialization</span>
+        <span class="tag tag-fw">Gaussian process</span>
+        <span class="tag tag-warn">68-95-99.7 rule</span>
+      </div>
+    </div>
+
+    <!-- 5. Exponential, Gamma, Beta Distributions -->
+    <div class="card">
+      <div class="card-header"><h3>5. Exponential, Gamma, Beta Distributions</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Exponential</span><span>$$f(x) = \lambda e^{-\lambda x}, \quad x \geq 0$$</span></div>
+        <div><span class="eq-name">Beta</span><span>$$f(x) = \frac{x^{\alpha-1}(1-x)^{\beta-1}}{B(\alpha,\beta)}, \quad x \in [0,1]$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-continuous"></div></div>
+      <div class="controls">
+        <label>&lambda; (Exp): <input type="range" min="0.2" max="5" step="0.2" value="1" id="cont-lam"> <span class="val" id="cont-lam-val">1.0</span></label>
+        <label>&alpha; (Beta): <input type="range" min="0.2" max="10" step="0.2" value="2" id="cont-a"> <span class="val" id="cont-a-val">2.0</span></label>
+        <label>&beta; (Beta): <input type="range" min="0.2" max="10" step="0.2" value="5" id="cont-b"> <span class="val" id="cont-b-val">5.0</span></label>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Exponential Distribution</h4>
+        <p>Models <strong>time between events</strong> in a Poisson process. Key property: <strong>memoryless</strong> &mdash; P(X > s + t | X > s) = P(X > t). Mean = 1/&lambda;, Variance = 1/&lambda;&sup2;.</p>
+        <h4>Gamma Distribution</h4>
+        <p>Sum of k independent exponentials. Generalizes the exponential (k=1). Models waiting time for k events. Parameters: shape k and rate &lambda;.</p>
+        <h4>Beta Distribution</h4>
+        <p>A distribution <strong>over probabilities</strong> &mdash; defined on [0,1]. Incredibly versatile:</p>
+        <ul>
+          <li>&alpha; = &beta; = 1: Uniform</li>
+          <li>&alpha; = &beta; > 1: Bell-shaped, symmetric</li>
+          <li>&alpha; &lt; 1, &beta; &lt; 1: U-shaped (bimodal at 0 and 1)</li>
+          <li>&alpha; &ne; &beta;: Skewed toward one end</li>
+        </ul>
+        <div class="highlight">
+          <strong>Interview tip:</strong> The Beta distribution is the <strong>conjugate prior</strong> for the Bernoulli/Binomial likelihood. If prior is Beta(&alpha;, &beta;) and you observe h heads and t tails, posterior is Beta(&alpha; + h, &beta; + t). This is exactly what the Bayesian update plot in Tab 1 demonstrates.
+        </div>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Bayesian hyperparameters:</strong> Beta priors for probability-valued parameters</li>
+          <li><strong>Dropout probability:</strong> Can place a Beta prior on dropout rate</li>
+          <li><strong>Survival analysis:</strong> Exponential/Gamma for time-to-event modeling</li>
+        </ul>
+        <h4>Thompson Sampling &amp; A/B Testing</h4>
+        <p>The Beta distribution is the engine behind <strong>Thompson Sampling</strong>, a Bayesian approach to multi-armed bandits and A/B testing:</p>
+        <ul>
+          <li>Maintain Beta(&alpha;, &beta;) for each variant, where &alpha; = successes + 1, &beta; = failures + 1</li>
+          <li>Each round: sample from each arm's Beta posterior, play the arm with highest sample</li>
+          <li>Naturally balances <strong>exploration vs exploitation</strong> — uncertain arms get explored more</li>
+        </ul>
+        <h4>Poisson Process</h4>
+        <p>A <strong>Poisson process</strong> with rate &lambda; models random event arrivals (clicks, requests, failures):</p>
+        <ul>
+          <li>Number of events in interval t ~ Poisson(&lambda;t)</li>
+          <li>Time between events ~ Exponential(&lambda;) — this connects Poisson and Exponential</li>
+          <li><strong>In ML:</strong> Temporal point processes for event prediction, rate modeling in recommendation systems, queuing theory for serving infrastructure</li>
+        </ul>
+        <div class="highlight">
+          <strong>🧠 Mnemonic:</strong> <strong>"Poisson counts, Exponential waits."</strong> Poisson tells you <em>how many</em> events happen; Exponential tells you <em>how long</em> between them. They are two views of the same process.
+        </div>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-prop">Conjugate priors</span>
+        <span class="tag tag-use">Beta-Binomial</span>
+        <span class="tag tag-warn">Memoryless property</span>
+      </div>
+    </div>
+
+    <!-- 6. Multivariate Gaussian -->
+    <div class="card">
+      <div class="card-header"><h3>6. Multivariate Gaussian</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">PDF</span><span>$$f(\mathbf{x}) = \frac{1}{(2\pi)^{d/2}|\Sigma|^{1/2}} \exp\!\left(-\tfrac{1}{2}(\mathbf{x}-\boldsymbol{\mu})^T\Sigma^{-1}(\mathbf{x}-\boldsymbol{\mu})\right)$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-mvn"></div></div>
+      <div class="controls">
+        <label>&rho;: <input type="range" min="-0.95" max="0.95" step="0.05" value="0.5" id="mvn-rho"> <span class="val" id="mvn-rho-val">0.50</span></label>
+        <label>&sigma;<sub>x</sub>: <input type="range" min="0.3" max="3" step="0.1" value="1" id="mvn-sx"> <span class="val" id="mvn-sx-val">1.0</span></label>
+        <label>&sigma;<sub>y</sub>: <input type="range" min="0.3" max="3" step="0.1" value="1" id="mvn-sy"> <span class="val" id="mvn-sy-val">1.0</span></label>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Covariance Matrix</h4>
+        <p>For a bivariate Gaussian: $$\Sigma = \begin{bmatrix} \sigma_x^2 & \rho\sigma_x\sigma_y \\ \rho\sigma_x\sigma_y & \sigma_y^2 \end{bmatrix}$$</p>
+        <p>&Sigma; must be <strong>positive semi-definite</strong> (all eigenvalues &ge; 0). The eigenvectors of &Sigma; determine the orientation of the elliptical contours, and eigenvalues determine their lengths.</p>
+        <h4>Mahalanobis Distance</h4>
+        <p>$$d_M(\mathbf{x}) = \sqrt{(\mathbf{x}-\boldsymbol{\mu})^T \Sigma^{-1} (\mathbf{x}-\boldsymbol{\mu})}$$</p>
+        <p>Generalizes Euclidean distance to account for correlations. Points on the same contour have the same Mahalanobis distance.</p>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Gaussian Mixture Models (GMM):</strong> Cluster data as mixture of multivariate Gaussians</li>
+          <li><strong>VAE latent space:</strong> Encoder outputs &mu; and &Sigma; of a Gaussian in latent space</li>
+          <li><strong>Gaussian Processes:</strong> Defined entirely by mean function and covariance kernel</li>
+          <li><strong>Anomaly detection:</strong> Flag points with high Mahalanobis distance</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-prop">Covariance matrix</span>
+        <span class="tag tag-fw">GMM</span>
+        <span class="tag tag-use">Mahalanobis distance</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== ESTIMATION & INFERENCE ===== -->
+<div class="section" id="sec-inference">
+  <div class="grid-2">
+
+    <!-- 7. MLE -->
+    <div class="card">
+      <div class="card-header"><h3>7. Maximum Likelihood Estimation (MLE)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">MLE</span><span>$$\hat{\theta}_{MLE} = \arg\max_\theta \prod_{i=1}^n f(x_i|\theta) = \arg\max_\theta \sum_{i=1}^n \log f(x_i|\theta)$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-mle"></div></div>
+      <div class="controls">
+        <button id="mle-resample">Resample Data</button>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Core Idea</h4>
+        <p>Find the parameter values that make the observed data <strong>most probable</strong>. We maximize the likelihood function L(&theta;) = &prod; f(x_i|&theta;), or equivalently the <strong>log-likelihood</strong> &ell;(&theta;) = &sum; log f(x_i|&theta;) for numerical stability.</p>
+        <h4>MLE for Gaussian</h4>
+        <ul>
+          <li>MLE of &mu; = sample mean: $$\hat{\mu} = \frac{1}{n}\sum x_i$$</li>
+          <li>MLE of &sigma;&sup2; = sample variance: $$\hat{\sigma}^2 = \frac{1}{n}\sum (x_i - \hat{\mu})^2$$</li>
+        </ul>
+        <div class="warning">
+          <strong>Note:</strong> MLE of variance divides by n (biased), while the unbiased estimator divides by n-1. For large n this difference is negligible.
+        </div>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Cross-entropy loss = negative log-likelihood</strong> for classification with softmax output</li>
+          <li><strong>MSE loss = MLE</strong> under Gaussian noise assumption</li>
+          <li>Training neural networks = finding MLE of weights given data</li>
+          <li>EM algorithm = MLE with latent variables (e.g., GMM)</li>
+        </ul>
+        <h4>Fisher Information &amp; Cramér-Rao Bound</h4>
+        <p>The <strong>Fisher Information</strong> measures how much information data carries about a parameter:</p>
+        <p>$$I(\theta) = E\!\left[\left(\frac{\partial}{\partial\theta}\log f(X;\theta)\right)^{\!2}\right] = -E\!\left[\frac{\partial^2}{\partial\theta^2}\log f(X;\theta)\right]$$</p>
+        <p>The <strong>Cramér-Rao lower bound</strong> says no unbiased estimator can have variance less than $1/nI(\theta)$:</p>
+        <p>$$\text{Var}(\hat{\theta}) \geq \frac{1}{n\,I(\theta)}$$</p>
+        <ul>
+          <li>An estimator achieving this bound is called <strong>efficient</strong></li>
+          <li>MLE is asymptotically efficient — it achieves the bound as n → ∞</li>
+          <li><strong>In ML:</strong> Fisher Information Matrix (FIM) appears in natural gradient descent, Elastic Weight Consolidation (EWC) for continual learning, and the Laplace approximation for Bayesian NNs</li>
+        </ul>
+        <h4>Sufficient Statistics</h4>
+        <p>A statistic $T(X)$ is <strong>sufficient</strong> for $\theta$ if the data provides no additional information about $\theta$ beyond $T(X)$. Formally (Fisher-Neyman factorization): $f(x|\theta) = g(T(x), \theta) \cdot h(x)$.</p>
+        <ul>
+          <li>For Gaussian with known &sigma;: sample mean $\bar{X}$ is sufficient for &mu;</li>
+          <li>For Poisson: $\sum X_i$ is sufficient for &lambda;</li>
+          <li><strong>Why it matters:</strong> You can compress your entire dataset into sufficient statistics without losing any information for estimation — this is why mini-batch statistics work</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-use">Log-likelihood</span>
+        <span class="tag tag-warn">Cross-entropy = NLL</span>
+        <span class="tag tag-prop">Frequentist</span>
+      </div>
+    </div>
+
+    <!-- 8. MAP -->
+    <div class="card">
+      <div class="card-header"><h3>8. Maximum A Posteriori (MAP)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">MAP</span><span>$$\hat{\theta}_{MAP} = \arg\max_\theta P(\theta|D) = \arg\max_\theta \left[\log P(D|\theta) + \log P(\theta)\right]$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>MAP estimation is the <strong>Bayesian version of MLE</strong>. It incorporates a prior belief P(&theta;) about the parameters. The MAP estimate maximizes the posterior distribution rather than just the likelihood.</p>
+        <p>The key insight: the log-prior acts as a <strong>regularization term</strong>.</p>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>MAP = MLE + Regularization</h4>
+        <table>
+          <tr><th>Prior on &theta;</th><th>Log-prior term</th><th>Equivalent regularization</th></tr>
+          <tr><td>Gaussian N(0, &sigma;&sup2;)</td><td>$$-\frac{\theta^2}{2\sigma^2}$$</td><td>L2 / Ridge / Weight decay</td></tr>
+          <tr><td>Laplace(0, b)</td><td>$$-\frac{|\theta|}{b}$$</td><td>L1 / Lasso / Sparsity</td></tr>
+        </table>
+        <h4>MAP vs MLE</h4>
+        <ul>
+          <li>With <strong>uniform prior</strong> (no preference), MAP = MLE</li>
+          <li>With <strong>more data</strong>, likelihood dominates &rarr; MAP &rarr; MLE</li>
+          <li>With <strong>less data</strong>, prior matters more &rarr; regularization prevents overfitting</li>
+        </ul>
+        <div class="highlight">
+          <strong>Interview tip:</strong> "L2 regularization is equivalent to a Gaussian prior on weights" is one of the most commonly tested connections between Bayesian statistics and ML optimization.
+        </div>
+        <h4>Beyond MAP: Full Bayesian Inference</h4>
+        <p>MAP gives a <strong>point estimate</strong>. Full Bayesian inference maintains the entire posterior distribution P(&theta;|D), enabling uncertainty quantification. Approximations: MCMC, variational inference, Laplace approximation.</p>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-use">Bayesian estimation</span>
+        <span class="tag tag-warn">L2 = Gaussian prior</span>
+        <span class="tag tag-warn">L1 = Laplace prior</span>
+      </div>
+    </div>
+
+    <!-- 9. Hypothesis Testing & A/B Testing -->
+    <div class="card">
+      <div class="card-header"><h3>9. Hypothesis Testing &amp; A/B Testing</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">p-value</span><span>$$P(\text{data} \geq \text{observed} \mid H_0)$$</span></div>
+        <div><span class="eq-name">Errors</span><span>$$\text{Type I} = \alpha, \quad \text{Type II} = \beta, \quad \text{Power} = 1 - \beta$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-hypothesis"></div></div>
+      <div class="controls">
+        <label>Effect size: <input type="range" min="0.5" max="4" step="0.1" value="2" id="hyp-effect"> <span class="val" id="hyp-effect-val">2.0</span></label>
+        <label>Sample size: <input type="range" min="5" max="100" step="5" value="30" id="hyp-n"> <span class="val" id="hyp-n-val">30</span></label>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Framework</h4>
+        <ul>
+          <li><strong>H&#8320; (null):</strong> No effect / no difference (status quo)</li>
+          <li><strong>H&#8321; (alternative):</strong> There is an effect / difference</li>
+          <li><strong>p-value:</strong> Probability of seeing data this extreme <em>if H&#8320; is true</em></li>
+          <li><strong>Significance level &alpha;:</strong> Threshold for rejecting H&#8320; (typically 0.05)</li>
+        </ul>
+        <h4>Error Types</h4>
+        <table>
+          <tr><th></th><th>H&#8320; true</th><th>H&#8321; true</th></tr>
+          <tr><td><strong>Reject H&#8320;</strong></td><td style="color:var(--red)">Type I (&alpha;)</td><td style="color:var(--green)">Correct (Power)</td></tr>
+          <tr><td><strong>Fail to reject</strong></td><td style="color:var(--green)">Correct</td><td style="color:var(--orange)">Type II (&beta;)</td></tr>
+        </table>
+        <h4>Power Analysis</h4>
+        <p>Power = P(reject H&#8320; | H&#8321; true) = 1 - &beta;. Increases with: larger sample size, larger effect size, larger &alpha;, lower variance. Use the sliders above to see how effect size and sample size affect power.</p>
+        <div class="warning">
+          <strong>Multiple comparisons:</strong> Testing k hypotheses at &alpha; = 0.05 gives P(at least one false positive) = 1 - 0.95^k. <strong>Bonferroni correction</strong>: use &alpha;/k per test.
+        </div>
+        <h4>Multiple Testing Corrections</h4>
+        <table>
+          <tr><th>Method</th><th>Controls</th><th>How</th><th>When to Use</th></tr>
+          <tr><td><strong>Bonferroni</strong></td><td>Family-wise error rate (FWER)</td><td>Reject if p_i &le; &alpha;/k</td><td>Few tests, need strict control</td></tr>
+          <tr><td><strong>Holm-Bonferroni</strong></td><td>FWER</td><td>Step-down: rank p-values, reject p_(i) &le; &alpha;/(k-i+1)</td><td>More powerful than Bonferroni, same guarantee</td></tr>
+          <tr><td><strong>Benjamini-Hochberg</strong></td><td>False Discovery Rate (FDR)</td><td>Rank p-values, reject p_(i) &le; i·&alpha;/k</td><td>Many tests, some false positives OK (genomics, feature selection)</td></tr>
+        </table>
+        <div class="highlight">
+          <strong>🧠 Mnemonic:</strong> <strong>FWER</strong> (Bonferroni) = "No false alarm tolerated" — strict. <strong>FDR</strong> (BH) = "Some false alarms OK, just control the rate" — practical for large-scale testing.
+        </div>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>A/B testing:</strong> Compare model A vs model B on a metric (CTR, revenue)</li>
+          <li><strong>Statistical significance:</strong> Is a 0.1% accuracy improvement real or noise?</li>
+          <li><strong>Feature importance tests:</strong> Permutation tests, likelihood ratio tests</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-use">p-value</span>
+        <span class="tag tag-warn">Type I/II errors</span>
+        <span class="tag tag-use">A/B testing</span>
+        <span class="tag tag-prop">Power analysis</span>
+      </div>
+    </div>
+
+    <!-- 10. Central Limit Theorem -->
+    <div class="card">
+      <div class="card-header"><h3>10. Central Limit Theorem</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">CLT</span><span>$$\bar{X}_n = \frac{1}{n}\sum_{i=1}^n X_i \xrightarrow{d} \mathcal{N}\!\left(\mu, \frac{\sigma^2}{n}\right)$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-clt"></div></div>
+      <div class="controls">
+        <label>Sample size n: <input type="range" min="1" max="100" step="1" value="1" id="clt-n"> <span class="val" id="clt-n-val">1</span></label>
+        <label>Source distribution:
+          <select id="clt-dist" style="background:var(--surface); color:var(--text); border:1px solid var(--border); padding:4px 8px; border-radius:4px; font-size:13px;">
+            <option value="exponential">Exponential</option>
+            <option value="uniform">Uniform</option>
+            <option value="bimodal">Bimodal</option>
+          </select>
+        </label>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Statement</h4>
+        <p>For independent random variables X&#8321;, ..., X_n with mean &mu; and finite variance &sigma;&sup2;, the distribution of the sample mean converges to a Gaussian as n &rarr; &infin;, regardless of the original distribution.</p>
+        <h4>Key Conditions</h4>
+        <ul>
+          <li>Variables must be independent (or weakly dependent)</li>
+          <li>Variance must be <strong>finite</strong> (fails for heavy-tailed distributions like Cauchy)</li>
+          <li>Convergence rate depends on the skewness of the original distribution</li>
+        </ul>
+        <div class="highlight">
+          <strong>Interactive demo:</strong> Start with n=1 (original distribution shape) and slowly increase n. Watch the distribution of sample means become Gaussian. For the exponential distribution, you will see the skewness disappear around n=30.
+        </div>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Mini-batch gradients:</strong> Average of gradients over a mini-batch approximates the true gradient, and CLT tells us the error is approximately Gaussian</li>
+          <li><strong>Confidence intervals:</strong> CLT justifies using Gaussian-based intervals even for non-Gaussian data</li>
+          <li><strong>Statistical tests:</strong> Many tests assume normality &mdash; CLT is why they work for large n</li>
+          <li><strong>SGD mini-batches:</strong> The mini-batch gradient is an average of individual gradients. By CLT, this average has approximately Gaussian error around the true gradient, with variance shrinking as $O(1/B)$ where B is batch size. This is why mini-batch SGD works — the noise is well-behaved and diminishes with batch size.</li>
+        </ul>
+        <h4>Law of Large Numbers (LLN)</h4>
+        <p>Closely related to CLT but makes a different statement:</p>
+        <ul>
+          <li><strong>Weak LLN:</strong> $\bar{X}_n \xrightarrow{P} \mu$ — the sample mean <em>converges in probability</em> to the true mean. For any &epsilon; > 0: $P(|\bar{X}_n - \mu| > \epsilon) \to 0$</li>
+          <li><strong>Strong LLN:</strong> $\bar{X}_n \xrightarrow{a.s.} \mu$ — the sample mean converges <em>almost surely</em> (with probability 1)</li>
+          <li><strong>Difference:</strong> CLT tells you the <em>shape</em> of the error (Gaussian); LLN tells you the error <em>vanishes</em></li>
+          <li><strong>In ML:</strong> LLN justifies why training loss on the full dataset converges to expected loss, and why Monte Carlo estimates (sampling) work</li>
+        </ul>
+        <h4>Concentration Inequalities</h4>
+        <p>These bound how far a random variable deviates from its mean — crucial for generalization theory and PAC learning:</p>
+        <table>
+          <tr><th>Inequality</th><th>Bound</th><th>Conditions</th></tr>
+          <tr><td><strong>Markov</strong></td><td>$P(X \geq a) \leq \frac{E[X]}{a}$</td><td>X &ge; 0</td></tr>
+          <tr><td><strong>Chebyshev</strong></td><td>$P(|X - \mu| \geq k\sigma) \leq \frac{1}{k^2}$</td><td>Finite variance</td></tr>
+          <tr><td><strong>Hoeffding</strong></td><td>$P(|\bar{X}_n - \mu| \geq t) \leq 2\exp\!\left(-\frac{2n t^2}{(b-a)^2}\right)$</td><td>X_i bounded in [a,b]</td></tr>
+          <tr><td><strong>Chernoff</strong></td><td>$P(X \geq a) \leq \min_t e^{-ta} E[e^{tX}]$</td><td>MGF exists (exponential tails)</td></tr>
+        </table>
+        <div class="highlight">
+          <strong>🧠 Mnemonic:</strong> They form a hierarchy of tightness: <strong>Markov</strong> (weakest, just needs non-negativity) → <strong>Chebyshev</strong> (needs variance) → <strong>Hoeffding</strong> (needs boundedness, exponentially tight) → <strong>Chernoff</strong> (tightest, needs MGF). In ML, Hoeffding's inequality is the workhorse behind PAC learning bounds and explains why more training data = better generalization.
+        </div>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-prop">Sample means &rarr; Gaussian</span>
+        <span class="tag tag-use">Justifies normal approximation</span>
+      </div>
+    </div>
+
+    <!-- 11. Confidence Intervals & Bootstrap -->
+    <div class="card">
+      <div class="card-header"><h3>11. Confidence Intervals &amp; Bootstrap</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Normal CI</span><span>$$\bar{X} \pm z_{\alpha/2} \frac{\sigma}{\sqrt{n}}$$</span></div>
+        <div><span class="eq-name">Bootstrap</span><span>$$\text{Resample } B \text{ times with replacement, compute statistic, use percentiles}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>A <strong>confidence interval</strong> gives a range of plausible values for an unknown parameter. A 95% CI means: if we repeated the experiment many times, 95% of the computed intervals would contain the true parameter.</p>
+        <p><strong>Bootstrap</strong> is a non-parametric approach: resample your data with replacement B times, compute your statistic each time, then use the 2.5th and 97.5th percentiles.</p>
+      </div>
+      <details class="desc"><summary>Details &amp; ML Applications</summary><div class="desc-body">
+        <h4>Frequentist Interpretation</h4>
+        <div class="warning">
+          <strong>Common misconception:</strong> A 95% CI does <strong>NOT</strong> mean "there is a 95% probability the parameter is in this range." The parameter is fixed; it is the interval that is random. The correct interpretation: 95% of similarly constructed intervals will contain the true value.
+        </div>
+        <h4>Bootstrap Method</h4>
+        <ul>
+          <li>Works for <strong>any statistic</strong> (mean, median, correlation, AUC, ...)</li>
+          <li>No distributional assumptions needed (non-parametric)</li>
+          <li>Algorithm: (1) Resample n points with replacement, (2) Compute statistic, (3) Repeat B times, (4) Use percentiles</li>
+          <li>Typically B = 1000&ndash;10000 resamples</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Model performance CIs:</strong> Bootstrap the test set to get CI for accuracy/AUC/F1</li>
+          <li><strong>Model comparison:</strong> Paired bootstrap test to see if model A &gt; model B</li>
+          <li><strong>Bagging:</strong> Random forests use bootstrap sampling as a core mechanism</li>
+        </ul>
+      </div></details>
+      <div class="tags">
+        <span class="tag tag-warn">Frequentist interpretation</span>
+        <span class="tag tag-use">Bootstrap</span>
+        <span class="tag tag-prop">Non-parametric</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== COMPARISON TABLE ===== -->
+<div class="section" id="sec-comparison">
+  <div class="card">
+    <div class="card-header"><h3>Distribution Comparison Table</h3></div>
+    <div class="card-body" style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr style="background:rgba(88,166,255,0.08);">
+            <th style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">Distribution</th>
+            <th style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">Type</th>
+            <th style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">Parameters</th>
+            <th style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">Mean</th>
+            <th style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">Variance</th>
+            <th style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">ML Application</th>
+            <th style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">Conjugate Prior</th>
+          </tr>
+        </thead>
+        <tbody id="comparison-tbody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  // KaTeX auto-render
+  if (typeof renderMathInElement !== 'undefined') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "$", right: "$", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+});
+
+// Wait for KaTeX to load
+document.addEventListener("DOMContentLoaded", initAll);
+window.addEventListener("load", initAll);
+let initialized = false;
+function initAll() {
+  if (initialized) return;
+  initialized = true;
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "$", right: "$", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+  initTabs();
+  initBayes();
+  initDiscrete();
+  initGaussian();
+  initContinuous();
+  initMVN();
+  initMLE();
+  initHypothesis();
+  initCLT();
+  initComparisonTable();
+}
+
+// ===== Plotly dark layout =====
+const darkLayout = {
+  paper_bgcolor: '#161b22',
+  plot_bgcolor: '#0d1117',
+  font: { color: '#e6edf3', family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif", size: 12 },
+  margin: { t: 30, r: 20, b: 40, l: 50 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' }
+};
+const plotConfig = { responsive: true, displayModeBar: false };
+
+// ===== Tab switching =====
+function initTabs() {
+  const tabs = document.querySelectorAll('.tab');
+  const sections = document.querySelectorAll('.section');
+  const sectionMap = {
+    'fundamentals': 'sec-fundamentals',
+    'distributions': 'sec-distributions',
+    'inference': 'sec-inference',
+    'comparison': 'sec-comparison'
+  };
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      sections.forEach(s => s.classList.remove('active'));
+      tab.classList.add('active');
+      const secId = sectionMap[tab.dataset.tab];
+      document.getElementById(secId).classList.add('active');
+      // Trigger resize for plotly plots that may not have rendered
+      window.dispatchEvent(new Event('resize'));
+    });
+  });
+}
+
+// ===== Helper: slider binding =====
+function bindSlider(id, callback, format) {
+  const slider = document.getElementById(id);
+  const valEl = document.getElementById(id + '-val');
+  const update = () => {
+    const v = parseFloat(slider.value);
+    valEl.textContent = format ? format(v) : v;
+    callback(v);
+  };
+  slider.addEventListener('input', update);
+  return parseFloat(slider.value);
+}
+
+// ===== Math helpers =====
+function factorial(n) { let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
+function binomCoeff(n, k) {
+  if (k < 0 || k > n) return 0;
+  if (k === 0 || k === n) return 1;
+  let r = 1;
+  for (let i = 0; i < k; i++) r = r * (n - i) / (i + 1);
+  return r;
+}
+function gammaFunc(z) {
+  // Lanczos approximation
+  if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gammaFunc(1 - z));
+  z -= 1;
+  const g = 7;
+  const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  let x = c[0];
+  for (let i = 1; i < g + 2; i++) x += c[i] / (z + i);
+  const t = z + g + 0.5;
+  return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+}
+function betaFunc(a, b) { return gammaFunc(a) * gammaFunc(b) / gammaFunc(a + b); }
+function betaPDF(x, a, b) {
+  if (x <= 0 || x >= 1) return 0;
+  return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1) / betaFunc(a, b);
+}
+function gaussPDF(x, mu, sig) {
+  return Math.exp(-0.5 * Math.pow((x - mu) / sig, 2)) / (sig * Math.sqrt(2 * Math.PI));
+}
+
+// ===== 1. Bayesian Update =====
+function initBayes() {
+  const priorAlpha = 2, priorBeta = 2;
+  function updateBayes() {
+    const nObs = parseInt(document.getElementById('bayes-n').value);
+    const pHeads = parseFloat(document.getElementById('bayes-p').value);
+    document.getElementById('bayes-n-val').textContent = nObs;
+    document.getElementById('bayes-p-val').textContent = pHeads.toFixed(2);
+    const heads = Math.round(nObs * pHeads);
+    const tails = nObs - heads;
+    const postAlpha = priorAlpha + heads;
+    const postBeta = priorBeta + tails;
+    const xs = [];
+    for (let i = 0; i <= 200; i++) xs.push(i / 200);
+    const priorY = xs.map(x => betaPDF(x, priorAlpha, priorBeta));
+    const postY = xs.map(x => betaPDF(x, postAlpha, postBeta));
+    const traces = [
+      { x: xs, y: priorY, name: 'Prior Beta(2,2)', line: { color: '#8b949e', dash: 'dash', width: 2 }, fill: 'tozeroy', fillcolor: 'rgba(139,148,158,0.1)' },
+      { x: xs, y: postY, name: `Posterior Beta(${postAlpha},${postBeta})`, line: { color: '#58a6ff', width: 2.5 }, fill: 'tozeroy', fillcolor: 'rgba(88,166,255,0.15)' },
+      { x: [pHeads], y: [betaPDF(pHeads, postAlpha, postBeta)], name: 'True rate', mode: 'markers', marker: { color: '#f85149', size: 10, symbol: 'diamond' } }
+    ];
+    const layout = Object.assign({}, darkLayout, {
+      title: { text: `Bayesian Update: ${heads} heads, ${tails} tails`, font: { size: 14, color: '#e6edf3' } },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: 'p (probability of heads)' }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Density' }),
+      showlegend: true,
+      legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+    });
+    Plotly.react('plot-bayes', traces, layout, plotConfig);
+  }
+  document.getElementById('bayes-n').addEventListener('input', updateBayes);
+  document.getElementById('bayes-p').addEventListener('input', updateBayes);
+  updateBayes();
+}
+
+// ===== 3. Discrete Distributions =====
+function initDiscrete() {
+  function updateDiscrete() {
+    const p = parseFloat(document.getElementById('disc-p').value);
+    const n = parseInt(document.getElementById('disc-n').value);
+    const lam = parseFloat(document.getElementById('disc-lam').value);
+    document.getElementById('disc-p-val').textContent = p.toFixed(2);
+    document.getElementById('disc-n-val').textContent = n;
+    document.getElementById('disc-lam-val').textContent = lam.toFixed(1);
+    // Bernoulli
+    const bernX = [0, 1];
+    const bernY = [1 - p, p];
+    // Binomial
+    const binX = [], binY = [];
+    for (let k = 0; k <= n; k++) {
+      binX.push(k);
+      binY.push(binomCoeff(n, k) * Math.pow(p, k) * Math.pow(1 - p, n - k));
+    }
+    // Poisson
+    const maxK = Math.max(Math.ceil(lam * 3), 15);
+    const poisX = [], poisY = [];
+    for (let k = 0; k <= maxK; k++) {
+      poisX.push(k);
+      poisY.push(Math.pow(lam, k) * Math.exp(-lam) / factorial(k));
+    }
+    const traces = [
+      { x: bernX, y: bernY, type: 'bar', name: `Bernoulli(${p.toFixed(2)})`, marker: { color: '#58a6ff' }, xaxis: 'x', yaxis: 'y' },
+      { x: binX, y: binY, type: 'bar', name: `Binomial(${n}, ${p.toFixed(2)})`, marker: { color: '#3fb950' }, xaxis: 'x2', yaxis: 'y2' },
+      { x: poisX, y: poisY, type: 'bar', name: `Poisson(${lam.toFixed(1)})`, marker: { color: '#bc8cff' }, xaxis: 'x3', yaxis: 'y3' }
+    ];
+    const layout = Object.assign({}, darkLayout, {
+      grid: { rows: 1, columns: 3, pattern: 'independent', xgap: 0.1 },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: 'k', domain: [0, 0.28] }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: 'P(X=k)' }),
+      xaxis2: Object.assign({}, darkLayout.xaxis, { title: 'k', domain: [0.36, 0.64] }),
+      yaxis2: Object.assign({}, darkLayout.yaxis, { title: '' }),
+      xaxis3: Object.assign({}, darkLayout.xaxis, { title: 'k', domain: [0.72, 1] }),
+      yaxis3: Object.assign({}, darkLayout.yaxis, { title: '' }),
+      showlegend: true,
+      legend: { x: 0.02, y: 1.15, orientation: 'h', bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } },
+      margin: { t: 50, r: 20, b: 40, l: 50 }
+    });
+    Plotly.react('plot-discrete', traces, layout, plotConfig);
+  }
+  document.getElementById('disc-p').addEventListener('input', updateDiscrete);
+  document.getElementById('disc-n').addEventListener('input', updateDiscrete);
+  document.getElementById('disc-lam').addEventListener('input', updateDiscrete);
+  updateDiscrete();
+}
+
+// ===== 4. Gaussian Distribution =====
+function initGaussian() {
+  function updateGaussian() {
+    const mu = parseFloat(document.getElementById('gauss-mu').value);
+    const sig = parseFloat(document.getElementById('gauss-sig').value);
+    document.getElementById('gauss-mu-val').textContent = mu.toFixed(1);
+    document.getElementById('gauss-sig-val').textContent = sig.toFixed(1);
+    const xs = [];
+    for (let i = -80; i <= 80; i++) xs.push(mu + i * sig * 0.05);
+    const ys = xs.map(x => gaussPDF(x, mu, sig));
+    // Sigma regions
+    const x1s = [], y1s = [], x2s = [], y2s = [], x3s = [], y3s = [];
+    xs.forEach((x, i) => {
+      const d = Math.abs(x - mu);
+      if (d <= sig) { x1s.push(x); y1s.push(ys[i]); }
+      if (d <= 2 * sig) { x2s.push(x); y2s.push(ys[i]); }
+      if (d <= 3 * sig) { x3s.push(x); y3s.push(ys[i]); }
+    });
+    const traces = [
+      { x: x3s, y: y3s, fill: 'tozeroy', fillcolor: 'rgba(188,140,255,0.1)', line: { width: 0 }, name: '3\u03c3 (99.7%)', showlegend: true },
+      { x: x2s, y: y2s, fill: 'tozeroy', fillcolor: 'rgba(88,166,255,0.15)', line: { width: 0 }, name: '2\u03c3 (95%)', showlegend: true },
+      { x: x1s, y: y1s, fill: 'tozeroy', fillcolor: 'rgba(63,185,80,0.2)', line: { width: 0 }, name: '1\u03c3 (68%)', showlegend: true },
+      { x: xs, y: ys, line: { color: '#58a6ff', width: 2.5 }, name: `N(${mu.toFixed(1)}, ${sig.toFixed(1)}\u00b2)` }
+    ];
+    const layout = Object.assign({}, darkLayout, {
+      title: { text: `Gaussian: \u03bc=${mu.toFixed(1)}, \u03c3=${sig.toFixed(1)}`, font: { size: 14, color: '#e6edf3' } },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: 'x' }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: 'f(x)' }),
+      showlegend: true,
+      legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+    });
+    Plotly.react('plot-gaussian', traces, layout, plotConfig);
+  }
+  document.getElementById('gauss-mu').addEventListener('input', updateGaussian);
+  document.getElementById('gauss-sig').addEventListener('input', updateGaussian);
+  updateGaussian();
+}
+
+// ===== 5. Exponential, Gamma, Beta =====
+function initContinuous() {
+  function updateContinuous() {
+    const lam = parseFloat(document.getElementById('cont-lam').value);
+    const a = parseFloat(document.getElementById('cont-a').value);
+    const b = parseFloat(document.getElementById('cont-b').value);
+    document.getElementById('cont-lam-val').textContent = lam.toFixed(1);
+    document.getElementById('cont-a-val').textContent = a.toFixed(1);
+    document.getElementById('cont-b-val').textContent = b.toFixed(1);
+    // Exponential
+    const expX = [], expY = [];
+    for (let i = 0; i <= 200; i++) {
+      const x = i * 5 / 200;
+      expX.push(x);
+      expY.push(lam * Math.exp(-lam * x));
+    }
+    // Gamma (shape=a param from beta, rate=lam) - use alpha=2 fixed for gamma demo
+    const gamShape = 2, gamRate = lam;
+    const gamX = [], gamY = [];
+    for (let i = 0; i <= 200; i++) {
+      const x = i * 8 / 200;
+      if (x === 0) { gamX.push(x); gamY.push(0); continue; }
+      gamX.push(x);
+      const v = Math.pow(gamRate, gamShape) / gammaFunc(gamShape) * Math.pow(x, gamShape - 1) * Math.exp(-gamRate * x);
+      gamY.push(v);
+    }
+    // Beta
+    const betaX = [], betaY = [];
+    for (let i = 1; i < 200; i++) {
+      const x = i / 200;
+      betaX.push(x);
+      betaY.push(betaPDF(x, a, b));
+    }
+    const traces = [
+      { x: expX, y: expY, name: `Exponential(\u03bb=${lam.toFixed(1)})`, line: { color: '#58a6ff', width: 2 }, xaxis: 'x', yaxis: 'y' },
+      { x: gamX, y: gamY, name: `Gamma(k=2, \u03bb=${lam.toFixed(1)})`, line: { color: '#d29922', width: 2 }, xaxis: 'x', yaxis: 'y' },
+      { x: betaX, y: betaY, name: `Beta(\u03b1=${a.toFixed(1)}, \u03b2=${b.toFixed(1)})`, line: { color: '#3fb950', width: 2.5 }, fill: 'tozeroy', fillcolor: 'rgba(63,185,80,0.1)', xaxis: 'x2', yaxis: 'y2' }
+    ];
+    const layout = Object.assign({}, darkLayout, {
+      grid: { rows: 1, columns: 2, pattern: 'independent', xgap: 0.08 },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: 'x', domain: [0, 0.45] }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: 'f(x)' }),
+      xaxis2: Object.assign({}, darkLayout.xaxis, { title: 'x (probability)', domain: [0.55, 1] }),
+      yaxis2: Object.assign({}, darkLayout.yaxis, { title: 'f(x)' }),
+      showlegend: true,
+      legend: { x: 0.02, y: 1.15, orientation: 'h', bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } },
+      margin: { t: 50, r: 20, b: 40, l: 50 }
+    });
+    Plotly.react('plot-continuous', traces, layout, plotConfig);
+  }
+  document.getElementById('cont-lam').addEventListener('input', updateContinuous);
+  document.getElementById('cont-a').addEventListener('input', updateContinuous);
+  document.getElementById('cont-b').addEventListener('input', updateContinuous);
+  updateContinuous();
+}
+
+// ===== 6. Multivariate Gaussian =====
+function initMVN() {
+  function updateMVN() {
+    const rho = parseFloat(document.getElementById('mvn-rho').value);
+    const sx = parseFloat(document.getElementById('mvn-sx').value);
+    const sy = parseFloat(document.getElementById('mvn-sy').value);
+    document.getElementById('mvn-rho-val').textContent = rho.toFixed(2);
+    document.getElementById('mvn-sx-val').textContent = sx.toFixed(1);
+    document.getElementById('mvn-sy-val').textContent = sy.toFixed(1);
+    // Compute 2D Gaussian on a grid
+    const N = 80;
+    const xRange = [], yRange = [];
+    for (let i = 0; i < N; i++) {
+      xRange.push(-4 * sx + i * 8 * sx / (N - 1));
+      yRange.push(-4 * sy + i * 8 * sy / (N - 1));
+    }
+    const z = [];
+    const det = sx * sx * sy * sy * (1 - rho * rho);
+    const invSx2 = 1 / (sx * sx * (1 - rho * rho));
+    const invSy2 = 1 / (sy * sy * (1 - rho * rho));
+    const invCross = -rho / (sx * sy * (1 - rho * rho));
+    for (let j = 0; j < N; j++) {
+      const row = [];
+      for (let i = 0; i < N; i++) {
+        const x = xRange[i], y = yRange[j];
+        const exponent = -0.5 * (x * x * invSx2 + 2 * x * y * invCross + y * y * invSy2);
+        row.push(Math.exp(exponent) / (2 * Math.PI * Math.sqrt(det)));
+      }
+      z.push(row);
+    }
+    const traces = [{
+      x: xRange, y: yRange, z: z,
+      type: 'contour',
+      colorscale: [[0, '#0d1117'], [0.2, '#1a3a5c'], [0.4, '#2a5a8a'], [0.6, '#58a6ff'], [0.8, '#7dc4ff'], [1, '#b8dcff']],
+      contours: { coloring: 'heatmap' },
+      showscale: true,
+      colorbar: { tickfont: { color: '#8b949e' }, title: { text: 'density', font: { color: '#8b949e', size: 11 } } }
+    }];
+    const layout = Object.assign({}, darkLayout, {
+      title: { text: `Bivariate Gaussian: \u03c1=${rho.toFixed(2)}, \u03c3x=${sx.toFixed(1)}, \u03c3y=${sy.toFixed(1)}`, font: { size: 14, color: '#e6edf3' } },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: 'x', scaleanchor: 'y' }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: 'y' }),
+      showlegend: false
+    });
+    Plotly.react('plot-mvn', traces, layout, plotConfig);
+  }
+  document.getElementById('mvn-rho').addEventListener('input', updateMVN);
+  document.getElementById('mvn-sx').addEventListener('input', updateMVN);
+  document.getElementById('mvn-sy').addEventListener('input', updateMVN);
+  updateMVN();
+}
+
+// ===== 7. MLE =====
+function initMLE() {
+  function generateAndPlotMLE() {
+    // Generate random data from N(2, 1.5)
+    const trueMu = 2, trueSig = 1.5, nPoints = 30;
+    const data = [];
+    for (let i = 0; i < nPoints; i++) {
+      // Box-Muller transform
+      const u1 = Math.random(), u2 = Math.random();
+      data.push(trueMu + trueSig * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2));
+    }
+    const sampleMean = data.reduce((a, b) => a + b) / data.length;
+    const sampleVar = data.reduce((a, b) => a + (b - sampleMean) ** 2, 0) / data.length;
+    const sampleSig = Math.sqrt(sampleVar);
+    // Log-likelihood surface over mu
+    const muRange = [];
+    for (let i = -20; i <= 60; i++) muRange.push(i * 0.1);
+    const logLik = muRange.map(mu => {
+      let ll = 0;
+      for (const x of data) ll += -0.5 * Math.log(2 * Math.PI * sampleVar) - 0.5 * (x - mu) ** 2 / sampleVar;
+      return ll;
+    });
+    const traces = [
+      { x: muRange, y: logLik, line: { color: '#58a6ff', width: 2.5 }, name: 'Log-likelihood \u2113(\u03bc)', fill: 'tozeroy', fillcolor: 'rgba(88,166,255,0.08)' },
+      { x: [sampleMean], y: [logLik[muRange.indexOf(muRange.reduce((a, b) => Math.abs(b - sampleMean) < Math.abs(a - sampleMean) ? b : a))]], mode: 'markers', marker: { color: '#3fb950', size: 12, symbol: 'star' }, name: `MLE \u03bc\u0302 = ${sampleMean.toFixed(2)}` },
+      { x: [trueMu], y: [logLik[muRange.indexOf(muRange.reduce((a, b) => Math.abs(b - trueMu) < Math.abs(a - trueMu) ? b : a))]], mode: 'markers', marker: { color: '#f85149', size: 10, symbol: 'diamond' }, name: `True \u03bc = ${trueMu}` }
+    ];
+    // Fix marker y values
+    const closestToMLE = muRange.reduce((prev, curr) => Math.abs(curr - sampleMean) < Math.abs(prev - sampleMean) ? curr : prev);
+    const closestToTrue = muRange.reduce((prev, curr) => Math.abs(curr - trueMu) < Math.abs(prev - trueMu) ? curr : prev);
+    traces[1].y = [logLik[muRange.indexOf(closestToMLE)]];
+    traces[2].y = [logLik[muRange.indexOf(closestToTrue)]];
+    const layout = Object.assign({}, darkLayout, {
+      title: { text: `Log-likelihood for \u03bc (n=${nPoints}, \u03c3\u0302=${sampleSig.toFixed(2)})`, font: { size: 14, color: '#e6edf3' } },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: '\u03bc' }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: '\u2113(\u03bc)' }),
+      showlegend: true,
+      legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+    });
+    Plotly.react('plot-mle', traces, layout, plotConfig);
+  }
+  document.getElementById('mle-resample').addEventListener('click', generateAndPlotMLE);
+  generateAndPlotMLE();
+}
+
+// ===== 9. Hypothesis Testing =====
+function initHypothesis() {
+  function updateHypothesis() {
+    const effectSize = parseFloat(document.getElementById('hyp-effect').value);
+    const n = parseInt(document.getElementById('hyp-n').value);
+    document.getElementById('hyp-effect-val').textContent = effectSize.toFixed(1);
+    document.getElementById('hyp-n-val').textContent = n;
+    const se = 1 / Math.sqrt(n); // assuming sigma=1
+    const nullMu = 0, altMu = effectSize * se * Math.sqrt(n) * se; // effect in original units
+    const altCenter = effectSize * se;
+    const xs = [];
+    for (let i = -200; i <= 300; i++) xs.push(i * se * 0.05);
+    const nullY = xs.map(x => gaussPDF(x, nullMu, se));
+    const altY = xs.map(x => gaussPDF(x, altCenter, se));
+    // Critical value at alpha=0.05 (one-sided for simplicity)
+    const zCrit = 1.645 * se;
+    // Alpha region (null, x > zCrit)
+    const alphaX = [], alphaY = [];
+    xs.forEach((x, i) => { if (x >= zCrit) { alphaX.push(x); alphaY.push(nullY[i]); } });
+    // Beta region (alt, x < zCrit)
+    const betaX = [], betaY = [];
+    xs.forEach((x, i) => { if (x <= zCrit) { betaX.push(x); betaY.push(altY[i]); } });
+    // Power region (alt, x > zCrit)
+    const powerX = [], powerY = [];
+    xs.forEach((x, i) => { if (x >= zCrit) { powerX.push(x); powerY.push(altY[i]); } });
+    // Compute approximate power
+    const zPower = (altCenter - zCrit) / se;
+    const approxPower = 0.5 * (1 + erf(zPower / Math.sqrt(2)));
+    const traces = [
+      { x: xs, y: nullY, line: { color: '#8b949e', width: 2 }, name: 'H\u2080 (null)' },
+      { x: xs, y: altY, line: { color: '#58a6ff', width: 2 }, name: 'H\u2081 (alternative)' },
+      { x: alphaX, y: alphaY, fill: 'tozeroy', fillcolor: 'rgba(248,81,73,0.3)', line: { width: 0 }, name: '\u03b1 (Type I)', showlegend: true },
+      { x: betaX, y: betaY, fill: 'tozeroy', fillcolor: 'rgba(210,153,34,0.2)', line: { width: 0 }, name: '\u03b2 (Type II)', showlegend: true },
+      { x: powerX, y: powerY, fill: 'tozeroy', fillcolor: 'rgba(63,185,80,0.25)', line: { width: 0 }, name: `Power = ${(approxPower * 100).toFixed(1)}%`, showlegend: true },
+      { x: [zCrit, zCrit], y: [0, Math.max(...nullY) * 1.1], mode: 'lines', line: { color: '#f85149', width: 1.5, dash: 'dash' }, name: 'Critical value' }
+    ];
+    const layout = Object.assign({}, darkLayout, {
+      title: { text: `Hypothesis Test: effect=${effectSize.toFixed(1)}, n=${n}, power=${(approxPower * 100).toFixed(1)}%`, font: { size: 14, color: '#e6edf3' } },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: 'Test statistic' }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Density' }),
+      showlegend: true,
+      legend: { x: 0.65, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 10 } }
+    });
+    Plotly.react('plot-hypothesis', traces, layout, plotConfig);
+  }
+  document.getElementById('hyp-effect').addEventListener('input', updateHypothesis);
+  document.getElementById('hyp-n').addEventListener('input', updateHypothesis);
+  updateHypothesis();
+}
+
+// Error function approximation
+function erf(x) {
+  const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p = 0.3275911;
+  const sign = x < 0 ? -1 : 1;
+  x = Math.abs(x);
+  const t = 1 / (1 + p * x);
+  const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+  return sign * y;
+}
+
+// ===== 10. Central Limit Theorem =====
+function initCLT() {
+  function sampleFromDist(dist) {
+    switch (dist) {
+      case 'exponential':
+        return -Math.log(Math.random()); // Exp(1)
+      case 'uniform':
+        return Math.random() * 6; // Uniform(0,6)
+      case 'bimodal':
+        return Math.random() < 0.5 ? (1 + 0.5 * boxMuller()) : (4 + 0.5 * boxMuller());
+      default:
+        return -Math.log(Math.random());
+    }
+  }
+  function boxMuller() {
+    const u1 = Math.random(), u2 = Math.random();
+    return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+  }
+  function updateCLT() {
+    const n = parseInt(document.getElementById('clt-n').value);
+    const dist = document.getElementById('clt-dist').value;
+    document.getElementById('clt-n-val').textContent = n;
+    // Generate many sample means
+    const nSamples = 5000;
+    const means = [];
+    for (let i = 0; i < nSamples; i++) {
+      let sum = 0;
+      for (let j = 0; j < n; j++) sum += sampleFromDist(dist);
+      means.push(sum / n);
+    }
+    // True parameters for overlay Gaussian
+    let trueMu, trueVar;
+    switch (dist) {
+      case 'exponential': trueMu = 1; trueVar = 1 / n; break;
+      case 'uniform': trueMu = 3; trueVar = 3 / n; break; // Uniform(0,6): mean=3, var=3
+      case 'bimodal': trueMu = 2.5; trueVar = 2.5 / n; break; // approximate
+    }
+    const trueSig = Math.sqrt(trueVar);
+    // Gaussian overlay
+    const minM = Math.min(...means), maxM = Math.max(...means);
+    const gx = [];
+    for (let i = 0; i <= 200; i++) gx.push(minM + i * (maxM - minM) / 200);
+    const gy = gx.map(x => gaussPDF(x, trueMu, trueSig));
+    // Scale Gaussian to match histogram
+    const traces = [
+      { x: means, type: 'histogram', histnorm: 'probability density', marker: { color: 'rgba(88,166,255,0.5)', line: { color: '#58a6ff', width: 1 } }, nbinsx: 50, name: `Sample means (n=${n})` },
+      { x: gx, y: gy, mode: 'lines', line: { color: '#f85149', width: 2.5, dash: n > 1 ? 'solid' : 'dash' }, name: `N(${trueMu.toFixed(1)}, ${trueVar.toFixed(3)})` }
+    ];
+    const layout = Object.assign({}, darkLayout, {
+      title: { text: `CLT: Distribution of sample means (n=${n}) from ${dist}`, font: { size: 14, color: '#e6edf3' } },
+      xaxis: Object.assign({}, darkLayout.xaxis, { title: 'Sample mean' }),
+      yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Density' }),
+      showlegend: true,
+      legend: { x: 0.6, y: 0.98, bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } },
+      bargap: 0.02
+    });
+    Plotly.react('plot-clt', traces, layout, plotConfig);
+  }
+  document.getElementById('clt-n').addEventListener('input', updateCLT);
+  document.getElementById('clt-dist').addEventListener('change', updateCLT);
+  updateCLT();
+}
+
+// ===== Comparison Table =====
+function initComparisonTable() {
+  const data = [
+    { name: 'Bernoulli', type: 'Discrete', params: 'p', mean: 'p', variance: 'p(1-p)', ml: 'Binary classification output', conjugate: 'Beta' },
+    { name: 'Binomial', type: 'Discrete', params: 'n, p', mean: 'np', variance: 'np(1-p)', ml: 'Multi-label, ensemble voting', conjugate: 'Beta' },
+    { name: 'Poisson', type: 'Discrete', params: '\u03bb', mean: '\u03bb', variance: '\u03bb', ml: 'Count data, Poisson regression', conjugate: 'Gamma' },
+    { name: 'Gaussian', type: 'Continuous', params: '\u03bc, \u03c3\u00b2', mean: '\u03bc', variance: '\u03c3\u00b2', ml: 'Noise modeling, weight init, GPs', conjugate: 'Normal-Inv-Gamma' },
+    { name: 'Exponential', type: 'Continuous', params: '\u03bb', mean: '1/\u03bb', variance: '1/\u03bb\u00b2', ml: 'Time-to-event, survival analysis', conjugate: 'Gamma' },
+    { name: 'Gamma', type: 'Continuous', params: 'k, \u03bb', mean: 'k/\u03bb', variance: 'k/\u03bb\u00b2', ml: 'Waiting times, variance priors', conjugate: 'Gamma (self)' },
+    { name: 'Beta', type: 'Continuous', params: '\u03b1, \u03b2', mean: '\u03b1/(\u03b1+\u03b2)', variance: '\u03b1\u03b2/[(\u03b1+\u03b2)\u00b2(\u03b1+\u03b2+1)]', ml: 'Probability priors, Bayesian HP tuning', conjugate: '(Prior for Bernoulli/Binomial)' },
+    { name: 'Multivariate Gaussian', type: 'Continuous', params: '\u03bc, \u03a3', mean: '\u03bc', variance: 'diag(\u03a3)', ml: 'GMM, VAE latent space, GPs', conjugate: 'Normal-Inv-Wishart' }
+  ];
+  const tbody = document.getElementById('comparison-tbody');
+  const typeColor = { 'Discrete': 'var(--accent)', 'Continuous': 'var(--green)' };
+  data.forEach(row => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="padding:10px 12px; border:1px solid var(--border); color:var(--text); font-weight:600;">${row.name}</td>
+      <td style="padding:10px 12px; border:1px solid var(--border); color:${typeColor[row.type]};">${row.type}</td>
+      <td style="padding:10px 12px; border:1px solid var(--border); color:var(--muted);">${row.params}</td>
+      <td style="padding:10px 12px; border:1px solid var(--border); color:var(--muted);">${row.mean}</td>
+      <td style="padding:10px 12px; border:1px solid var(--border); color:var(--muted);">${row.variance}</td>
+      <td style="padding:10px 12px; border:1px solid var(--border); color:var(--cyan);">${row.ml}</td>
+      <td style="padding:10px 12px; border:1px solid var(--border); color:var(--purple);">${row.conjugate}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+</script>
+
+</body>
+</html>

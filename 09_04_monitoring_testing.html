@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitoring &amp; Testing</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Header */
+  .header { margin-bottom: 2rem; }
+  .header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  .back-link { font-size: 0.9rem; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--text);
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    opacity: 0.7;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    opacity: 1;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  @media (max-width: 900px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card h3 {
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-size: 1.15rem;
+  }
+  .card h4 {
+    color: var(--accent);
+    opacity: 0.85;
+    margin: 1rem 0 0.5rem;
+    font-size: 0.95rem;
+  }
+  .card p, .card li {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #c9d1d9;
+  }
+  .card ul, .card ol {
+    padding-left: 1.25rem;
+    margin: 0.5rem 0;
+  }
+  .card li { margin-bottom: 0.3rem; }
+  .card-wide {
+    grid-column: 1 / -1;
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    overflow-x: auto;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+  }
+  code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    color: #f0883e;
+  }
+  pre code { color: var(--text); }
+
+  /* KaTeX */
+  .katex { color: var(--text); font-size: 1rem; }
+  .katex-display { margin: 0.75rem 0; overflow-x: auto; }
+
+  /* Plotly */
+  .plotly-chart {
+    width: 100%;
+    height: 320px;
+    margin: 1rem 0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  /* Inline emphasis */
+  .highlight { color: var(--accent); font-weight: 600; }
+  .tag {
+    display: inline-block;
+    background: rgba(88, 166, 255, 0.15);
+    color: var(--accent);
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    margin: 0.15rem 0.15rem 0.15rem 0;
+  }
+
+  /* Table styling */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.85rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  th { background: var(--bg); color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="back-link" href="index.html">&larr; Back to Index</a>
+  <h1>Monitoring &amp; Testing</h1>
+  <p>Data drift detection, deployment strategies, A/B testing, and comprehensive ML testing practices.</p>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('drift')">Data Drift &amp; Monitoring</button>
+  <button class="tab-btn" onclick="switchTab('deploy')">A/B Testing &amp; Deployments</button>
+  <button class="tab-btn" onclick="switchTab('mltesting')">ML Testing</button>
+</div>
+
+<!-- ==================== TAB 1: Data Drift & Monitoring ==================== -->
+<div id="drift" class="tab-panel active">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Covariate Shift</h3>
+      <p>The input feature distribution \(P(X)\) changes between training and serving, while the conditional \(P(Y|X)\) remains the same.</p>
+      <h4>Formal Definition</h4>
+      <p>\[P_{\text{train}}(X) \neq P_{\text{serve}}(X), \quad P_{\text{train}}(Y|X) = P_{\text{serve}}(Y|X)\]</p>
+      <h4>Common Causes</h4>
+      <ul>
+        <li>Seasonal changes in user demographics</li>
+        <li>Upstream pipeline modifications altering feature scales</li>
+        <li>Selection bias in training data collection</li>
+      </ul>
+      <h4>Mitigation</h4>
+      <ul>
+        <li>Importance weighting: reweight samples by \(\frac{P_{\text{serve}}(x)}{P_{\text{train}}(x)}\)</li>
+        <li>Periodic retraining on recent data windows</li>
+        <li>Feature normalization / standardization at inference</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Concept Drift</h3>
+      <p>The relationship between inputs and outputs \(P(Y|X)\) changes over time, even if \(P(X)\) stays the same.</p>
+      <h4>Types of Concept Drift</h4>
+      <table>
+        <tr><th>Type</th><th>Description</th></tr>
+        <tr><td>Sudden</td><td>Abrupt change (e.g., policy update)</td></tr>
+        <tr><td>Gradual</td><td>Slow transition between concepts</td></tr>
+        <tr><td>Incremental</td><td>Continuous small shifts accumulating</td></tr>
+        <tr><td>Recurring</td><td>Periodic patterns (e.g., seasonal)</td></tr>
+      </table>
+      <h4>Detection Approaches</h4>
+      <ul>
+        <li><strong>DDM</strong> (Drift Detection Method): monitors error rate with \(\bar{p} + s\) bounds</li>
+        <li><strong>ADWIN</strong>: adaptive windowing that shrinks when drift is detected</li>
+        <li><strong>Page-Hinkley Test</strong>: sequential analysis for mean changes</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Prior Probability Shift</h3>
+      <p>Also called <em>label shift</em> or <em>dataset shift</em>. The class distribution \(P(Y)\) changes while \(P(X|Y)\) stays constant.</p>
+      <p>\[P_{\text{train}}(Y) \neq P_{\text{serve}}(Y), \quad P_{\text{train}}(X|Y) = P_{\text{serve}}(X|Y)\]</p>
+      <h4>Examples</h4>
+      <ul>
+        <li>Fraud detection: fraud rate rises from 1% to 5%</li>
+        <li>Medical diagnosis: disease prevalence changes by region</li>
+        <li>Ad click prediction: click-through rate shifts across markets</li>
+      </ul>
+      <h4>Correction</h4>
+      <p>Apply Black Box Shift Estimation (BBSE): estimate target label distribution via a confusion matrix, then reweight predictions:</p>
+      <p>\[\hat{w}_y = \frac{\hat{P}_{\text{serve}}(Y=y)}{\hat{P}_{\text{train}}(Y=y)}\]</p>
+    </div>
+
+    <div class="card">
+      <h3>Kolmogorov-Smirnov (KS) Test</h3>
+      <p>Non-parametric test that quantifies the maximum difference between two cumulative distribution functions.</p>
+      <h4>Test Statistic</h4>
+      <p>\[D_{n,m} = \sup_x |F_{\text{ref}}(x) - F_{\text{cur}}(x)|\]</p>
+      <p>Where \(F_{\text{ref}}\) and \(F_{\text{cur}}\) are the empirical CDFs of the reference and current distributions.</p>
+      <h4>Decision Rule</h4>
+      <p>Reject \(H_0\) (no drift) if:</p>
+      <p>\[D_{n,m} > c(\alpha) \sqrt{\frac{n+m}{nm}}\]</p>
+      <p>where \(c(\alpha)\) is from the KS distribution critical values.</p>
+      <h4>Properties</h4>
+      <ul>
+        <li>Distribution-free: works on any continuous distribution</li>
+        <li>Sensitive to location, scale, and shape differences</li>
+        <li>Less powerful for tail differences vs. Anderson-Darling</li>
+      </ul>
+      <h4>Implementation</h4>
+      <pre><code>from scipy.stats import ks_2samp
+stat, p_value = ks_2samp(reference_data, current_data)
+drift_detected = p_value < alpha</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Population Stability Index (PSI)</h3>
+      <p>Measures how much a variable's distribution has shifted from a baseline. Widely used in credit scoring and model monitoring.</p>
+      <h4>Formula</h4>
+      <p>\[\text{PSI} = \sum_{i=1}^{k} (p_i^{\text{cur}} - p_i^{\text{ref}}) \ln\!\left(\frac{p_i^{\text{cur}}}{p_i^{\text{ref}}}\right)\]</p>
+      <p>Where \(p_i^{\text{ref}}\) and \(p_i^{\text{cur}}\) are the proportions in bin \(i\) for reference and current distributions.</p>
+      <h4>Interpretation Thresholds</h4>
+      <table>
+        <tr><th>PSI Value</th><th>Interpretation</th></tr>
+        <tr><td>&lt; 0.10</td><td>No significant shift</td></tr>
+        <tr><td>0.10 - 0.25</td><td>Moderate shift &mdash; investigate</td></tr>
+        <tr><td>&gt; 0.25</td><td>Significant shift &mdash; action required</td></tr>
+      </table>
+      <h4>Notes</h4>
+      <ul>
+        <li>Symmetric variant of KL divergence: \(\text{PSI} = D_{\text{KL}}(P \| Q) + D_{\text{KL}}(Q \| P)\)</li>
+        <li>Sensitive to bin count selection; typically 10-20 quantile bins</li>
+        <li>Requires smoothing when bins have zero counts</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Feature Monitoring Pipeline</h3>
+      <p>Continuous monitoring of feature health in production models.</p>
+      <h4>Key Metrics to Track</h4>
+      <ul>
+        <li><strong>Completeness</strong>: null rate, missing value percentage</li>
+        <li><strong>Statistical moments</strong>: mean, variance, skewness, kurtosis</li>
+        <li><strong>Range violations</strong>: min/max outside expected bounds</li>
+        <li><strong>Cardinality</strong>: number of distinct values for categoricals</li>
+        <li><strong>Correlations</strong>: pairwise feature correlation stability</li>
+      </ul>
+      <h4>Alerting Strategy</h4>
+      <ol>
+        <li><strong>Level 1</strong> (warning): individual feature PSI &gt; 0.10</li>
+        <li><strong>Level 2</strong> (alert): multiple features drifting simultaneously</li>
+        <li><strong>Level 3</strong> (critical): model output distribution shifts or accuracy degrades</li>
+      </ol>
+      <h4>Architecture</h4>
+      <pre><code>Inference Logs -> Feature Store Snapshot
+  -> Drift Calculator (KS, PSI, chi-sq)
+    -> Dashboard + Alerting (PagerDuty/Slack)
+      -> Auto-retrain Trigger (optional)</code></pre>
+    </div>
+
+    <!-- Plotly chart: two drifting distributions -->
+    <div class="card card-wide">
+      <h3>Visualizing Distribution Drift</h3>
+      <p>Reference (training) vs. current (production) distribution showing covariate shift:</p>
+      <div id="drift-chart" class="plotly-chart"></div>
+      <p>The KS statistic measures the maximum vertical distance between the two CDFs. PSI captures the overall divergence across all bins.</p>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Drift Types at a Glance</h3>
+      <p>Mnemonic: <strong>"CCL"</strong> — <strong>C</strong>ovariate shift, <strong>C</strong>oncept drift, <strong>L</strong>abel drift. Ask: <em>"What changed — the inputs, the relationship, or the outputs?"</em></p>
+      <table>
+        <tr><th>Drift Type</th><th>What Changes</th><th>Formal</th><th>Detection Method</th><th>Example</th></tr>
+        <tr><td><strong>Covariate Shift</strong></td><td>Input distribution \(P(X)\)</td><td>\(P_{\text{train}}(X) \neq P_{\text{serve}}(X)\)</td><td>KS test, PSI on features</td><td>User demographics shift seasonally</td></tr>
+        <tr><td><strong>Concept Drift</strong></td><td>Mapping \(P(Y|X)\)</td><td>\(P_{\text{train}}(Y|X) \neq P_{\text{serve}}(Y|X)\)</td><td>Monitor model accuracy over time</td><td>Click preferences change after UI redesign</td></tr>
+        <tr><td><strong>Label Drift</strong></td><td>Output distribution \(P(Y)\)</td><td>\(P_{\text{train}}(Y) \neq P_{\text{serve}}(Y)\)</td><td>PSI on prediction distribution</td><td>Fraud rate increases from 1% to 5%</td></tr>
+      </table>
+    </div>
+
+    <div class="card card-wide">
+      <h3>Guardrail Metrics</h3>
+      <p>Guardrail metrics protect against unintended side effects when optimizing a primary metric. They define <em>"do no harm"</em> boundaries during A/B tests.</p>
+      <table>
+        <tr><th>Category</th><th>Guardrail Metrics</th><th>Threshold Example</th></tr>
+        <tr><td><strong>Performance</strong></td><td>Latency p50/p99, error rate, timeout rate</td><td>p99 ≤ 200ms, error rate ≤ 0.1%</td></tr>
+        <tr><td><strong>Engagement</strong></td><td>Session length, DAU, return rate</td><td>No statistically significant decrease</td></tr>
+        <tr><td><strong>Revenue</strong></td><td>RPM, ARPU, ad load</td><td>Revenue ≥ −0.5% of control</td></tr>
+        <tr><td><strong>Quality</strong></td><td>User reports, helpfulness ratings, bounce rate</td><td>Reports not up &gt; 10% relative</td></tr>
+        <tr><td><strong>Fairness</strong></td><td>Demographic parity, equal opportunity</td><td>No group disparity &gt; 5%</td></tr>
+      </table>
+      <p><strong>Interview tip:</strong> Always mention guardrail metrics when discussing A/B tests. Saying <em>"we'd also set guardrails on latency and revenue to ensure the engagement gains don't come at the cost of system health"</em> demonstrates production maturity.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 2: A/B Testing & Deployments ==================== -->
+<div id="deploy" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>A/B Testing: Sample Size</h3>
+      <p>Determining the minimum sample size before launching an experiment is critical to ensure statistical validity.</p>
+      <h4>Formula (Two-Sample Proportions)</h4>
+      <p>\[n = \frac{(Z_{\alpha/2} + Z_{\beta})^2 \left[p_1(1-p_1) + p_2(1-p_2)\right]}{(\Delta p)^2}\]</p>
+      <p>Where \(\Delta p = p_2 - p_1\) is the minimum detectable effect (MDE).</p>
+      <h4>For Continuous Metrics</h4>
+      <p>\[n = \frac{2(Z_{\alpha/2} + Z_{\beta})^2 \sigma^2}{\delta^2}\]</p>
+      <p>where \(\sigma^2\) is the pooled variance and \(\delta\) is the MDE in absolute terms.</p>
+      <h4>Key Parameters</h4>
+      <ul>
+        <li><strong>Significance level</strong> \(\alpha\): typically 0.05 (5% false positive rate)</li>
+        <li><strong>Power</strong> \(1-\beta\): typically 0.80 (80% chance of detecting real effect)</li>
+        <li><strong>MDE</strong>: smallest effect size worth detecting</li>
+        <li><strong>Variance</strong>: higher variance requires larger samples</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Statistical Significance</h3>
+      <p>Determining whether an observed difference is real or due to chance.</p>
+      <h4>Frequentist Approach</h4>
+      <p>Two-sample z-test for proportions:</p>
+      <p>\[Z = \frac{\hat{p}_T - \hat{p}_C}{\sqrt{\hat{p}(1-\hat{p})\left(\frac{1}{n_T}+\frac{1}{n_C}\right)}}\]</p>
+      <p>where \(\hat{p} = \frac{n_T \hat{p}_T + n_C \hat{p}_C}{n_T + n_C}\) is the pooled proportion.</p>
+      <h4>Multiple Testing Corrections</h4>
+      <ul>
+        <li><strong>Bonferroni</strong>: \(\alpha' = \alpha / m\) (conservative)</li>
+        <li><strong>Holm-Bonferroni</strong>: step-down procedure, less conservative</li>
+        <li><strong>Benjamini-Hochberg</strong>: controls FDR instead of FWER</li>
+      </ul>
+      <h4>Common Pitfalls</h4>
+      <ul>
+        <li><strong>Peeking</strong>: checking results early inflates false positives</li>
+        <li><strong>Simpson's paradox</strong>: segment-level results contradict aggregate</li>
+        <li><strong>Novelty/primacy effects</strong>: initial behavior differs from steady state</li>
+        <li><strong>Interference</strong>: treatment leaks across control/treatment groups</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Sequential Testing &amp; Bayesian A/B</h3>
+      <h4>Sequential Testing</h4>
+      <p>Allows valid early stopping using methods like:</p>
+      <ul>
+        <li><strong>SPRT</strong> (Sequential Probability Ratio Test): compute log-likelihood ratio at each observation</li>
+        <li><strong>Always-valid p-values</strong>: confidence sequences that remain valid under continuous monitoring</li>
+        <li><strong>mSPRT</strong>: mixture sequential probability ratio test used at large tech companies</li>
+      </ul>
+      <h4>Bayesian A/B Testing</h4>
+      <p>Place a prior on the metric, then update with observed data:</p>
+      <p>\[P(\theta_T > \theta_C \mid \text{data}) = \int\!\!\int_{(\theta_T > \theta_C)} p(\theta_T|\text{data}_T)\,p(\theta_C|\text{data}_C)\,d\theta_T\,d\theta_C\]</p>
+      <ul>
+        <li>Direct probability of one variant winning</li>
+        <li>Natural handling of early stopping</li>
+        <li>Decision rules based on expected loss or probability of improvement</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Variance Reduction Techniques</h3>
+      <p>Reducing noise to detect smaller effects or run shorter experiments.</p>
+      <h4>CUPED (Controlled-experiment Using Pre-Experiment Data)</h4>
+      <p>\[\hat{Y}_{\text{cv}} = \hat{Y} - \theta(\bar{X} - \mathbb{E}[X])\]</p>
+      <p>where \(X\) is a pre-experiment covariate and \(\theta = \text{Cov}(Y,X)/\text{Var}(X)\).</p>
+      <p>Variance reduction: \(\text{Var}(\hat{Y}_{\text{cv}}) = \text{Var}(\hat{Y})(1-\rho^2)\), where \(\rho\) is the correlation between \(Y\) and \(X\).</p>
+      <h4>Other Methods</h4>
+      <ul>
+        <li><strong>Stratified sampling</strong>: partition users into strata, estimate within each</li>
+        <li><strong>Regression adjustment</strong>: linear model controlling for covariates</li>
+        <li><strong>Delta method</strong>: for ratio metrics, use linearization</li>
+        <li><strong>Winsorization</strong>: cap extreme values to reduce variance from outliers</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Shadow Deployment</h3>
+      <p>Run the new model in parallel with production, comparing outputs without serving to users.</p>
+      <h4>Architecture</h4>
+      <pre><code>User Request
+  ├── Production Model (serves response)
+  └── Shadow Model (logs predictions only)
+        └── Compare outputs offline</code></pre>
+      <h4>Advantages</h4>
+      <ul>
+        <li>Zero user-facing risk during evaluation</li>
+        <li>Real production traffic for realistic testing</li>
+        <li>Compare latency, output distributions, error rates</li>
+      </ul>
+      <h4>Limitations</h4>
+      <ul>
+        <li>Cannot measure user-interaction effects (e.g., click-through)</li>
+        <li>Doubles compute cost during shadow period</li>
+        <li>Not suitable for models that affect downstream state</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Canary Deployment</h3>
+      <p>Route a small percentage of traffic (1-5%) to the new model, gradually increasing if healthy.</p>
+      <h4>Rollout Stages</h4>
+      <ol>
+        <li><strong>1% canary</strong>: monitor error rates, latency p50/p99, key metrics</li>
+        <li><strong>5% canary</strong>: validate statistical significance of quality metrics</li>
+        <li><strong>25% rollout</strong>: broader validation, A/B test significance</li>
+        <li><strong>100% rollout</strong>: full deployment with monitoring</li>
+      </ol>
+      <h4>Health Checks</h4>
+      <ul>
+        <li>Error rate within \(\pm 0.1\%\) of baseline</li>
+        <li>Latency p99 within \(\pm 10\%\) of baseline</li>
+        <li>Key business metrics (CTR, revenue) not degraded</li>
+        <li>No anomalous log patterns or exceptions</li>
+      </ul>
+      <h4>Auto-Rollback Criteria</h4>
+      <pre><code>if error_rate > baseline * 1.5:
+    rollback("Error rate exceeded 150% of baseline")
+if p99_latency > baseline_p99 * 1.2:
+    rollback("Latency regression detected")</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Blue-Green Deployment</h3>
+      <p>Maintain two identical production environments. Switch traffic atomically between them.</p>
+      <h4>Setup</h4>
+      <table>
+        <tr><th>Component</th><th>Blue (active)</th><th>Green (standby)</th></tr>
+        <tr><td>Model version</td><td>v2.3 (current)</td><td>v2.4 (new)</td></tr>
+        <tr><td>Status</td><td>Serving 100%</td><td>Tested, ready</td></tr>
+        <tr><td>Database</td><td>Shared</td><td>Shared</td></tr>
+      </table>
+      <h4>Cutover Process</h4>
+      <ol>
+        <li>Deploy new version to Green environment</li>
+        <li>Run smoke tests on Green</li>
+        <li>Switch load balancer from Blue to Green</li>
+        <li>Monitor for issues (keep Blue warm)</li>
+        <li>Decommission Blue or repurpose as next standby</li>
+      </ol>
+      <h4>Tradeoffs</h4>
+      <ul>
+        <li><strong>Pro</strong>: instant rollback (switch back to Blue)</li>
+        <li><strong>Pro</strong>: zero downtime deployment</li>
+        <li><strong>Con</strong>: requires 2x infrastructure during transition</li>
+        <li><strong>Con</strong>: database schema changes need careful coordination</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Model Rollback Strategy</h3>
+      <p>Essential for production safety when a deployed model underperforms or causes incidents.</p>
+      <h4>Rollback Triggers</h4>
+      <ul>
+        <li>Prediction quality drop: accuracy/AUC falls below threshold</li>
+        <li>Latency regression: serving time exceeds SLA</li>
+        <li>Data pipeline failure: features unavailable or corrupted</li>
+        <li>Business metric degradation: revenue or engagement drops</li>
+      </ul>
+      <h4>Rollback Checklist</h4>
+      <ol>
+        <li>Identify the last known-good model version from the model registry</li>
+        <li>Verify the fallback model artifact is still accessible</li>
+        <li>Confirm feature compatibility (schema hasn't changed)</li>
+        <li>Switch serving endpoint to previous version</li>
+        <li>Validate predictions match expected distribution</li>
+        <li>Notify stakeholders and log incident</li>
+      </ol>
+      <h4>Model Registry Best Practices</h4>
+      <ul>
+        <li>Version every model artifact with immutable tags</li>
+        <li>Store training metadata: data snapshot, hyperparams, metrics</li>
+        <li>Maintain at least 2 previous production versions hot-loadable</li>
+        <li>Automate rollback via CI/CD pipeline hooks</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 3: ML Testing ==================== -->
+<div id="mltesting" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Data Tests: Schema Validation</h3>
+      <p>Verify that incoming data conforms to expected structure before it reaches the model.</p>
+      <h4>Checks to Implement</h4>
+      <ul>
+        <li><strong>Column presence</strong>: all required features exist</li>
+        <li><strong>Data types</strong>: each column matches expected dtype</li>
+        <li><strong>Allowed values</strong>: categoricals within known set</li>
+        <li><strong>Not-null constraints</strong>: critical fields are never missing</li>
+        <li><strong>Uniqueness</strong>: primary keys have no duplicates</li>
+      </ul>
+      <h4>Example with Great Expectations</h4>
+      <pre><code>import great_expectations as ge
+
+df_ge = ge.from_pandas(df)
+df_ge.expect_column_to_exist("user_id")
+df_ge.expect_column_values_to_be_of_type("age", "int64")
+df_ge.expect_column_values_to_be_between("age", 0, 120)
+df_ge.expect_column_values_to_not_be_null("label")
+df_ge.expect_column_values_to_be_in_set(
+    "country", ["US", "UK", "CA", "DE", "FR"]
+)</code></pre>
+      <h4>CI Integration</h4>
+      <p>Run schema validation in CI/CD before model training. Fail the pipeline early if data contracts are violated.</p>
+    </div>
+
+    <div class="card">
+      <h3>Data Tests: Distribution Checks</h3>
+      <p>Ensure the statistical properties of data remain stable across pipeline runs.</p>
+      <h4>Statistical Checks</h4>
+      <table>
+        <tr><th>Check</th><th>Method</th><th>Threshold</th></tr>
+        <tr><td>Mean shift</td><td>Two-sample t-test</td><td>\(p < 0.01\)</td></tr>
+        <tr><td>Variance change</td><td>Levene's test</td><td>\(p < 0.01\)</td></tr>
+        <tr><td>Distribution shift</td><td>KS test / PSI</td><td>PSI &gt; 0.10</td></tr>
+        <tr><td>Categorical shift</td><td>Chi-squared test</td><td>\(p < 0.01\)</td></tr>
+        <tr><td>Outlier count</td><td>IQR / z-score</td><td>&gt; 1% extreme</td></tr>
+      </table>
+      <h4>Data Profiling Snapshot</h4>
+      <pre><code># Store reference profile during training
+ref_profile = {
+    "feature_means": df[features].mean().to_dict(),
+    "feature_stds": df[features].std().to_dict(),
+    "label_dist": df["label"].value_counts(normalize=True).to_dict(),
+    "row_count": len(df),
+    "null_rates": df.isnull().mean().to_dict()
+}
+
+# Compare at inference time
+for feat in features:
+    current_mean = new_df[feat].mean()
+    ref_mean = ref_profile["feature_means"][feat]
+    ref_std = ref_profile["feature_stds"][feat]
+    z = abs(current_mean - ref_mean) / (ref_std / sqrt(len(new_df)))
+    assert z < 3.0, f"Mean shift in {feat}: z={z:.2f}"</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Model Tests: Unit Tests</h3>
+      <p>Test individual model components in isolation.</p>
+      <h4>What to Unit Test</h4>
+      <ul>
+        <li><strong>Feature transformations</strong>: encoding, scaling, imputation produce expected output</li>
+        <li><strong>Custom layers/losses</strong>: forward pass shapes, gradient flow</li>
+        <li><strong>Pre/post-processing</strong>: tokenization, decoding, thresholding</li>
+        <li><strong>Data loaders</strong>: correct batching, shuffling, augmentation</li>
+      </ul>
+      <h4>Example</h4>
+      <pre><code>def test_feature_encoder():
+    encoder = CategoryEncoder(categories=["A", "B", "C"])
+    result = encoder.transform(["A", "C", "B"])
+    assert result.shape == (3, 3)
+    assert result[0].tolist() == [1, 0, 0]
+
+def test_model_output_shape():
+    model = MyModel(input_dim=10, output_dim=3)
+    x = torch.randn(32, 10)
+    out = model(x)
+    assert out.shape == (32, 3)
+
+def test_loss_function():
+    loss_fn = WeightedFocalLoss(alpha=0.25, gamma=2)
+    pred = torch.tensor([0.9, 0.1])
+    target = torch.tensor([1.0, 0.0])
+    loss = loss_fn(pred, target)
+    assert loss.item() >= 0</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Model Tests: Integration Tests</h3>
+      <p>Verify the full model pipeline works end-to-end on representative data.</p>
+      <h4>Pipeline Integration Checks</h4>
+      <ul>
+        <li><strong>Train-predict roundtrip</strong>: train on small dataset, predict, verify output format</li>
+        <li><strong>Serialization</strong>: save model, reload, predictions match</li>
+        <li><strong>Feature pipeline</strong>: raw data in, predictions out, no errors</li>
+        <li><strong>API contract</strong>: REST/gRPC endpoint returns expected schema</li>
+      </ul>
+      <h4>Example</h4>
+      <pre><code>def test_train_predict_roundtrip():
+    X_train, y_train = make_classification(n_samples=200)
+    X_test, _ = make_classification(n_samples=50)
+
+    pipeline = Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", LogisticRegression())
+    ])
+    pipeline.fit(X_train, y_train)
+    preds = pipeline.predict(X_test)
+
+    assert len(preds) == 50
+    assert set(preds).issubset({0, 1})
+
+def test_model_serialization():
+    pipeline.fit(X_train, y_train)
+    preds_before = pipeline.predict(X_test)
+    joblib.dump(pipeline, "/tmp/model.pkl")
+    loaded = joblib.load("/tmp/model.pkl")
+    preds_after = loaded.predict(X_test)
+    np.testing.assert_array_equal(preds_before, preds_after)</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>Behavioral Tests: Invariance</h3>
+      <p>Verify that model predictions remain unchanged under semantically-equivalent input perturbations.</p>
+      <h4>Types of Invariance</h4>
+      <ul>
+        <li><strong>Synonym invariance</strong> (NLP): replacing words with synonyms should not change sentiment</li>
+        <li><strong>Format invariance</strong>: "100" vs "100.00" vs "$100" should yield same result</li>
+        <li><strong>Order invariance</strong>: shuffling unordered features should not change predictions</li>
+        <li><strong>Scale invariance</strong>: proportional scaling of inputs preserves ranking</li>
+      </ul>
+      <h4>Implementation Pattern</h4>
+      <pre><code>@pytest.mark.parametrize("perturbation", [
+    lambda x: x.replace("great", "excellent"),
+    lambda x: x.replace("great", "wonderful"),
+    lambda x: x.upper(),
+])
+def test_sentiment_invariance(perturbation):
+    original = "This product is great"
+    perturbed = perturbation(original)
+    pred_orig = model.predict([original])[0]
+    pred_pert = model.predict([perturbed])[0]
+    assert pred_orig == pred_pert, (
+        f"Prediction changed: {pred_orig} -> {pred_pert}"
+    )</code></pre>
+      <h4>Fairness Invariance</h4>
+      <p>Protected attributes (gender, race, age) should not change predictions when other features are held constant:</p>
+      <p>\[\forall a, a' \in \mathcal{A}: \; f(x, a) = f(x, a')\]</p>
+    </div>
+
+    <div class="card">
+      <h3>Behavioral Tests: Directional Expectations</h3>
+      <p>Verify that model predictions change in the <em>expected direction</em> when meaningful features are modified.</p>
+      <h4>Examples</h4>
+      <table>
+        <tr><th>Domain</th><th>Perturbation</th><th>Expected Direction</th></tr>
+        <tr><td>Housing</td><td>Increase sqft</td><td>Price increases</td></tr>
+        <tr><td>Credit</td><td>Increase income</td><td>Approval prob increases</td></tr>
+        <tr><td>Ads</td><td>Increase bid</td><td>Win rate increases</td></tr>
+        <tr><td>NLP</td><td>Add negative words</td><td>Sentiment decreases</td></tr>
+      </table>
+      <h4>Implementation</h4>
+      <pre><code>def test_price_increases_with_sqft():
+    base = {"sqft": 1500, "beds": 3, "baths": 2}
+    larger = {**base, "sqft": 2000}
+
+    pred_base = model.predict(pd.DataFrame([base]))[0]
+    pred_larger = model.predict(pd.DataFrame([larger]))[0]
+
+    assert pred_larger > pred_base, (
+        f"Expected price increase: {pred_base} -> {pred_larger}"
+    )</code></pre>
+      <h4>Monotonicity Constraints</h4>
+      <p>For features with known monotonic relationships, sweep across values and verify ordering:</p>
+      <p>\[x_i < x_j \Rightarrow f(x_i) \leq f(x_j) \quad \text{(monotone increasing)}\]</p>
+    </div>
+
+    <div class="card">
+      <h3>Regression Tests</h3>
+      <p>Ensure that model updates do not degrade performance on known benchmarks or critical examples.</p>
+      <h4>Types of Regression Tests</h4>
+      <ul>
+        <li><strong>Metric regression</strong>: new model must match or exceed baseline on held-out set</li>
+        <li><strong>Golden set</strong>: curated examples with known-correct predictions</li>
+        <li><strong>Slice-based</strong>: performance on critical subgroups (demographics, edge cases)</li>
+        <li><strong>Latency regression</strong>: inference time within acceptable bounds</li>
+      </ul>
+      <h4>Implementation</h4>
+      <pre><code>GOLDEN_SET = [
+    ({"text": "I love this!"}, "positive"),
+    ({"text": "Terrible experience"}, "negative"),
+    ({"text": "It was okay"}, "neutral"),
+]
+
+def test_golden_set_predictions():
+    for input_data, expected in GOLDEN_SET:
+        pred = model.predict([input_data["text"]])[0]
+        assert pred == expected, (
+            f"Regression: '{input_data['text']}' "
+            f"expected={expected}, got={pred}"
+        )
+
+def test_metric_regression():
+    new_acc = evaluate(new_model, test_set)
+    baseline_acc = load_baseline_metric("accuracy")
+    tolerance = 0.005  # allow 0.5% drop
+    assert new_acc >= baseline_acc - tolerance, (
+        f"Accuracy regressed: {baseline_acc:.4f} -> {new_acc:.4f}"
+    )</code></pre>
+    </div>
+
+    <div class="card">
+      <h3>ML Testing Pyramid</h3>
+      <p>Organize tests by speed, scope, and frequency of execution.</p>
+      <h4>Testing Layers</h4>
+      <table>
+        <tr><th>Layer</th><th>Tests</th><th>Run When</th><th>Speed</th></tr>
+        <tr><td>Unit</td><td>Transforms, losses, utils</td><td>Every commit</td><td>Seconds</td></tr>
+        <tr><td>Integration</td><td>Pipeline end-to-end</td><td>Every PR</td><td>Minutes</td></tr>
+        <tr><td>Behavioral</td><td>Invariance, directional</td><td>Every PR</td><td>Minutes</td></tr>
+        <tr><td>Regression</td><td>Golden set, metrics</td><td>Pre-deploy</td><td>Minutes-Hours</td></tr>
+        <tr><td>Load/Perf</td><td>Latency, throughput</td><td>Pre-deploy</td><td>Hours</td></tr>
+      </table>
+      <h4>CI/CD Integration Strategy</h4>
+      <pre><code># .github/workflows/ml-tests.yml
+on: [push, pull_request]
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pytest tests/unit/ -v --timeout=60
+
+  integration-tests:
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    steps:
+      - run: pytest tests/integration/ -v --timeout=300
+
+  behavioral-tests:
+    runs-on: ubuntu-latest
+    needs: unit-tests
+    steps:
+      - run: pytest tests/behavioral/ -v --timeout=300
+
+  regression-tests:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    needs: [integration-tests, behavioral-tests]
+    steps:
+      - run: pytest tests/regression/ -v --timeout=1800</code></pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+// Tab switching
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// KaTeX auto-render
+document.addEventListener("DOMContentLoaded", function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: "$$", right: "$$", display: true },
+      { left: "\\[", right: "\\]", display: true },
+      { left: "$", right: "$", display: false },
+      { left: "\\(", right: "\\)", display: false }
+    ],
+    throwOnError: false
+  });
+});
+
+// Plotly: Two drifting distributions
+document.addEventListener("DOMContentLoaded", function() {
+  const x = [];
+  const yRef = [];
+  const yCur = [];
+  for (let i = -4; i <= 6; i += 0.05) {
+    x.push(i);
+    // Reference: standard normal N(0, 1)
+    yRef.push(Math.exp(-0.5 * i * i) / Math.sqrt(2 * Math.PI));
+    // Current: shifted and wider N(1.2, 1.5^2)
+    const z = (i - 1.2) / 1.5;
+    yCur.push(Math.exp(-0.5 * z * z) / (1.5 * Math.sqrt(2 * Math.PI)));
+  }
+
+  const traceRef = {
+    x: x, y: yRef,
+    type: 'scatter', mode: 'lines',
+    name: 'Reference (Training)',
+    line: { color: '#58a6ff', width: 2.5 },
+    fill: 'tozeroy',
+    fillcolor: 'rgba(88,166,255,0.12)'
+  };
+
+  const traceCur = {
+    x: x, y: yCur,
+    type: 'scatter', mode: 'lines',
+    name: 'Current (Production)',
+    line: { color: '#f0883e', width: 2.5 },
+    fill: 'tozeroy',
+    fillcolor: 'rgba(240,136,62,0.12)'
+  };
+
+  // Vertical line showing KS statistic (approx max diff)
+  const ksX = 0.4;
+  const ksYRef = Math.exp(-0.5 * ksX * ksX) / Math.sqrt(2 * Math.PI);
+  const ksZ = (ksX - 1.2) / 1.5;
+  const ksYCur = Math.exp(-0.5 * ksZ * ksZ) / (1.5 * Math.sqrt(2 * Math.PI));
+
+  const ksAnnotation = {
+    x: [ksX, ksX],
+    y: [Math.min(ksYRef, ksYCur), Math.max(ksYRef, ksYCur)],
+    type: 'scatter', mode: 'lines+text',
+    name: 'KS Region',
+    line: { color: '#f85149', width: 2, dash: 'dash' },
+    text: ['', 'KS gap'],
+    textposition: 'top center',
+    textfont: { color: '#f85149', size: 11 },
+    showlegend: false
+  };
+
+  const layout = {
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3', size: 12 },
+    margin: { l: 50, r: 30, t: 30, b: 50 },
+    xaxis: {
+      title: 'Feature Value',
+      gridcolor: '#30363d',
+      zerolinecolor: '#30363d'
+    },
+    yaxis: {
+      title: 'Density',
+      gridcolor: '#30363d',
+      zerolinecolor: '#30363d'
+    },
+    legend: {
+      x: 0.65, y: 0.95,
+      bgcolor: 'rgba(22,27,34,0.8)',
+      bordercolor: '#30363d',
+      borderwidth: 1
+    },
+    annotations: [{
+      x: 2.5, y: 0.35,
+      text: 'PSI = 0.31 (significant)<br>KS stat = 0.28, p < 0.001',
+      showarrow: false,
+      font: { color: '#f85149', size: 11 },
+      bgcolor: 'rgba(22,27,34,0.85)',
+      bordercolor: '#f85149',
+      borderwidth: 1,
+      borderpad: 6
+    }]
+  };
+
+  const config = { responsive: true, displayModeBar: false };
+  Plotly.newPlot('drift-chart', [traceRef, traceCur, ksAnnotation], layout, config);
+});
+</script>
+
+</body>
+</html>

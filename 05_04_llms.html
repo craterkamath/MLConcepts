@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Large Language Models</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header { margin-bottom: 2rem; }
+  header h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+  .back-link { font-size: 0.9rem; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-bottom: none;
+    padding: 0.6rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-radius: 6px 6px 0 0;
+    transition: background 0.2s;
+  }
+  .tab-btn:hover { background: var(--surface); }
+  .tab-btn.active {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+  @media (max-width: 768px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .card.full-width { grid-column: 1 / -1; }
+  .card h3 {
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+  .card p, .card li { font-size: 0.92rem; margin-bottom: 0.5rem; }
+  .card ul { padding-left: 1.25rem; }
+  .card ul li { list-style: disc; }
+  .card ol { padding-left: 1.25rem; }
+  .card ol li { list-style: decimal; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+  th { background: var(--bg); color: var(--accent); font-weight: 600; }
+  td { background: var(--surface); }
+
+  /* Code blocks */
+  code {
+    background: var(--bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.88rem;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+  }
+
+  /* KaTeX display */
+  .katex-display { margin: 0.75rem 0; overflow-x: auto; }
+
+  /* CSS diagrams */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 1rem 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pipeline-step {
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .pipeline-arrow {
+    font-size: 1.2rem;
+    color: var(--accent);
+    padding: 0 0.4rem;
+  }
+
+  /* Plotly container */
+  .plotly-chart { width: 100%; min-height: 360px; }
+
+  /* Section heading inside tab */
+  .section-heading {
+    font-size: 1.3rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Highlight boxes (mnemonics, interview tips) */
+  .highlight {
+    background: rgba(88,166,255,0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 1rem;
+    margin: 0.75rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-link">&#8592; Back to Index</a>
+  <h1>Large Language Models</h1>
+</header>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('tab-foundations')">Foundations &amp; Scaling</button>
+  <button class="tab-btn" onclick="switchTab('tab-prompting')">Prompting &amp; Fine-Tuning</button>
+  <button class="tab-btn" onclick="switchTab('tab-alignment')">Alignment &amp; Safety</button>
+  <button class="tab-btn" onclick="switchTab('tab-rag')">RAG, Agents &amp; Eval</button>
+</div>
+
+<!-- ==================== TAB 1: Foundations & Scaling ==================== -->
+<div id="tab-foundations" class="tab-content active">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Neural Scaling Laws</h3>
+      <p>Model performance (loss \(L\)) follows a power-law relationship with compute \(C\), data \(D\), and parameters \(N\):</p>
+      <p>$$L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) \approx \left(\frac{D_c}{D}\right)^{\alpha_D}$$</p>
+      <p>Typical exponents: \(\alpha_N \approx 0.076\), \(\alpha_D \approx 0.095\) (Kaplan et al., 2020).</p>
+      <p><strong>Chinchilla Optimal</strong> (Hoffmann et al., 2022): For a compute-optimal model, the number of training tokens should be roughly <strong>20x the parameter count</strong>:</p>
+      <p>$$D_{\text{opt}} \approx 20 \times N$$</p>
+      <p>A 70B-parameter model thus needs ~1.4T tokens for compute-optimal training. The total training compute budget follows:</p>
+      <p>$$C \approx 6ND$$</p>
+      <p>where the factor of 6 accounts for the forward pass (~2ND) plus the backward pass (~4ND). <strong>Key result</strong>: Chinchilla (70B params, 1.4T tokens) outperformed the 4x-larger Gopher (280B params, 300B tokens) across the majority of benchmarks, despite using the same compute budget (~5.76 &times; 10<sup>23</sup> FLOPs). This demonstrated that most large models were severely under-trained relative to their parameter count.</p>
+      <p>The combined three-variable scaling law takes the form:</p>
+      <p>$$L(N, D) = \left(\frac{N_c}{N}\right)^{\alpha_N} + \left(\frac{D_c}{D}\right)^{\alpha_D} + L_\infty$$</p>
+      <p>where \(L_\infty\) is the irreducible loss (entropy of natural language). This decomposition shows diminishing returns from scaling either axis alone.</p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"6ND"</strong> — compute = <strong>6</strong> × <strong>N</strong>umber of params × <strong>D</strong>ata tokens. The <strong>Chinchilla rule: D ≈ 20N</strong> — "twenty tokens per parameter" for compute-optimal training.</div>
+    </div>
+
+    <div class="card">
+      <h3>Scaling Law Curves (Interactive)</h3>
+      <div id="scaling-plot" class="plotly-chart"></div>
+    </div>
+
+    <div class="card">
+      <h3>Emergent Abilities</h3>
+      <p>Capabilities that appear abruptly once models cross a scale threshold rather than improving smoothly:</p>
+      <ul>
+        <li><strong>Multi-step arithmetic</strong> &mdash; near-zero accuracy below ~10B params, then jumps to high accuracy</li>
+        <li><strong>Chain-of-thought reasoning</strong> &mdash; only effective in models above ~60B params</li>
+        <li><strong>Word unscrambling, multilingual QA</strong> &mdash; appear suddenly at scale</li>
+      </ul>
+      <p>Wei et al. (2022) identified 100+ emergent tasks across BIG-Bench. Debate exists on whether these are truly emergent or artifacts of discontinuous evaluation metrics (Schaeffer et al., 2023).</p>
+      <table>
+        <tr><th>Ability</th><th>Approximate Threshold</th></tr>
+        <tr><td>Few-shot arithmetic</td><td>~10B params</td></tr>
+        <tr><td>Chain-of-thought</td><td>~60B params</td></tr>
+        <tr><td>Theory of mind tasks</td><td>~100B params</td></tr>
+        <tr><td>Code generation</td><td>~10B params</td></tr>
+        <tr><td>Logical deduction (5+ objects)</td><td>~100B params</td></tr>
+        <tr><td>International Olympiad problems</td><td>~500B+ params</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>In-Context Learning (ICL)</h3>
+      <p>LLMs can learn tasks at inference time from examples in the prompt, without weight updates:</p>
+      <ul>
+        <li><strong>Zero-shot</strong>: Task description only, no examples. Relies on pretraining knowledge.</li>
+        <li><strong>One-shot</strong>: A single input-output example provided.</li>
+        <li><strong>Few-shot</strong>: Multiple examples (\(k\)-shot, typically \(k = 3\text{--}8\)).</li>
+      </ul>
+      <p>ICL is thought to implement implicit Bayesian inference or gradient descent in the forward pass (Akyurek et al., 2023). Performance depends on:</p>
+      <ul>
+        <li>Label space and input distribution of examples</li>
+        <li>Format consistency (demonstrated by Min et al., 2022)</li>
+        <li>Order sensitivity &mdash; different permutations of few-shot examples can vary accuracy by 10-30%</li>
+      </ul>
+      <p>Theoretical framing (von Oswald et al., 2023): Transformers implement mesa-optimization &mdash; a single forward pass through attention layers simulates gradient descent steps on the in-context examples, effectively learning a task-specific linear model.</p>
+      <p>$$P(y \mid x, \mathcal{D}_k) = \text{LLM}(x; \{(x_1,y_1), \dots, (x_k,y_k)\})$$</p>
+    </div>
+
+    <div class="card">
+      <h3>Compute-Optimal Training</h3>
+      <p>Given a fixed compute budget \(C \propto 6 N D\), the allocation between parameters and data determines efficiency:</p>
+      <table>
+        <tr><th>Model</th><th>Params</th><th>Tokens</th><th>Ratio D/N</th><th>Compute-Optimal?</th></tr>
+        <tr><td>GPT-3</td><td>175B</td><td>300B</td><td>1.7x</td><td>Under-trained</td></tr>
+        <tr><td>Chinchilla</td><td>70B</td><td>1.4T</td><td>20x</td><td>Yes</td></tr>
+        <tr><td>LLaMA 2 70B</td><td>70B</td><td>2T</td><td>29x</td><td>Over-trained (intentional)</td></tr>
+        <tr><td>Mistral 7B</td><td>7B</td><td>~8T</td><td>~1100x</td><td>Inference-optimal</td></tr>
+      </table>
+      <p>Post-Chinchilla trend: Practitioners intentionally <em>over-train</em> smaller models because inference cost dominates total lifecycle cost. A 7B model trained on 8T tokens outperforms a 70B model at 20x fewer FLOPs per query.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "Compute-optimal" (Chinchilla) minimizes training cost. "Inference-optimal" over-trains a smaller model to minimize deployment cost. In production, inference cost dominates — this is why Mistral 7B trains on 1100x more tokens than Chinchilla would prescribe.</div>
+    </div>
+
+    <div class="card">
+      <h3>Context Window &amp; Positional Encodings</h3>
+      <p>The context window is the maximum number of tokens the model can attend to. Extending it requires addressing positional encoding limitations:</p>
+      <h4>Positional Encoding Approaches</h4>
+      <table>
+        <tr><th>Method</th><th>Type</th><th>Max Length</th><th>Key Idea</th></tr>
+        <tr><td>Sinusoidal (Vaswani)</td><td>Absolute</td><td>Fixed</td><td>Sin/cos functions at different frequencies</td></tr>
+        <tr><td>Learned Absolute</td><td>Absolute</td><td>Fixed</td><td>Learnable embedding per position</td></tr>
+        <tr><td><strong>RoPE</strong></td><td>Relative</td><td>Extensible</td><td>Rotary embeddings encode relative distance via rotation matrices</td></tr>
+        <tr><td><strong>ALiBi</strong></td><td>Relative</td><td>Extensible</td><td>Linear bias subtracted from attention scores: \(-m \cdot |i - j|\)</td></tr>
+        <tr><td>YaRN</td><td>Relative</td><td>Extensible</td><td>RoPE with NTK-aware interpolation for length extrapolation</td></tr>
+      </table>
+      <p><strong>RoPE</strong> (Su et al., 2021): Encodes position by rotating query/key vectors in 2D subspaces:</p>
+      <p>$$f(x_m, m) = x_m e^{im\theta}, \quad \langle f(q, m), f(k, n) \rangle = g(q, k, m-n)$$</p>
+      <p>The dot product depends only on relative position \(m - n\), enabling length generalization. Used by LLaMA, Mistral, Qwen.</p>
+      <p><strong>ALiBi</strong> (Press et al., 2022): Adds no positional embeddings — instead penalizes attention scores by distance: \(a_{ij} = q_i^\top k_j - m \cdot |i - j|\). Simpler than RoPE; trains on short contexts and extrapolates to longer ones.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> RoPE is the dominant choice in modern LLMs (LLaMA, Mistral, Qwen). ALiBi is simpler but less common. The key advantage of both over learned absolute embeddings: they <strong>generalize to unseen sequence lengths</strong> without retraining.</div>
+    </div>
+
+    <div class="card">
+      <h3>Quantization</h3>
+      <p>Reduce model weight precision to lower memory and increase inference speed, with minimal quality loss:</p>
+      <p>$$\hat{w} = \text{round}\!\left(\frac{w - \min(w)}{\max(w) - \min(w)} \cdot (2^b - 1)\right)$$</p>
+      <table>
+        <tr><th>Method</th><th>Bits</th><th>Type</th><th>Key Details</th></tr>
+        <tr><td>FP16/BF16</td><td>16</td><td>Training standard</td><td>Mixed precision training baseline</td></tr>
+        <tr><td>INT8 (LLM.int8())</td><td>8</td><td>Post-training (PTQ)</td><td>Mixed decomposition: outlier features in FP16, rest in INT8</td></tr>
+        <tr><td><strong>GPTQ</strong></td><td>4/3/2</td><td>PTQ (weight-only)</td><td>Layer-wise quantization via approximate second-order (OBQ); requires calibration data</td></tr>
+        <tr><td><strong>AWQ</strong></td><td>4</td><td>PTQ (weight-only)</td><td>Protects salient weight channels (1% of weights carry most information); no backprop needed</td></tr>
+        <tr><td>GGUF (llama.cpp)</td><td>2-8</td><td>PTQ</td><td>CPU-friendly format; various quant levels (Q4_K_M, Q5_K_S, etc.)</td></tr>
+        <tr><td>SmoothQuant</td><td>8</td><td>PTQ (W8A8)</td><td>Migrates quantization difficulty from activations to weights</td></tr>
+      </table>
+      <p><strong>Rule of thumb</strong>: INT8 quantization loses &lt;1% quality; INT4 loses 1-3% quality; below 4-bit degradation becomes significant. A 70B model in 4-bit requires ~35 GB VRAM (vs ~140 GB in FP16).</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> <strong>GPTQ</strong> quantizes weights only (activations stay in FP16). <strong>AWQ</strong> finds that only ~1% of weight channels are critical — protecting them preserves quality. In practice, AWQ often outperforms GPTQ at the same bit-width because it's activation-aware.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 2: Prompting & Fine-Tuning ==================== -->
+<div id="tab-prompting" class="tab-content">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Chain-of-Thought (CoT) Prompting</h3>
+      <p>Elicit step-by-step reasoning by appending "Let's think step by step" or providing worked examples:</p>
+      <p>$$\text{Output} = \text{LLM}\!\left(\text{Question} + \text{CoT examples}\right)$$</p>
+      <ul>
+        <li><strong>Standard CoT</strong>: Manual exemplars with reasoning chains</li>
+        <li><strong>Zero-shot CoT</strong>: Simply add "Let's think step by step" (Kojima et al., 2022)</li>
+        <li><strong>Auto-CoT</strong>: Automatically generate diverse chains via clustering (Zhang et al., 2022)</li>
+      </ul>
+      <p>Boosts accuracy on GSM8K from ~18% to ~57% (PaLM 540B, few-shot vs CoT).</p>
+      <p>Key insight: CoT works because it decomposes complex reasoning into intermediate steps, each of which is within the model's reliable capability. The reasoning chain also makes errors easier to diagnose and correct.</p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> Prompt engineering hierarchy: <strong>"Zero → Few → Chain → Tree"</strong> — escalate from zero-shot to few-shot to chain-of-thought to tree-of-thought as task complexity increases.</div>
+    </div>
+
+    <div class="card">
+      <h3>Advanced Prompting Strategies</h3>
+      <p><strong>Self-Consistency</strong> (Wang et al., 2023): Sample multiple CoT reasoning paths, then take a majority vote on the final answer. Improves robustness over single-path CoT.</p>
+      <p>$$\hat{y} = \arg\max_y \sum_{i=1}^{m} \mathbb{1}\!\left[y_i = y\right]$$</p>
+      <p><strong>Tree-of-Thought (ToT)</strong> (Yao et al., 2023): Explore a tree of reasoning states with branching and backtracking. Uses BFS/DFS with an LLM-based evaluator to prune bad branches.</p>
+      <ul>
+        <li>Enables deliberate planning on tasks like Game of 24, creative writing</li>
+        <li>Solves problems where linear CoT fails (~4% to ~74% on Game of 24)</li>
+      </ul>
+      <p><strong>ReAct</strong> (Yao et al., 2023): Interleaves reasoning traces with actions (search, code execution), grounding the LLM in external information.</p>
+    </div>
+
+    <div class="card full-width">
+      <h3>Parameter-Efficient Fine-Tuning (PEFT)</h3>
+      <p><strong>LoRA</strong> (Hu et al., 2022): Freeze pretrained weights \(W_0\) and learn a low-rank update:</p>
+      <p>$$\Delta W = B \cdot A, \quad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times d}, \quad r \ll d$$</p>
+      <p>The forward pass becomes \(h = (W_0 + \Delta W)\,x = W_0 x + B A x\). Only \(A\) and \(B\) are trained, reducing trainable parameters by ~10,000x.</p>
+      <p><strong>Practical details</strong>: The rank \(r\) is typically chosen in the range 8&ndash;64. LoRA is most commonly applied to the attention projection matrices \(W_Q\) and \(W_V\) (applying to all four projections \(Q, K, V, O\) can improve quality at modest cost). For each adapted layer with weight dimension \(d \times d\), the trainable parameter count is \(2 \times r \times d\) (one \(d \times r\) matrix \(B\) and one \(r \times d\) matrix \(A\)).</p>
+      <p><strong>Memory savings</strong>: For a layer with \(d = 4096\) and \(r = 16\), full fine-tuning stores \(d^2 = 16.8\text{M}\) gradient/optimizer states per matrix; LoRA stores only \(2 \times r \times d = 131\text{K}\) &mdash; a <strong>128x reduction</strong>. The frozen \(W_0\) requires no optimizer state (no momentum, no variance), which is the dominant memory saving. At inference, \(\Delta W = BA\) can be merged into \(W_0\), adding zero latency.</p>
+      <p><strong>QLoRA</strong> (Dettmers et al., 2023): Combines 4-bit NormalFloat quantization of \(W_0\) with LoRA adapters, enabling fine-tuning of a 65B model on a single 48GB GPU. Three key innovations:</p>
+      <ul>
+        <li><strong>4-bit NormalFloat (NF4)</strong>: A quantization data type optimally distributing quantization bins for normally-distributed weights. Each weight stored in 4 bits (~0.5 bytes) instead of 16 bits (2 bytes), a 4x compression of the base model.</li>
+        <li><strong>Double Quantization</strong>: The quantization constants themselves (one per block of 64 weights) are further quantized from FP32 to FP8, saving an additional ~0.37 bits per parameter.</li>
+        <li><strong>Paged Optimizers</strong>: Uses NVIDIA unified memory to automatically page optimizer states between GPU and CPU RAM during gradient checkpointing, preventing out-of-memory errors from activation spikes during long-sequence training.</li>
+      </ul>
+      <table>
+        <tr>
+          <th>Method</th>
+          <th>Trainable Params</th>
+          <th>Memory</th>
+          <th>Approach</th>
+          <th>Key Trade-off</th>
+        </tr>
+        <tr>
+          <td>Full Fine-Tuning</td>
+          <td>100%</td>
+          <td>Very High</td>
+          <td>Update all weights</td>
+          <td>Best quality, highest cost</td>
+        </tr>
+        <tr>
+          <td>LoRA</td>
+          <td>~0.01%</td>
+          <td>Low</td>
+          <td>Low-rank weight decomposition</td>
+          <td>Near full-FT quality, composable</td>
+        </tr>
+        <tr>
+          <td>QLoRA</td>
+          <td>~0.01%</td>
+          <td>Very Low</td>
+          <td>4-bit base + LoRA</td>
+          <td>Extreme efficiency, slight quality loss</td>
+        </tr>
+        <tr>
+          <td>Adapters</td>
+          <td>~1-5%</td>
+          <td>Low</td>
+          <td>Bottleneck layers inserted in transformer blocks</td>
+          <td>Modular, adds inference latency</td>
+        </tr>
+        <tr>
+          <td>Prefix Tuning</td>
+          <td>~0.1%</td>
+          <td>Low</td>
+          <td>Learnable prefix vectors prepended to keys/values</td>
+          <td>No weight changes; limited expressiveness</td>
+        </tr>
+        <tr>
+          <td>Prompt Tuning</td>
+          <td>~0.001%</td>
+          <td>Very Low</td>
+          <td>Learnable soft tokens prepended to input</td>
+          <td>Simplest PEFT; needs large base model</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Instruction Tuning</h3>
+      <p>Fine-tune a base LLM on (instruction, response) pairs so it follows diverse user requests:</p>
+      <ul>
+        <li><strong>FLAN</strong> (Wei et al., 2022): 1,836 tasks phrased as instructions; improved zero-shot by 25%+ over GPT-3 on held-out tasks</li>
+        <li><strong>InstructGPT</strong> (Ouyang et al., 2022): Instruction tuning + RLHF on top of GPT-3</li>
+        <li><strong>Self-Instruct</strong> (Wang et al., 2023): Use the model itself to generate instruction data, bootstrapping from a small seed set</li>
+      </ul>
+      <p>Key insight: Instruction tuning is about <em>alignment of format</em> &mdash; teaching the model to respond helpfully, not teaching new knowledge.</p>
+      <p><strong>Scaling behavior</strong>: Chung et al. (2022) showed instruction tuning benefits scale with both the number of tasks and the model size. FLAN-PaLM (540B) instruction-tuned on 1.8K tasks improved average performance by 9.4% across held-out benchmarks.</p>
+    </div>
+
+    <div class="card">
+      <h3>Data Quality for Fine-Tuning</h3>
+      <p>LIMA (Zhou et al., 2023) showed that only <strong>1,000 carefully curated examples</strong> can match or exceed models trained on 50,000+ noisy examples:</p>
+      <ul>
+        <li>Diversity of tasks matters more than volume</li>
+        <li>High-quality human-written responses outperform model-generated data</li>
+        <li>Superficial alignment hypothesis: most knowledge comes from pretraining; fine-tuning primarily teaches style and format</li>
+      </ul>
+      <p>$$\mathcal{L}_{\text{SFT}} = -\sum_{t=1}^{T} \log P_\theta(y_t \mid y_{&lt;t}, x)$$</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> The <strong>superficial alignment hypothesis</strong> (LIMA) is a key concept: LLMs learn almost all their knowledge during pretraining. Fine-tuning just teaches the model <em>how to format responses</em> — which is why 1K high-quality examples can rival 50K noisy ones.</div>
+    </div>
+
+    <div class="card full-width">
+      <h3>Prompt Engineering Best Practices</h3>
+      <table>
+        <tr><th>Technique</th><th>Description</th><th>When to Use</th></tr>
+        <tr><td>System prompting</td><td>Set persona, constraints, output format in the system message</td><td>All applications; establishes behavioral guardrails</td></tr>
+        <tr><td>Few-shot exemplars</td><td>Provide 3-8 input-output examples</td><td>Classification, extraction, formatting tasks</td></tr>
+        <tr><td>Chain-of-thought</td><td>Request step-by-step reasoning</td><td>Math, logic, multi-hop reasoning</td></tr>
+        <tr><td>Output structuring</td><td>Request JSON, XML, or markdown output</td><td>API integration, downstream parsing</td></tr>
+        <tr><td>Decomposition</td><td>Break complex tasks into subtasks</td><td>Multi-step analysis, research tasks</td></tr>
+        <tr><td>Negative examples</td><td>Show what NOT to do</td><td>Reducing common failure modes</td></tr>
+        <tr><td>Role assignment</td><td>"You are an expert in X"</td><td>Domain-specific tasks needing expertise</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 3: Alignment & Safety ==================== -->
+<div id="tab-alignment" class="tab-content">
+  <div class="card-grid">
+
+    <div class="card full-width">
+      <h3>RLHF Pipeline</h3>
+      <p>Reinforcement Learning from Human Feedback aligns LLMs with human preferences through a three-stage pipeline:</p>
+      <div class="pipeline">
+        <div class="pipeline-step">1. Supervised<br>Fine-Tuning (SFT)</div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-step">2. Reward Model<br>Training</div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-step">3. PPO<br>Optimization</div>
+      </div>
+      <p><strong>Stage 1 &mdash; SFT</strong>: Fine-tune the base model on high-quality demonstration data written by humans.</p>
+      <p><strong>Stage 2 &mdash; Reward Model</strong>: Collect human preference comparisons \((y_w \succ y_l \mid x)\). Train a reward model \(r_\phi(x, y)\) using the Bradley-Terry objective:</p>
+      <p>$$\mathcal{L}_{\text{RM}} = -\mathbb{E}\!\left[\log \sigma\!\left(r_\phi(x, y_w) - r_\phi(x, y_l)\right)\right]$$</p>
+      <p><strong>Stage 3 &mdash; PPO</strong>: Optimize the policy \(\pi_\theta\) to maximize the learned reward with a KL penalty against the SFT model \(\pi_{\text{ref}}\):</p>
+      <p>$$\max_{\pi_\theta} \; \mathbb{E}_{x, y \sim \pi_\theta}\!\left[r_\phi(x,y)\right] - \beta \, \text{KL}\!\left[\pi_\theta \| \pi_{\text{ref}}\right]$$</p>
+      <p>The KL penalty \(\beta\) is critical: too small allows reward hacking (exploiting reward model weaknesses); too large prevents learning. Typical values range from 0.01 to 0.2. Practical implementations use PPO-clip with GAE for variance reduction.</p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>RLHF = Rate, Learn, Humanize, Fine-tune</strong> — (1) <em>Rate</em>: humans rank outputs, (2) <em>Learn</em>: train a reward model on rankings, (3) <em>Humanize</em>: align the policy via RL, (4) <em>Fine-tune</em>: PPO optimizes toward the reward while staying close to the SFT model.</div>
+    </div>
+
+    <div class="card">
+      <h3>Direct Preference Optimization (DPO)</h3>
+      <p>Rafailov et al. (2023) showed RLHF can be reformulated to skip the explicit reward model entirely. DPO reparameterizes the reward as an implicit function of the policy:</p>
+      <p>$$r(x,y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)} + \beta \log Z(x)$$</p>
+      <p>This yields a simple classification loss on preference pairs:</p>
+      <p>$$\mathcal{L}_{\text{DPO}} = -\mathbb{E}\!\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)}\right)\right]$$</p>
+      <ul>
+        <li>No reward model to train or host</li>
+        <li>No PPO instability or hyperparameter sensitivity</li>
+        <li>Comparable or superior results to RLHF in practice</li>
+      </ul>
+      <p>DPO has become the dominant alignment approach in open-source models (Zephyr, Neural Chat, Tulu 2) due to its simplicity. The key hyperparameter \(\beta\) controls how far the policy can deviate from the reference: typical values are 0.1-0.5.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> <strong>DPO vs RLHF</strong>: DPO is simpler (no reward model, no RL loop) and more stable. RLHF can be more powerful with a well-trained reward model but requires careful PPO tuning. In practice, DPO achieves comparable results with far less engineering effort.</div>
+    </div>
+
+    <div class="card">
+      <h3>Hallucination Mitigation</h3>
+      <p>Hallucinations are outputs that are fluent but factually incorrect or ungrounded. Key mitigation strategies:</p>
+      <ul>
+        <li><strong>Retrieval Augmentation (RAG)</strong>: Ground generation in retrieved documents, reducing reliance on parametric memory</li>
+        <li><strong>Calibration training</strong>: Train models to express uncertainty ("I'm not sure") via RLHF on honesty-oriented preferences</li>
+        <li><strong>Self-consistency checks</strong>: Sample multiple outputs; flag answers where responses disagree</li>
+        <li><strong>Chain-of-Verification (CoVe)</strong>: Model generates claims, drafts verification questions, answers them independently, then revises</li>
+        <li><strong>Attribution / Citation</strong>: Require models to cite sources; verify citations against provided context</li>
+        <li><strong>Constrained decoding</strong>: Use grammars or knowledge-graph constraints to restrict output space</li>
+      </ul>
+      <table>
+        <tr><th>Type</th><th>Description</th><th>Example</th></tr>
+        <tr><td>Intrinsic</td><td>Contradicts the input context</td><td>Summarization that invents facts not in the source</td></tr>
+        <tr><td>Extrinsic</td><td>Cannot be verified from context</td><td>Adding plausible but ungrounded details</td></tr>
+        <tr><td>Factual</td><td>Contradicts world knowledge</td><td>Incorrect dates, names, or statistics</td></tr>
+      </table>
+      <p><strong>Detection methods</strong>: SelfCheckGPT (Manakul et al., 2023) samples multiple responses and measures consistency &mdash; hallucinated claims tend to vary across samples while factual claims remain stable. FActScore (Min et al., 2023) decomposes long-form text into atomic facts and verifies each against a knowledge source, providing a fine-grained factuality score.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> The three pillars of hallucination mitigation: <strong>RAG</strong> (ground in retrieved docs), <strong>calibration</strong> (teach the model to say "I don't know"), and <strong>verification</strong> (self-consistency / chain-of-verification). No single method eliminates hallucination — production systems layer all three.</div>
+    </div>
+
+    <div class="card">
+      <h3>Constitutional AI (CAI)</h3>
+      <p>Bai et al. (2022): Replace human feedback with a set of principles (a "constitution") that the AI uses to critique and revise its own outputs:</p>
+      <ol>
+        <li><strong>Critique</strong>: Model generates a response, then critiques it against each principle</li>
+        <li><strong>Revision</strong>: Model revises based on its own critique</li>
+        <li><strong>RLAIF</strong>: Use AI-generated preferences (rather than human) for RL training</li>
+      </ol>
+      <p>Advantages: Scales better than human labeling, makes alignment criteria transparent and auditable, reduces reliance on human annotators for sensitive content.</p>
+    </div>
+
+    <div class="card">
+      <h3>Alignment Variants &amp; Extensions</h3>
+      <p>Beyond RLHF and DPO, several alignment approaches have emerged:</p>
+      <ul>
+        <li><strong>KTO</strong> (Kahneman-Tversky Optimization, Ethayarajh et al., 2024): Uses binary feedback (good/bad) instead of pairwise preferences; based on prospect theory loss functions</li>
+        <li><strong>IPO</strong> (Identity Preference Optimization): Addresses DPO's overfitting to the preference dataset by adding a regularization term</li>
+        <li><strong>ORPO</strong> (Odds Ratio Preference Optimization): Combines SFT and preference alignment into a single training phase, eliminating the need for a separate reference model</li>
+        <li><strong>SPIN</strong> (Self-Play Fine-Tuning): The model plays against previous iterations of itself, converging when it can no longer distinguish its outputs from human data</li>
+      </ul>
+      <p>$$\mathcal{L}_{\text{KTO}} = \mathbb{E}\!\left[\lambda_y \cdot \sigma\!\left(\beta \cdot \text{KL}_y - z_{\text{ref}}\right)\right]$$</p>
+      <p>where \(\lambda_y\) differs for desirable vs undesirable outputs, reflecting loss aversion.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==================== TAB 4: RAG, Agents & Eval ==================== -->
+<div id="tab-rag" class="tab-content">
+  <div class="card-grid">
+
+    <div class="card full-width">
+      <h3>Retrieval-Augmented Generation (RAG)</h3>
+      <div class="pipeline">
+        <div class="pipeline-step">User Query</div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-step">Retriever<br>(Dense / Sparse)</div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-step">Top-k<br>Documents</div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-step">LLM<br>Generator</div>
+        <div class="pipeline-arrow">&#10132;</div>
+        <div class="pipeline-step">Grounded<br>Answer</div>
+      </div>
+      <p>$$P(y \mid q) = \sum_{d \in \text{Top-}k} P_{\text{ret}}(d \mid q) \cdot P_{\text{gen}}(y \mid q, d)$$</p>
+      <p><strong>Retrieval strategies</strong>:</p>
+      <ul>
+        <li><strong>Sparse</strong>: BM25, TF-IDF &mdash; lexical matching, fast and interpretable</li>
+        <li><strong>Dense</strong>: Bi-encoder embeddings (e.g., Contriever, E5), MIPS search via FAISS/ScaNN</li>
+        <li><strong>Hybrid</strong>: Combine sparse + dense scores (reciprocal rank fusion)</li>
+        <li><strong>Reranking</strong>: Cross-encoder reranker on top-k candidates for precision</li>
+      </ul>
+      <p><strong>Chunking</strong>: Documents split into passages (256-512 tokens typical). Strategies include fixed-size, sentence-boundary, semantic chunking, and parent-child hierarchical chunking.</p>
+      <p><strong>Embedding models</strong>: Modern retrieval uses dense embeddings trained with contrastive learning. Key models include OpenAI <code>text-embedding-3</code>, Cohere Embed v3, BGE, and GTE. Embedding dimensionality typically ranges from 384 to 3072, with cosine similarity as the standard distance metric.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> RAG vs fine-tuning: Use <strong>RAG</strong> when you need up-to-date or domain-specific <em>facts</em> (knowledge is in the documents). Use <strong>fine-tuning</strong> when you need to change the model's <em>behavior, style, or format</em>. They are complementary — many production systems use both.</div>
+    </div>
+
+    <div class="card">
+      <h3>Tool Use and Agents</h3>
+      <p>LLMs augmented with external tools to overcome knowledge cutoffs and computation limits:</p>
+      <ul>
+        <li><strong>Toolformer</strong> (Schick et al., 2023): Self-taught API calling &mdash; model learns when/how to insert tool calls (calculator, search, calendar)</li>
+        <li><strong>Function calling</strong>: Structured JSON outputs mapping to API endpoints (OpenAI, Anthropic tool use)</li>
+        <li><strong>Code interpreters</strong>: Execute Python for math, data analysis, visualization</li>
+      </ul>
+      <p><strong>Agent architectures</strong>:</p>
+      <ul>
+        <li><strong>ReAct</strong>: Thought-Action-Observation loop</li>
+        <li><strong>Plan-and-Execute</strong>: Separate planner generates steps; executor handles each</li>
+        <li><strong>Multi-agent</strong>: Specialized agents collaborate (debate, delegation, consensus)</li>
+        <li><strong>Reflexion</strong> (Shinn et al., 2023): Agent reflects on failures and maintains an episodic memory to improve on retries</li>
+      </ul>
+      <p><strong>Key challenges</strong>: Error propagation across steps, cost amplification from multi-turn tool calls, safety of autonomous actions, and reliable termination conditions. Current agent success rates on complex tasks (e.g., SWE-bench) remain below 50%, highlighting the gap between single-step and multi-step reliability.</p>
+    </div>
+
+    <div class="card">
+      <h3>Evaluation Benchmarks</h3>
+      <table>
+        <tr><th>Benchmark</th><th>What It Measures</th><th>Format</th></tr>
+        <tr><td>MMLU</td><td>Multitask knowledge (57 subjects)</td><td>Multiple choice</td></tr>
+        <tr><td>GSM8K</td><td>Grade-school math reasoning</td><td>Free-form numerical</td></tr>
+        <tr><td>HumanEval</td><td>Code generation (Python)</td><td>Pass@k</td></tr>
+        <tr><td>MATH</td><td>Competition mathematics</td><td>LaTeX answer</td></tr>
+        <tr><td>HellaSwag</td><td>Commonsense NLI</td><td>Multiple choice</td></tr>
+        <tr><td>TruthfulQA</td><td>Truthfulness under adversarial prompts</td><td>MC + generative</td></tr>
+        <tr><td>ARC</td><td>Science reasoning</td><td>Multiple choice</td></tr>
+        <tr><td>MT-Bench</td><td>Multi-turn conversation quality</td><td>LLM-as-judge</td></tr>
+        <tr><td>AlpacaEval</td><td>Instruction following</td><td>LLM-as-judge win rate</td></tr>
+        <tr><td>BIG-Bench Hard</td><td>Challenging emergent tasks</td><td>Mixed formats</td></tr>
+      </table>
+      <p><strong>LLM-as-Judge</strong>: Use a strong LLM (e.g., GPT-4) to compare model outputs pairwise. Zheng et al. (2023) showed >80% agreement with human judges on MT-Bench. Biases include position bias and verbosity bias.</p>
+    </div>
+
+    <div class="card">
+      <h3>Advanced RAG Techniques</h3>
+      <ul>
+        <li><strong>Query transformation</strong>: Rewrite queries for better retrieval (HyDE &mdash; generate hypothetical doc, then retrieve similar)</li>
+        <li><strong>Self-RAG</strong> (Asai et al., 2023): Model decides when to retrieve, critiques retrieved docs for relevance, and self-assesses whether the generation is supported</li>
+        <li><strong>CRAG</strong> (Yan et al., 2024): Corrective RAG evaluates retrieval quality and triggers web search fallback if documents are irrelevant</li>
+        <li><strong>Multi-hop RAG</strong>: Iterative retrieval for complex questions requiring information synthesis across documents</li>
+        <li><strong>Graph RAG</strong> (Microsoft, 2024): Build knowledge graphs from documents; use community detection and graph summarization to answer global queries spanning the entire corpus</li>
+        <li><strong>Agentic RAG</strong>: Combine retrieval with tool-using agents that iteratively refine queries, cross-reference sources, and synthesize multi-document answers</li>
+      </ul>
+      <p><strong>RAG evaluation metrics</strong> (RAGAS framework):</p>
+      <ul>
+        <li>Faithfulness &mdash; is the answer grounded in retrieved context?</li>
+        <li>Answer relevancy &mdash; does the answer address the question?</li>
+        <li>Context precision/recall &mdash; are the right documents retrieved?</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Evaluation Frameworks &amp; Contamination</h3>
+      <p>Systematic evaluation of LLMs requires careful methodology:</p>
+      <ul>
+        <li><strong>Chatbot Arena</strong> (Zheng et al., 2023): Crowd-sourced blind pairwise comparisons; Elo ratings track relative model quality over time</li>
+        <li><strong>HELM</strong> (Liang et al., 2023): Holistic evaluation across 42 scenarios covering accuracy, calibration, robustness, fairness, bias, toxicity, and efficiency</li>
+        <li><strong>LM Evaluation Harness</strong>: Open-source framework by EleutherAI for reproducible benchmarking with 200+ tasks</li>
+      </ul>
+      <p><strong>Contamination</strong>: Benchmark data appearing in training sets inflates scores. Mitigations include canary strings, temporal splits, and dynamic benchmark generation (LiveBench, LiveCodeBench).</p>
+
+      <h4>Tokenizer Effects on Multilingual Performance</h4>
+      <p>Tokenizer design significantly impacts multilingual capabilities via <strong>fertility rate</strong> — the average number of tokens per word:</p>
+      <ul>
+        <li><strong>English</strong>: ~1.0-1.3 tokens/word (well-represented in training data)</li>
+        <li><strong>Chinese/Japanese/Korean</strong>: ~1.5-2.5 tokens/character (each character may become 2-3 tokens)</li>
+        <li><strong>Low-resource languages</strong>: ~3-8 tokens/word (severely fragmented → higher cost, worse quality)</li>
+      </ul>
+      <p>High fertility means: (1) effective context window shrinks, (2) inference cost increases proportionally, (3) the model sees each word in more pieces, making understanding harder. This is why multilingual models like NLLB use language-balanced tokenizers.</p>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Tokenizer fertility is a hidden source of <strong>multilingual inequality</strong> in LLMs. A prompt that costs $0.01 in English might cost $0.05 in Hindi due to 5x token inflation. Always check fertility rates when evaluating multilingual performance.</div>
+      <table>
+        <tr><th>Evaluation Approach</th><th>Pros</th><th>Cons</th></tr>
+        <tr><td>Static benchmarks</td><td>Reproducible, comparable</td><td>Saturation, contamination</td></tr>
+        <tr><td>LLM-as-Judge</td><td>Scalable, flexible</td><td>Judge bias, cost</td></tr>
+        <tr><td>Human evaluation</td><td>Gold standard</td><td>Expensive, slow, variable</td></tr>
+        <tr><td>Arena / Elo</td><td>Real user preferences</td><td>Popularity bias, prompt distribution</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Tab switching
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  const idx = ['tab-foundations','tab-prompting','tab-alignment','tab-rag'].indexOf(tabId);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  // Resize Plotly chart if switching to first tab
+  if (tabId === 'tab-foundations') {
+    setTimeout(() => { Plotly.Plots.resize('scaling-plot'); }, 50);
+  }
+}
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });
+});
+
+// Plotly: Scaling law power curves
+document.addEventListener('DOMContentLoaded', function() {
+  const N = [];
+  for (let i = 7; i <= 12; i += 0.1) {
+    N.push(Math.pow(10, i));
+  }
+
+  // Kaplan scaling: L(N) = (Nc/N)^alpha_N
+  const Nc = 8.8e13;
+  const alphaN = 0.076;
+  const lossN = N.map(n => Math.pow(Nc / n, alphaN));
+
+  // Chinchilla compute-optimal curve (different Nc)
+  const NcChinchilla = 5e13;
+  const alphaChinchilla = 0.050;
+  const lossChinchilla = N.map(n => Math.pow(NcChinchilla / n, alphaChinchilla));
+
+  const trace1 = {
+    x: N,
+    y: lossN,
+    mode: 'lines',
+    name: 'Kaplan et al. (2020)',
+    line: { color: '#58a6ff', width: 3 },
+    hovertemplate: 'Params: %{x:.2e}<br>Loss: %{y:.4f}<extra></extra>'
+  };
+
+  const trace2 = {
+    x: N,
+    y: lossChinchilla,
+    mode: 'lines',
+    name: 'Chinchilla (2022)',
+    line: { color: '#f78166', width: 3, dash: 'dash' },
+    hovertemplate: 'Params: %{x:.2e}<br>Loss: %{y:.4f}<extra></extra>'
+  };
+
+  // Chinchilla optimal data markers
+  const markerN = [1e8, 1e9, 1e10, 7e10, 5e11];
+  const markerD = markerN.map(n => 20 * n);
+  const markerLoss = markerN.map(n => Math.pow(NcChinchilla / n, alphaChinchilla));
+  const markerLabels = markerN.map((n, i) =>
+    `N=${(n/1e9).toFixed(n < 1e9 ? 1 : 0)}B, D=${(markerD[i]/1e9).toFixed(markerD[i] < 1e9 ? 1 : 0)}B tokens`
+  );
+
+  const trace3 = {
+    x: markerN,
+    y: markerLoss,
+    mode: 'markers+text',
+    name: 'Chinchilla-optimal (D=20N)',
+    marker: { color: '#f78166', size: 10, symbol: 'diamond' },
+    text: ['0.1B/2B', '1B/20B', '10B/200B', '70B/1.4T', '500B/10T'],
+    textposition: 'top center',
+    textfont: { color: '#e6edf3', size: 10 },
+    hovertext: markerLabels,
+    hoverinfo: 'text'
+  };
+
+  const layout = {
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3', size: 12 },
+    title: { text: 'Loss vs. Model Parameters (Power Law)', font: { size: 14 } },
+    xaxis: {
+      title: 'Parameters (N)',
+      type: 'log',
+      gridcolor: '#30363d',
+      linecolor: '#30363d',
+      tickformat: '.0e'
+    },
+    yaxis: {
+      title: 'Cross-Entropy Loss',
+      gridcolor: '#30363d',
+      linecolor: '#30363d'
+    },
+    legend: {
+      bgcolor: 'rgba(22,27,34,0.8)',
+      bordercolor: '#30363d',
+      borderwidth: 1,
+      font: { size: 11 }
+    },
+    margin: { t: 50, r: 30, b: 60, l: 60 },
+    hovermode: 'closest'
+  };
+
+  const config = { responsive: true, displayModeBar: false };
+  Plotly.newPlot('scaling-plot', [trace1, trace2, trace3], layout, config);
+});
+</script>
+
+</body>
+</html>

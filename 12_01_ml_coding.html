@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Coding</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--accent:#58a6ff;--code-bg:#0d1117;--card-hover:#1c2333;--tab-bg:#21262d;--green:#3fb950;--orange:#d29922;--purple:#bc8cff}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.6}
+  .header{background:var(--surface);border-bottom:1px solid var(--border);padding:1.2rem 2rem;display:flex;align-items:center;justify-content:space-between}
+  .header h1{font-size:1.6rem;color:var(--accent)}
+  .header a{color:var(--accent);text-decoration:none;font-size:0.95rem;border:1px solid var(--border);padding:0.4rem 1rem;border-radius:6px;transition:background 0.2s}
+  .header a:hover{background:var(--border)}
+  .tabs{display:flex;gap:0;background:var(--surface);border-bottom:1px solid var(--border);padding:0 2rem;overflow-x:auto}
+  .tab-btn{background:none;border:none;color:var(--text);padding:0.8rem 1.4rem;cursor:pointer;font-size:0.95rem;border-bottom:2px solid transparent;opacity:0.7;transition:all 0.2s;white-space:nowrap}
+  .tab-btn:hover{opacity:1;background:var(--tab-bg)}
+  .tab-btn.active{opacity:1;border-bottom-color:var(--accent);color:var(--accent)}
+  .tab-content{display:none;padding:2rem;max-width:1400px;margin:0 auto}
+  .tab-content.active{display:block}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:1.5rem;transition:border-color 0.2s}
+  .card:hover{border-color:var(--accent)}
+  .card h3{color:var(--accent);margin-bottom:0.8rem;font-size:1.1rem}
+  .card h4{color:var(--green);margin:1rem 0 0.5rem;font-size:0.95rem}
+  .card p,.card li{font-size:0.9rem;color:var(--text);opacity:0.9}
+  .card ul{padding-left:1.2rem;margin:0.5rem 0}
+  .card ul li{margin:0.25rem 0}
+  pre{background:var(--code-bg);border:1px solid var(--border);border-radius:6px;padding:1rem;overflow-x:auto;margin:0.8rem 0;font-size:0.82rem;line-height:1.5}
+  code{font-family:'Cascadia Code','Fira Code','Consolas',monospace;color:#e6edf3}
+  pre code{display:block}
+  .keyword{color:#ff7b72}
+  .func{color:#d2a8ff}
+  .string{color:#a5d6ff}
+  .comment{color:#8b949e}
+  .number{color:#79c0ff}
+  .katex-display{margin:0.8rem 0;overflow-x:auto}
+  .note{background:rgba(88,166,255,0.08);border-left:3px solid var(--accent);padding:0.6rem 1rem;border-radius:0 6px 6px 0;margin:0.8rem 0;font-size:0.85rem}
+  .wide{grid-column:1/-1}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ML Coding</h1>
+  <a href="index.html">Back to Index</a>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">Supervised Models</button>
+  <button class="tab-btn" onclick="switchTab(1)">Algorithms &amp; Attention</button>
+  <button class="tab-btn" onclick="switchTab(2)">Numerical Building Blocks</button>
+  <button class="tab-btn" onclick="switchTab(3)">Data Wrangling</button>
+</div>
+
+<!-- ===================== TAB 1: SUPERVISED MODELS ===================== -->
+<div class="tab-content active" id="tab0">
+<div class="grid">
+
+<div class="card">
+  <h3>Linear Regression -- Closed-Form (Normal Equation)</h3>
+  <p>Solve \(\hat{\mathbf{w}} = (\mathbf{X}^\top \mathbf{X})^{-1}\mathbf{X}^\top \mathbf{y}\) directly.</p>
+  <pre><code><span class="keyword">import</span> numpy <span class="keyword">as</span> np
+
+<span class="keyword">class</span> <span class="func">LinearRegressionClosed</span>:
+    <span class="keyword">def</span> <span class="func">fit</span>(self, X, y):
+        <span class="comment"># Add bias column of ones</span>
+        X_b = np.c_[np.ones(X.shape[<span class="number">0</span>]), X]
+        <span class="comment"># Normal equation: w = (X^T X)^{-1} X^T y</span>
+        self.w = np.linalg.solve(
+            X_b.T @ X_b, X_b.T @ y
+        )
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">predict</span>(self, X):
+        X_b = np.c_[np.ones(X.shape[<span class="number">0</span>]), X]
+        <span class="keyword">return</span> X_b @ self.w</code></pre>
+  <div class="note">Complexity is \(O(d^3)\) for the solve -- impractical when \(d\) is large. Use gradient descent instead.</div>
+</div>
+
+<div class="card">
+  <h3>Linear Regression -- Gradient Descent</h3>
+  <p>Minimize MSE: \(\mathcal{L} = \frac{1}{2n}\|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2\)</p>
+  <pre><code><span class="keyword">class</span> <span class="func">LinearRegressionGD</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(self, lr=<span class="number">0.01</span>, epochs=<span class="number">1000</span>):
+        self.lr = lr
+        self.epochs = epochs
+
+    <span class="keyword">def</span> <span class="func">fit</span>(self, X, y):
+        n, d = X.shape
+        X_b = np.c_[np.ones(n), X]
+        self.w = np.zeros(d + <span class="number">1</span>)
+        <span class="keyword">for</span> _ <span class="keyword">in</span> range(self.epochs):
+            residual = X_b @ self.w - y
+            grad = (<span class="number">1</span> / n) * X_b.T @ residual
+            self.w -= self.lr * grad
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">predict</span>(self, X):
+        X_b = np.c_[np.ones(X.shape[<span class="number">0</span>]), X]
+        <span class="keyword">return</span> X_b @ self.w</code></pre>
+  <p>Gradient: \(\nabla_w \mathcal{L} = \frac{1}{n}\mathbf{X}^\top(\mathbf{X}\mathbf{w} - \mathbf{y})\)</p>
+</div>
+
+<div class="card">
+  <h3>Logistic Regression from Scratch</h3>
+  <p>Sigmoid: \(\sigma(z) = \frac{1}{1 + e^{-z}}\). BCE loss: \(\mathcal{L} = -\frac{1}{n}\sum [y\log\hat{y} + (1-y)\log(1-\hat{y})]\)</p>
+  <pre><code><span class="keyword">def</span> <span class="func">sigmoid</span>(z):
+    <span class="keyword">return</span> <span class="number">1</span> / (<span class="number">1</span> + np.exp(-z))
+
+<span class="keyword">class</span> <span class="func">LogisticRegression</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(self, lr=<span class="number">0.1</span>, epochs=<span class="number">1000</span>):
+        self.lr = lr
+        self.epochs = epochs
+
+    <span class="keyword">def</span> <span class="func">fit</span>(self, X, y):
+        n, d = X.shape
+        self.w = np.zeros(d)
+        self.b = <span class="number">0.0</span>
+        <span class="keyword">for</span> _ <span class="keyword">in</span> range(self.epochs):
+            z = X @ self.w + self.b
+            y_hat = sigmoid(z)
+            err = y_hat - y          <span class="comment"># shape (n,)</span>
+            self.w -= self.lr * (X.T @ err) / n
+            self.b -= self.lr * np.mean(err)
+        <span class="keyword">return</span> self
+
+    <span class="keyword">def</span> <span class="func">predict_proba</span>(self, X):
+        <span class="keyword">return</span> sigmoid(X @ self.w + self.b)
+
+    <span class="keyword">def</span> <span class="func">predict</span>(self, X, threshold=<span class="number">0.5</span>):
+        <span class="keyword">return</span> (self.predict_proba(X) >= threshold).astype(int)</code></pre>
+  <p>Gradient for weight: \(\nabla_w = \frac{1}{n}\mathbf{X}^\top(\hat{\mathbf{y}} - \mathbf{y})\) -- same form as linear regression!</p>
+</div>
+
+<div class="card">
+  <h3>2-Layer Neural Network (NumPy)</h3>
+  <p>Architecture: Input \(\to\) Hidden (ReLU) \(\to\) Output (Sigmoid). Full forward + backprop.</p>
+  <pre><code><span class="keyword">class</span> <span class="func">TwoLayerNet</span>:
+    <span class="keyword">def</span> <span class="func">__init__</span>(self, d_in, d_hid, d_out, lr=<span class="number">0.01</span>):
+        self.W1 = np.random.randn(d_in, d_hid) * <span class="number">0.01</span>
+        self.b1 = np.zeros(d_hid)
+        self.W2 = np.random.randn(d_hid, d_out) * <span class="number">0.01</span>
+        self.b2 = np.zeros(d_out)
+        self.lr = lr
+
+    <span class="keyword">def</span> <span class="func">forward</span>(self, X):
+        self.z1 = X @ self.W1 + self.b1
+        self.a1 = np.maximum(<span class="number">0</span>, self.z1)   <span class="comment"># ReLU</span>
+        self.z2 = self.a1 @ self.W2 + self.b2
+        self.a2 = sigmoid(self.z2)         <span class="comment"># output</span>
+        <span class="keyword">return</span> self.a2
+
+    <span class="keyword">def</span> <span class="func">backward</span>(self, X, y):
+        n = X.shape[<span class="number">0</span>]
+        <span class="comment"># Output layer gradient</span>
+        dz2 = self.a2 - y                  <span class="comment"># (n, d_out)</span>
+        dW2 = self.a1.T @ dz2 / n
+        db2 = np.mean(dz2, axis=<span class="number">0</span>)
+        <span class="comment"># Hidden layer gradient</span>
+        da1 = dz2 @ self.W2.T
+        dz1 = da1 * (self.z1 > <span class="number">0</span>)         <span class="comment"># ReLU grad</span>
+        dW1 = X.T @ dz1 / n
+        db1 = np.mean(dz1, axis=<span class="number">0</span>)
+        <span class="comment"># Update</span>
+        self.W2 -= self.lr * dW2
+        self.b2 -= self.lr * db2
+        self.W1 -= self.lr * dW1
+        self.b1 -= self.lr * db1
+
+    <span class="keyword">def</span> <span class="func">train</span>(self, X, y, epochs=<span class="number">500</span>):
+        <span class="keyword">for</span> _ <span class="keyword">in</span> range(epochs):
+            self.forward(X)
+            self.backward(X, y)</code></pre>
+</div>
+
+<div class="card wide">
+  <h3>Loss Landscape Visualization</h3>
+  <div id="loss-plot" style="width:100%;height:350px"></div>
+</div>
+
+</div>
+</div>
+
+<!-- ===================== TAB 2: ALGORITHMS & ATTENTION ===================== -->
+<div class="tab-content" id="tab1">
+<div class="grid">
+
+<div class="card">
+  <h3>K-Means Clustering (NumPy)</h3>
+  <p>Lloyd's algorithm: assign, update, repeat until convergence.</p>
+  <pre><code><span class="keyword">def</span> <span class="func">kmeans</span>(X, k, max_iter=<span class="number">100</span>, seed=<span class="number">42</span>):
+    <span class="string">"""X: (n, d) array.  Returns labels, centroids."""</span>
+    rng = np.random.default_rng(seed)
+    <span class="comment"># Initialize: pick k random data points</span>
+    idx = rng.choice(X.shape[<span class="number">0</span>], k, replace=<span class="keyword">False</span>)
+    centroids = X[idx].copy()
+
+    <span class="keyword">for</span> _ <span class="keyword">in</span> range(max_iter):
+        <span class="comment"># Assign: compute squared distances</span>
+        dists = np.linalg.norm(
+            X[:, <span class="keyword">None</span>] - centroids[<span class="keyword">None</span>], axis=<span class="number">2</span>
+        )                                <span class="comment"># (n, k)</span>
+        labels = np.argmin(dists, axis=<span class="number">1</span>)
+
+        <span class="comment"># Update centroids</span>
+        new_centroids = np.array([
+            X[labels == j].mean(axis=<span class="number">0</span>)
+            <span class="keyword">if</span> np.any(labels == j) <span class="keyword">else</span> centroids[j]
+            <span class="keyword">for</span> j <span class="keyword">in</span> range(k)
+        ])
+
+        <span class="keyword">if</span> np.allclose(centroids, new_centroids):
+            <span class="keyword">break</span>
+        centroids = new_centroids
+
+    <span class="keyword">return</span> labels, centroids</code></pre>
+  <div class="note">Key pitfall: random init can yield bad clusters. Use K-Means++ for smarter initialization.</div>
+  <div class="note"><strong>K-Means from scratch — 4 key steps (mnemonic: IAUC):</strong><br>
+  <strong>I</strong>nitialize centroids (random or K-Means++) →
+  <strong>A</strong>ssign each point to nearest centroid →
+  <strong>U</strong>pdate centroids as cluster means →
+  <strong>C</strong>heck convergence (centroids unchanged or max_iter). Handle empty clusters!</div>
+</div>
+
+<div class="card">
+  <h3>Decision Tree (Pseudocode + Gini)</h3>
+  <p>Gini impurity: \(G(S) = 1 - \sum_{c} p_c^2\)</p>
+  <pre><code><span class="comment"># Gini impurity for a set of labels</span>
+<span class="keyword">def</span> <span class="func">gini</span>(labels):
+    n = len(labels)
+    <span class="keyword">if</span> n == <span class="number">0</span>:
+        <span class="keyword">return</span> <span class="number">0.0</span>
+    counts = np.bincount(labels)
+    probs = counts / n
+    <span class="keyword">return</span> <span class="number">1.0</span> - np.sum(probs ** <span class="number">2</span>)
+
+<span class="comment"># Weighted Gini after a binary split</span>
+<span class="keyword">def</span> <span class="func">weighted_gini</span>(left, right):
+    n = len(left) + len(right)
+    <span class="keyword">return</span> (len(left) * gini(left)
+          + len(right) * gini(right)) / n</code></pre>
+  <h4>Build-Tree Pseudocode</h4>
+  <pre><code><span class="func">BUILD_TREE</span>(X, y, depth):
+  <span class="keyword">if</span> stopping_condition(y, depth):
+    <span class="keyword">return</span> Leaf(majority_class(y))
+
+  best_feat, best_thresh = <span class="keyword">None</span>, <span class="keyword">None</span>
+  best_score = <span class="number">1.0</span>
+
+  <span class="keyword">for</span> feature <span class="keyword">in</span> all_features:
+    <span class="keyword">for</span> threshold <span class="keyword">in</span> unique_values(X[:, feature]):
+      left  = y[X[:, feature] &lt;= threshold]
+      right = y[X[:, feature] &gt;  threshold]
+      score = weighted_gini(left, right)
+      <span class="keyword">if</span> score &lt; best_score:
+        best_score = score
+        best_feat  = feature
+        best_thresh = threshold
+
+  left_mask = X[:, best_feat] &lt;= best_thresh
+  <span class="keyword">return</span> Node(
+    feature   = best_feat,
+    threshold = best_thresh,
+    left  = BUILD_TREE(X[left_mask],  y[left_mask],  depth+<span class="number">1</span>),
+    right = BUILD_TREE(X[~left_mask], y[~left_mask], depth+<span class="number">1</span>)
+  )</code></pre>
+</div>
+
+<div class="card">
+  <h3>Scaled Dot-Product Attention (PyTorch)</h3>
+  <p>\(\text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V\)</p>
+  <pre><code><span class="keyword">import</span> torch
+<span class="keyword">import</span> torch.nn <span class="keyword">as</span> nn
+<span class="keyword">import</span> torch.nn.functional <span class="keyword">as</span> F
+<span class="keyword">import</span> math
+
+<span class="keyword">class</span> <span class="func">MultiHeadAttention</span>(nn.Module):
+    <span class="keyword">def</span> <span class="func">__init__</span>(self, d_model, n_heads):
+        super().__init__()
+        <span class="keyword">assert</span> d_model % n_heads == <span class="number">0</span>
+        self.d_k = d_model // n_heads
+        self.n_heads = n_heads
+        self.W_q = nn.Linear(d_model, d_model)
+        self.W_k = nn.Linear(d_model, d_model)
+        self.W_v = nn.Linear(d_model, d_model)
+        self.W_o = nn.Linear(d_model, d_model)
+
+    <span class="keyword">def</span> <span class="func">forward</span>(self, Q, K, V, mask=<span class="keyword">None</span>):
+        B, T, _ = Q.shape
+        <span class="comment"># Project and reshape to (B, heads, T, d_k)</span>
+        q = self.W_q(Q).view(B, T, self.n_heads, self.d_k).transpose(<span class="number">1</span>,<span class="number">2</span>)
+        k = self.W_k(K).view(B,-<span class="number">1</span>, self.n_heads, self.d_k).transpose(<span class="number">1</span>,<span class="number">2</span>)
+        v = self.W_v(V).view(B,-<span class="number">1</span>, self.n_heads, self.d_k).transpose(<span class="number">1</span>,<span class="number">2</span>)
+
+        <span class="comment"># Scaled dot-product attention</span>
+        scores = (q @ k.transpose(-<span class="number">2</span>,-<span class="number">1</span>)) / math.sqrt(self.d_k)
+        <span class="keyword">if</span> mask <span class="keyword">is not None</span>:
+            scores = scores.masked_fill(mask == <span class="number">0</span>, float(<span class="string">'-inf'</span>))
+        attn = F.softmax(scores, dim=-<span class="number">1</span>)
+        out = attn @ v  <span class="comment"># (B, heads, T, d_k)</span>
+
+        <span class="comment"># Concat heads and project</span>
+        out = out.transpose(<span class="number">1</span>,<span class="number">2</span>).contiguous().view(B, T, -<span class="number">1</span>)
+        <span class="keyword">return</span> self.W_o(out)</code></pre>
+</div>
+
+<div class="card">
+  <h3>Beam Search (Python)</h3>
+  <p>Keep top-\(k\) partial sequences at each step. Used in seq2seq decoding.</p>
+  <pre><code><span class="keyword">def</span> <span class="func">beam_search</span>(score_fn, start_token, eos_token,
+               beam_width=<span class="number">3</span>, max_len=<span class="number">50</span>):
+    <span class="string">"""
+    score_fn(seq) -> log-prob array over vocab
+    Returns: best completed sequence
+    """</span>
+    <span class="comment"># Each beam: (log_prob, token_list)</span>
+    beams = [(<span class="number">0.0</span>, [start_token])]
+    completed = []
+
+    <span class="keyword">for</span> _ <span class="keyword">in</span> range(max_len):
+        candidates = []
+        <span class="keyword">for</span> log_p, seq <span class="keyword">in</span> beams:
+            <span class="keyword">if</span> seq[-<span class="number">1</span>] == eos_token:
+                completed.append((log_p, seq))
+                <span class="keyword">continue</span>
+            <span class="comment"># Get next-token log-probs</span>
+            next_logp = score_fn(seq)    <span class="comment"># (vocab_size,)</span>
+            top_k = np.argsort(next_logp)[-beam_width:]
+            <span class="keyword">for</span> tok <span class="keyword">in</span> top_k:
+                candidates.append((
+                    log_p + next_logp[tok],
+                    seq + [tok]
+                ))
+        <span class="keyword">if not</span> candidates:
+            <span class="keyword">break</span>
+        <span class="comment"># Keep top beam_width candidates</span>
+        candidates.sort(key=<span class="keyword">lambda</span> x: x[<span class="number">0</span>], reverse=<span class="keyword">True</span>)
+        beams = candidates[:beam_width]
+
+    <span class="comment"># Return best completed or best beam</span>
+    all_seqs = completed + beams
+    <span class="keyword">return</span> max(all_seqs, key=<span class="keyword">lambda</span> x: x[<span class="number">0</span>])[<span class="number">1</span>]</code></pre>
+  <div class="note">Length normalization: divide log-prob by \(|seq|^\alpha\) (typically \(\alpha \approx 0.6\)) to avoid bias toward short sequences.</div>
+</div>
+
+</div>
+</div>
+
+<!-- ===================== TAB 3: NUMERICAL BUILDING BLOCKS ===================== -->
+<div class="tab-content" id="tab2">
+<div class="grid">
+
+<div class="card">
+  <h3>Numerically Stable Softmax</h3>
+  <p>\(\text{softmax}(x_i) = \frac{e^{x_i - \max(\mathbf{x})}}{\sum_j e^{x_j - \max(\mathbf{x})}}\)</p>
+  <pre><code><span class="keyword">def</span> <span class="func">softmax</span>(x):
+    <span class="string">"""Numerically stable softmax. x: (..., C)"""</span>
+    x_max = np.max(x, axis=-<span class="number">1</span>, keepdims=<span class="keyword">True</span>)
+    e_x = np.exp(x - x_max)
+    <span class="keyword">return</span> e_x / np.sum(e_x, axis=-<span class="number">1</span>, keepdims=<span class="keyword">True</span>)
+
+<span class="comment"># Cross-entropy loss with log-softmax (stable)</span>
+<span class="keyword">def</span> <span class="func">log_softmax</span>(x):
+    x_max = np.max(x, axis=-<span class="number">1</span>, keepdims=<span class="keyword">True</span>)
+    <span class="keyword">return</span> x - x_max - np.log(
+        np.sum(np.exp(x - x_max), axis=-<span class="number">1</span>, keepdims=<span class="keyword">True</span>)
+    )
+
+<span class="keyword">def</span> <span class="func">cross_entropy</span>(logits, targets):
+    <span class="string">"""logits: (N, C), targets: (N,) integer labels"""</span>
+    lsm = log_softmax(logits)
+    <span class="keyword">return</span> -np.mean(lsm[np.arange(len(targets)), targets])</code></pre>
+  <div class="note">Never compute <code>np.exp(x)</code> raw -- always subtract max first. Same trick applies to log-sum-exp.</div>
+</div>
+
+<div class="card">
+  <h3>Batch Normalization (Forward Pass)</h3>
+  <p>\(\hat{x}_i = \frac{x_i - \mu_B}{\sqrt{\sigma_B^2 + \epsilon}},\quad y_i = \gamma\,\hat{x}_i + \beta\)</p>
+  <pre><code><span class="keyword">def</span> <span class="func">batchnorm_forward</span>(x, gamma, beta, eps=<span class="number">1e-5</span>,
+                       running_mean=<span class="keyword">None</span>, running_var=<span class="keyword">None</span>,
+                       momentum=<span class="number">0.1</span>, training=<span class="keyword">True</span>):
+    <span class="string">"""x: (N, D). gamma, beta: (D,)"""</span>
+    <span class="keyword">if</span> training:
+        mu = np.mean(x, axis=<span class="number">0</span>)          <span class="comment"># (D,)</span>
+        var = np.var(x, axis=<span class="number">0</span>)         <span class="comment"># (D,)</span>
+        x_hat = (x - mu) / np.sqrt(var + eps)
+        out = gamma * x_hat + beta
+
+        <span class="comment"># Update running stats for inference</span>
+        <span class="keyword">if</span> running_mean <span class="keyword">is not None</span>:
+            running_mean[:] = (
+                (<span class="number">1</span> - momentum) * running_mean + momentum * mu
+            )
+            running_var[:] = (
+                (<span class="number">1</span> - momentum) * running_var + momentum * var
+            )
+    <span class="keyword">else</span>:
+        x_hat = ((x - running_mean)
+                 / np.sqrt(running_var + eps))
+        out = gamma * x_hat + beta
+
+    cache = (x, x_hat, mu, var, gamma, eps)
+    <span class="keyword">return</span> out, cache
+
+<span class="comment"># Backward pass (sketch)</span>
+<span class="keyword">def</span> <span class="func">batchnorm_backward</span>(dout, cache):
+    x, x_hat, mu, var, gamma, eps = cache
+    N = x.shape[<span class="number">0</span>]
+    dgamma = np.sum(dout * x_hat, axis=<span class="number">0</span>)
+    dbeta  = np.sum(dout, axis=<span class="number">0</span>)
+    dx_hat = dout * gamma
+    dvar   = np.sum(dx_hat * (x - mu) * -<span class="number">0.5</span>
+             * (var + eps)**-<span class="number">1.5</span>, axis=<span class="number">0</span>)
+    dmu    = (np.sum(dx_hat * -<span class="number">1</span>/np.sqrt(var + eps), axis=<span class="number">0</span>)
+             + dvar * np.mean(-<span class="number">2</span>*(x - mu), axis=<span class="number">0</span>))
+    dx = (dx_hat / np.sqrt(var + eps)
+          + dvar * <span class="number">2</span>*(x - mu)/N + dmu/N)
+    <span class="keyword">return</span> dx, dgamma, dbeta</code></pre>
+</div>
+
+<div class="card">
+  <h3>2D Convolution (NumPy)</h3>
+  <p>No padding ("valid" mode). Straightforward nested loops + vectorized version.</p>
+  <pre><code><span class="keyword">def</span> <span class="func">conv2d_naive</span>(image, kernel):
+    <span class="string">"""image: (H, W), kernel: (kH, kW). Returns (H-kH+1, W-kW+1)."""</span>
+    H, W = image.shape
+    kH, kW = kernel.shape
+    out = np.zeros((H - kH + <span class="number">1</span>, W - kW + <span class="number">1</span>))
+    <span class="keyword">for</span> i <span class="keyword">in</span> range(out.shape[<span class="number">0</span>]):
+        <span class="keyword">for</span> j <span class="keyword">in</span> range(out.shape[<span class="number">1</span>]):
+            patch = image[i:i+kH, j:j+kW]
+            out[i, j] = np.sum(patch * kernel)
+    <span class="keyword">return</span> out
+
+<span class="comment"># Vectorized via im2col</span>
+<span class="keyword">def</span> <span class="func">im2col</span>(image, kH, kW):
+    <span class="string">"""Extract all patches as columns."""</span>
+    H, W = image.shape
+    oH, oW = H - kH + <span class="number">1</span>, W - kW + <span class="number">1</span>
+    cols = np.zeros((kH * kW, oH * oW))
+    idx = <span class="number">0</span>
+    <span class="keyword">for</span> i <span class="keyword">in</span> range(oH):
+        <span class="keyword">for</span> j <span class="keyword">in</span> range(oW):
+            cols[:, idx] = image[i:i+kH, j:j+kW].ravel()
+            idx += <span class="number">1</span>
+    <span class="keyword">return</span> cols
+
+<span class="keyword">def</span> <span class="func">conv2d_im2col</span>(image, kernel):
+    kH, kW = kernel.shape
+    cols = im2col(image, kH, kW)
+    oH = image.shape[<span class="number">0</span>] - kH + <span class="number">1</span>
+    oW = image.shape[<span class="number">1</span>] - kW + <span class="number">1</span>
+    <span class="comment"># Single matrix multiply</span>
+    out = kernel.ravel() @ cols
+    <span class="keyword">return</span> out.reshape(oH, oW)</code></pre>
+</div>
+
+<div class="card">
+  <h3>Vectorization Tips</h3>
+  <h4>Broadcasting Rules</h4>
+  <div class="note"><strong>The 3 Rules of Broadcasting:</strong><br>
+  1. If arrays differ in <code>ndim</code>, prepend 1s to the smaller shape<br>
+  2. Dimensions of size 1 are stretched to match the other<br>
+  3. If sizes disagree and neither is 1 → <strong>error</strong><br><br>
+  <strong>Axis mnemonic:</strong> <code>axis=0</code> collapses <em>rows</em> (operates DOWN ↓), <code>axis=1</code> collapses <em>columns</em> (operates ACROSS →)</div>
+  <pre><code><span class="comment"># NumPy broadcasts smaller arrays automatically</span>
+A = np.random.randn(<span class="number">5</span>, <span class="number">3</span>)   <span class="comment"># (5, 3)</span>
+b = np.array([<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>])      <span class="comment"># (3,) -> broadcast to (5, 3)</span>
+C = A + b                      <span class="comment"># works!</span>
+
+<span class="comment"># Pairwise distances via broadcasting</span>
+X = np.random.randn(<span class="number">100</span>, <span class="number">3</span>)   <span class="comment"># 100 points in 3D</span>
+diff = X[:, <span class="keyword">None</span>] - X[<span class="keyword">None</span>, :]  <span class="comment"># (100, 100, 3)</span>
+dists = np.sqrt(np.sum(diff**<span class="number">2</span>, axis=-<span class="number">1</span>))</code></pre>
+
+  <h4>Einsum Examples</h4>
+  <pre><code><span class="comment"># Matrix multiply</span>
+C = np.einsum(<span class="string">'ij,jk->ik'</span>, A, B)
+
+<span class="comment"># Batch matrix multiply</span>
+C = np.einsum(<span class="string">'bij,bjk->bik'</span>, A, B)
+
+<span class="comment"># Trace</span>
+t = np.einsum(<span class="string">'ii->'</span>, A)
+
+<span class="comment"># Outer product</span>
+O = np.einsum(<span class="string">'i,j->ij'</span>, a, b)
+
+<span class="comment"># Attention scores (batch, heads, seq, seq)</span>
+scores = np.einsum(<span class="string">'bhid,bhjd->bhij'</span>, Q, K)</code></pre>
+
+  <h4>Avoid Python Loops</h4>
+  <pre><code><span class="comment"># SLOW: Python loop</span>
+out = np.zeros(n)
+<span class="keyword">for</span> i <span class="keyword">in</span> range(n):
+    out[i] = np.dot(X[i], w)
+
+<span class="comment"># FAST: vectorized</span>
+out = X @ w   <span class="comment"># single BLAS call</span></code></pre>
+  <div class="note">Rule of thumb: if you write a <code>for</code> loop over array indices, ask "can I express this with broadcasting, einsum, or a NumPy built-in?"</div>
+</div>
+
+<div class="card wide">
+  <h3>Common Numerical Gotchas (Interview Favorites)</h3>
+  <pre><code><span class="comment"># GOTCHA 1: Sigmoid overflow for large negative z</span>
+<span class="comment"># BAD: 1/(1+exp(-z)) overflows when z << 0</span>
+<span class="keyword">def</span> <span class="func">sigmoid_stable</span>(z):
+    <span class="string">"""Numerically stable sigmoid."""</span>
+    <span class="keyword">return</span> np.where(
+        z >= <span class="number">0</span>,
+        <span class="number">1</span> / (<span class="number">1</span> + np.exp(-z)),
+        np.exp(z) / (<span class="number">1</span> + np.exp(z))
+    )
+
+<span class="comment"># GOTCHA 2: log(0) in cross-entropy → -inf</span>
+<span class="comment"># Always clip predictions: np.clip(y_hat, 1e-15, 1-1e-15)</span>
+<span class="keyword">def</span> <span class="func">bce_loss_safe</span>(y_true, y_pred):
+    y_pred = np.clip(y_pred, <span class="number">1e-15</span>, <span class="number">1 - 1e-15</span>)
+    <span class="keyword">return</span> -np.mean(
+        y_true * np.log(y_pred) + (<span class="number">1</span> - y_true) * np.log(<span class="number">1</span> - y_pred)
+    )
+
+<span class="comment"># GOTCHA 3: Vanishing gradients in deep networks</span>
+<span class="comment"># Sigmoid/tanh saturate → gradients → 0 in early layers</span>
+<span class="comment"># Fix: use ReLU, skip connections, BatchNorm, proper init (He/Xavier)</span></code></pre>
+  <div class="note"><strong>Interview tip:</strong> When implementing any activation/loss from scratch, always mention numerical stability. Interviewers specifically look for: (1) subtract-max in softmax, (2) clip in log, (3) stable sigmoid branch, (4) log-sum-exp trick.</div>
+</div>
+
+</div>
+</div>
+
+<!-- ===================== TAB 4: DATA WRANGLING ===================== -->
+<div class="tab-content" id="tab3">
+<div class="grid">
+
+<div class="card">
+  <h3>Pandas: GroupBy Aggregation</h3>
+  <pre><code><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+
+df = pd.DataFrame({
+    <span class="string">'user'</span>:    [<span class="string">'A'</span>,<span class="string">'A'</span>,<span class="string">'B'</span>,<span class="string">'B'</span>,<span class="string">'C'</span>],
+    <span class="string">'product'</span>: [<span class="string">'x'</span>,<span class="string">'y'</span>,<span class="string">'x'</span>,<span class="string">'y'</span>,<span class="string">'x'</span>],
+    <span class="string">'revenue'</span>: [<span class="number">100</span>, <span class="number">200</span>, <span class="number">150</span>, <span class="number">50</span>, <span class="number">300</span>]
+})
+
+<span class="comment"># Basic aggregation</span>
+summary = df.groupby(<span class="string">'user'</span>).agg(
+    total_rev  = (<span class="string">'revenue'</span>, <span class="string">'sum'</span>),
+    avg_rev    = (<span class="string">'revenue'</span>, <span class="string">'mean'</span>),
+    n_products = (<span class="string">'product'</span>, <span class="string">'nunique'</span>)
+).reset_index()
+
+<span class="comment"># Multiple groupby columns + transform (broadcast back)</span>
+df[<span class="string">'user_total'</span>] = df.groupby(<span class="string">'user'</span>)[<span class="string">'revenue'</span>].transform(<span class="string">'sum'</span>)
+df[<span class="string">'pct_of_user'</span>] = df[<span class="string">'revenue'</span>] / df[<span class="string">'user_total'</span>]
+
+<span class="comment"># Custom aggregation function</span>
+<span class="keyword">def</span> <span class="func">top_product</span>(g):
+    <span class="keyword">return</span> g.loc[g[<span class="string">'revenue'</span>].idxmax(), <span class="string">'product'</span>]
+
+best = df.groupby(<span class="string">'user'</span>).apply(top_product)</code></pre>
+</div>
+
+<div class="card">
+  <h3>Pandas: Merge / Join Patterns</h3>
+  <pre><code><span class="comment"># Inner join on key</span>
+merged = pd.merge(orders, customers, on=<span class="string">'customer_id'</span>)
+
+<span class="comment"># Left join -- keep all orders</span>
+merged = pd.merge(orders, customers,
+                  on=<span class="string">'customer_id'</span>, how=<span class="string">'left'</span>)
+
+<span class="comment"># Join on multiple columns</span>
+merged = pd.merge(
+    df1, df2,
+    left_on=[<span class="string">'date'</span>, <span class="string">'market'</span>],
+    right_on=[<span class="string">'dt'</span>, <span class="string">'mkt'</span>],
+    how=<span class="string">'left'</span>
+)
+
+<span class="comment"># Anti-join: rows in A not in B</span>
+anti = df_a.merge(df_b, on=<span class="string">'key'</span>, how=<span class="string">'left'</span>, indicator=<span class="keyword">True</span>)
+anti = anti[anti[<span class="string">'_merge'</span>] == <span class="string">'left_only'</span>].drop(<span class="string">'_merge'</span>, axis=<span class="number">1</span>)
+
+<span class="comment"># Cross join (Cartesian product)</span>
+cross = df_a.merge(df_b, how=<span class="string">'cross'</span>)
+
+<span class="comment"># Validate uniqueness on join</span>
+merged = pd.merge(
+    orders, customers, on=<span class="string">'customer_id'</span>,
+    validate=<span class="string">'many_to_one'</span>   <span class="comment"># raises if dupes in right</span>
+)</code></pre>
+</div>
+
+<div class="card">
+  <h3>Pandas: Window Functions</h3>
+  <pre><code><span class="comment"># Rolling mean (7-day window)</span>
+df[<span class="string">'ma_7'</span>] = df[<span class="string">'revenue'</span>].rolling(<span class="number">7</span>).mean()
+
+<span class="comment"># Expanding (cumulative) statistics</span>
+df[<span class="string">'cum_sum'</span>]  = df[<span class="string">'revenue'</span>].expanding().sum()
+df[<span class="string">'cum_mean'</span>] = df[<span class="string">'revenue'</span>].expanding().mean()
+
+<span class="comment"># Grouped rolling: 7-day MA per user</span>
+df[<span class="string">'user_ma7'</span>] = (
+    df.sort_values(<span class="string">'date'</span>)
+      .groupby(<span class="string">'user'</span>)[<span class="string">'revenue'</span>]
+      .transform(<span class="keyword">lambda</span> x: x.rolling(<span class="number">7</span>, min_periods=<span class="number">1</span>).mean())
+)
+
+<span class="comment"># Rank within group</span>
+df[<span class="string">'rank'</span>] = df.groupby(<span class="string">'date'</span>)[<span class="string">'revenue'</span>].rank(
+    method=<span class="string">'dense'</span>, ascending=<span class="keyword">False</span>
+)
+
+<span class="comment"># Shift for lag / lead features</span>
+df[<span class="string">'prev_rev'</span>] = df.groupby(<span class="string">'user'</span>)[<span class="string">'revenue'</span>].shift(<span class="number">1</span>)
+df[<span class="string">'rev_change'</span>] = df[<span class="string">'revenue'</span>] - df[<span class="string">'prev_rev'</span>]
+
+<span class="comment"># Percentage change</span>
+df[<span class="string">'pct_change'</span>] = df.groupby(<span class="string">'user'</span>)[<span class="string">'revenue'</span>].pct_change()</code></pre>
+</div>
+
+<div class="card">
+  <h3>SQL: Joins Refresher</h3>
+  <pre><code><span class="comment">-- Inner join</span>
+<span class="keyword">SELECT</span> o.order_id, c.name, o.amount
+<span class="keyword">FROM</span> orders o
+<span class="keyword">INNER JOIN</span> customers c <span class="keyword">ON</span> o.customer_id = c.id;
+
+<span class="comment">-- Left join with NULL filter (anti-join)</span>
+<span class="keyword">SELECT</span> c.*
+<span class="keyword">FROM</span> customers c
+<span class="keyword">LEFT JOIN</span> orders o <span class="keyword">ON</span> c.id = o.customer_id
+<span class="keyword">WHERE</span> o.customer_id <span class="keyword">IS NULL</span>;
+
+<span class="comment">-- Self-join: find employees and their managers</span>
+<span class="keyword">SELECT</span>
+    e.name <span class="keyword">AS</span> employee,
+    m.name <span class="keyword">AS</span> manager
+<span class="keyword">FROM</span> employees e
+<span class="keyword">LEFT JOIN</span> employees m <span class="keyword">ON</span> e.manager_id = m.id;
+
+<span class="comment">-- CROSS JOIN for date x product grid</span>
+<span class="keyword">SELECT</span> d.dt, p.product_id
+<span class="keyword">FROM</span> dates d
+<span class="keyword">CROSS JOIN</span> products p;</code></pre>
+</div>
+
+<div class="card">
+  <h3>SQL: Window Functions</h3>
+  <pre><code><span class="comment">-- Running total per customer</span>
+<span class="keyword">SELECT</span>
+    customer_id, order_date, amount,
+    <span class="func">SUM</span>(amount) <span class="keyword">OVER</span> (
+        <span class="keyword">PARTITION BY</span> customer_id
+        <span class="keyword">ORDER BY</span> order_date
+        <span class="keyword">ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</span>
+    ) <span class="keyword">AS</span> running_total
+<span class="keyword">FROM</span> orders;
+
+<span class="comment">-- Rank products by revenue within each category</span>
+<span class="keyword">SELECT</span>
+    category, product, revenue,
+    <span class="func">RANK</span>() <span class="keyword">OVER</span> (
+        <span class="keyword">PARTITION BY</span> category <span class="keyword">ORDER BY</span> revenue <span class="keyword">DESC</span>
+    ) <span class="keyword">AS</span> rnk
+<span class="keyword">FROM</span> products;
+
+<span class="comment">-- LAG / LEAD: day-over-day change</span>
+<span class="keyword">SELECT</span>
+    dt, revenue,
+    revenue - <span class="func">LAG</span>(revenue, <span class="number">1</span>) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> dt)
+        <span class="keyword">AS</span> dod_change,
+    <span class="func">LEAD</span>(revenue, <span class="number">1</span>) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> dt)
+        <span class="keyword">AS</span> next_day_rev
+<span class="keyword">FROM</span> daily_metrics;
+
+<span class="comment">-- Percentile / NTILE</span>
+<span class="keyword">SELECT</span>
+    user_id, total_spend,
+    <span class="func">NTILE</span>(<span class="number">4</span>) <span class="keyword">OVER</span> (<span class="keyword">ORDER BY</span> total_spend) <span class="keyword">AS</span> quartile
+<span class="keyword">FROM</span> user_stats;</code></pre>
+</div>
+
+<div class="card">
+  <h3>SQL: CTEs and Subqueries</h3>
+  <pre><code><span class="comment">-- CTE: top customers by recent 30-day spend</span>
+<span class="keyword">WITH</span> recent_spend <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span>
+        customer_id,
+        <span class="func">SUM</span>(amount) <span class="keyword">AS</span> total_30d
+    <span class="keyword">FROM</span> orders
+    <span class="keyword">WHERE</span> order_date >= <span class="func">DATEADD</span>(day, -<span class="number">30</span>, <span class="func">GETDATE</span>())
+    <span class="keyword">GROUP BY</span> customer_id
+),
+ranked <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span>
+        customer_id, total_30d,
+        <span class="func">ROW_NUMBER</span>() <span class="keyword">OVER</span> (
+            <span class="keyword">ORDER BY</span> total_30d <span class="keyword">DESC</span>
+        ) <span class="keyword">AS</span> rn
+    <span class="keyword">FROM</span> recent_spend
+)
+<span class="keyword">SELECT</span> c.name, r.total_30d
+<span class="keyword">FROM</span> ranked r
+<span class="keyword">JOIN</span> customers c <span class="keyword">ON</span> r.customer_id = c.id
+<span class="keyword">WHERE</span> r.rn &lt;= <span class="number">10</span>;
+
+<span class="comment">-- Recursive CTE: employee hierarchy</span>
+<span class="keyword">WITH RECURSIVE</span> hierarchy <span class="keyword">AS</span> (
+    <span class="keyword">SELECT</span> id, name, manager_id, <span class="number">0</span> <span class="keyword">AS</span> depth
+    <span class="keyword">FROM</span> employees
+    <span class="keyword">WHERE</span> manager_id <span class="keyword">IS NULL</span>
+
+    <span class="keyword">UNION ALL</span>
+
+    <span class="keyword">SELECT</span> e.id, e.name, e.manager_id, h.depth + <span class="number">1</span>
+    <span class="keyword">FROM</span> employees e
+    <span class="keyword">JOIN</span> hierarchy h <span class="keyword">ON</span> e.manager_id = h.id
+)
+<span class="keyword">SELECT</span> * <span class="keyword">FROM</span> hierarchy <span class="keyword">ORDER BY</span> depth, name;</code></pre>
+  <div class="note">CTEs improve readability over nested subqueries and are often optimized the same way by the query planner.</div>
+</div>
+
+</div>
+</div>
+
+<script>
+// Tab switching
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.tab-content').forEach((c, i) => {
+    c.classList.toggle('active', i === idx);
+  });
+}
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '\\(', right: '\\)', display: false},
+      {left: '\\[', right: '\\]', display: true}
+    ],
+    throwOnError: false
+  });
+
+  // Plotly: loss landscape
+  var x = [], y = [], z = [];
+  for (var i = -3; i <= 3; i += 0.15) {
+    var row_x = [], row_y = [], row_z = [];
+    for (var j = -3; j <= 3; j += 0.15) {
+      row_x.push(i);
+      row_y.push(j);
+      row_z.push(0.5 * i * i + 0.5 * j * j + 0.3 * Math.sin(2*i) * Math.cos(2*j));
+    }
+    x.push(row_x);
+    y.push(row_y);
+    z.push(row_z);
+  }
+  Plotly.newPlot('loss-plot', [{
+    type: 'surface', x: x, y: y, z: z,
+    colorscale: [[0,'#0d1117'],[0.3,'#1f6feb'],[0.6,'#58a6ff'],[1.0,'#bc8cff']],
+    contours: { z: { show: true, usecolormap: true, highlightcolor: '#e6edf3', project: { z: true } } }
+  }], {
+    paper_bgcolor: '#0d1117', plot_bgcolor: '#0d1117',
+    margin: { l: 0, r: 0, t: 30, b: 0 },
+    title: { text: 'MSE Loss Landscape (w1, w2)', font: { color: '#e6edf3', size: 14 } },
+    scene: {
+      xaxis: { title: 'w1', color: '#8b949e', gridcolor: '#30363d' },
+      yaxis: { title: 'w2', color: '#8b949e', gridcolor: '#30363d' },
+      zaxis: { title: 'Loss', color: '#8b949e', gridcolor: '#30363d' },
+      bgcolor: '#0d1117'
+    }
+  }, { responsive: true });
+});
+</script>
+</body>
+</html>

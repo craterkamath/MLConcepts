@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loss Functions &amp; Evaluation Metrics - Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 80px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  details { cursor: pointer; }
+  details summary { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  details summary:hover { text-decoration: underline; }
+  .metric-readout { display: flex; gap: 16px; padding: 10px 20px; flex-wrap: wrap; border-top: 1px solid var(--border); }
+  .metric-readout .metric { text-align: center; }
+  .metric-readout .metric .metric-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .metric-readout .metric .metric-value { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .comparison-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .comparison-table th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; padding: 10px 14px; border: 1px solid var(--border); text-align: left; }
+  .comparison-table td { padding: 10px 14px; border: 1px solid var(--border); color: var(--muted); }
+  .comparison-table tr:hover td { background: rgba(88,166,255,0.04); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a></div>
+  <h1>Loss Functions &amp; Metrics</h1>
+  <p>What to optimize and how to evaluate &mdash; the foundation of model training and selection</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="regression">Regression Losses &amp; Metrics</div>
+  <div class="tab" data-tab="classification">Classification Losses &amp; Metrics</div>
+  <div class="tab" data-tab="ranking">Ranking &amp; Clustering Metrics</div>
+  <div class="tab" data-tab="comparison">Comparison &amp; Selection</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: REGRESSION LOSSES & METRICS ===== -->
+<div class="section active" id="sec-regression">
+  <div class="grid-2">
+
+    <!-- Card 1: MSE / RMSE -->
+    <div class="card">
+      <div class="card-header"><h3>MSE / RMSE</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">MSE</span><span>$$\text{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$</span></div>
+          <div><span class="eq-name">RMSE</span><span>$$\text{RMSE} = \sqrt{\text{MSE}}$$</span></div>
+          <div><span class="eq-name">Gradient</span><span>$$\nabla = 2(y - \hat{y})$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-mse-mae" class="plot"></div></div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Core Properties</h4>
+          <ul>
+            <li>Penalizes large errors <strong>quadratically</strong> &mdash; a prediction off by 10 costs 100x more than one off by 1</li>
+            <li><strong>Differentiable everywhere</strong>, making it ideal for gradient-based optimization</li>
+            <li>RMSE is in the <strong>same units as the target</strong>, easier to interpret than MSE</li>
+          </ul>
+          <h4>Interview Pitfalls</h4>
+          <ul>
+            <li><strong>Sensitive to outliers</strong> &mdash; a single extreme value can dominate the loss</li>
+            <li>Gradient \(2(y-\hat{y})\) is <strong>larger for larger errors</strong>, meaning the model focuses more on fixing big mistakes</li>
+            <li>The <strong>optimal constant prediction</strong> under MSE is the <strong>mean</strong> of the target</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Default regression loss</span>
+            <span class="tag tag-warn">Outlier-sensitive</span>
+            <span class="tag tag-prop">Differentiable</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: MAE -->
+    <div class="card">
+      <div class="card-header"><h3>MAE (Mean Absolute Error)</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">MAE</span><span>$$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-mae-grad" class="plot"></div></div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Core Properties</h4>
+          <ul>
+            <li><strong>Robust to outliers</strong> &mdash; linear penalty means extreme errors are penalized proportionally, not exponentially</li>
+            <li><strong>NOT differentiable at 0</strong> &mdash; requires subgradient methods; in practice this is handled by frameworks</li>
+            <li>The <strong>median</strong> is the optimal constant prediction under MAE (vs mean for MSE)</li>
+          </ul>
+          <h4>When to Use</h4>
+          <ul>
+            <li>When outliers should <strong>not dominate</strong> the loss</li>
+            <li>When you want errors in the <strong>same units</strong> as the target (like RMSE but more robust)</li>
+            <li>Gradient is constant (\(\pm 1\)), so the model treats all errors equally regardless of magnitude</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Robust to outliers</span>
+            <span class="tag tag-warn">Non-differentiable at 0</span>
+            <span class="tag tag-prop">Median-optimal</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 3: Huber Loss -->
+    <div class="card">
+      <div class="card-header"><h3>Huber Loss</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">Huber</span><span>$$L_\delta = \begin{cases} \frac{1}{2}(y - \hat{y})^2 & |y - \hat{y}| \leq \delta \\ \delta|y - \hat{y}| - \frac{1}{2}\delta^2 & |y - \hat{y}| > \delta \end{cases}$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-huber" class="plot"></div></div>
+      <div class="controls">
+        <label>delta: <input type="range" id="huber-delta" min="0.2" max="3.0" step="0.1" value="1.0"><span class="val" id="huber-delta-val">1.0</span></label>
+        <button onclick="plotHuber()">Update</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Best of Both Worlds</h4>
+          <ul>
+            <li><strong>Quadratic for small errors</strong> (|error| &le; &delta;) &mdash; smooth gradient near zero, fast convergence</li>
+            <li><strong>Linear for large errors</strong> (|error| > &delta;) &mdash; robust to outliers like MAE</li>
+            <li>&delta; controls the <strong>transition point</strong> between quadratic and linear regimes</li>
+          </ul>
+          <h4>Practical Notes</h4>
+          <ul>
+            <li>&delta; is a <strong>hyperparameter</strong> that needs tuning &mdash; small &delta; behaves like MAE, large &delta; behaves like MSE</li>
+            <li>Differentiable everywhere (unlike MAE), making optimization smoother</li>
+            <li>Used in <code>torch.nn.SmoothL1Loss</code> (with &delta;=1) and <code>tf.keras.losses.Huber</code></li>
+          </ul>
+          <div class="highlight">
+            <strong>🧠 Mnemonic:</strong> "<strong>M</strong>SE <strong>S</strong>quashes outliers harder, <strong>M</strong>AE treats <strong>A</strong>ll equally, <strong>H</strong>uber uses the <strong>B</strong>est of <strong>B</strong>oth" &mdash; MSE=mean squares big errors, MAE=absolute fairness, Huber=hybrid.
+          </div>
+          <div class="highlight">
+            <strong>Interview tip &mdash; RMSE vs MAE:</strong> Use <strong>RMSE</strong> when large errors are particularly undesirable (e.g., demand forecasting where big misses are costly). Use <strong>MAE</strong> when outliers are noise you want to ignore (e.g., housing prices with luxury outliers). RMSE &ge; MAE always; the gap reveals how much variance there is in error magnitudes.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Outlier-robust + smooth</span>
+            <span class="tag tag-prop">Differentiable everywhere</span>
+            <span class="tag tag-fw">SmoothL1Loss</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 4: R-squared -->
+    <div class="card">
+      <div class="card-header"><h3>R&sup2; (Coefficient of Determination)</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">R&sup2;</span><span>$$R^2 = 1 - \frac{SS_{res}}{SS_{tot}} = 1 - \frac{\sum(y_i - \hat{y}_i)^2}{\sum(y_i - \bar{y})^2}$$</span></div>
+          <div><span class="eq-name">Adjusted</span><span>$$\bar{R}^2 = 1 - (1 - R^2)\frac{n-1}{n-p-1}$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-r2" class="plot"></div></div>
+      <div class="controls">
+        <label>Noise: <input type="range" id="r2-noise" min="0.1" max="3.0" step="0.1" value="0.8"><span class="val" id="r2-noise-val">0.8</span></label>
+        <button onclick="plotR2()">Update</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Interpretation</h4>
+          <ul>
+            <li><strong>Proportion of variance explained</strong> by the model</li>
+            <li>R&sup2; = 1 &rarr; perfect predictions; R&sup2; = 0 &rarr; as good as predicting the mean</li>
+            <li><strong>CAN be negative</strong> &mdash; model is worse than predicting the mean (common interview question!)</li>
+          </ul>
+          <h4>Adjusted R&sup2;</h4>
+          <ul>
+            <li><strong>Penalizes extra features</strong> that don't improve the model &mdash; prevents overfitting via feature count</li>
+            <li>\(n\) = samples, \(p\) = number of predictors</li>
+            <li>Not a loss function but an <strong>evaluation metric</strong> &mdash; you don't optimize R&sup2; directly during training</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Interpretability metric</span>
+            <span class="tag tag-warn">Can be negative</span>
+            <span class="tag tag-prop">Variance explained</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+</div><!-- /sec-regression -->
+
+<!-- ===== TAB 2: CLASSIFICATION LOSSES & METRICS ===== -->
+<div class="section" id="sec-classification">
+  <div class="grid-2">
+
+    <!-- Card 5: Binary Cross-Entropy -->
+    <div class="card">
+      <div class="card-header"><h3>Binary Cross-Entropy (Log Loss)</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">BCE</span><span>$$L = -\frac{1}{n}\sum\left[y\log(\hat{y}) + (1-y)\log(1-\hat{y})\right]$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-bce" class="plot"></div></div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>The Standard Classification Loss</h4>
+          <ul>
+            <li><strong>Heavily penalizes confident wrong predictions</strong> &mdash; \(\log(0) \to \infty\), so predicting 0.01 when truth is 1 costs enormously</li>
+            <li>Equivalent to <strong>negative log-likelihood</strong> for Bernoulli distribution</li>
+            <li>Connects probability theory to optimization: minimizing BCE = maximizing likelihood</li>
+          </ul>
+          <h4>Multi-class Cross-Entropy</h4>
+          <ul>
+            <li>Generalizes to C classes: $$L = -\frac{1}{n}\sum_{i=1}^{n}\sum_{c=1}^{C} y_{i,c}\log(\hat{y}_{i,c})$$</li>
+            <li>Often called <strong>categorical cross-entropy</strong> (requires one-hot labels) or <strong>sparse categorical CE</strong> (integer labels, more memory-efficient)</li>
+          </ul>
+          <h4>Connection to KL Divergence</h4>
+          <ul>
+            <li>Cross-entropy = \(H(p,q) = H(p) + D_{KL}(p\|q)\), where \(H(p)\) is the true distribution's entropy (constant)</li>
+            <li>Minimizing cross-entropy is <strong>equivalent to minimizing KL divergence</strong> between the true label distribution \(p\) and model's predicted distribution \(q\)</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip &mdash; Why log-loss?</strong> We minimize <strong>negative log-likelihood</strong> because: (1) products become sums (numerically stable), (2) it's convex for logistic regression, and (3) it naturally arises from maximum likelihood estimation. The "log" turns multiplication of probabilities into addition of log-probabilities.
+          </div>
+          <h4>Numerical Stability</h4>
+          <ul>
+            <li>Use <strong>log-sum-exp trick</strong> or <code>BCEWithLogitsLoss</code> (PyTorch) / <code>from_logits=True</code> (TF) to avoid \(\log(0)\)</li>
+            <li>These combine sigmoid + BCE in a numerically stable way using the identity: \(\log(1+e^{-z})\)</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Standard classification loss</span>
+            <span class="tag tag-warn">log(0) instability</span>
+            <span class="tag tag-fw">BCEWithLogitsLoss</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 6: Confusion Matrix, Precision, Recall, F1 -->
+    <div class="card">
+      <div class="card-header"><h3>Confusion Matrix, Precision, Recall, F1</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">Precision</span><span>$$P = \frac{TP}{TP + FP}$$</span></div>
+          <div><span class="eq-name">Recall</span><span>$$R = \frac{TP}{TP + FN}$$</span></div>
+          <div><span class="eq-name">F1</span><span>$$F_1 = \frac{2 \cdot P \cdot R}{P + R}$$</span></div>
+          <div><span class="eq-name">Accuracy</span><span>$$\text{Acc} = \frac{TP + TN}{TP + TN + FP + FN}$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-confusion" class="plot"></div></div>
+      <div class="controls">
+        <label>TP: <input type="range" id="cm-tp" min="0" max="100" step="1" value="80"><span class="val" id="cm-tp-val">80</span></label>
+        <label>FP: <input type="range" id="cm-fp" min="0" max="100" step="1" value="10"><span class="val" id="cm-fp-val">10</span></label>
+        <label>FN: <input type="range" id="cm-fn" min="0" max="100" step="1" value="15"><span class="val" id="cm-fn-val">15</span></label>
+        <label>TN: <input type="range" id="cm-tn" min="0" max="100" step="1" value="95"><span class="val" id="cm-tn-val">95</span></label>
+        <button onclick="plotConfusion()">Update</button>
+      </div>
+      <div class="metric-readout" id="cm-metrics">
+        <div class="metric"><div class="metric-label">Precision</div><div class="metric-value" id="cm-prec">0.889</div></div>
+        <div class="metric"><div class="metric-label">Recall</div><div class="metric-value" id="cm-rec">0.842</div></div>
+        <div class="metric"><div class="metric-label">F1</div><div class="metric-value" id="cm-f1">0.865</div></div>
+        <div class="metric"><div class="metric-label">Accuracy</div><div class="metric-value" id="cm-acc">0.875</div></div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Why Accuracy is Misleading</h4>
+          <div class="warning">With 99% negative data, a model predicting "always negative" achieves 99% accuracy but 0% recall &mdash; it catches zero positives.</div>
+          <h4>Precision vs Recall Tradeoff</h4>
+          <ul>
+            <li><strong>Precision</strong>: Of positive predictions, how many are correct? (minimize false alarms)</li>
+            <li><strong>Recall / Sensitivity</strong>: Of actual positives, how many did we find? (minimize missed cases)</li>
+            <li>Increasing the <strong>threshold</strong> &rarr; higher precision, lower recall</li>
+            <li><strong>F1</strong> is the harmonic mean &mdash; it requires <em>both</em> P and R to be high</li>
+          </ul>
+          <h4>Multi-class Averaging</h4>
+          <ul>
+            <li><strong>Macro</strong>: average per-class metrics (treats all classes equally)</li>
+            <li><strong>Micro</strong>: aggregate TP/FP/FN across classes (influenced by large classes)</li>
+            <li><strong>Weighted</strong>: macro weighted by class support</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-warn">Don't use accuracy for imbalanced</span>
+            <span class="tag tag-use">F1 for imbalanced</span>
+            <span class="tag tag-prop">Precision-Recall tradeoff</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 7: ROC Curve & AUC -->
+    <div class="card">
+      <div class="card-header"><h3>ROC Curve &amp; AUC</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">TPR</span><span>$$\text{TPR (Recall)} = \frac{TP}{TP + FN}$$</span></div>
+          <div><span class="eq-name">FPR</span><span>$$\text{FPR} = \frac{FP}{FP + TN}$$</span></div>
+          <div><span class="eq-name">AUC</span><span>$$\text{AUC} = \int_0^1 \text{TPR}(t)\,d(\text{FPR}(t))$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-roc" class="plot"></div></div>
+      <div class="controls">
+        <label>Threshold: <input type="range" id="roc-thresh" min="0.0" max="1.0" step="0.01" value="0.50"><span class="val" id="roc-thresh-val">0.50</span></label>
+        <button onclick="plotROC()">Update</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>What ROC Shows</h4>
+          <ul>
+            <li>Plots <strong>TPR vs FPR</strong> at every possible threshold</li>
+            <li>The diagonal line (FPR = TPR) represents a <strong>random classifier</strong></li>
+            <li>AUC = probability that the model <strong>ranks a random positive higher</strong> than a random negative</li>
+          </ul>
+          <h4>AUC Interpretation</h4>
+          <ul>
+            <li>AUC = 0.5 &rarr; random; AUC = 1.0 &rarr; perfect separation</li>
+            <li><strong>Threshold-independent</strong> &mdash; summarizes performance across all thresholds</li>
+          </ul>
+          <div class="warning">ROC can be <strong>misleading for highly imbalanced data</strong> &mdash; FPR stays low even with many false positives when TN is huge. Use the <strong>PR curve</strong> instead.</div>
+          <div class="tags">
+            <span class="tag tag-prop">Threshold-independent</span>
+            <span class="tag tag-use">AUC=0.5 random</span>
+            <span class="tag tag-warn">Use PR for imbalanced</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 8: Precision-Recall Curve -->
+    <div class="card">
+      <div class="card-header"><h3>Precision-Recall Curve</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">AP</span><span>$$\text{AP} = \sum_k (R_k - R_{k-1}) \cdot P_k$$</span></div>
+          <div><span class="eq-name">mAP</span><span>$$\text{mAP} = \frac{1}{C}\sum_{c=1}^{C} \text{AP}_c$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-pr" class="plot"></div></div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Why PR Curves for Imbalanced Data</h4>
+          <ul>
+            <li>The <strong>baseline is class prevalence</strong> (not 0.5 like ROC) &mdash; a random classifier's PR curve sits at the positive class rate</li>
+            <li>High AUC-PR is <strong>much harder to achieve</strong> than high AUC-ROC on imbalanced data</li>
+            <li>PR curves <strong>expose weaknesses</strong> that ROC hides when negatives vastly outnumber positives</li>
+          </ul>
+          <h4>Average Precision (AP) &amp; mAP</h4>
+          <ul>
+            <li>AP = area under the PR curve (integral of precision over recall)</li>
+            <li>mAP = mean AP across classes &mdash; the <strong>standard metric for object detection</strong> (COCO, Pascal VOC)</li>
+            <li>Often reported at specific IoU thresholds: mAP@0.5, mAP@0.75, mAP@[0.5:0.95]</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Better than ROC for imbalanced</span>
+            <span class="tag tag-prop">Baseline = prevalence</span>
+            <span class="tag tag-fw">mAP for object detection</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+
+  <!-- Additional Classification Losses -->
+  <div class="grid-2">
+
+    <!-- Card: Hinge Loss -->
+    <div class="card">
+      <div class="card-header"><h3>Hinge Loss (SVM)</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">Hinge</span><span>$$L = \max(0,\; 1 - y \cdot \hat{y})$$</span></div>
+          <div><span class="eq-name">Squared</span><span>$$L = \max(0,\; 1 - y \cdot \hat{y})^2$$</span></div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Core Properties</h4>
+          <ul>
+            <li>The loss for <strong>Support Vector Machines</strong> &mdash; labels must be \(y \in \{-1, +1\}\), not \(\{0, 1\}\)</li>
+            <li>Loss is <strong>0 when correctly classified with margin &ge; 1</strong> &mdash; no penalty for confident correct predictions</li>
+            <li>Creates a <strong>max-margin classifier</strong> &mdash; pushes the decision boundary to maximize distance from both classes</li>
+            <li>Not differentiable at \(y\hat{y}=1\), but subgradient works. Squared hinge is differentiable.</li>
+          </ul>
+          <h4>Hinge vs Cross-Entropy</h4>
+          <ul>
+            <li>Hinge: once classified correctly with sufficient margin, <strong>gradient is zero</strong> (stops learning from easy examples)</li>
+            <li>Cross-entropy: <strong>always has a gradient</strong>, even for correct predictions &mdash; keeps refining probabilities</li>
+            <li>Hinge does NOT produce calibrated probabilities; CE does</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">SVM loss</span>
+            <span class="tag tag-prop">Max-margin</span>
+            <span class="tag tag-warn">No probabilities</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card: Focal Loss -->
+    <div class="card">
+      <div class="card-header"><h3>Focal Loss</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">Focal</span><span>$$FL(p_t) = -\alpha_t(1-p_t)^\gamma \log(p_t)$$</span></div>
+          <div><span class="eq-name">where</span><span>$$p_t = \begin{cases} \hat{y} & \text{if } y=1 \\ 1-\hat{y} & \text{if } y=0 \end{cases}$$</span></div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Handles Class Imbalance</h4>
+          <ul>
+            <li>Introduced in <strong>RetinaNet</strong> (Lin et al., 2017) for object detection</li>
+            <li>The modulating factor \((1-p_t)^\gamma\) <strong>down-weights easy examples</strong> and focuses training on hard, misclassified cases</li>
+            <li>When \(\gamma=0\), focal loss reduces to standard cross-entropy</li>
+            <li>Typical \(\gamma\) values: <strong>2.0</strong> (most common), range 0.5&ndash;5.0</li>
+            <li>\(\alpha_t\) balances the class weights (e.g., 0.25 for well-represented class, 0.75 for rare class)</li>
+          </ul>
+          <h4>When to Use</h4>
+          <ul>
+            <li><strong>Extreme class imbalance</strong> (e.g., 1:1000 in object detection where most anchors are background)</li>
+            <li>Alternative to oversampling/undersampling &mdash; handles imbalance directly in the loss</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Focal loss is the answer when asked "how do you handle class imbalance in the loss function rather than the data?" Know that \(\gamma\) controls how much to down-weight easy examples.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Class imbalance</span>
+            <span class="tag tag-prop">&gamma; controls focusing</span>
+            <span class="tag tag-fw">RetinaNet</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card: Contrastive & Triplet Loss -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Contrastive &amp; Triplet Loss (Metric Learning)</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">Contrastive</span><span>$$L = (1-y)\frac{1}{2}d^2 + y\frac{1}{2}\max(0, m - d)^2$$</span></div>
+          <div><span class="eq-name">Triplet</span><span>$$L = \max(0,\; d(a,p) - d(a,n) + \alpha)$$</span></div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Contrastive Loss (Siamese Networks)</h4>
+          <ul>
+            <li>Takes <strong>pairs</strong>: \(y=0\) (similar), \(y=1\) (dissimilar); \(d\) = distance between embeddings</li>
+            <li>Pulls <strong>similar pairs together</strong>, pushes dissimilar pairs apart beyond margin \(m\)</li>
+            <li>Used in <strong>face verification</strong>, <strong>signature matching</strong>, <strong>one-shot learning</strong></li>
+          </ul>
+          <h4>Triplet Loss</h4>
+          <ul>
+            <li>Takes <strong>triplets</strong>: anchor (a), positive (p) same class, negative (n) different class</li>
+            <li>Ensures \(d(a,p) + \alpha < d(a,n)\) &mdash; positives closer than negatives by margin \(\alpha\)</li>
+            <li><strong>Hard mining</strong> is critical: select triplets where the negative is close to the anchor (hard negatives) for efficient training</li>
+            <li>Popularized by <strong>FaceNet</strong> for face recognition</li>
+          </ul>
+          <h4>Modern Alternatives</h4>
+          <ul>
+            <li><strong>NT-Xent</strong> (normalized temperature-scaled CE): used in SimCLR for self-supervised learning</li>
+            <li><strong>InfoNCE</strong>: used in CLIP, contrastive language-image pretraining</li>
+          </ul>
+          <div class="highlight">
+            <strong>🧠 Mnemonic:</strong> "<strong>C</strong>ontrastive = <strong>C</strong>ouples (pairs), <strong>T</strong>riplet = <strong>T</strong>rios (anchor, positive, negative)" &mdash; contrastive works with 2 inputs, triplet needs 3.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Metric learning</span>
+            <span class="tag tag-prop">Embedding space</span>
+            <span class="tag tag-fw">FaceNet, SimCLR</span>
+            <span class="tag tag-warn">Hard mining needed</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /sec-classification -->
+
+<!-- ===== TAB 3: RANKING & CLUSTERING METRICS ===== -->
+<div class="section" id="sec-ranking">
+  <div class="grid-2">
+
+    <!-- Card 9: NDCG -->
+    <div class="card">
+      <div class="card-header"><h3>NDCG (Normalized Discounted Cumulative Gain)</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">DCG@K</span><span>$$\text{DCG@K} = \sum_{i=1}^{K}\frac{2^{rel_i} - 1}{\log_2(i+1)}$$</span></div>
+          <div><span class="eq-name">NDCG@K</span><span>$$\text{NDCG@K} = \frac{\text{DCG@K}}{\text{IDCG@K}}$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-ndcg" class="plot"></div></div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Ranking Quality Metric</h4>
+          <ul>
+            <li>Accounts for <strong>position</strong>: higher positions weighted more via logarithmic discount \(\frac{1}{\log_2(i+1)}\)</li>
+            <li>Supports <strong>graded relevance</strong> (not just binary) &mdash; a relevance of 3 is worth more than 2</li>
+            <li>IDCG = ideal DCG (perfect ranking) &mdash; normalizes to [0, 1]</li>
+          </ul>
+          <h4>Practical Usage</h4>
+          <ul>
+            <li>Standard metric for <strong>search engines</strong> and <strong>recommendation systems</strong></li>
+            <li>NDCG@K evaluates only the top K results &mdash; choose K based on how many results users actually see</li>
+            <li>Not suitable when relevance is <strong>binary</strong> and position doesn't matter &mdash; use MAP instead</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Search ranking</span>
+            <span class="tag tag-prop">Position-aware</span>
+            <span class="tag tag-fw">Graded relevance</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 10: MAP & MRR -->
+    <div class="card">
+      <div class="card-header"><h3>MAP &amp; MRR</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">AP</span><span>$$\text{AP} = \frac{1}{|R|}\sum_{k=1}^{n}P@k \cdot rel(k)$$</span></div>
+          <div><span class="eq-name">MAP</span><span>$$\text{MAP} = \frac{1}{Q}\sum_{q=1}^{Q}\text{AP}_q$$</span></div>
+          <div><span class="eq-name">MRR</span><span>$$\text{MRR} = \frac{1}{Q}\sum_{q=1}^{Q}\frac{1}{rank_q}$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-map-mrr" class="plot"></div></div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>MAP (Mean Average Precision)</h4>
+          <ul>
+            <li>Average precision computed at <strong>each relevant result position</strong>, then averaged over queries</li>
+            <li>Standard for <strong>information retrieval</strong> when relevance is binary</li>
+            <li>Rewards systems that <strong>rank relevant results higher</strong></li>
+          </ul>
+          <h4>MRR (Mean Reciprocal Rank)</h4>
+          <ul>
+            <li>Considers only the rank of the <strong>FIRST relevant result</strong></li>
+            <li>Simpler than MAP &mdash; useful when you only care about the <strong>top answer</strong> (e.g., QA systems)</li>
+            <li>MRR = 1 when the first result is always relevant; MRR &rarr; 0 when relevant results are buried</li>
+          </ul>
+          <h4>Related Metrics</h4>
+          <ul>
+            <li><strong>Precision@K</strong>: fraction of top-K results that are relevant</li>
+            <li><strong>Recall@K</strong>: fraction of all relevant results found in top-K</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">MAP for retrieval</span>
+            <span class="tag tag-prop">MRR for first result</span>
+            <span class="tag tag-fw">Precision@K, Recall@K</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 11: Clustering Metrics -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Clustering Metrics</h3></div>
+      <div class="eq-block">
+        <div class="eq-row">
+          <div><span class="eq-name">Silhouette</span><span>$$s(i) = \frac{b(i) - a(i)}{\max(a(i), b(i))}$$</span></div>
+        </div>
+      </div>
+      <div class="card-body"><div id="plot-silhouette" class="plot"></div></div>
+      <div class="desc">
+        <details>
+          <summary>Key Properties &amp; Interview Notes</summary>
+          <h4>Silhouette Score</h4>
+          <ul>
+            <li>Range: <strong>[-1, 1]</strong>; higher = better separated clusters</li>
+            <li>\(a(i)\) = average distance to points in <strong>same cluster</strong> (cohesion)</li>
+            <li>\(b(i)\) = average distance to points in <strong>nearest other cluster</strong> (separation)</li>
+            <li>s(i) near 1 &rarr; well-clustered; near 0 &rarr; on boundary; near -1 &rarr; misclassified</li>
+          </ul>
+          <h4>Other Clustering Metrics</h4>
+          <table>
+            <tr><th>Metric</th><th>Range</th><th>Requires Labels?</th><th>Key Idea</th></tr>
+            <tr><td><strong>Silhouette</strong></td><td>[-1, 1]</td><td>No</td><td>Cohesion vs separation ratio</td></tr>
+            <tr><td><strong>Davies-Bouldin</strong></td><td>[0, &infin;)</td><td>No</td><td>Lower = better; ratio of within to between cluster distances</td></tr>
+            <tr><td><strong>Adjusted Rand Index</strong></td><td>[-1, 1]</td><td>Yes</td><td>Agreement between true and predicted labels, corrected for chance</td></tr>
+            <tr><td><strong>NMI</strong></td><td>[0, 1]</td><td>Yes</td><td>Information-theoretic; mutual information normalized by entropies</td></tr>
+          </table>
+          <div class="tags">
+            <span class="tag tag-prop">Silhouette in [-1,1]</span>
+            <span class="tag tag-use">ARI for ground truth</span>
+            <span class="tag tag-fw">NMI information-theoretic</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div><!-- /grid-2 -->
+</div><!-- /sec-ranking -->
+
+<!-- ===== TAB 4: COMPARISON & SELECTION ===== -->
+<div class="section" id="sec-comparison">
+  <div class="card" style="max-width: 100%;">
+    <div class="card-header"><h3>When to Use Which Metric</h3></div>
+    <div class="card-body" style="overflow-x: auto;">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Recommended Metrics</th>
+            <th>Why</th>
+            <th>Avoid</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Balanced classification</strong></td>
+            <td>Accuracy, F1, AUC-ROC</td>
+            <td>Classes are equally represented; accuracy is meaningful</td>
+            <td>&mdash;</td>
+          </tr>
+          <tr>
+            <td><strong>Imbalanced classification</strong></td>
+            <td>F1, AUC-PR, Recall</td>
+            <td>Accuracy is inflated by majority class; PR curve exposes real performance</td>
+            <td>Accuracy, AUC-ROC (can be misleadingly high)</td>
+          </tr>
+          <tr>
+            <td><strong>Ranking / Search</strong></td>
+            <td>NDCG, MAP, MRR</td>
+            <td>Position matters; NDCG handles graded relevance; MRR when only first result matters</td>
+            <td>Accuracy, F1 (ignore ranking order)</td>
+          </tr>
+          <tr>
+            <td><strong>Regression (default)</strong></td>
+            <td>RMSE, R&sup2;</td>
+            <td>RMSE in target units; R&sup2; for explained variance; MSE for optimization</td>
+            <td>&mdash;</td>
+          </tr>
+          <tr>
+            <td><strong>Regression (with outliers)</strong></td>
+            <td>MAE, Huber Loss</td>
+            <td>Robust to extreme values; Huber gives smooth gradients</td>
+            <td>MSE/RMSE (dominated by outliers)</td>
+          </tr>
+          <tr>
+            <td><strong>Regression (interpretability)</strong></td>
+            <td>R&sup2;, Adjusted R&sup2;</td>
+            <td>Stakeholders understand "% variance explained"; adjusted penalizes feature bloat</td>
+            <td>&mdash;</td>
+          </tr>
+          <tr>
+            <td><strong>Clustering (no labels)</strong></td>
+            <td>Silhouette, Davies-Bouldin</td>
+            <td>Intrinsic measures that don't need ground truth</td>
+            <td>ARI, NMI (need labels)</td>
+          </tr>
+          <tr>
+            <td><strong>Clustering (with labels)</strong></td>
+            <td>ARI, NMI</td>
+            <td>Extrinsic measures that compare against true assignments; chance-corrected</td>
+            <td>Silhouette alone (doesn't use labels)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="desc">
+      <details>
+        <summary>Decision Framework &amp; Interview Tips</summary>
+        <h4>The Metric Selection Framework</h4>
+        <div class="highlight">
+          <strong>Step 1:</strong> What is the task? (classification, regression, ranking, clustering)<br>
+          <strong>Step 2:</strong> Is the data balanced or imbalanced?<br>
+          <strong>Step 3:</strong> What matters more &mdash; precision or recall? (or a balance of both?)<br>
+          <strong>Step 4:</strong> Do you need threshold-independent evaluation?<br>
+          <strong>Step 5:</strong> Who is the audience? (technical team vs stakeholders)
+        </div>
+        <h4>Common Interview Questions</h4>
+        <ul>
+          <li><strong>"When would you NOT use accuracy?"</strong> &mdash; Imbalanced datasets. Give the 99% majority class example.</li>
+          <li><strong>"What's the difference between a loss function and a metric?"</strong> &mdash; A loss function is what you <em>optimize</em> during training (must be differentiable). A metric is what you <em>evaluate</em> on (can be non-differentiable, like F1).</li>
+          <li><strong>"Can R&sup2; be negative?"</strong> &mdash; Yes! When the model is worse than predicting the mean.</li>
+          <li><strong>"Why use RMSE over MAE?"</strong> &mdash; RMSE penalizes large errors more; MAE is more robust. Choice depends on whether outliers are noise or signal.</li>
+          <li><strong>"ROC vs PR curve?"</strong> &mdash; ROC for balanced data; PR for imbalanced. ROC can give a false sense of performance when negatives dominate.</li>
+        </ul>
+        <div class="highlight">
+          <strong>🧠 Mnemonic for loss vs metric:</strong> "You <strong>optimize</strong> the loss, you <strong>report</strong> the metric" &mdash; the loss must be differentiable for gradient descent; the metric is what stakeholders care about. They often differ (e.g., optimize BCE, report F1).
+        </div>
+        <h4>Loss vs Metric: Key Distinction</h4>
+        <table>
+          <tr><th>Property</th><th>Loss Function</th><th>Evaluation Metric</th></tr>
+          <tr><td>Purpose</td><td>Optimized during training</td><td>Measured after training</td></tr>
+          <tr><td>Differentiable?</td><td>Must be (for gradient descent)</td><td>Doesn't need to be</td></tr>
+          <tr><td>Examples</td><td>MSE, BCE, Huber</td><td>R&sup2;, F1, AUC, NDCG</td></tr>
+          <tr><td>Proxy?</td><td>Often a proxy for the true metric</td><td>The actual goal</td></tr>
+        </table>
+      </details>
+    </div>
+  </div>
+</div><!-- /sec-comparison -->
+
+</div><!-- /content -->
+
+<script>
+// ===== TAB SWITCHING =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== KATEX RENDERING =====
+document.addEventListener('DOMContentLoaded', () => {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true }
+    ],
+    throwOnError: false
+  });
+  // Init all plots
+  plotMSEvsMAE();
+  plotMAEGrad();
+  plotHuber();
+  plotR2();
+  plotBCE();
+  plotConfusion();
+  plotROC();
+  plotPR();
+  plotNDCG();
+  plotMAPMRR();
+  plotSilhouette();
+});
+
+// ===== SHARED PLOT CONFIG =====
+const plotBg = '#161b22';
+const paperBg = '#161b22';
+const gridColor = 'rgba(48,54,61,0.6)';
+const textColor = '#8b949e';
+
+const plotLayout = {
+  paper_bgcolor: paperBg,
+  plot_bgcolor: plotBg,
+  font: { color: textColor, size: 12 },
+  margin: { t: 40, r: 30, b: 50, l: 55 },
+  xaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  yaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11, color: '#e6edf3' }, x: 0.02, y: 0.98 },
+  hoverlabel: { bgcolor: '#21262d', bordercolor: '#30363d', font: { color: '#e6edf3' } }
+};
+
+const plotConfig = { responsive: true, displayModeBar: false };
+
+// ===== PLOT 1: MSE vs MAE loss curves =====
+function plotMSEvsMAE() {
+  const errors = [];
+  for (let e = -4; e <= 4; e += 0.05) errors.push(e);
+  const mse = errors.map(e => e * e);
+  const mae = errors.map(e => Math.abs(e));
+
+  const traces = [
+    { x: errors, y: mse, name: 'MSE (quadratic)', line: { color: '#58a6ff', width: 2.5 }, mode: 'lines' },
+    { x: errors, y: mae, name: 'MAE (linear)', line: { color: '#3fb950', width: 2.5 }, mode: 'lines' }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Loss vs Prediction Error', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Error (y - y\u0302)' },
+    yaxis: { ...plotLayout.yaxis, title: 'Loss', rangemode: 'tozero' }
+  };
+  Plotly.newPlot('plot-mse-mae', traces, layout, plotConfig);
+}
+
+// ===== PLOT 2: MAE gradient =====
+function plotMAEGrad() {
+  const errors = [];
+  for (let e = -4; e <= 4; e += 0.05) errors.push(e);
+  const maeGrad = errors.map(e => e > 0 ? 1 : (e < 0 ? -1 : 0));
+  const mseGrad = errors.map(e => 2 * e);
+
+  const traces = [
+    { x: errors, y: maeGrad, name: 'MAE gradient (constant)', line: { color: '#3fb950', width: 2.5 }, mode: 'lines' },
+    { x: errors, y: mseGrad, name: 'MSE gradient (linear)', line: { color: '#58a6ff', width: 2.5, dash: 'dash' }, mode: 'lines' }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Gradient Comparison', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Error (y - y\u0302)' },
+    yaxis: { ...plotLayout.yaxis, title: 'Gradient' }
+  };
+  Plotly.newPlot('plot-mae-grad', traces, layout, plotConfig);
+}
+
+// ===== PLOT 3: Huber Loss =====
+function plotHuber() {
+  const delta = parseFloat(document.getElementById('huber-delta').value);
+  document.getElementById('huber-delta-val').textContent = delta.toFixed(1);
+
+  const errors = [];
+  for (let e = -5; e <= 5; e += 0.05) errors.push(e);
+
+  const huber = errors.map(e => {
+    const ae = Math.abs(e);
+    return ae <= delta ? 0.5 * e * e : delta * ae - 0.5 * delta * delta;
+  });
+  const mse = errors.map(e => e * e);
+  const mae = errors.map(e => Math.abs(e));
+
+  const traces = [
+    { x: errors, y: huber, name: 'Huber (\u03B4=' + delta.toFixed(1) + ')', line: { color: '#d29922', width: 3 }, mode: 'lines' },
+    { x: errors, y: mse, name: 'MSE', line: { color: '#58a6ff', width: 2, dash: 'dash' }, mode: 'lines' },
+    { x: errors, y: mae, name: 'MAE', line: { color: '#3fb950', width: 2, dash: 'dot' }, mode: 'lines' }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Huber Loss vs MSE vs MAE', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Error (y - y\u0302)' },
+    yaxis: { ...plotLayout.yaxis, title: 'Loss', range: [0, 12] }
+  };
+  Plotly.newPlot('plot-huber', traces, layout, plotConfig);
+}
+
+// ===== PLOT 4: R-squared scatter =====
+function plotR2() {
+  const noise = parseFloat(document.getElementById('r2-noise').value);
+  document.getElementById('r2-noise-val').textContent = noise.toFixed(1);
+
+  const n = 60;
+  const x = [], y = [], yhat = [];
+  let ssRes = 0, ssTot = 0, yMean = 0;
+
+  // Seeded-ish random for consistency
+  function seededRand(i) { return (Math.sin(i * 127.1 + 311.7) * 43758.5453) % 1; }
+
+  for (let i = 0; i < n; i++) {
+    const xi = i / n * 10;
+    const yi = 2 * xi + 3 + seededRand(i) * noise * 5;
+    x.push(xi);
+    y.push(yi);
+    yhat.push(2 * xi + 3);
+    yMean += yi;
+  }
+  yMean /= n;
+  for (let i = 0; i < n; i++) {
+    ssRes += (y[i] - yhat[i]) ** 2;
+    ssTot += (y[i] - yMean) ** 2;
+  }
+  const r2 = (1 - ssRes / ssTot).toFixed(3);
+
+  const traces = [
+    { x: x, y: y, name: 'Data points', mode: 'markers', marker: { color: '#58a6ff', size: 6, opacity: 0.7 } },
+    { x: x, y: yhat, name: 'Prediction (y\u0302)', mode: 'lines', line: { color: '#f85149', width: 2.5 } },
+    { x: [0, 10], y: [yMean, yMean], name: 'Mean (\u0233)', mode: 'lines', line: { color: '#8b949e', width: 1.5, dash: 'dash' } }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'R\u00B2 = ' + r2 + ' (noise=' + noise.toFixed(1) + ')', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y' }
+  };
+  Plotly.newPlot('plot-r2', traces, layout, plotConfig);
+}
+
+// ===== PLOT 5: Binary Cross-Entropy =====
+function plotBCE() {
+  const yhat = [];
+  for (let p = 0.01; p <= 0.99; p += 0.005) yhat.push(p);
+  const lossY1 = yhat.map(p => -Math.log(p));
+  const lossY0 = yhat.map(p => -Math.log(1 - p));
+
+  const traces = [
+    { x: yhat, y: lossY1, name: 'y=1: -log(y\u0302)', line: { color: '#58a6ff', width: 2.5 }, mode: 'lines' },
+    { x: yhat, y: lossY0, name: 'y=0: -log(1-y\u0302)', line: { color: '#f85149', width: 2.5 }, mode: 'lines' }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'BCE Loss vs Predicted Probability', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Predicted Probability (y\u0302)', range: [0, 1] },
+    yaxis: { ...plotLayout.yaxis, title: 'Loss', range: [0, 5] }
+  };
+  Plotly.newPlot('plot-bce', traces, layout, plotConfig);
+}
+
+// ===== PLOT 6: Confusion Matrix =====
+function plotConfusion() {
+  const tp = parseInt(document.getElementById('cm-tp').value);
+  const fp = parseInt(document.getElementById('cm-fp').value);
+  const fn = parseInt(document.getElementById('cm-fn').value);
+  const tn = parseInt(document.getElementById('cm-tn').value);
+
+  document.getElementById('cm-tp-val').textContent = tp;
+  document.getElementById('cm-fp-val').textContent = fp;
+  document.getElementById('cm-fn-val').textContent = fn;
+  document.getElementById('cm-tn-val').textContent = tn;
+
+  const prec = tp / (tp + fp) || 0;
+  const rec = tp / (tp + fn) || 0;
+  const f1 = (2 * prec * rec) / (prec + rec) || 0;
+  const acc = (tp + tn) / (tp + tn + fp + fn) || 0;
+
+  document.getElementById('cm-prec').textContent = prec.toFixed(3);
+  document.getElementById('cm-rec').textContent = rec.toFixed(3);
+  document.getElementById('cm-f1').textContent = f1.toFixed(3);
+  document.getElementById('cm-acc').textContent = acc.toFixed(3);
+
+  // Color by prec/rec
+  document.getElementById('cm-prec').style.color = prec > 0.8 ? '#3fb950' : (prec > 0.5 ? '#d29922' : '#f85149');
+  document.getElementById('cm-rec').style.color = rec > 0.8 ? '#3fb950' : (rec > 0.5 ? '#d29922' : '#f85149');
+  document.getElementById('cm-f1').style.color = f1 > 0.8 ? '#3fb950' : (f1 > 0.5 ? '#d29922' : '#f85149');
+  document.getElementById('cm-acc').style.color = acc > 0.8 ? '#3fb950' : (acc > 0.5 ? '#d29922' : '#f85149');
+
+  const z = [[fn, tn], [tp, fp]];
+  const text = [['FN=' + fn, 'TN=' + tn], ['TP=' + tp, 'FP=' + fp]];
+  const colorscale = [[0, '#161b22'], [0.5, '#1a3a5c'], [1, '#58a6ff']];
+
+  const trace = {
+    z: z,
+    text: text,
+    texttemplate: '%{text}',
+    x: ['Predicted Positive', 'Predicted Negative'],
+    y: ['Actual Positive', 'Actual Negative'],
+    type: 'heatmap',
+    colorscale: colorscale,
+    showscale: false,
+    textfont: { size: 16, color: '#e6edf3' },
+    hovertemplate: '%{text}<extra></extra>'
+  };
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Confusion Matrix', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: '', side: 'bottom' },
+    yaxis: { ...plotLayout.yaxis, title: '', autorange: 'reversed' },
+    margin: { t: 40, r: 30, b: 60, l: 120 },
+    height: 350
+  };
+  Plotly.newPlot('plot-confusion', [trace], layout, plotConfig);
+}
+
+// ===== PLOT 7: ROC Curve =====
+function plotROC() {
+  const threshold = parseFloat(document.getElementById('roc-thresh').value);
+  document.getElementById('roc-thresh-val').textContent = threshold.toFixed(2);
+
+  // Simulate a model with overlapping class distributions
+  const nPoints = 200;
+  const fpr = [], tpr = [];
+  const thresholds = [];
+
+  for (let t = 0; t <= 1.001; t += 0.005) {
+    thresholds.push(t);
+    // Simulated curves using a logistic-like model
+    const fprVal = Math.pow(1 - t, 2.5);
+    const tprVal = Math.pow(1 - t, 0.6);
+    fpr.push(fprVal);
+    tpr.push(tprVal);
+  }
+
+  // Calculate AUC (trapezoidal)
+  let auc = 0;
+  for (let i = 1; i < fpr.length; i++) {
+    auc += 0.5 * (tpr[i] + tpr[i-1]) * Math.abs(fpr[i] - fpr[i-1]);
+  }
+
+  // Find operating point at selected threshold
+  const fprOp = Math.pow(1 - threshold, 2.5);
+  const tprOp = Math.pow(1 - threshold, 0.6);
+
+  const traces = [
+    { x: fpr, y: tpr, name: 'ROC Curve (AUC=' + auc.toFixed(3) + ')', line: { color: '#58a6ff', width: 2.5 }, mode: 'lines', fill: 'tozeroy', fillcolor: 'rgba(88,166,255,0.08)' },
+    { x: [0, 1], y: [0, 1], name: 'Random (AUC=0.5)', line: { color: '#8b949e', width: 1.5, dash: 'dash' }, mode: 'lines' },
+    { x: [fprOp], y: [tprOp], name: 'Threshold=' + threshold.toFixed(2), mode: 'markers', marker: { color: '#f85149', size: 12, symbol: 'diamond' } }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'ROC Curve', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'False Positive Rate (FPR)', range: [0, 1] },
+    yaxis: { ...plotLayout.yaxis, title: 'True Positive Rate (TPR)', range: [0, 1.05] }
+  };
+  Plotly.newPlot('plot-roc', traces, layout, plotConfig);
+}
+
+// ===== PLOT 8: Precision-Recall Curve =====
+function plotPR() {
+  const recall = [], precision = [];
+  for (let r = 0.01; r <= 1.0; r += 0.005) {
+    recall.push(r);
+    // Simulated PR curve (high precision at low recall, drops)
+    precision.push(Math.max(0.1, 1.0 - 0.5 * Math.pow(r, 1.2) - 0.15 * Math.sin(r * 3)));
+  }
+
+  // Calculate AP (area under PR curve, trapezoidal)
+  let ap = 0;
+  for (let i = 1; i < recall.length; i++) {
+    ap += 0.5 * (precision[i] + precision[i-1]) * (recall[i] - recall[i-1]);
+  }
+
+  // Random baseline (prevalence = 0.2)
+  const prevalence = 0.2;
+
+  const traces = [
+    { x: recall, y: precision, name: 'PR Curve (AP=' + ap.toFixed(3) + ')', line: { color: '#bc8cff', width: 2.5 }, mode: 'lines', fill: 'tozeroy', fillcolor: 'rgba(188,140,255,0.08)' },
+    { x: [0, 1], y: [prevalence, prevalence], name: 'Random baseline (prevalence=' + prevalence + ')', line: { color: '#8b949e', width: 1.5, dash: 'dash' }, mode: 'lines' }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Precision-Recall Curve', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Recall', range: [0, 1] },
+    yaxis: { ...plotLayout.yaxis, title: 'Precision', range: [0, 1.05] }
+  };
+  Plotly.newPlot('plot-pr', traces, layout, plotConfig);
+}
+
+// ===== PLOT 9: NDCG discount factors =====
+function plotNDCG() {
+  const positions = [];
+  const discounts = [];
+  const gains2 = [], gains3 = [], gains1 = [];
+
+  for (let i = 1; i <= 20; i++) {
+    positions.push(i);
+    const disc = 1 / Math.log2(i + 1);
+    discounts.push(disc);
+    gains1.push((Math.pow(2, 1) - 1) * disc);
+    gains2.push((Math.pow(2, 2) - 1) * disc);
+    gains3.push((Math.pow(2, 3) - 1) * disc);
+  }
+
+  const traces = [
+    { x: positions, y: discounts, name: 'Discount 1/log\u2082(i+1)', line: { color: '#8b949e', width: 2 }, mode: 'lines+markers', marker: { size: 4 } },
+    { x: positions, y: gains1, name: 'Gain (rel=1)', line: { color: '#3fb950', width: 2 }, mode: 'lines+markers', marker: { size: 4 } },
+    { x: positions, y: gains2, name: 'Gain (rel=2)', line: { color: '#d29922', width: 2 }, mode: 'lines+markers', marker: { size: 4 } },
+    { x: positions, y: gains3, name: 'Gain (rel=3)', line: { color: '#f85149', width: 2 }, mode: 'lines+markers', marker: { size: 4 } }
+  ];
+  const layout = {
+    ...plotLayout,
+    title: { text: 'DCG: Discounted Gain by Position', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Position (i)', dtick: 2 },
+    yaxis: { ...plotLayout.yaxis, title: 'Discounted Gain', rangemode: 'tozero' }
+  };
+  Plotly.newPlot('plot-ndcg', traces, layout, plotConfig);
+}
+
+// ===== PLOT 10: MAP & MRR example =====
+function plotMAPMRR() {
+  // Example: 3 queries with ranked results (1=relevant, 0=not)
+  const queries = [
+    { name: 'Query 1', results: [1, 0, 1, 0, 1] },
+    { name: 'Query 2', results: [0, 0, 1, 0, 0] },
+    { name: 'Query 3', results: [1, 1, 0, 0, 1] }
+  ];
+
+  // Compute precision@k and reciprocal rank for each
+  const traces = [];
+  const colors = ['#58a6ff', '#3fb950', '#d29922'];
+  let sumAP = 0, sumRR = 0;
+
+  queries.forEach((q, qi) => {
+    let tp = 0, relevantCount = q.results.reduce((a, b) => a + b, 0);
+    const precAtK = [];
+    let ap = 0, firstRankFound = false, rr = 0;
+
+    for (let k = 0; k < q.results.length; k++) {
+      if (q.results[k] === 1) {
+        tp++;
+        const pak = tp / (k + 1);
+        ap += pak;
+        if (!firstRankFound) { rr = 1 / (k + 1); firstRankFound = true; }
+      }
+      precAtK.push(tp / (k + 1));
+    }
+    ap /= relevantCount;
+    sumAP += ap;
+    sumRR += rr;
+
+    traces.push({
+      x: [1, 2, 3, 4, 5], y: precAtK,
+      name: q.name + ' (AP=' + ap.toFixed(3) + ', RR=' + rr.toFixed(3) + ')',
+      line: { color: colors[qi], width: 2 }, mode: 'lines+markers', marker: { size: 6 }
+    });
+  });
+
+  const mapVal = sumAP / queries.length;
+  const mrrVal = sumRR / queries.length;
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Precision@K per Query (MAP=' + mapVal.toFixed(3) + ', MRR=' + mrrVal.toFixed(3) + ')', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Position K', dtick: 1 },
+    yaxis: { ...plotLayout.yaxis, title: 'Precision@K', range: [0, 1.05] }
+  };
+  Plotly.newPlot('plot-map-mrr', traces, layout, plotConfig);
+}
+
+// ===== PLOT 11: Silhouette visualization =====
+function plotSilhouette() {
+  // Simulate 3 clusters
+  function seededRand(seed) { return ((Math.sin(seed * 9301 + 49297) * 233280) % 1 + 1) % 1; }
+
+  const clusters = [
+    { cx: 2, cy: 3, color: '#58a6ff', name: 'Cluster A' },
+    { cx: 7, cy: 7, color: '#3fb950', name: 'Cluster B' },
+    { cx: 8, cy: 2, color: '#d29922', name: 'Cluster C' }
+  ];
+  const pts = [];
+  const clusterLabels = [];
+  let idx = 0;
+
+  clusters.forEach((c, ci) => {
+    const n = 25;
+    for (let i = 0; i < n; i++) {
+      const px = c.cx + (seededRand(idx * 3 + 1) - 0.5) * 3;
+      const py = c.cy + (seededRand(idx * 3 + 2) - 0.5) * 3;
+      pts.push({ x: px, y: py, cluster: ci });
+      clusterLabels.push(ci);
+      idx++;
+    }
+  });
+
+  // Compute silhouette scores
+  function dist(a, b) { return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2); }
+
+  const silScores = pts.map((p, i) => {
+    // a(i) = avg intra-cluster dist
+    let aSum = 0, aCount = 0;
+    pts.forEach((q, j) => { if (i !== j && q.cluster === p.cluster) { aSum += dist(p, q); aCount++; } });
+    const a = aCount > 0 ? aSum / aCount : 0;
+
+    // b(i) = min avg dist to another cluster
+    let bMin = Infinity;
+    for (let c = 0; c < 3; c++) {
+      if (c === p.cluster) continue;
+      let bSum = 0, bCount = 0;
+      pts.forEach((q, j) => { if (q.cluster === c) { bSum += dist(p, q); bCount++; } });
+      if (bCount > 0) bMin = Math.min(bMin, bSum / bCount);
+    }
+    const b = bMin === Infinity ? 0 : bMin;
+    return (b - a) / Math.max(a, b);
+  });
+
+  const avgSil = (silScores.reduce((a, b) => a + b, 0) / silScores.length).toFixed(3);
+
+  // Create scatter traces per cluster
+  const traces = clusters.map((c, ci) => {
+    const cPts = pts.filter(p => p.cluster === ci);
+    const cSil = pts.map((p, i) => ({ ...p, sil: silScores[i] })).filter(p => p.cluster === ci);
+    return {
+      x: cPts.map(p => p.x), y: cPts.map(p => p.y),
+      text: cSil.map(p => 's=' + p.sil.toFixed(2)),
+      name: c.name, mode: 'markers',
+      marker: { color: c.color, size: 8, opacity: 0.8 },
+      hovertemplate: '%{text}<extra>' + c.name + '</extra>'
+    };
+  });
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Cluster Visualization (Avg Silhouette = ' + avgSil + ')', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y' }
+  };
+  Plotly.newPlot('plot-silhouette', traces, layout, plotConfig);
+}
+
+// ===== SLIDER LISTENERS =====
+document.getElementById('huber-delta').addEventListener('input', function() {
+  document.getElementById('huber-delta-val').textContent = parseFloat(this.value).toFixed(1);
+});
+document.getElementById('r2-noise').addEventListener('input', function() {
+  document.getElementById('r2-noise-val').textContent = parseFloat(this.value).toFixed(1);
+});
+document.getElementById('roc-thresh').addEventListener('input', function() {
+  document.getElementById('roc-thresh-val').textContent = parseFloat(this.value).toFixed(2);
+});
+['cm-tp', 'cm-fp', 'cm-fn', 'cm-tn'].forEach(id => {
+  document.getElementById(id).addEventListener('input', function() {
+    document.getElementById(id + '-val').textContent = this.value;
+  });
+});
+</script>
+
+</body>
+</html>

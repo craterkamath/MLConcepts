@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unsupervised Learning - Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 80px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  details { cursor: pointer; }
+  details summary { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  details summary:hover { text-decoration: underline; }
+  .dendrogram-svg { width: 100%; max-width: 500px; margin: 12px auto; display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a></div>
+  <h1>Unsupervised Learning</h1>
+  <p>Clustering, dimensionality reduction, and discovering hidden structure in data</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="clustering">Clustering</div>
+  <div class="tab" data-tab="dimreduce">Dimensionality Reduction</div>
+  <div class="tab" data-tab="anomaly">Anomaly Detection</div>
+  <div class="tab" data-tab="comparison">Comparison</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: CLUSTERING ===== -->
+<div class="section active" id="sec-clustering">
+  <div class="grid-2">
+
+    <!-- Card 1: K-Means -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>K-Means Clustering</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Objective</span><span>$$\min_{\mu} \sum_{i=1}^n \min_k \|x_i - \mu_k\|^2$$</span></div>
+        <div><span class="eq-name">Assign</span><span>$$c_i = \arg\min_k \|x_i - \mu_k\|^2$$</span></div>
+        <div><span class="eq-name">Update</span><span>$$\mu_k = \frac{1}{|C_k|}\sum_{i \in C_k} x_i$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-kmeans" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>K: <input type="range" id="km-k" min="2" max="6" step="1" value="3"> <span class="val" id="km-k-val">3</span></label>
+        <button onclick="kmeansStep()">Step</button>
+        <button onclick="kmeansReset()">Reset</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Algorithm details and interview notes</summary>
+          <h4>Lloyd's Algorithm</h4>
+          <ul>
+            <li><strong>Initialize</strong> K centroids (randomly or via K-Means++).</li>
+            <li><strong>Assign</strong> each point to the nearest centroid.</li>
+            <li><strong>Update</strong> each centroid to the mean of its assigned points.</li>
+            <li>Repeat until convergence (assignments don't change).</li>
+          </ul>
+          <h4>K-Means++ Initialization</h4>
+          <ul>
+            <li>Pick first centroid uniformly at random from data.</li>
+            <li>Pick subsequent centroids with probability proportional to squared distance from nearest existing centroid.</li>
+            <li>This spreads out initial centroids, avoids poor local minima. Default in <code>sklearn</code>.</li>
+          </ul>
+          <h4>Choosing K</h4>
+          <ul>
+            <li><strong>Elbow method:</strong> plot inertia (sum of squared distances to centroids) vs K, look for the "elbow" where improvement slows.</li>
+            <li><strong>Silhouette score:</strong> measures how similar a point is to its own cluster vs. neighboring clusters. Range [-1, 1], higher is better.</li>
+            <li><strong>Gap statistic:</strong> compares inertia to that of a uniform random reference distribution.</li>
+          </ul>
+          <h4>Assumptions and Limitations</h4>
+          <ul>
+            <li>Assumes <strong>spherical clusters</strong> of similar size and density.</li>
+            <li>Converges to a <strong>local minimum</strong> (sensitive to initialization). Run multiple times.</li>
+            <li><strong>Hard assignment:</strong> each point belongs to exactly one cluster.</li>
+            <li>Computational: <strong>O(nKdi)</strong> per iteration (n points, K clusters, d dims, i iterations).</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Be ready to explain why K-Means fails on non-spherical clusters (e.g., crescent shapes). The squared Euclidean distance objective biases toward circular boundaries. For such data, use DBSCAN or spectral clustering instead.
+          </div>
+          <div class="highlight">
+            <strong>🧠 Mnemonic:</strong> "K-Means: <strong>A</strong>ssign then <strong>A</strong>verage" — each iteration assigns points to nearest centroid, then averages to update centroids. Two A's, two steps, repeat until done.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">O(nKd) per iter</span>
+            <span class="tag tag-prop">K-Means++ init</span>
+            <span class="tag tag-warn">Elbow method</span>
+            <span class="tag tag-warn">Spherical clusters assumption</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: Hierarchical Clustering -->
+    <div class="card">
+      <div class="card-header"><h3>Hierarchical Clustering</h3></div>
+      <div class="card-body" style="text-align: center;">
+        <svg class="dendrogram-svg" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg">
+          <!-- Leaf labels -->
+          <text x="40" y="210" fill="#8b949e" font-size="11" text-anchor="middle">A</text>
+          <text x="110" y="210" fill="#8b949e" font-size="11" text-anchor="middle">B</text>
+          <text x="180" y="210" fill="#8b949e" font-size="11" text-anchor="middle">C</text>
+          <text x="250" y="210" fill="#8b949e" font-size="11" text-anchor="middle">D</text>
+          <text x="320" y="210" fill="#8b949e" font-size="11" text-anchor="middle">E</text>
+          <text x="360" y="210" fill="#8b949e" font-size="11" text-anchor="middle">F</text>
+          <!-- Vertical stems from leaves -->
+          <line x1="40" y1="195" x2="40" y2="160" stroke="#58a6ff" stroke-width="2"/>
+          <line x1="110" y1="195" x2="110" y2="160" stroke="#58a6ff" stroke-width="2"/>
+          <line x1="180" y1="195" x2="180" y2="120" stroke="#3fb950" stroke-width="2"/>
+          <line x1="250" y1="195" x2="250" y2="120" stroke="#3fb950" stroke-width="2"/>
+          <line x1="320" y1="195" x2="320" y2="80" stroke="#bc8cff" stroke-width="2"/>
+          <line x1="360" y1="195" x2="360" y2="80" stroke="#bc8cff" stroke-width="2"/>
+          <!-- Merge A-B at height 160 -->
+          <line x1="40" y1="160" x2="110" y2="160" stroke="#58a6ff" stroke-width="2"/>
+          <line x1="75" y1="160" x2="75" y2="90" stroke="#58a6ff" stroke-width="2"/>
+          <!-- Merge C-D at height 120 -->
+          <line x1="180" y1="120" x2="250" y2="120" stroke="#3fb950" stroke-width="2"/>
+          <line x1="215" y1="120" x2="215" y2="90" stroke="#3fb950" stroke-width="2"/>
+          <!-- Merge E-F at height 80 -->
+          <line x1="320" y1="80" x2="360" y2="80" stroke="#bc8cff" stroke-width="2"/>
+          <line x1="340" y1="80" x2="340" y2="50" stroke="#bc8cff" stroke-width="2"/>
+          <!-- Merge (A,B)-(C,D) at height 90 -->
+          <line x1="75" y1="90" x2="215" y2="90" stroke="#d29922" stroke-width="2"/>
+          <line x1="145" y1="90" x2="145" y2="50" stroke="#d29922" stroke-width="2"/>
+          <!-- Final merge at height 50 -->
+          <line x1="145" y1="50" x2="340" y2="50" stroke="#f85149" stroke-width="2"/>
+          <!-- Cut line -->
+          <line x1="5" y1="105" x2="395" y2="105" stroke="#f85149" stroke-width="1.5" stroke-dasharray="6,4"/>
+          <text x="395" y="102" fill="#f85149" font-size="10" text-anchor="end">cut (K=3)</text>
+          <!-- Distance axis -->
+          <text x="12" y="165" fill="#8b949e" font-size="9" text-anchor="end">1</text>
+          <text x="12" y="125" fill="#8b949e" font-size="9" text-anchor="end">2</text>
+          <text x="12" y="85" fill="#8b949e" font-size="9" text-anchor="end">3</text>
+          <text x="12" y="55" fill="#8b949e" font-size="9" text-anchor="end">4</text>
+          <text x="8" y="25" fill="#8b949e" font-size="9" text-anchor="middle" transform="rotate(-90,8,25)">dist</text>
+        </svg>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Agglomerative, linkage types, and interview notes</summary>
+          <h4>Two Approaches</h4>
+          <ul>
+            <li><strong>Agglomerative (bottom-up):</strong> Start with each point as its own cluster. Merge the closest pair of clusters, repeat until one cluster remains.</li>
+            <li><strong>Divisive (top-down):</strong> Start with one cluster containing all points, recursively split. Less common in practice.</li>
+          </ul>
+          <h4>Linkage Types</h4>
+          <table>
+            <tr><th>Linkage</th><th>Distance Between Clusters</th><th>Behavior</th></tr>
+            <tr><td>Single</td><td>Min distance between any pair</td><td>Chaining effect, finds elongated clusters</td></tr>
+            <tr><td>Complete</td><td>Max distance between any pair</td><td>Compact, spherical clusters</td></tr>
+            <tr><td>Average</td><td>Mean pairwise distance</td><td>Compromise between single and complete</td></tr>
+            <tr><td>Ward's</td><td>Minimize total within-cluster variance increase</td><td>Tends to create equal-size clusters (default in sklearn)</td></tr>
+          </table>
+          <h4>Dendrogram</h4>
+          <ul>
+            <li>Tree diagram showing the merge history at each step.</li>
+            <li>Y-axis represents the distance/dissimilarity at which merges occur.</li>
+            <li>Cut the dendrogram at a chosen height to get K clusters (see red dashed line above).</li>
+            <li><strong>No need to specify K in advance</strong> -- you can decide after viewing the dendrogram.</li>
+          </ul>
+          <h4>Complexity</h4>
+          <ul>
+            <li>Naive: <strong>O(n^3)</strong> time, O(n^2) space.</li>
+            <li>Efficient implementations (with nearest-neighbor chains): <strong>O(n^2 log n)</strong>.</li>
+            <li>Not suitable for very large datasets.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Hierarchical clustering is great when you want to explore the cluster structure at multiple granularities. The dendrogram itself is a powerful visualization. Ward's linkage is a safe default choice.
+          </div>
+          <div class="tags">
+            <span class="tag tag-prop">No K needed upfront</span>
+            <span class="tag tag-use">Dendrogram</span>
+            <span class="tag tag-warn">O(n^2) to O(n^3)</span>
+            <span class="tag tag-fw">Ward's linkage (default)</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 3: DBSCAN -->
+    <div class="card">
+      <div class="card-header"><h3>DBSCAN</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Core point</span><span>$$|N_\varepsilon(x)| \geq \text{minPts}$$</span></div>
+        <div><span class="eq-name">Border</span><span>Within $\varepsilon$ of a core point, but $|N_\varepsilon(x)| < \text{minPts}$</span></div>
+        <div><span class="eq-name">Noise</span><span>Neither core nor border</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-dbscan" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>&epsilon;: <input type="range" id="db-eps" min="0.1" max="0.6" step="0.02" value="0.22"> <span class="val" id="db-eps-val">0.22</span></label>
+        <label>minPts: <input type="range" id="db-minpts" min="2" max="10" step="1" value="5"> <span class="val" id="db-minpts-val">5</span></label>
+        <button onclick="plotDBSCAN()">Run DBSCAN</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>How DBSCAN works and when to use it</summary>
+          <h4>Algorithm</h4>
+          <ul>
+            <li><strong>Core points:</strong> have at least <code>minPts</code> neighbors within radius <code>&epsilon;</code>.</li>
+            <li><strong>Border points:</strong> within &epsilon; of a core point but not core themselves.</li>
+            <li><strong>Noise points:</strong> neither core nor border -- outliers.</li>
+            <li>Clusters are formed by connecting core points that are within &epsilon; of each other (density-reachable).</li>
+          </ul>
+          <h4>Strengths</h4>
+          <ul>
+            <li>Finds <strong>arbitrarily shaped</strong> clusters (crescents, rings, etc.).</li>
+            <li>Automatically determines the number of clusters.</li>
+            <li>Naturally <strong>identifies outliers/noise</strong>.</li>
+          </ul>
+          <h4>Limitations</h4>
+          <ul>
+            <li>Does not work well with <strong>varying densities</strong> -- a single &epsilon; cannot capture both dense and sparse clusters.</li>
+            <li>Sensitive to parameter choice (&epsilon;, minPts). Use k-distance plot to guide &epsilon; selection.</li>
+            <li>Struggles in very high dimensions (distances become meaningless).</li>
+          </ul>
+          <h4>HDBSCAN</h4>
+          <ul>
+            <li>Hierarchical extension that handles <strong>varying densities</strong>.</li>
+            <li>Does not require &epsilon; parameter (only <code>min_cluster_size</code>).</li>
+            <li>Generally preferred over DBSCAN in practice.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> When asked "how would you cluster non-spherical data?", DBSCAN is the answer. When asked about its weakness, mention varying-density clusters and suggest HDBSCAN as the fix.
+          </div>
+          <div class="tags">
+            <span class="tag tag-prop">Arbitrary shapes</span>
+            <span class="tag tag-prop">Detects outliers</span>
+            <span class="tag tag-use">No K needed</span>
+            <span class="tag tag-warn">Fails with varying density</span>
+            <span class="tag tag-fw">HDBSCAN better</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 4: GMM -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Gaussian Mixture Models (GMM)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Mixture</span><span>$$p(x) = \sum_{k=1}^K \pi_k \mathcal{N}(x|\mu_k, \Sigma_k)$$</span></div>
+        <div><span class="eq-name">E-step</span><span>$$\gamma_{ik} = \frac{\pi_k \mathcal{N}(x_i|\mu_k,\Sigma_k)}{\sum_j \pi_j \mathcal{N}(x_i|\mu_j,\Sigma_j)}$$</span></div>
+        <div><span class="eq-name">M-step</span><span>Update $\mu_k$, $\Sigma_k$, $\pi_k$ using weighted statistics from $\gamma_{ik}$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-gmm" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Components: <input type="range" id="gmm-k" min="2" max="5" step="1" value="3"> <span class="val" id="gmm-k-val">3</span></label>
+        <button onclick="plotGMM()">Fit GMM</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>EM algorithm, covariance types, and model selection</summary>
+          <h4>Expectation-Maximization (EM)</h4>
+          <ul>
+            <li><strong>E-step:</strong> Compute responsibilities $\gamma_{ik}$ -- the probability that point $i$ belongs to component $k$.</li>
+            <li><strong>M-step:</strong> Update parameters using weighted statistics:
+              <ul>
+                <li>$\mu_k = \frac{\sum_i \gamma_{ik} x_i}{\sum_i \gamma_{ik}}$ (weighted mean)</li>
+                <li>$\Sigma_k = \frac{\sum_i \gamma_{ik}(x_i - \mu_k)(x_i - \mu_k)^T}{\sum_i \gamma_{ik}}$ (weighted covariance)</li>
+                <li>$\pi_k = \frac{\sum_i \gamma_{ik}}{n}$ (mixing proportion)</li>
+              </ul>
+            </li>
+            <li>Repeat until log-likelihood converges.</li>
+          </ul>
+          <h4>Soft vs Hard Clustering</h4>
+          <ul>
+            <li>GMM provides <strong>soft assignments</strong>: each point has a probability of belonging to each cluster.</li>
+            <li>K-Means is a <strong>special case</strong> of GMM with equal isotropic covariances and hard assignments.</li>
+          </ul>
+          <h4>Covariance Types</h4>
+          <table>
+            <tr><th>Type</th><th>Shape</th><th>Parameters</th></tr>
+            <tr><td>Full</td><td>Arbitrary ellipses</td><td>Most flexible, most parameters</td></tr>
+            <tr><td>Diagonal</td><td>Axis-aligned ellipses</td><td>Moderate</td></tr>
+            <tr><td>Spherical</td><td>Circles (like K-Means)</td><td>Fewest parameters</td></tr>
+            <tr><td>Tied</td><td>All components share same covariance</td><td>Same shape, different centers</td></tr>
+          </table>
+          <h4>Model Selection</h4>
+          <ul>
+            <li><strong>BIC</strong> (Bayesian Information Criterion): penalizes complexity more. Preferred for selecting K.</li>
+            <li><strong>AIC</strong> (Akaike Information Criterion): penalizes complexity less.</li>
+            <li>Lower BIC/AIC = better model.</li>
+          </ul>
+          <div class="warning">
+            <strong>Caveat:</strong> GMM can get stuck in local optima just like K-Means. Run with multiple initializations. Singularities can occur when a component collapses onto a single point (regularize covariance).
+          </div>
+          <div class="highlight">
+            <strong>🧠 Mnemonic:</strong> "EM: <strong>E</strong>xpect then <strong>M</strong>aximize" — E-step computes expected responsibilities (which component generated each point?), M-step maximizes parameters given those responsibilities. K-Means is EM with hard expectations.
+          </div>
+          <div class="tags">
+            <span class="tag tag-prop">Soft assignments</span>
+            <span class="tag tag-use">EM algorithm</span>
+            <span class="tag tag-prop">Elliptical clusters</span>
+            <span class="tag tag-fw">BIC for model selection</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 2: DIMENSIONALITY REDUCTION ===== -->
+<div class="section" id="sec-dimreduce">
+  <div class="grid-2">
+
+    <!-- Card 5: PCA -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>PCA (Principal Component Analysis)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Max variance</span><span>$$w_1 = \arg\max_{\|w\|=1} w^T C w$$</span></div>
+        <div><span class="eq-name">Explained var</span><span>$$\text{Explained variance ratio}_k = \frac{\lambda_k}{\sum_i \lambda_i}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div id="plot-pca-2d" class="plot"></div>
+          <div id="plot-pca-scree" class="plot"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Correlation: <input type="range" id="pca-corr" min="0.1" max="0.95" step="0.05" value="0.8"> <span class="val" id="pca-corr-val">0.80</span></label>
+        <button onclick="plotPCA()">Regenerate</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>How PCA works, choosing components, and interview notes</summary>
+          <h4>Algorithm</h4>
+          <ul>
+            <li><strong>Center</strong> the data (subtract mean).</li>
+            <li>Compute the <strong>covariance matrix</strong> $C = \frac{1}{n-1} X^T X$.</li>
+            <li>Find <strong>eigenvectors</strong> (principal components) and <strong>eigenvalues</strong> of C.</li>
+            <li>Alternatively, use <strong>SVD</strong> of the centered data matrix: $X = U \Sigma V^T$. Principal components are columns of $V$.</li>
+            <li>Project data onto the top $k$ principal components.</li>
+          </ul>
+          <h4>Choosing the Number of Components</h4>
+          <ul>
+            <li><strong>Cumulative explained variance >= 95%:</strong> the most common rule of thumb.</li>
+            <li><strong>Elbow in scree plot:</strong> look for where the eigenvalues drop off sharply.</li>
+            <li><strong>Kaiser rule:</strong> keep components with eigenvalue > 1 (for standardized data).</li>
+          </ul>
+          <h4>Important Considerations</h4>
+          <ul>
+            <li>PCA assumes <strong>linear relationships</strong>. For non-linear structure, use kernel PCA or autoencoders.</li>
+            <li><strong>Sensitive to feature scaling:</strong> always standardize features first (zero mean, unit variance)! Otherwise features with larger magnitudes dominate.</li>
+            <li>Components are <strong>orthogonal</strong> (uncorrelated), which is useful for removing multicollinearity before regression.</li>
+            <li>PCA is <strong>unsupervised</strong> -- it does not use labels. LDA (Linear Discriminant Analysis) is the supervised alternative.</li>
+          </ul>
+          <h4>Plot Explanation</h4>
+          <p><strong>Left:</strong> 2D correlated data with principal component directions as arrows. The first PC captures the direction of maximum variance. The projected points on PC1 show the 1D representation.</p>
+          <p><strong>Right:</strong> Scree plot showing individual and cumulative explained variance for a higher-dimensional example. The dashed line marks 95% cumulative variance.</p>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Know the difference between PCA via eigendecomposition and SVD. SVD is numerically more stable and does not require explicitly computing the covariance matrix. In sklearn, PCA uses SVD internally.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Linear</span>
+            <span class="tag tag-warn">Must standardize</span>
+            <span class="tag tag-prop">95% variance rule</span>
+            <span class="tag tag-fw">sklearn PCA</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 6: t-SNE -->
+    <div class="card">
+      <div class="card-header"><h3>t-SNE</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">High-dim</span><span>$$p_{j|i} = \frac{\exp(-\|x_i-x_j\|^2/2\sigma_i^2)}{\sum_{k\neq i}\exp(-\|x_i-x_k\|^2/2\sigma_i^2)}$$</span></div>
+        <div><span class="eq-name">Low-dim</span><span>$$q_{ij} = \frac{(1+\|y_i-y_j\|^2)^{-1}}{\sum_{k\neq l}(1+\|y_k-y_l\|^2)^{-1}}$$</span></div>
+        <div><span class="eq-name">Objective</span><span>$$\min KL(P\|Q) = \sum_{i}\sum_{j} p_{ij} \log \frac{p_{ij}}{q_{ij}}$$</span></div>
+      </div></div>
+      <div class="desc">
+        <details>
+          <summary>How t-SNE works, perplexity, and critical caveats</summary>
+          <h4>How It Works</h4>
+          <ul>
+            <li>Converts pairwise Euclidean distances in high-dimensional space into <strong>conditional probabilities</strong> (Gaussian kernel).</li>
+            <li>In the low-dimensional embedding, uses a <strong>Student-t distribution</strong> (1 degree of freedom) instead of Gaussian.</li>
+            <li>The heavier tails of Student-t solve the <strong>crowding problem</strong>: moderate distances in high-d can be faithfully represented as larger distances in low-d.</li>
+            <li>Minimizes <strong>KL divergence</strong> between high-d and low-d probability distributions via gradient descent.</li>
+          </ul>
+          <h4>Key Parameters</h4>
+          <ul>
+            <li><strong>Perplexity</strong> (5-50): effectively the number of nearest neighbors. Low perplexity = focus on local structure, high perplexity = more global.</li>
+            <li><strong>Learning rate</strong> (10-1000): affects convergence. Too low = points clump, too high = dispersed.</li>
+            <li><strong>n_iter</strong>: number of optimization steps (typically 1000+).</li>
+          </ul>
+          <h4>Critical Caveats</h4>
+          <ul>
+            <li><strong>Visualization only</strong> -- not a general-purpose dimensionality reduction technique.</li>
+            <li><strong>Non-deterministic:</strong> different runs give different results (gradient descent + random init).</li>
+            <li><strong>No transform for new points:</strong> cannot project unseen data. Must rerun on entire dataset.</li>
+            <li><strong>Distances in the plot are NOT meaningful:</strong> only the topology (which points are close) matters.</li>
+            <li><strong>Cluster sizes are NOT meaningful:</strong> t-SNE normalizes local density, so cluster sizes do not reflect true density.</li>
+            <li>Computational: <strong>O(n^2)</strong> naive, <strong>O(n log n)</strong> with Barnes-Hut approximation.</li>
+          </ul>
+          <div class="warning">
+            <strong>Common mistake:</strong> Drawing conclusions about cluster sizes, distances between clusters, or shapes from a t-SNE plot. These are artifacts of the algorithm. Only cluster membership (grouping) is meaningful.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Visualization only</span>
+            <span class="tag tag-prop">Perplexity 5-50</span>
+            <span class="tag tag-warn">Non-deterministic</span>
+            <span class="tag tag-warn">No transform for new data</span>
+            <span class="tag tag-fw">O(n log n)</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 7: UMAP -->
+    <div class="card">
+      <div class="card-header"><h3>UMAP</h3></div>
+      <div class="desc" style="border-top: none;">
+        <details>
+          <summary>UMAP vs t-SNE and key parameters</summary>
+          <h4>Uniform Manifold Approximation and Projection</h4>
+          <ul>
+            <li>Based on <strong>Riemannian geometry</strong> and <strong>algebraic topology</strong> (simplicial complexes / fuzzy topological representations).</li>
+            <li>Constructs a weighted graph in high-d, then optimizes a low-d layout to match the graph's topological structure.</li>
+          </ul>
+          <h4>Advantages Over t-SNE</h4>
+          <table>
+            <tr><th>Property</th><th>t-SNE</th><th>UMAP</th></tr>
+            <tr><td>Speed</td><td>O(n log n)</td><td>O(n^1.14) -- significantly faster</td></tr>
+            <tr><td>Global structure</td><td>Poorly preserved</td><td>Better preserved</td></tr>
+            <tr><td>New data</td><td>No transform</td><td>Has <code>transform()</code> method</td></tr>
+            <tr><td>Determinism</td><td>Non-deterministic</td><td>Non-deterministic (but more stable)</td></tr>
+          </table>
+          <h4>Key Parameters</h4>
+          <ul>
+            <li><strong>n_neighbors</strong> (analogous to perplexity): controls local vs global structure. Low = more local detail, high = more global context. Typical: 15-200.</li>
+            <li><strong>min_dist</strong> (0.0-1.0): how tightly points are packed. Low = tight clusters, high = spread out.</li>
+            <li><strong>metric</strong>: distance function (euclidean, cosine, manhattan, etc.).</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> UMAP is generally preferred over t-SNE for most purposes. Its ability to transform new points makes it usable in production pipelines, not just for one-off visualizations. Mention it as a modern alternative whenever t-SNE comes up.
+          </div>
+          <div class="tags">
+            <span class="tag tag-prop">Faster than t-SNE</span>
+            <span class="tag tag-prop">Preserves global structure</span>
+            <span class="tag tag-use">Has transform()</span>
+            <span class="tag tag-fw">n_neighbors ~ perplexity</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card: Autoencoders -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Autoencoders</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Objective</span><span>$$\min_{\theta,\phi} \frac{1}{n}\sum_{i=1}^{n}\|x_i - D_\theta(E_\phi(x_i))\|^2$$</span></div>
+        <div><span class="eq-name">VAE ELBO</span><span>$$\mathcal{L} = \mathbb{E}_{q_\phi(z|x)}[\log p_\theta(x|z)] - D_{KL}(q_\phi(z|x)\,\|\,p(z))$$</span></div>
+      </div></div>
+      <div class="desc" style="border-top: none;">
+        <details>
+          <summary>Architecture variants, VAE, and interview notes</summary>
+          <h4>Core Architecture</h4>
+          <ul>
+            <li><strong>Encoder</strong> $E_\phi$: maps input $x$ to a low-dimensional <strong>bottleneck</strong> representation $z$ (latent code).</li>
+            <li><strong>Decoder</strong> $D_\theta$: reconstructs $\hat{x}$ from $z$. Trained to minimize reconstruction error.</li>
+            <li>The <strong>bottleneck</strong> forces the network to learn a compressed representation — similar to PCA but <strong>non-linear</strong>.</li>
+          </ul>
+          <h4>Variants</h4>
+          <table>
+            <tr><th>Variant</th><th>Key Idea</th><th>Use Case</th></tr>
+            <tr><td><strong>Vanilla AE</strong></td><td>Minimize reconstruction error</td><td>Dimensionality reduction, pretraining</td></tr>
+            <tr><td><strong>Denoising AE</strong></td><td>Add noise to input, train to reconstruct clean version</td><td>Robust features, denoising</td></tr>
+            <tr><td><strong>Sparse AE</strong></td><td>Add sparsity penalty on activations</td><td>Feature learning, overcomplete representations</td></tr>
+            <tr><td><strong>VAE</strong></td><td>Encode to a distribution $q(z|x)$, not a point; regularize with KL to prior $p(z)$</td><td>Generative modeling, interpolation</td></tr>
+          </table>
+          <h4>Variational Autoencoder (VAE)</h4>
+          <ul>
+            <li>Encoder outputs <strong>mean</strong> $\mu$ and <strong>variance</strong> $\sigma^2$ of a Gaussian — latent code is <em>sampled</em> from $\mathcal{N}(\mu, \sigma^2)$.</li>
+            <li><strong>Reparameterization trick:</strong> $z = \mu + \sigma \cdot \epsilon$ where $\epsilon \sim \mathcal{N}(0,1)$, making sampling differentiable.</li>
+            <li>Loss = <strong>reconstruction term</strong> (how well we reconstruct) + <strong>KL term</strong> (how close latent distribution is to prior $\mathcal{N}(0,I)$).</li>
+            <li>KL term prevents the latent space from collapsing to a point, ensuring smooth interpolation between data points.</li>
+          </ul>
+          <h4>Autoencoders for Anomaly Detection</h4>
+          <ul>
+            <li>Train on <strong>normal data only</strong>. Anomalies produce <strong>high reconstruction error</strong> because the model has never learned to represent them.</li>
+            <li>Set a threshold on reconstruction error to flag anomalies.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Know the key distinction: a vanilla autoencoder learns a <strong>deterministic</strong> mapping to a point in latent space, while a VAE learns a <strong>distribution</strong>. This makes VAE a proper generative model — you can sample new data by sampling $z \sim \mathcal{N}(0,I)$ and decoding.
+          </div>
+          <div class="highlight">
+            <strong>🧠 Mnemonic:</strong> "AE = <strong>Compress</strong> and <strong>Reconstruct</strong>, VAE = <strong>Distribute</strong> and <strong>Generate</strong>" — vanilla AE gives you a point, VAE gives you a distribution you can sample from.
+          </div>
+          <div class="tags">
+            <span class="tag tag-prop">Non-linear dim reduction</span>
+            <span class="tag tag-use">Anomaly detection</span>
+            <span class="tag tag-fw">VAE for generation</span>
+            <span class="tag tag-warn">Can memorize if too large</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 3: ANOMALY DETECTION ===== -->
+<div class="section" id="sec-anomaly">
+  <div class="grid-2">
+
+    <!-- Card 8: Isolation Forest -->
+    <div class="card">
+      <div class="card-header"><h3>Isolation Forest</h3></div>
+      <div class="desc" style="border-top: none;">
+        <details>
+          <summary>Path-length based anomaly detection</summary>
+          <h4>Key Idea</h4>
+          <p>Anomalies are <strong>"few and different"</strong> -- they are easier to isolate from the rest of the data. Normal points require more splits to isolate.</p>
+          <h4>Algorithm</h4>
+          <ul>
+            <li>Build an ensemble of <strong>random isolation trees</strong> (iTrees).</li>
+            <li>Each tree randomly selects a feature, then randomly selects a split value between the min and max of that feature.</li>
+            <li>Recursively partition until each point is isolated (leaf) or max depth is reached.</li>
+            <li><strong>Path length</strong> = number of edges from root to the point's leaf node.</li>
+            <li>Anomalies have <strong>shorter average path lengths</strong> across all trees.</li>
+          </ul>
+          <h4>Anomaly Score</h4>
+          <ul>
+            <li>Score $s(x, n) = 2^{-E(h(x))/c(n)}$ where $E(h(x))$ is the average path length and $c(n)$ is the average path length for an unsuccessful BST search.</li>
+            <li>Score close to 1 = anomaly, close to 0.5 = normal, close to 0 = very normal (dense region).</li>
+          </ul>
+          <h4>Parameters</h4>
+          <ul>
+            <li><strong>n_estimators:</strong> number of trees (default 100).</li>
+            <li><strong>contamination:</strong> expected proportion of anomalies. Sets the decision threshold.</li>
+            <li><strong>max_samples:</strong> subsample size for each tree (default 256). Subsampling enables anomaly isolation.</li>
+          </ul>
+          <h4>Strengths</h4>
+          <ul>
+            <li><strong>No need to model normal data distribution</strong> -- purely isolation-based.</li>
+            <li>Works well in <strong>high dimensions</strong>.</li>
+            <li>Linear time complexity: O(n log n) for training.</li>
+            <li>Handles large datasets efficiently due to subsampling.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Isolation Forest is the go-to unsupervised anomaly detection method in practice. It scales well and requires minimal tuning. Know the intuition: anomalies are isolated in fewer splits.
+          </div>
+          <div class="tags">
+            <span class="tag tag-prop">Path length based</span>
+            <span class="tag tag-use">No distribution assumption</span>
+            <span class="tag tag-prop">High-dim friendly</span>
+            <span class="tag tag-fw">sklearn IsolationForest</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 9: One-Class SVM -->
+    <div class="card">
+      <div class="card-header"><h3>One-Class SVM</h3></div>
+      <div class="desc" style="border-top: none;">
+        <details>
+          <summary>Boundary-based anomaly detection</summary>
+          <h4>Key Idea</h4>
+          <p>Learns a <strong>decision boundary</strong> around "normal" data in a high-dimensional feature space. Points outside the boundary are anomalies.</p>
+          <h4>Algorithm</h4>
+          <ul>
+            <li>Maps data to a high-dimensional space using a <strong>kernel function</strong> (typically RBF).</li>
+            <li>Finds the <strong>smallest hypersphere</strong> (or maximum-margin hyperplane from the origin) that contains most of the data.</li>
+            <li>Points outside the boundary are classified as anomalies.</li>
+          </ul>
+          <h4>Key Parameter: nu ($\nu$)</h4>
+          <ul>
+            <li>Upper bound on the fraction of training errors (outliers) and lower bound on the fraction of support vectors.</li>
+            <li>Effectively controls the expected <strong>outlier fraction</strong>.</li>
+            <li>Range: (0, 1]. Typical values: 0.01-0.1.</li>
+          </ul>
+          <h4>When to Use</h4>
+          <ul>
+            <li>When you only have <strong>"normal" training data</strong> (no labeled anomalies).</li>
+            <li>When the data has a relatively <strong>compact support</strong> in feature space.</li>
+            <li>Small to medium datasets (kernel methods do not scale well: O(n^2) to O(n^3)).</li>
+          </ul>
+          <div class="warning">
+            <strong>Limitation:</strong> Kernel SVMs scale poorly. For large datasets (>10K points), Isolation Forest or autoencoders are better choices. One-Class SVM also requires careful kernel and $\nu$ selection.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Boundary around normal data</span>
+            <span class="tag tag-fw">Kernel-based</span>
+            <span class="tag tag-prop">nu = outlier fraction</span>
+            <span class="tag tag-warn">O(n^2) to O(n^3)</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 10: LOF -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Local Outlier Factor (LOF)</h3></div>
+      <div class="desc" style="border-top: none;">
+        <details>
+          <summary>Density-based outlier detection</summary>
+          <h4>Key Idea</h4>
+          <p>Compares the <strong>local density</strong> of a point to the density of its neighbors. Outliers have significantly <strong>lower local density</strong> than their surrounding neighborhood.</p>
+          <h4>Algorithm</h4>
+          <ul>
+            <li>For each point, compute the <strong>k-distance</strong> (distance to k-th nearest neighbor).</li>
+            <li>Compute the <strong>reachability distance</strong>: $\text{reach-dist}_k(A, B) = \max(k\text{-dist}(B), d(A,B))$. This smooths out density estimation.</li>
+            <li>Compute <strong>local reachability density</strong> (LRD): inverse of the average reachability distance to k neighbors.</li>
+            <li>Compute <strong>LOF</strong>: ratio of the average LRD of neighbors to the point's own LRD.</li>
+          </ul>
+          <h4>Interpreting LOF Scores</h4>
+          <table>
+            <tr><th>LOF Score</th><th>Interpretation</th></tr>
+            <tr><td>LOF $\approx$ 1</td><td>Similar density to neighbors -- <strong>inlier</strong></td></tr>
+            <tr><td>LOF $\gg$ 1</td><td>Much lower density than neighbors -- <strong>outlier</strong></td></tr>
+            <tr><td>LOF $\lt$ 1</td><td>Higher density than neighbors (deep inside a cluster)</td></tr>
+          </table>
+          <h4>Strengths</h4>
+          <ul>
+            <li><strong>Handles clusters of different densities</strong> -- unlike global threshold methods (e.g., distance-based), LOF adapts to local structure.</li>
+            <li>Conceptually intuitive: an outlier is a point that is anomalous <em>relative to its neighborhood</em>.</li>
+          </ul>
+          <h4>Limitations</h4>
+          <ul>
+            <li><strong>K parameter</strong> (number of neighbors) affects granularity. Small K = sensitive to noise, large K = may miss local outliers.</li>
+            <li>Computational cost: O(n^2) for distance computations (can be improved with spatial indexing).</li>
+            <li>In sklearn, <code>LocalOutlierFactor</code> supports both novelty detection (<code>novelty=True</code>) and outlier detection modes.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> LOF is the answer when asked "how do you detect outliers in data with clusters of different densities?" Global methods (like a simple distance threshold) would flag all points in a sparse cluster as outliers. LOF detects points that are outliers relative to their local neighborhood.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Density-based</span>
+            <span class="tag tag-prop">Handles varying density</span>
+            <span class="tag tag-warn">LOF >> 1 = outlier</span>
+            <span class="tag tag-fw">sklearn LocalOutlierFactor</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 4: COMPARISON ===== -->
+<div class="section" id="sec-comparison">
+  <div class="grid-2">
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Clustering Algorithms Comparison</h3></div>
+      <div class="desc" style="border-top: none;">
+        <table>
+          <tr>
+            <th>Algorithm</th>
+            <th>Cluster Shape</th>
+            <th>K Needed?</th>
+            <th>Scalability</th>
+            <th>Outlier Handling</th>
+            <th>Assignment</th>
+          </tr>
+          <tr>
+            <td><strong>K-Means</strong></td>
+            <td>Spherical</td>
+            <td>Yes</td>
+            <td>O(nKd) -- fast, scalable</td>
+            <td>None (assigns all points)</td>
+            <td>Hard</td>
+          </tr>
+          <tr>
+            <td><strong>Hierarchical</strong></td>
+            <td>Any (depends on linkage)</td>
+            <td>No (cut dendrogram)</td>
+            <td>O(n^2) to O(n^3) -- poor</td>
+            <td>Limited</td>
+            <td>Hard</td>
+          </tr>
+          <tr>
+            <td><strong>DBSCAN</strong></td>
+            <td>Arbitrary</td>
+            <td>No (auto-detected)</td>
+            <td>O(n log n) with index</td>
+            <td>Built-in (noise label)</td>
+            <td>Hard</td>
+          </tr>
+          <tr>
+            <td><strong>GMM</strong></td>
+            <td>Elliptical</td>
+            <td>Yes</td>
+            <td>O(nK d^2) per iter</td>
+            <td>None (assigns all points)</td>
+            <td>Soft</td>
+          </tr>
+          <tr>
+            <td><strong>HDBSCAN</strong></td>
+            <td>Arbitrary</td>
+            <td>No</td>
+            <td>O(n log n)</td>
+            <td>Built-in</td>
+            <td>Hard/Soft</td>
+          </tr>
+        </table>
+        <div class="highlight">
+          <strong>Quick decision guide:</strong>
+          <ul>
+            <li>Need fast, simple clustering with known K? Use <strong>K-Means</strong>.</li>
+            <li>Need to explore cluster hierarchy without specifying K? Use <strong>Hierarchical</strong>.</li>
+            <li>Non-spherical clusters with outliers? Use <strong>DBSCAN</strong> or <strong>HDBSCAN</strong>.</li>
+            <li>Need soft assignments or elliptical clusters? Use <strong>GMM</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Dimensionality Reduction Comparison</h3></div>
+      <div class="desc" style="border-top: none;">
+        <table>
+          <tr>
+            <th>Method</th>
+            <th>Linear?</th>
+            <th>Speed</th>
+            <th>New Points?</th>
+            <th>Primary Use Case</th>
+          </tr>
+          <tr>
+            <td><strong>PCA</strong></td>
+            <td>Yes</td>
+            <td>O(min(n,d)^2 * max(n,d)) -- fast</td>
+            <td>Yes (project via learned components)</td>
+            <td>Feature reduction, denoising, preprocessing, visualization</td>
+          </tr>
+          <tr>
+            <td><strong>t-SNE</strong></td>
+            <td>No</td>
+            <td>O(n log n) Barnes-Hut</td>
+            <td>No</td>
+            <td>Visualization only (2D/3D)</td>
+          </tr>
+          <tr>
+            <td><strong>UMAP</strong></td>
+            <td>No</td>
+            <td>O(n^1.14) -- fast</td>
+            <td>Yes (has transform)</td>
+            <td>Visualization + preprocessing</td>
+          </tr>
+          <tr>
+            <td><strong>Autoencoder</strong></td>
+            <td>No</td>
+            <td>Depends on architecture</td>
+            <td>Yes (encoder forward pass)</td>
+            <td>Non-linear reduction, anomaly detection, generative (VAE)</td>
+          </tr>
+        </table>
+        <div class="highlight">
+          <strong>Quick decision guide:</strong>
+          <ul>
+            <li>Linear data, need interpretability? Use <strong>PCA</strong>.</li>
+            <li>One-off visualization of high-d clusters? Use <strong>t-SNE</strong> or <strong>UMAP</strong>.</li>
+            <li>Need to transform new points in production? Use <strong>UMAP</strong> or <strong>PCA</strong> (not t-SNE).</li>
+            <li>Pre-PCA before clustering is a common pipeline pattern for high-d data.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Anomaly Detection Comparison</h3></div>
+      <div class="desc" style="border-top: none;">
+        <table>
+          <tr>
+            <th>Method</th>
+            <th>Approach</th>
+            <th>Scalability</th>
+            <th>Varying Density?</th>
+            <th>Key Parameter</th>
+          </tr>
+          <tr>
+            <td><strong>Isolation Forest</strong></td>
+            <td>Isolation (path length)</td>
+            <td>O(n log n) -- excellent</td>
+            <td>Moderate</td>
+            <td>contamination</td>
+          </tr>
+          <tr>
+            <td><strong>One-Class SVM</strong></td>
+            <td>Boundary (kernel)</td>
+            <td>O(n^2)-O(n^3) -- poor</td>
+            <td>No</td>
+            <td>nu, kernel</td>
+          </tr>
+          <tr>
+            <td><strong>LOF</strong></td>
+            <td>Density (local comparison)</td>
+            <td>O(n^2) -- moderate</td>
+            <td>Yes</td>
+            <td>n_neighbors (K)</td>
+          </tr>
+        </table>
+        <div class="highlight">
+          <strong>Quick decision guide:</strong>
+          <ul>
+            <li>Large dataset, general purpose? Use <strong>Isolation Forest</strong>.</li>
+            <li>Only normal data available, small dataset? Use <strong>One-Class SVM</strong>.</li>
+            <li>Clusters with different densities? Use <strong>LOF</strong>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div> <!-- /content -->
+
+<script>
+// ===== TAB SWITCHING =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== KATEX RENDERING =====
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+});
+
+// ===== PLOTLY THEME =====
+const plotBg = '#0d1117';
+const gridColor = '#21262d';
+const textColor = '#8b949e';
+const plotLayout = {
+  paper_bgcolor: plotBg, plot_bgcolor: plotBg,
+  font: { color: textColor, family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif', size: 12 },
+  margin: { t: 40, r: 24, b: 44, l: 52 },
+  xaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  yaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+};
+
+// ===== SEEDED RNG =====
+function mulberry32(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function gaussianRandom(rng) {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+// ===== K-MEANS =====
+let kmData = null;
+let kmCentroids = null;
+let kmAssignments = null;
+let kmIteration = 0;
+let kmPhase = 'assign'; // 'assign' or 'update'
+
+function generateKMeansData() {
+  const rng = mulberry32(42);
+  const points = [];
+  const centers = [[2, 2], [-2, -1], [1, -3]];
+  const spread = 0.8;
+  for (let c = 0; c < 3; c++) {
+    for (let i = 0; i < 50; i++) {
+      points.push([
+        centers[c][0] + gaussianRandom(rng) * spread,
+        centers[c][1] + gaussianRandom(rng) * spread
+      ]);
+    }
+  }
+  return points;
+}
+
+function kmeansReset() {
+  const K = parseInt(document.getElementById('km-k').value);
+  document.getElementById('km-k-val').textContent = K;
+  kmData = generateKMeansData();
+  const rng = mulberry32(123);
+  // K-Means++ init
+  kmCentroids = [];
+  const idx0 = Math.floor(rng() * kmData.length);
+  kmCentroids.push([...kmData[idx0]]);
+  for (let k = 1; k < K; k++) {
+    const dists = kmData.map(p => {
+      let minD = Infinity;
+      for (const c of kmCentroids) {
+        const d = (p[0]-c[0])**2 + (p[1]-c[1])**2;
+        if (d < minD) minD = d;
+      }
+      return minD;
+    });
+    const totalD = dists.reduce((a, b) => a + b, 0);
+    let r = rng() * totalD, cum = 0;
+    for (let i = 0; i < dists.length; i++) {
+      cum += dists[i];
+      if (cum >= r) { kmCentroids.push([...kmData[i]]); break; }
+    }
+  }
+  kmAssignments = new Array(kmData.length).fill(-1);
+  kmIteration = 0;
+  kmPhase = 'assign';
+  drawKMeans('Initial state: centroids placed via K-Means++');
+}
+
+function kmeansStep() {
+  if (!kmData) kmeansReset();
+  const K = kmCentroids.length;
+  if (kmPhase === 'assign') {
+    // Assign each point to nearest centroid
+    for (let i = 0; i < kmData.length; i++) {
+      let bestK = 0, bestD = Infinity;
+      for (let k = 0; k < K; k++) {
+        const d = (kmData[i][0]-kmCentroids[k][0])**2 + (kmData[i][1]-kmCentroids[k][1])**2;
+        if (d < bestD) { bestD = d; bestK = k; }
+      }
+      kmAssignments[i] = bestK;
+    }
+    kmPhase = 'update';
+    kmIteration++;
+    drawKMeans('Iteration ' + kmIteration + ': assigned points to nearest centroid');
+  } else {
+    // Update centroids
+    for (let k = 0; k < K; k++) {
+      let sx = 0, sy = 0, cnt = 0;
+      for (let i = 0; i < kmData.length; i++) {
+        if (kmAssignments[i] === k) { sx += kmData[i][0]; sy += kmData[i][1]; cnt++; }
+      }
+      if (cnt > 0) { kmCentroids[k] = [sx/cnt, sy/cnt]; }
+    }
+    kmPhase = 'assign';
+    drawKMeans('Iteration ' + kmIteration + ': updated centroids to cluster means');
+  }
+}
+
+function drawKMeans(titleText) {
+  const colors = ['#58a6ff', '#3fb950', '#f85149', '#bc8cff', '#d29922', '#f778ba'];
+  const traces = [];
+  const K = kmCentroids.length;
+  // Points by cluster
+  for (let k = 0; k < K; k++) {
+    const xs = [], ys = [];
+    for (let i = 0; i < kmData.length; i++) {
+      if (kmAssignments[i] === k) { xs.push(kmData[i][0]); ys.push(kmData[i][1]); }
+    }
+    traces.push({
+      x: xs, y: ys, mode: 'markers', name: 'Cluster ' + (k+1),
+      marker: { color: colors[k % colors.length], size: 6, opacity: 0.7 }, type: 'scatter'
+    });
+  }
+  // Unassigned points
+  const uxs = [], uys = [];
+  for (let i = 0; i < kmData.length; i++) {
+    if (kmAssignments[i] === -1) { uxs.push(kmData[i][0]); uys.push(kmData[i][1]); }
+  }
+  if (uxs.length > 0) {
+    traces.push({
+      x: uxs, y: uys, mode: 'markers', name: 'Unassigned',
+      marker: { color: '#8b949e', size: 6, opacity: 0.5 }, type: 'scatter'
+    });
+  }
+  // Centroids
+  traces.push({
+    x: kmCentroids.map(c => c[0]), y: kmCentroids.map(c => c[1]),
+    mode: 'markers', name: 'Centroids',
+    marker: { color: '#e6edf3', size: 14, symbol: 'x', line: { width: 2, color: '#e6edf3' } },
+    type: 'scatter'
+  });
+  const layout = {
+    ...plotLayout,
+    title: { text: titleText || 'K-Means Clustering', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y', scaleanchor: 'x' },
+    showlegend: true
+  };
+  Plotly.newPlot('plot-kmeans', traces, layout, { responsive: true, displayModeBar: false });
+}
+
+// ===== DBSCAN =====
+function generateDBSCANData() {
+  const rng = mulberry32(77);
+  const points = [];
+  // Crescent 1
+  for (let i = 0; i < 100; i++) {
+    const angle = Math.PI * rng();
+    const r = 1.5 + gaussianRandom(rng) * 0.08;
+    points.push([r * Math.cos(angle), r * Math.sin(angle)]);
+  }
+  // Crescent 2 (shifted and flipped)
+  for (let i = 0; i < 100; i++) {
+    const angle = Math.PI + Math.PI * rng();
+    const r = 1.5 + gaussianRandom(rng) * 0.08;
+    points.push([r * Math.cos(angle) + 1, r * Math.sin(angle) + 0.5]);
+  }
+  // Noise
+  for (let i = 0; i < 15; i++) {
+    points.push([rng() * 6 - 2.5, rng() * 4 - 1.5]);
+  }
+  return points;
+}
+
+function plotDBSCAN() {
+  const eps = parseFloat(document.getElementById('db-eps').value);
+  const minPts = parseInt(document.getElementById('db-minpts').value);
+  document.getElementById('db-eps-val').textContent = eps.toFixed(2);
+  document.getElementById('db-minpts-val').textContent = minPts;
+
+  const data = generateDBSCANData();
+  const n = data.length;
+
+  // Compute pairwise distances
+  function dist(a, b) {
+    return Math.sqrt((a[0]-b[0])**2 + (a[1]-b[1])**2);
+  }
+
+  // Find neighbors
+  const neighbors = [];
+  for (let i = 0; i < n; i++) {
+    neighbors.push([]);
+    for (let j = 0; j < n; j++) {
+      if (i !== j && dist(data[i], data[j]) <= eps) neighbors[i].push(j);
+    }
+  }
+
+  // DBSCAN
+  const labels = new Array(n).fill(-1); // -1 = unvisited/noise
+  let clusterId = 0;
+  for (let i = 0; i < n; i++) {
+    if (labels[i] !== -1) continue;
+    if (neighbors[i].length < minPts - 1) continue; // not core (minPts includes the point itself)
+    // Start new cluster
+    const queue = [i];
+    labels[i] = clusterId;
+    let head = 0;
+    while (head < queue.length) {
+      const p = queue[head++];
+      if (neighbors[p].length >= minPts - 1) { // p is core
+        for (const q of neighbors[p]) {
+          if (labels[q] === -1) {
+            labels[q] = clusterId;
+            queue.push(q);
+          }
+        }
+      }
+    }
+    clusterId++;
+  }
+
+  // Plot
+  const colors = ['#58a6ff', '#3fb950', '#bc8cff', '#d29922', '#f778ba', '#39d2c0'];
+  const traces = [];
+  // Noise
+  const nxs = [], nys = [];
+  for (let i = 0; i < n; i++) {
+    if (labels[i] === -1) { nxs.push(data[i][0]); nys.push(data[i][1]); }
+  }
+  if (nxs.length > 0) {
+    traces.push({
+      x: nxs, y: nys, mode: 'markers', name: 'Noise',
+      marker: { color: '#8b949e', size: 5, opacity: 0.4 }, type: 'scatter'
+    });
+  }
+  // Clusters
+  for (let c = 0; c < clusterId; c++) {
+    const cxs = [], cys = [];
+    for (let i = 0; i < n; i++) {
+      if (labels[i] === c) { cxs.push(data[i][0]); cys.push(data[i][1]); }
+    }
+    traces.push({
+      x: cxs, y: cys, mode: 'markers', name: 'Cluster ' + (c+1),
+      marker: { color: colors[c % colors.length], size: 6, opacity: 0.8 }, type: 'scatter'
+    });
+  }
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'DBSCAN: ' + clusterId + ' clusters found, ' + nxs.length + ' noise points', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y', scaleanchor: 'x' },
+    showlegend: true
+  };
+  Plotly.newPlot('plot-dbscan', traces, layout, { responsive: true, displayModeBar: false });
+}
+
+// ===== GMM =====
+function plotGMM() {
+  const K = parseInt(document.getElementById('gmm-k').value);
+  document.getElementById('gmm-k-val').textContent = K;
+
+  const rng = mulberry32(55);
+  // Generate data from true Gaussians with different covariances
+  const trueMeans = [[0, 3], [-3, -1], [3, -1], [0, -3], [-3, 3]];
+  const trueScales = [[0.8, 1.2], [1.0, 0.6], [0.5, 1.0], [1.1, 0.7], [0.6, 0.9]];
+  const trueAngles = [0.5, -0.3, 0.8, -0.5, 0.2];
+  const data = [];
+  const nPerCluster = 60;
+
+  for (let k = 0; k < 3; k++) {
+    const cx = trueMeans[k][0], cy = trueMeans[k][1];
+    const sx = trueScales[k][0], sy = trueScales[k][1];
+    const angle = trueAngles[k];
+    const cosA = Math.cos(angle), sinA = Math.sin(angle);
+    for (let i = 0; i < nPerCluster; i++) {
+      const gx = gaussianRandom(rng) * sx;
+      const gy = gaussianRandom(rng) * sy;
+      data.push([cx + cosA*gx - sinA*gy, cy + sinA*gx + cosA*gy]);
+    }
+  }
+
+  // Simple EM for 2D GMM
+  const n = data.length;
+  // Initialize means via K-Means++ style
+  const means = [];
+  means.push([...data[Math.floor(rng() * n)]]);
+  for (let k = 1; k < K; k++) {
+    const dists = data.map(p => {
+      let minD = Infinity;
+      for (const m of means) { const d = (p[0]-m[0])**2 + (p[1]-m[1])**2; if (d < minD) minD = d; }
+      return minD;
+    });
+    const totalD = dists.reduce((a,b) => a+b, 0);
+    let r = rng() * totalD, cum = 0;
+    for (let i = 0; i < n; i++) { cum += dists[i]; if (cum >= r) { means.push([...data[i]]); break; } }
+  }
+
+  // Initialize covariances as identity, equal weights
+  const covs = [];
+  for (let k = 0; k < K; k++) covs.push([[1, 0], [0, 1]]);
+  const weights = new Array(K).fill(1/K);
+  const gamma = Array.from({length: n}, () => new Array(K).fill(0));
+
+  function gaussian2D(x, mu, cov) {
+    const dx = x[0] - mu[0], dy = x[1] - mu[1];
+    const det = cov[0][0]*cov[1][1] - cov[0][1]*cov[1][0];
+    if (det < 1e-10) return 1e-10;
+    const invDet = 1 / det;
+    const inv = [[cov[1][1]*invDet, -cov[0][1]*invDet], [-cov[1][0]*invDet, cov[0][0]*invDet]];
+    const exponent = -0.5 * (dx*inv[0][0]*dx + dx*inv[0][1]*dy + dy*inv[1][0]*dx + dy*inv[1][1]*dy);
+    return Math.exp(exponent) / (2 * Math.PI * Math.sqrt(Math.abs(det)));
+  }
+
+  // EM iterations
+  for (let iter = 0; iter < 50; iter++) {
+    // E-step
+    for (let i = 0; i < n; i++) {
+      let total = 0;
+      for (let k = 0; k < K; k++) {
+        gamma[i][k] = weights[k] * gaussian2D(data[i], means[k], covs[k]);
+        total += gamma[i][k];
+      }
+      for (let k = 0; k < K; k++) gamma[i][k] /= (total + 1e-300);
+    }
+    // M-step
+    for (let k = 0; k < K; k++) {
+      let nk = 0;
+      for (let i = 0; i < n; i++) nk += gamma[i][k];
+      if (nk < 1e-6) continue;
+      // Update mean
+      let mx = 0, my = 0;
+      for (let i = 0; i < n; i++) { mx += gamma[i][k] * data[i][0]; my += gamma[i][k] * data[i][1]; }
+      means[k] = [mx/nk, my/nk];
+      // Update covariance
+      let c00 = 0, c01 = 0, c11 = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = data[i][0] - means[k][0], dy = data[i][1] - means[k][1];
+        c00 += gamma[i][k] * dx * dx;
+        c01 += gamma[i][k] * dx * dy;
+        c11 += gamma[i][k] * dy * dy;
+      }
+      covs[k] = [[c00/nk + 1e-4, c01/nk], [c01/nk, c11/nk + 1e-4]];
+      weights[k] = nk / n;
+    }
+  }
+
+  // Assign each point to highest-responsibility component
+  const colors = ['#58a6ff', '#3fb950', '#f85149', '#bc8cff', '#d29922'];
+  const traces = [];
+  for (let k = 0; k < K; k++) {
+    const xs = [], ys = [], opacities = [];
+    for (let i = 0; i < n; i++) {
+      if (gamma[i].indexOf(Math.max(...gamma[i])) === k) {
+        xs.push(data[i][0]); ys.push(data[i][1]);
+        opacities.push(0.3 + 0.7 * gamma[i][k]); // opacity reflects confidence
+      }
+    }
+    traces.push({
+      x: xs, y: ys, mode: 'markers', name: 'Component ' + (k+1),
+      marker: { color: colors[k % colors.length], size: 6, opacity: opacities }, type: 'scatter'
+    });
+  }
+
+  // Draw contour ellipses for each Gaussian
+  for (let k = 0; k < K; k++) {
+    const cov = covs[k];
+    const mu = means[k];
+    // Eigenvalues and eigenvectors for 2x2 covariance
+    const a = cov[0][0], b = cov[0][1], d = cov[1][1];
+    const trace_val = a + d;
+    const det = a*d - b*b;
+    const disc = Math.sqrt(Math.max(0, trace_val*trace_val/4 - det));
+    const l1 = trace_val/2 + disc;
+    const l2 = trace_val/2 - disc;
+    const angle = Math.atan2(b, l1 - d);
+
+    // Draw 1-sigma and 2-sigma ellipses
+    for (const scale of [1, 2]) {
+      const ex = [], ey = [];
+      for (let t = 0; t <= 2 * Math.PI + 0.1; t += 0.1) {
+        const x0 = scale * Math.sqrt(Math.abs(l1)) * Math.cos(t);
+        const y0 = scale * Math.sqrt(Math.abs(l2)) * Math.sin(t);
+        ex.push(mu[0] + Math.cos(angle)*x0 - Math.sin(angle)*y0);
+        ey.push(mu[1] + Math.sin(angle)*x0 + Math.cos(angle)*y0);
+      }
+      traces.push({
+        x: ex, y: ey, mode: 'lines', showlegend: false,
+        line: { color: colors[k % colors.length], width: scale === 1 ? 2 : 1, dash: scale === 2 ? 'dash' : 'solid' },
+        type: 'scatter', hoverinfo: 'skip'
+      });
+    }
+  }
+
+  // Centroids
+  traces.push({
+    x: means.map(m => m[0]), y: means.map(m => m[1]),
+    mode: 'markers', name: 'Means', showlegend: true,
+    marker: { color: '#e6edf3', size: 12, symbol: 'diamond', line: { width: 1.5, color: '#e6edf3' } },
+    type: 'scatter'
+  });
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'GMM with ' + K + ' components (ellipses = 1\u03C3 / 2\u03C3)', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x' },
+    yaxis: { ...plotLayout.yaxis, title: 'y', scaleanchor: 'x' },
+    showlegend: true
+  };
+  Plotly.newPlot('plot-gmm', traces, layout, { responsive: true, displayModeBar: false });
+}
+
+// ===== PCA =====
+function plotPCA() {
+  const corr = parseFloat(document.getElementById('pca-corr').value);
+  document.getElementById('pca-corr-val').textContent = corr.toFixed(2);
+
+  const rng = mulberry32(99);
+  const n = 100;
+  const data = [];
+
+  // Generate 2D correlated data
+  for (let i = 0; i < n; i++) {
+    const z1 = gaussianRandom(rng);
+    const z2 = gaussianRandom(rng);
+    const x = z1;
+    const y = corr * z1 + Math.sqrt(1 - corr*corr) * z2;
+    data.push([x * 1.5, y * 1.5]);
+  }
+
+  // Center data
+  let mx = 0, my = 0;
+  for (const p of data) { mx += p[0]; my += p[1]; }
+  mx /= n; my /= n;
+  const centered = data.map(p => [p[0] - mx, p[1] - my]);
+
+  // Covariance matrix
+  let c00 = 0, c01 = 0, c11 = 0;
+  for (const p of centered) {
+    c00 += p[0]*p[0]; c01 += p[0]*p[1]; c11 += p[1]*p[1];
+  }
+  c00 /= (n-1); c01 /= (n-1); c11 /= (n-1);
+
+  // Eigenvalues & eigenvectors for 2x2
+  const tr = c00 + c11;
+  const det = c00*c11 - c01*c01;
+  const disc = Math.sqrt(Math.max(0, tr*tr/4 - det));
+  const l1 = tr/2 + disc;
+  const l2 = tr/2 - disc;
+
+  // Eigenvector for l1
+  let v1x, v1y;
+  if (Math.abs(c01) > 1e-10) {
+    v1x = l1 - c11; v1y = c01;
+  } else {
+    v1x = 1; v1y = 0;
+  }
+  const norm1 = Math.sqrt(v1x*v1x + v1y*v1y);
+  v1x /= norm1; v1y /= norm1;
+
+  let v2x = -v1y, v2y = v1x; // orthogonal
+
+  // Project onto PC1
+  const proj = centered.map(p => {
+    const t = p[0]*v1x + p[1]*v1y;
+    return [t * v1x + mx, t * v1y + my];
+  });
+
+  // 2D PCA plot
+  const xs = data.map(p => p[0]);
+  const ys = data.map(p => p[1]);
+
+  const arrowScale = 2.5;
+  const traces2d = [
+    { x: xs, y: ys, mode: 'markers', name: 'Data',
+      marker: { color: '#58a6ff', size: 5, opacity: 0.6 }, type: 'scatter' },
+    { x: proj.map(p => p[0]), y: proj.map(p => p[1]), mode: 'markers', name: 'Projected on PC1',
+      marker: { color: '#3fb950', size: 4, opacity: 0.4 }, type: 'scatter' }
+  ];
+
+  const layout2d = {
+    ...plotLayout,
+    title: { text: 'PCA: Principal Components', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x', range: [-5, 5] },
+    yaxis: { ...plotLayout.yaxis, title: 'y', range: [-5, 5], scaleanchor: 'x' },
+    annotations: [
+      { x: mx + v1x*arrowScale, y: my + v1y*arrowScale, ax: mx, ay: my,
+        xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+        showarrow: true, arrowhead: 3, arrowsize: 1.5, arrowwidth: 2.5, arrowcolor: '#f85149',
+        text: 'PC1 (' + (100*l1/(l1+l2)).toFixed(0) + '%)', font: { color: '#f85149', size: 11 } },
+      { x: mx + v2x*arrowScale*0.5, y: my + v2y*arrowScale*0.5, ax: mx, ay: my,
+        xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+        showarrow: true, arrowhead: 3, arrowsize: 1.5, arrowwidth: 2, arrowcolor: '#d29922',
+        text: 'PC2 (' + (100*l2/(l1+l2)).toFixed(0) + '%)', font: { color: '#d29922', size: 11 } }
+    ],
+    showlegend: true
+  };
+  Plotly.newPlot('plot-pca-2d', traces2d, layout2d, { responsive: true, displayModeBar: false });
+
+  // Scree plot for a simulated higher-d dataset
+  const rng2 = mulberry32(200);
+  const dims = 10;
+  // Simulate eigenvalues that decay
+  const eigenvals = [];
+  let total = 0;
+  for (let d = 0; d < dims; d++) {
+    const ev = Math.exp(-0.5 * d) * (1 + rng2() * 0.3);
+    eigenvals.push(ev);
+    total += ev;
+  }
+  eigenvals.sort((a, b) => b - a);
+
+  const explainedRatio = eigenvals.map(e => e / total);
+  const cumulative = [];
+  let cum = 0;
+  for (const r of explainedRatio) { cum += r; cumulative.push(cum); }
+
+  const compLabels = eigenvals.map((_, i) => 'PC' + (i+1));
+
+  const tracesScree = [
+    { x: compLabels, y: explainedRatio.map(v => v*100), name: 'Individual', type: 'bar',
+      marker: { color: '#58a6ff', opacity: 0.7 } },
+    { x: compLabels, y: cumulative.map(v => v*100), name: 'Cumulative', type: 'scatter',
+      mode: 'lines+markers', line: { color: '#3fb950', width: 2 },
+      marker: { color: '#3fb950', size: 6 } }
+  ];
+
+  const layoutScree = {
+    ...plotLayout,
+    title: { text: 'Scree Plot (10D example)', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Component' },
+    yaxis: { ...plotLayout.yaxis, title: 'Explained Variance (%)', range: [0, 105] },
+    shapes: [{
+      type: 'line', x0: -0.5, x1: dims - 0.5, y0: 95, y1: 95,
+      line: { color: '#f85149', width: 1.5, dash: 'dash' }
+    }],
+    annotations: [{
+      x: compLabels[dims - 1], y: 97, text: '95% threshold',
+      showarrow: false, font: { color: '#f85149', size: 10 }
+    }],
+    showlegend: true, barmode: 'overlay'
+  };
+  Plotly.newPlot('plot-pca-scree', tracesScree, layoutScree, { responsive: true, displayModeBar: false });
+}
+
+// ===== SLIDER LISTENERS =====
+document.getElementById('km-k').addEventListener('input', function() {
+  document.getElementById('km-k-val').textContent = this.value;
+  kmeansReset();
+});
+document.getElementById('db-eps').addEventListener('input', function() {
+  document.getElementById('db-eps-val').textContent = parseFloat(this.value).toFixed(2);
+});
+document.getElementById('db-minpts').addEventListener('input', function() {
+  document.getElementById('db-minpts-val').textContent = this.value;
+});
+document.getElementById('gmm-k').addEventListener('input', function() {
+  document.getElementById('gmm-k-val').textContent = this.value;
+});
+document.getElementById('pca-corr').addEventListener('input', function() {
+  document.getElementById('pca-corr-val').textContent = parseFloat(this.value).toFixed(2);
+});
+
+// ===== INIT ALL PLOTS =====
+kmeansReset();
+plotDBSCAN();
+plotGMM();
+plotPCA();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Models</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .header h1 { font-size: 1.8rem; font-weight: 600; }
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1.5rem;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--text);
+    padding: 0.65rem 1.2rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    white-space: nowrap;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active { border-bottom-color: var(--accent); opacity: 1; color: var(--accent); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.25rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.6rem;
+    color: var(--accent);
+  }
+  .card p, .card li { font-size: 0.92rem; color: var(--text); opacity: 0.92; }
+  .card ul { padding-left: 1.2rem; margin-top: 0.4rem; }
+  .card ul li { margin-bottom: 0.3rem; }
+  /* Tags / pills */
+  .tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    margin: 0.2rem 0.15rem;
+    font-weight: 500;
+  }
+  .tag-blue   { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-green  { background: rgba(63,185,80,0.15);  color: var(--green); }
+  .tag-orange { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-red    { background: rgba(248,81,73,0.15);  color: var(--red); }
+  .tag-purple { background: rgba(188,140,255,0.15);color: var(--purple); }
+  /* Details / expandable */
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 0.75rem;
+    overflow: hidden;
+  }
+  details summary {
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.95rem;
+    user-select: none;
+    list-style: none;
+  }
+  details summary::before {
+    content: '\25B6';
+    display: inline-block;
+    margin-right: 0.5rem;
+    transition: transform 0.2s;
+    font-size: 0.7rem;
+  }
+  details[open] summary::before { transform: rotate(90deg); }
+  details .detail-body { padding: 0 1rem 1rem 1rem; font-size: 0.92rem; }
+  /* Math blocks */
+  .math-block {
+    background: rgba(88,166,255,0.06);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 0.75rem 0;
+    text-align: center;
+    overflow-x: auto;
+  }
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th { background: var(--surface); color: var(--accent); font-weight: 600; }
+  td { background: var(--bg); }
+  /* Architecture diagram */
+  .arch-diagram {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 1.5rem 0;
+  }
+  .arch-box {
+    width: 220px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    text-align: center;
+  }
+  .arch-box .arch-title {
+    padding: 0.6rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .arch-layer {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.82rem;
+    border-top: 1px solid var(--border);
+  }
+  .arch-enc .arch-title { background: rgba(88,166,255,0.2); color: var(--accent); }
+  .arch-enc .arch-layer { background: rgba(88,166,255,0.06); }
+  .arch-dec .arch-title { background: rgba(63,185,80,0.2); color: var(--green); }
+  .arch-dec .arch-layer { background: rgba(63,185,80,0.06); }
+  .arch-encdec .arch-title { background: rgba(188,140,255,0.2); color: var(--purple); }
+  .arch-encdec .arch-layer { background: rgba(188,140,255,0.06); }
+  .arch-arrow {
+    font-size: 1.4rem;
+    color: var(--border);
+    display: flex;
+    align-items: center;
+  }
+  /* Plotly container */
+  .plotly-chart { width: 100%; margin: 1rem 0; }
+  /* Section heading inside tabs */
+  .section-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 1.5rem 0 0.75rem 0;
+    color: var(--text);
+    border-left: 3px solid var(--accent);
+    padding-left: 0.6rem;
+  }
+  .section-title:first-child { margin-top: 0; }
+  .note {
+    background: rgba(210,153,34,0.08);
+    border-left: 3px solid var(--orange);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+  }
+  .highlight {
+    background: rgba(63,185,80,0.08);
+    border-left: 3px solid var(--green);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.75rem 0;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Language Models</h1>
+  <a href="index.html">&larr; Back to Index</a>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(event,'tab-ngram')">N-gram Models</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-transformers')">Transformer LMs</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-architectures')">Architecture Comparison</button>
+  <button class="tab-btn" onclick="switchTab(event,'tab-objectives')">Pre-training Objectives</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: N-gram Models                                         -->
+<!-- ============================================================ -->
+<div id="tab-ngram" class="tab-panel active">
+  <div class="section-title">Foundations of N-gram Language Models</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Unigram &amp; Bigram Models</h3>
+      <span class="tag tag-blue">Statistical</span>
+      <span class="tag tag-green">Counting</span>
+      <p>Estimate word probabilities from frequency counts in a corpus.</p>
+      <ul>
+        <li><strong>Unigram:</strong> \(P(w_i)\) &mdash; assumes independence</li>
+        <li><strong>Bigram:</strong> \(P(w_i \mid w_{i-1})\) &mdash; one-step Markov</li>
+        <li><strong>Trigram:</strong> \(P(w_i \mid w_{i-2}, w_{i-1})\)</li>
+      </ul>
+      <div class="math-block">
+        \[P(w_n \mid w_1, \ldots, w_{n-1}) \approx P(w_n \mid w_{n-N+1}, \ldots, w_{n-1})\]
+      </div>
+      <p>The <strong>Markov assumption</strong>: the probability of the next word depends only on the preceding \(N-1\) words, not the entire history.</p>
+      <details>
+        <summary>Chain Rule Factorization</summary>
+        <div class="detail-body">
+          <div class="math-block">
+            \[P(w_1, w_2, \ldots, w_N) = \prod_{i=1}^{N} P(w_i \mid w_1, \ldots, w_{i-1})\]
+          </div>
+          <p>N-gram approximation truncates the history to the last \(n-1\) words (Markov assumption).</p>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Smoothing Techniques</h3>
+      <span class="tag tag-orange">Regularization</span>
+      <span class="tag tag-purple">Estimation</span>
+      <p>Handle zero-count n-grams by redistributing probability mass.</p>
+      <ul>
+        <li><strong>Add-k (Laplace):</strong> Add constant \(k\) to all counts</li>
+        <li><strong>Good-Turing:</strong> Re-estimate using frequency of frequencies</li>
+        <li><strong>Kneser-Ney:</strong> Absolute discounting + continuation probability</li>
+        <li><strong>Stupid Backoff:</strong> Simple fallback with factor \(\alpha = 0.4\)</li>
+      </ul>
+      <details>
+        <summary>Kneser-Ney Formula</summary>
+        <div class="detail-body">
+          <div class="math-block">
+            \[P_{KN}(w_i \mid w_{i-1}) = \frac{\max(c(w_{i-1}, w_i) - d, 0)}{c(w_{i-1})} + \lambda(w_{i-1}) \cdot P_{\text{continuation}}(w_i)\]
+          </div>
+          <p>Discount \(d\) is typically estimated from counts-of-counts. The continuation probability captures how likely \(w_i\) is to appear as a novel continuation.</p>
+        </div>
+      </details>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> If asked "which smoothing technique is best?": <strong>Modified Kneser-Ney</strong> is the gold standard for n-gram LMs. Laplace (add-1) is the simplest to explain but performs poorly in practice — it reassigns too much mass to unseen events. Know the hierarchy: Laplace &lt; Good-Turing &lt; Kneser-Ney.</div>
+    </div>
+    <div class="card">
+      <h3>Perplexity (PPL)</h3>
+      <span class="tag tag-red">Evaluation</span>
+      <span class="tag tag-blue">Information Theory</span>
+      <p>The standard intrinsic metric for language model quality. Lower is better.</p>
+      <div class="math-block">
+        \[\text{PPL} = \exp\!\left(-\frac{1}{N}\sum_{i=1}^{N}\log P(w_i \mid w_{&lt;i})\right)\]
+      </div>
+      <ul>
+        <li>Equivalent to \(2^{H(P)}\) where \(H\) is cross-entropy</li>
+        <li>Perplexity of a fair \(k\)-sided die is exactly \(k\)</li>
+        <li>Inversely related to the average log-likelihood per token</li>
+      </ul>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "Perplexity = how <em>perplexed</em> (confused) the model is." PPL of 50 means the model is as uncertain as choosing uniformly from 50 options at each step. Think of it as <strong>effective branching factor</strong>.</div>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Perplexity can also be expressed as \(PP = 2^{H}\) where \(H\) is the cross-entropy. Lower perplexity = better model. You <strong>cannot compare</strong> perplexity across different vocabularies or tokenizers — a model with BPE tokens and one with word tokens have incomparable PPL values.</div>
+      <details>
+        <summary>Interpreting Perplexity Values</summary>
+        <div class="detail-body">
+          <p>A model with PPL = 50 is "as confused" as if it were choosing uniformly among 50 words at each step. Typical ranges:</p>
+          <ul>
+            <li><strong>N-gram (KN smoothing):</strong> ~70&ndash;150 on Penn Treebank</li>
+            <li><strong>LSTM LM:</strong> ~55&ndash;80</li>
+            <li><strong>Transformer LM:</strong> ~15&ndash;30</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Limitations &amp; Legacy</h3>
+      <span class="tag tag-orange">Trade-offs</span>
+      <p>N-gram models are fast and interpretable but have fundamental limitations.</p>
+      <ul>
+        <li>Exponential growth: vocabulary \(V\) with order \(n\) requires \(O(V^n)\) parameters</li>
+        <li>No semantic generalization (e.g., "cat sat" vs "kitten sat")</li>
+        <li>Sparsity worsens rapidly with higher \(n\)</li>
+        <li>Still used in ASR rescoring, spell-checking, and as baselines</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">Perplexity Comparison by Model Class</div>
+  <div id="chart-perplexity" class="plotly-chart"></div>
+
+  <details>
+    <summary>Mathematical Derivation: Perplexity from Cross-Entropy</summary>
+    <div class="detail-body">
+      <p>Given a test set \(W = w_1, w_2, \ldots, w_N\), the cross-entropy of a model \(P\) is:</p>
+      <div class="math-block">
+        \[H(W) = -\frac{1}{N} \sum_{i=1}^{N} \log_2 P(w_i \mid w_{&lt;i})\]
+      </div>
+      <p>Perplexity is the exponentiated cross-entropy:</p>
+      <div class="math-block">
+        \[\text{PPL}(W) = 2^{H(W)} = \exp\!\left(-\frac{1}{N}\sum_{i=1}^{N}\ln P(w_i \mid w_{&lt;i})\right)\]
+      </div>
+      <p>This connects information-theoretic entropy to a branching factor interpretation of the model's uncertainty.</p>
+    </div>
+  </details>
+
+  <div class="section-title">Neural Language Models (Pre-Transformer)</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Word2Vec</h3>
+      <span class="tag tag-blue">Embedding</span>
+      <span class="tag tag-green">Predictive</span>
+      <p>Learns dense word vectors by predicting words from context (or vice versa). Two architectures:</p>
+      <ul>
+        <li><strong>CBOW</strong> (Continuous Bag of Words): Predict center word from surrounding context. Faster, better for frequent words.</li>
+        <li><strong>Skip-gram:</strong> Predict context words from center word. Better for rare words and large corpora.</li>
+      </ul>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{skip-gram}} = -\frac{1}{T}\sum_{t=1}^{T}\sum_{\substack{-c \le j \le c \\ j \neq 0}} \log P(w_{t+j} \mid w_t)\]
+      </div>
+      <p><strong>Negative sampling</strong> approximates the full softmax: instead of normalizing over \(|V|\), contrast the true pair against \(k\) random negatives (typically \(k=5\text{-}20\)).</p>
+      <p><strong>Word analogies:</strong> \(\mathbf{v}_{\text{king}} - \mathbf{v}_{\text{man}} + \mathbf{v}_{\text{woman}} \approx \mathbf{v}_{\text{queen}}\)</p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>CBOW</strong> = <strong>C</strong>ontext predicts <strong>c</strong>enter word; <strong>Skip-gram</strong> = center word predicts <strong>S</strong>urrounding context." CBOW averages context → faster. Skip-gram treats each pair → better for rare words.</div>
+    </div>
+    <div class="card">
+      <h3>GloVe &amp; ELMo</h3>
+      <span class="tag tag-purple">Count-based</span>
+      <span class="tag tag-orange">Contextual</span>
+      <p><strong>GloVe</strong> (Global Vectors): Learns embeddings by factorizing the log co-occurrence matrix. Combines count-based and predictive approaches:</p>
+      <div class="math-block">
+        \[J = \sum_{i,j} f(X_{ij})\left(\mathbf{w}_i^\top \tilde{\mathbf{w}}_j + b_i + \tilde{b}_j - \log X_{ij}\right)^2\]
+      </div>
+      <p><strong>ELMo</strong> (Embeddings from Language Models): The first widely-adopted <em>contextual</em> embedding. Uses a bidirectional LSTM LM; the final embedding is a learned weighted sum of all layers:</p>
+      <div class="math-block">
+        \[\text{ELMo}_k = \gamma \sum_{\ell=0}^{L} s_\ell\,\mathbf{h}_{k,\ell}\]
+      </div>
+      <ul>
+        <li><strong>Static</strong> (Word2Vec, GloVe): One fixed vector per word type — “bank” always the same</li>
+        <li><strong>Contextual</strong> (ELMo, BERT): Different vector per word <em>token</em> — “river bank” ≠ “bank account”</li>
+      </ul>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> The evolution: Word2Vec/GloVe (static, ~2013) → ELMo (contextual LSTM, 2018) → BERT (contextual Transformer, 2018) → GPT (autoregressive Transformer, scaling). Each step added deeper context modeling. Know this timeline.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: Transformer Language Models                           -->
+<!-- ============================================================ -->
+<div id="tab-transformers" class="tab-panel">
+  <div class="section-title">BERT Family (Encoder-Only)</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>BERT</h3>
+      <span class="tag tag-blue">MLM</span>
+      <span class="tag tag-green">NSP</span>
+      <span class="tag tag-purple">Encoder</span>
+      <p>Bidirectional Encoder Representations from Transformers. Pre-trained with two objectives:</p>
+      <ul>
+        <li><strong>Masked Language Modeling (MLM):</strong> Randomly mask 15% of tokens; predict original token from context</li>
+        <li><strong>Next Sentence Prediction (NSP):</strong> Binary classification &mdash; is sentence B the actual next sentence?</li>
+      </ul>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{MLM}} = -\sum_{i \in \mathcal{M}} \log P(w_i \mid \mathbf{w}_{\setminus \mathcal{M}})\]
+      </div>
+      <details>
+        <summary>Architecture Details</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>BERT-Base:</strong> 12 layers, 768 hidden, 12 heads, 110M params</li>
+            <li><strong>BERT-Large:</strong> 24 layers, 1024 hidden, 16 heads, 340M params</li>
+            <li>Input: [CLS] + Token IDs + [SEP] + Segment IDs + Position IDs</li>
+            <li>Masking strategy: 80% [MASK], 10% random token, 10% unchanged</li>
+          </ul>
+        </div>
+      </details>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> BERT's 80/10/10 masking strategy exists to reduce the <strong>train-test mismatch</strong>: [MASK] tokens never appear at inference. The 10% random + 10% unchanged force the model to maintain good representations for <em>all</em> tokens, not just masked positions.</div>
+    </div>
+    <div class="card">
+      <h3>RoBERTa</h3>
+      <span class="tag tag-blue">MLM</span>
+      <span class="tag tag-red">No NSP</span>
+      <span class="tag tag-orange">Optimized</span>
+      <p>Robustly Optimized BERT Pretraining Approach. Key changes from BERT:</p>
+      <ul>
+        <li>Removed NSP objective (found to be unnecessary)</li>
+        <li>Dynamic masking (re-generate masks each epoch)</li>
+        <li>Trained on 10x more data with larger batches</li>
+        <li>Byte-Pair Encoding (BPE) tokenizer, 50K vocab</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>DeBERTa</h3>
+      <span class="tag tag-blue">MLM</span>
+      <span class="tag tag-purple">Disentangled</span>
+      <span class="tag tag-green">SOTA</span>
+      <p>Decoding-enhanced BERT with Disentangled Attention.</p>
+      <ul>
+        <li>Separates content and position embeddings, uses disentangled attention matrices</li>
+        <li>Enhanced Mask Decoder: absolute position added only at decoding layer</li>
+        <li>DeBERTa v3 uses ELECTRA-style RTD + gradient-disentangled embedding sharing</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>ELECTRA</h3>
+      <span class="tag tag-red">RTD</span>
+      <span class="tag tag-orange">Efficient</span>
+      <span class="tag tag-purple">GAN-inspired</span>
+      <p>Efficiently Learning an Encoder that Classifies Token Replacements Accurately.</p>
+      <ul>
+        <li><strong>Generator:</strong> Small MLM that produces replacement tokens</li>
+        <li><strong>Discriminator:</strong> Predicts whether each token is "real" or "replaced"</li>
+        <li>All tokens provide a training signal (not just masked 15%)</li>
+        <li>Much more sample-efficient than BERT MLM training</li>
+      </ul>
+      <details>
+        <summary>RTD Objective</summary>
+        <div class="detail-body">
+          <div class="math-block">
+            \[\mathcal{L}_{\text{RTD}} = -\sum_{i=1}^{N}\left[y_i \log D(w_i) + (1-y_i)\log(1 - D(w_i))\right]\]
+          </div>
+          <p>Where \(y_i = 1\) if token \(i\) is the original, and \(D\) is the discriminator output. After training, the generator is discarded.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="section-title">GPT Family (Decoder-Only)</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>GPT &amp; Causal Language Modeling</h3>
+      <span class="tag tag-green">CLM</span>
+      <span class="tag tag-blue">Autoregressive</span>
+      <span class="tag tag-purple">Decoder</span>
+      <p>Generative Pre-trained Transformer. Left-to-right autoregressive prediction.</p>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{CLM}} = -\sum_{i=1}^{N} \log P(w_i \mid w_1, \ldots, w_{i-1};\, \theta)\]
+      </div>
+      <ul>
+        <li><strong>GPT-1:</strong> 117M params, 12 layers, BooksCorpus</li>
+        <li><strong>GPT-2:</strong> 1.5B params, 48 layers, WebText</li>
+        <li><strong>GPT-3:</strong> 175B params, 96 layers, in-context learning emerges</li>
+        <li><strong>GPT-4:</strong> Rumored MoE, multimodal, RLHF-aligned</li>
+      </ul>
+      <details>
+        <summary>Scaling Laws</summary>
+        <div class="detail-body">
+          <p>Kaplan et al. (2020) empirical scaling laws:</p>
+          <div class="math-block">
+            \[L(N) \approx \left(\frac{N_c}{N}\right)^{\alpha_N}, \quad L(D) \approx \left(\frac{D_c}{D}\right)^{\alpha_D}, \quad L(C) \approx \left(\frac{C_c}{C}\right)^{\alpha_C}\]
+          </div>
+          <p>Loss scales as a power law with model size \(N\), dataset size \(D\), and compute budget \(C\). Chinchilla (Hoffmann et al. 2022) revised these to favor more balanced data/param scaling.</p>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>Scaling &amp; Emergent Abilities</h3>
+      <span class="tag tag-orange">Scale</span>
+      <span class="tag tag-red">Emergent</span>
+      <p>Capabilities that appear abruptly as models grow in size.</p>
+      <ul>
+        <li><strong>Few-shot learning:</strong> Appears around 1B+ parameters</li>
+        <li><strong>Chain-of-thought:</strong> Reliable around 100B+ parameters</li>
+        <li><strong>Instruction following:</strong> Enabled by RLHF/DPO alignment</li>
+        <li><strong>Chinchilla-optimal:</strong> Tokens ~20x parameter count</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">Encoder-Decoder Models</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>T5 (Text-to-Text Transfer Transformer)</h3>
+      <span class="tag tag-purple">Enc-Dec</span>
+      <span class="tag tag-green">Span Corruption</span>
+      <span class="tag tag-blue">Unified</span>
+      <p>Reframes all NLP tasks as text-to-text with task-specific prefixes.</p>
+      <ul>
+        <li>Pre-trained with span corruption: replace random spans with sentinel tokens</li>
+        <li>Decoder generates only the corrupted spans, not the full input</li>
+        <li>Sizes: Small (60M) to XXL (11B), plus UL2 and Flan-T5 variants</li>
+        <li>C4 (Colossal Clean Crawled Corpus) training data</li>
+      </ul>
+      <details>
+        <summary>Span Corruption Objective</summary>
+        <div class="detail-body">
+          <div class="math-block">
+            \[\text{Input: } \texttt{The } \langle X \rangle \texttt{ sat on } \langle Y \rangle \texttt{ mat}\]
+            \[\text{Target: } \langle X \rangle \texttt{ cat } \langle Y \rangle \texttt{ the } \langle Z \rangle\]
+          </div>
+          <p>Mean span length is 3 tokens, corruption rate is 15%. Sentinel tokens (\(\langle X \rangle, \langle Y \rangle, \ldots\)) mark boundaries.</p>
+        </div>
+      </details>
+    </div>
+    <div class="card">
+      <h3>BART</h3>
+      <span class="tag tag-purple">Enc-Dec</span>
+      <span class="tag tag-orange">Denoising</span>
+      <span class="tag tag-red">Generative</span>
+      <p>Bidirectional and Auto-Regressive Transformers. Denoising autoencoder.</p>
+      <ul>
+        <li>Encoder sees corrupted input; decoder reconstructs original</li>
+        <li>Corruption: token masking, deletion, infilling, permutation, rotation</li>
+        <li>Excels at summarization and generative tasks</li>
+        <li>BART-Large: 400M parameters, 12+12 layers</li>
+      </ul>
+      <details>
+        <summary>Denoising Strategies</summary>
+        <div class="detail-body">
+          <ul>
+            <li><strong>Token Masking:</strong> Replace tokens with [MASK] (like BERT)</li>
+            <li><strong>Token Deletion:</strong> Remove tokens entirely; model must determine positions</li>
+            <li><strong>Text Infilling:</strong> Replace spans with single [MASK]; model learns span lengths</li>
+            <li><strong>Sentence Permutation:</strong> Shuffle sentence order</li>
+            <li><strong>Document Rotation:</strong> Rotate document to begin at a random token</li>
+          </ul>
+          <p>Text infilling with Poisson-distributed span lengths (\(\lambda = 3\)) was found most effective overall.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="section-title">Model Scale Comparison</div>
+  <div id="chart-model-scale" class="plotly-chart"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: Architecture Comparison                               -->
+<!-- ============================================================ -->
+<div id="tab-architectures" class="tab-panel">
+  <div class="section-title">Transformer Architecture Families</div>
+
+  <div class="arch-diagram">
+    <div class="arch-box arch-enc">
+      <div class="arch-title">Encoder-Only</div>
+      <div class="arch-layer">Bidirectional Self-Attention</div>
+      <div class="arch-layer">Full context visibility</div>
+      <div class="arch-layer">Token Embeddings + Position</div>
+      <div class="arch-layer">[CLS] pooling for classification</div>
+      <div class="arch-layer" style="font-weight:600;">BERT, RoBERTa, ELECTRA</div>
+    </div>
+    <div class="arch-box arch-dec">
+      <div class="arch-title">Decoder-Only</div>
+      <div class="arch-layer">Causal (Masked) Self-Attention</div>
+      <div class="arch-layer">Left-to-right context only</div>
+      <div class="arch-layer">Token Embeddings + Position</div>
+      <div class="arch-layer">Next-token prediction head</div>
+      <div class="arch-layer" style="font-weight:600;">GPT, LLaMA, PaLM</div>
+    </div>
+    <div class="arch-box arch-encdec">
+      <div class="arch-title">Encoder-Decoder</div>
+      <div class="arch-layer">Encoder: Bidirectional Attn</div>
+      <div class="arch-layer">Decoder: Causal + Cross-Attn</div>
+      <div class="arch-layer">Separate Embed Spaces</div>
+      <div class="arch-layer">Seq-to-seq generation</div>
+      <div class="arch-layer" style="font-weight:600;">T5, BART, mBART</div>
+    </div>
+  </div>
+
+  <div class="section-title">Attention Pattern Visualization</div>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Bidirectional Attention (Encoder)</h3>
+      <span class="tag tag-blue">Full Matrix</span>
+      <p>Every token attends to every other token in the sequence. The attention matrix is fully populated.</p>
+      <div class="math-block">
+        \[\text{Attn}(Q,K,V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V\]
+      </div>
+      <p>No masking applied &mdash; all positions are visible.</p>
+    </div>
+    <div class="card">
+      <h3>Causal Attention (Decoder)</h3>
+      <span class="tag tag-green">Lower Triangular</span>
+      <p>Token at position \(i\) can only attend to positions \(\leq i\). Enforced via a triangular mask.</p>
+      <div class="math-block">
+        \[\text{Attn}(Q,K,V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}} + M\right)V\]
+      </div>
+      <p>Where \(M_{ij} = 0\) if \(i \geq j\), else \(-\infty\).</p>
+    </div>
+  </div>
+
+  <div class="section-title">Detailed Comparison Table</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Property</th>
+        <th style="color:var(--accent)">Encoder-Only</th>
+        <th style="color:var(--green)">Decoder-Only</th>
+        <th style="color:var(--purple)">Encoder-Decoder</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Attention</strong></td>
+        <td>Bidirectional</td>
+        <td>Causal (left-to-right)</td>
+        <td>Bidirectional (enc) + Causal + Cross (dec)</td>
+      </tr>
+      <tr>
+        <td><strong>Pre-training</strong></td>
+        <td>MLM, RTD</td>
+        <td>Causal LM (next-token)</td>
+        <td>Span corruption, denoising</td>
+      </tr>
+      <tr>
+        <td><strong>Generation</strong></td>
+        <td>Not natively generative</td>
+        <td>Strong autoregressive generation</td>
+        <td>Conditional generation (seq2seq)</td>
+      </tr>
+      <tr>
+        <td><strong>Best For</strong></td>
+        <td>Classification, NER, QA (extractive), retrieval</td>
+        <td>Text generation, dialogue, code, reasoning</td>
+        <td>Translation, summarization, QA (abstractive)</td>
+      </tr>
+      <tr>
+        <td><strong>Input/Output</strong></td>
+        <td>Fixed-length representations</td>
+        <td>Variable-length text output</td>
+        <td>Variable-length conditioned on input</td>
+      </tr>
+      <tr>
+        <td><strong>Context Use</strong></td>
+        <td>Full bidirectional context</td>
+        <td>Growing left context only</td>
+        <td>Full context (enc) fed to decoder via cross-attn</td>
+      </tr>
+      <tr>
+        <td><strong>KV Cache</strong></td>
+        <td>N/A (single pass)</td>
+        <td>Yes, enables fast autoregressive decoding</td>
+        <td>Encoder output cached; decoder uses KV cache</td>
+      </tr>
+      <tr>
+        <td><strong>Param Efficiency</strong></td>
+        <td>All params used for encoding</td>
+        <td>All params in single stack</td>
+        <td>Params split across enc + dec</td>
+      </tr>
+      <tr>
+        <td><strong>Notable Models</strong></td>
+        <td>BERT, RoBERTa, DeBERTa, ELECTRA, ALBERT</td>
+        <td>GPT-3/4, LLaMA, PaLM, Mistral, Claude</td>
+        <td>T5, BART, mBART, mT5, Flan-T5, UL2</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <details>
+    <summary>When to Choose Which Architecture?</summary>
+    <div class="detail-body">
+      <p><strong>Encoder-only</strong> when you need rich, bidirectional representations for understanding tasks (e.g., semantic search, classification, NER). Fine-tuning is straightforward with a task head on [CLS] or token outputs.</p>
+      <p><strong>Decoder-only</strong> when your primary goal is generation, or when you want a single model that can handle many tasks via prompting/in-context learning. The dominant paradigm for large-scale LLMs due to simplicity and strong scaling properties.</p>
+      <p><strong>Encoder-decoder</strong> when the task has a clear input-to-output structure (translation, summarization) and you want the encoder to build a deep representation of the source before generating. T5 showed this architecture is also competitive for classification when framed as text-to-text.</p>
+    </div>
+  </details>
+
+  <div class="section-title">Architecture Parameter Counts</div>
+  <div id="chart-architectures" class="plotly-chart"></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 4: Pre-training Objectives                               -->
+<!-- ============================================================ -->
+<div id="tab-objectives" class="tab-panel">
+  <div class="section-title">Pre-training Objective Comparison</div>
+
+  <div class="card-grid">
+    <div class="card">
+      <h3>Masked Language Modeling (MLM)</h3>
+      <span class="tag tag-blue">BERT</span>
+      <span class="tag tag-purple">Bidirectional</span>
+      <p>Randomly mask tokens and predict them from surrounding context.</p>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{MLM}} = -\mathbb{E}\left[\sum_{i \in \mathcal{M}} \log P_\theta(x_i \mid \mathbf{x}_{\setminus \mathcal{M}})\right]\]
+      </div>
+      <ul>
+        <li><strong>Mask rate:</strong> 15% of tokens</li>
+        <li><strong>Strategy:</strong> 80% [MASK], 10% random, 10% keep</li>
+        <li><strong>Pro:</strong> Bidirectional context for deep understanding</li>
+        <li><strong>Con:</strong> Train-test mismatch ([MASK] tokens never appear at inference)</li>
+        <li><strong>Con:</strong> Only 15% of tokens provide gradient signal</li>
+      </ul>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "<strong>MLM</strong> = <strong>M</strong>ask, <strong>L</strong>ook at both sides, <strong>M</strong>odel fills in the blank." Bidirectional but wasteful (only 15% signal). <strong>CLM</strong> = <strong>C</strong>ausal <strong>L</strong>eft-to-right <strong>M</strong>odeling — every token is a training signal, but you can only look left.</div>
+    </div>
+    <div class="card">
+      <h3>Causal Language Modeling (CLM)</h3>
+      <span class="tag tag-green">GPT</span>
+      <span class="tag tag-orange">Autoregressive</span>
+      <p>Predict the next token given all previous tokens. Standard left-to-right generation.</p>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{CLM}} = -\sum_{i=1}^{N} \log P_\theta(x_i \mid x_1, \ldots, x_{i-1})\]
+      </div>
+      <ul>
+        <li><strong>Signal:</strong> Every token provides a training signal (100%)</li>
+        <li><strong>Pro:</strong> Natural fit for generation; no train-test mismatch</li>
+        <li><strong>Pro:</strong> Scales extremely well (power-law improvements)</li>
+        <li><strong>Con:</strong> Unidirectional &mdash; cannot see future context</li>
+        <li><strong>Con:</strong> May be suboptimal for pure understanding tasks</li>
+      </ul>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Know the three pre-training paradigms and when to use each: <strong>MLM</strong> (BERT) for understanding/classification, <strong>CLM</strong> (GPT) for generation, <strong>Denoising/Span corruption</strong> (T5) for seq2seq. At sufficient scale, CLM models can match MLM on understanding benchmarks via in-context learning.</div>
+    </div>
+    <div class="card">
+      <h3>Span Corruption</h3>
+      <span class="tag tag-purple">T5</span>
+      <span class="tag tag-blue">Seq2Seq</span>
+      <p>Replace contiguous spans with sentinel tokens; decoder reconstructs only the spans.</p>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{span}} = -\sum_{j=1}^{|\mathcal{S}|} \sum_{t} \log P_\theta(s_j^{(t)} \mid s_j^{(&lt;t)}, \mathbf{x}_{\text{corrupted}})\]
+      </div>
+      <ul>
+        <li><strong>Corruption rate:</strong> 15%, mean span length 3</li>
+        <li><strong>Pro:</strong> Encoder sees corrupted input bidirectionally</li>
+        <li><strong>Pro:</strong> Decoder target is shorter than full sequence (efficient)</li>
+        <li><strong>Con:</strong> Requires encoder-decoder architecture</li>
+        <li><strong>Con:</strong> Sentinel tokens add complexity to tokenization</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Replaced Token Detection (RTD)</h3>
+      <span class="tag tag-red">ELECTRA</span>
+      <span class="tag tag-green">Efficient</span>
+      <p>Binary classification on every token: is it original or replaced by a generator?</p>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{RTD}} = -\sum_{i=1}^{N}\left[y_i \log D_\theta(x_i) + (1-y_i)\log(1 - D_\theta(x_i))\right]\]
+      </div>
+      <ul>
+        <li><strong>Signal:</strong> 100% of tokens (every position classified)</li>
+        <li><strong>Pro:</strong> 4x more sample-efficient than MLM</li>
+        <li><strong>Pro:</strong> No [MASK] token mismatch</li>
+        <li><strong>Con:</strong> Requires jointly training a generator model</li>
+        <li><strong>Con:</strong> Hyperparameter-sensitive (generator size matters)</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-title">Objective Comparison Summary</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Property</th>
+        <th>MLM</th>
+        <th>CLM</th>
+        <th>Span Corruption</th>
+        <th>RTD</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Directionality</strong></td>
+        <td>Bidirectional</td>
+        <td>Left-to-right</td>
+        <td>Bidirectional (enc)</td>
+        <td>Bidirectional</td>
+      </tr>
+      <tr>
+        <td><strong>Token Signal %</strong></td>
+        <td>~15%</td>
+        <td>100%</td>
+        <td>~15% (target side)</td>
+        <td>100%</td>
+      </tr>
+      <tr>
+        <td><strong>Train-Test Gap</strong></td>
+        <td>Yes ([MASK])</td>
+        <td>None</td>
+        <td>Minimal</td>
+        <td>None</td>
+      </tr>
+      <tr>
+        <td><strong>Generation</strong></td>
+        <td>Poor</td>
+        <td>Excellent</td>
+        <td>Good (seq2seq)</td>
+        <td>Poor</td>
+      </tr>
+      <tr>
+        <td><strong>Understanding</strong></td>
+        <td>Excellent</td>
+        <td>Good (with scale)</td>
+        <td>Excellent</td>
+        <td>Excellent</td>
+      </tr>
+      <tr>
+        <td><strong>Sample Efficiency</strong></td>
+        <td>Moderate</td>
+        <td>Low (needs lots of data)</td>
+        <td>Moderate-High</td>
+        <td>High (4x MLM)</td>
+      </tr>
+      <tr>
+        <td><strong>Architecture</strong></td>
+        <td>Encoder-only</td>
+        <td>Decoder-only</td>
+        <td>Encoder-decoder</td>
+        <td>Encoder-only</td>
+      </tr>
+      <tr>
+        <td><strong>Key Models</strong></td>
+        <td>BERT, RoBERTa</td>
+        <td>GPT, LLaMA, PaLM</td>
+        <td>T5, UL2</td>
+        <td>ELECTRA, DeBERTa v3</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <details>
+    <summary>Unified Pre-training: UL2 and Beyond</summary>
+    <div class="detail-body">
+      <p>UL2 (Tay et al. 2022) proposes a unified framework combining multiple denoising objectives with mode-switching tokens:</p>
+      <ul>
+        <li><strong>R-Denoiser:</strong> Regular span corruption (like T5), short spans</li>
+        <li><strong>S-Denoiser:</strong> Sequential denoising (like causal LM prefix)</li>
+        <li><strong>X-Denoiser:</strong> Extreme span corruption, long spans (~50% of input)</li>
+      </ul>
+      <p>Mode tokens ([R], [S], [X]) prepended to input signal which objective is active, letting the model adapt its behavior. Flan-UL2 adds instruction tuning on top.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Prefix Language Modeling (PLM)</summary>
+    <div class="detail-body">
+      <p>A hybrid between MLM and CLM used in models like UniLM and XLNet (partial):</p>
+      <div class="math-block">
+        \[\mathcal{L}_{\text{PLM}} = -\sum_{i=p+1}^{N} \log P_\theta(x_i \mid x_1, \ldots, x_p, x_{p+1}, \ldots, x_{i-1})\]
+      </div>
+      <p>The prefix tokens \(x_1, \ldots, x_p\) attend bidirectionally to each other, while the remaining tokens are generated autoregressively. This gives the model the ability to deeply encode a context before generating continuations.</p>
+    </div>
+  </details>
+
+  <div class="section-title">Training Efficiency Comparison</div>
+  <div id="chart-objectives" class="plotly-chart"></div>
+
+  <div class="note">
+    <strong>Note:</strong> Sample efficiency matters most when compute or data is limited. At sufficient scale, CLM models (GPT-class) match or exceed MLM models on understanding benchmarks, suggesting that scale can compensate for objective choice.
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- JavaScript: Tabs + Charts + KaTeX                            -->
+<!-- ============================================================ -->
+<script>
+/* ---- Tab switching ---- */
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+  window.dispatchEvent(new Event('resize')); // reflow Plotly charts
+}
+
+/* ---- Plotly theme ---- */
+const plotlyLayout = {
+  paper_bgcolor: '#0d1117',
+  plot_bgcolor: '#161b22',
+  font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif' },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  margin: { t: 40, b: 50, l: 60, r: 20 },
+  legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+};
+
+/* Chart 1: Perplexity comparison */
+Plotly.newPlot('chart-perplexity', [{
+  x: ['5-gram KN', 'LSTM (small)', 'LSTM (large)', 'Transformer (base)', 'Transformer (large)', 'GPT-2', 'GPT-3 (few-shot)'],
+  y: [141, 82, 58, 35, 25, 18, 12],
+  type: 'bar',
+  marker: {
+    color: ['#d29922','#d29922','#d29922','#58a6ff','#58a6ff','#3fb950','#3fb950'],
+    line: { color: '#30363d', width: 1 }
+  },
+  text: [141, 82, 58, 35, 25, 18, 12],
+  textposition: 'outside',
+  textfont: { color: '#e6edf3', size: 11 }
+}], {
+  ...plotlyLayout,
+  title: { text: 'Perplexity on Penn Treebank (approx.)', font: { size: 14, color: '#e6edf3' } },
+  yaxis: { ...plotlyLayout.yaxis, title: 'Perplexity (lower is better)' },
+  showlegend: false
+}, { responsive: true });
+
+/* Chart 2: Model scale comparison */
+Plotly.newPlot('chart-model-scale', [{
+  x: ['BERT-B', 'BERT-L', 'RoBERTa-L', 'ELECTRA-L', 'DeBERTa-XL', 'GPT-2', 'GPT-3', 'T5-Base', 'T5-Large', 'T5-XXL', 'BART-L'],
+  y: [110, 340, 355, 335, 900, 1500, 175000, 220, 770, 11000, 400],
+  type: 'bar',
+  marker: {
+    color: ['#58a6ff','#58a6ff','#58a6ff','#58a6ff','#58a6ff','#3fb950','#3fb950','#bc8cff','#bc8cff','#bc8cff','#bc8cff'],
+    line: { color: '#30363d', width: 1 }
+  },
+  text: ['110M','340M','355M','335M','900M','1.5B','175B','220M','770M','11B','400M'],
+  textposition: 'outside',
+  textfont: { color: '#e6edf3', size: 10 }
+}], {
+  ...plotlyLayout,
+  title: { text: 'Model Parameters (Millions)', font: { size: 14, color: '#e6edf3' } },
+  yaxis: { ...plotlyLayout.yaxis, title: 'Parameters (M)', type: 'log' },
+  showlegend: false
+}, { responsive: true });
+
+/* Chart 3: Architecture comparison - radar-style as grouped bar */
+Plotly.newPlot('chart-architectures', [
+  {
+    name: 'Encoder-Only',
+    x: ['Understanding', 'Generation', 'Efficiency', 'Scalability', 'Few-shot'],
+    y: [95, 20, 85, 70, 30],
+    type: 'bar',
+    marker: { color: 'rgba(88,166,255,0.7)', line: { color: '#58a6ff', width: 1 } }
+  },
+  {
+    name: 'Decoder-Only',
+    x: ['Understanding', 'Generation', 'Efficiency', 'Scalability', 'Few-shot'],
+    y: [80, 95, 75, 95, 95],
+    type: 'bar',
+    marker: { color: 'rgba(63,185,80,0.7)', line: { color: '#3fb950', width: 1 } }
+  },
+  {
+    name: 'Encoder-Decoder',
+    x: ['Understanding', 'Generation', 'Efficiency', 'Scalability', 'Few-shot'],
+    y: [90, 85, 65, 75, 60],
+    type: 'bar',
+    marker: { color: 'rgba(188,140,255,0.7)', line: { color: '#bc8cff', width: 1 } }
+  }
+], {
+  ...plotlyLayout,
+  title: { text: 'Architecture Capability Scores (Relative)', font: { size: 14, color: '#e6edf3' } },
+  yaxis: { ...plotlyLayout.yaxis, title: 'Score (0-100)', range: [0, 105] },
+  barmode: 'group'
+}, { responsive: true });
+
+/* Chart 4: Training efficiency - tokens vs GLUE score */
+Plotly.newPlot('chart-objectives', [
+  {
+    name: 'MLM (BERT)',
+    x: [10, 25, 50, 100, 200],
+    y: [72, 78, 82, 85, 87],
+    mode: 'lines+markers',
+    line: { color: '#58a6ff', width: 2 },
+    marker: { size: 7 }
+  },
+  {
+    name: 'CLM (GPT)',
+    x: [10, 25, 50, 100, 200],
+    y: [65, 72, 77, 82, 85],
+    mode: 'lines+markers',
+    line: { color: '#3fb950', width: 2 },
+    marker: { size: 7 }
+  },
+  {
+    name: 'RTD (ELECTRA)',
+    x: [10, 25, 50, 100, 200],
+    y: [78, 84, 87, 89, 90],
+    mode: 'lines+markers',
+    line: { color: '#f85149', width: 2 },
+    marker: { size: 7 }
+  },
+  {
+    name: 'Span Corruption (T5)',
+    x: [10, 25, 50, 100, 200],
+    y: [74, 80, 84, 87, 89],
+    mode: 'lines+markers',
+    line: { color: '#bc8cff', width: 2 },
+    marker: { size: 7 }
+  }
+], {
+  ...plotlyLayout,
+  title: { text: 'Training Efficiency: GLUE Score vs Compute (Illustrative)', font: { size: 14, color: '#e6edf3' } },
+  xaxis: { ...plotlyLayout.xaxis, title: 'Training Compute (GPU-hours, relative)' },
+  yaxis: { ...plotlyLayout.yaxis, title: 'GLUE Benchmark Score', range: [60, 95] }
+}, { responsive: true });
+
+/* ---- KaTeX auto-render ---- */
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\[', right: '\\]', display: true },
+      { left: '\\(', right: '\\)', display: false },
+      { left: '$', right: '$', display: false }
+    ],
+    throwOnError: false
+  });
+});
+</script>
+</body>
+</html>

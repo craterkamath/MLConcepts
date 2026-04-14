@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classification - ML Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+:root{--bg:#0d1117;--surface:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--green:#3fb950;--orange:#d29922;--red:#f85149;--purple:#bc8cff;--pink:#f778ba;--cyan:#39d2c0;--yellow:#e3b341}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;line-height:1.6}
+header{padding:2rem 2rem 1rem;max-width:1400px;margin:0 auto}
+header h1{font-size:2rem;margin-bottom:.25rem}
+header p{color:var(--muted);font-size:1.05rem}
+.back-link{display:inline-block;margin-bottom:1rem;color:var(--accent);text-decoration:none;font-size:.9rem}
+.back-link:hover{text-decoration:underline}
+.tabs{display:flex;gap:.5rem;padding:0 2rem;max-width:1400px;margin:1rem auto 0;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab{padding:.6rem 1.2rem;background:none;border:none;color:var(--muted);cursor:pointer;font-size:.95rem;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none;padding:1.5rem 2rem;max-width:1400px;margin:0 auto}
+.tab-content.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(580px,1fr));gap:1.5rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-header{padding:1rem 1.2rem .5rem;font-size:1.15rem;font-weight:600}
+.eq-block{padding:.5rem 1.2rem;overflow-x:auto}
+.eq-block .katex-display{margin:.4rem 0}
+.plot-container{padding:.5rem 1rem;min-height:320px}
+.controls{padding:.5rem 1.2rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.controls label{color:var(--muted);font-size:.85rem;display:flex;align-items:center;gap:.5rem}
+.controls input[type=range]{width:140px;accent-color:var(--accent)}
+.controls .val{color:var(--accent);font-weight:600;min-width:36px;text-align:center;font-size:.85rem}
+details{padding:.8rem 1.2rem 1rem}
+details summary{cursor:pointer;color:var(--muted);font-size:.85rem;margin-bottom:.5rem}
+details p,details ul{font-size:.88rem;color:var(--text);margin-bottom:.5rem}
+details ul{padding-left:1.2rem}
+details li{margin-bottom:.25rem}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem 1.2rem .8rem}
+.tag{padding:2px 8px;border-radius:4px;font-size:.75rem;font-weight:500}
+.tag-use{background:rgba(88,166,255,.15);color:var(--accent)}
+.tag-prop{background:rgba(63,185,80,.15);color:var(--green)}
+.tag-warn{background:rgba(210,153,34,.15);color:var(--orange)}
+.tag-fw{background:rgba(188,140,255,.15);color:var(--purple)}
+.comparison-table{width:100%;border-collapse:collapse;font-size:.85rem;margin:1rem 0}
+.comparison-table th,.comparison-table td{border:1px solid var(--border);padding:.5rem .6rem;text-align:left}
+.comparison-table th{background:var(--surface);color:var(--accent);font-weight:600;white-space:nowrap}
+.comparison-table td{color:var(--text)}
+.comparison-table tr:nth-child(even) td{background:rgba(22,27,34,.6)}
+.card.full-width{grid-column:1/-1}
+.interview-tip{margin:.6rem 0;padding:.6rem .8rem;background:rgba(88,166,255,.08);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;font-size:.85rem;color:var(--text)}
+.interview-tip strong{color:var(--accent)}
+.key-insight{margin:.6rem 0;padding:.6rem .8rem;background:rgba(63,185,80,.08);border-left:3px solid var(--green);border-radius:0 6px 6px 0;font-size:.85rem;color:var(--text)}
+.key-insight strong{color:var(--green)}
+.highlight{margin:.6rem 0;padding:.6rem .8rem;background:rgba(188,140,255,.08);border-left:3px solid var(--purple);border-radius:0 6px 6px 0;font-size:.85rem;color:var(--text)}
+.highlight strong{color:var(--purple)}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="index.html">Back to Index</a>
+  <h1>Classification</h1>
+  <p>Decision boundaries, probabilistic models, and margin-based classifiers</p>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="probabilistic">Probabilistic Classifiers</button>
+  <button class="tab" data-tab="distance">Distance &amp; Margin-Based</button>
+  <button class="tab" data-tab="multiclass">Multi-class Strategies</button>
+  <button class="tab" data-tab="comparison">Comparison</button>
+</div>
+
+<!-- ===== TAB 1: Probabilistic ===== -->
+<div class="tab-content active" id="tab-probabilistic">
+<div class="grid">
+
+<!-- Card 1: Logistic Regression -->
+<div class="card">
+  <div class="card-header">1. Logistic Regression</div>
+  <div class="eq-block">
+    $$P(y=1|x) = \sigma(w^Tx + b) = \frac{1}{1+e^{-(w^Tx+b)}}$$
+    $$L = -\frac{1}{n}\sum\bigl[y\log\hat{y} + (1-y)\log(1-\hat{y})\bigr]$$
+    $$\nabla_w L = \frac{1}{n}X^T(\hat{y} - y)$$
+  </div>
+  <div class="plot-container" id="plot-logreg"></div>
+  <div class="controls">
+    <label>Regularization (C): <input type="range" id="logreg-c" min="-2" max="3" step="0.2" value="1"><span class="val" id="logreg-c-val">10</span></label>
+  </div>
+  <details>
+    <summary>Description</summary>
+    <ul>
+      <li>Despite its name, logistic regression is a <strong>classifier</strong>, not a regression model. It models the probability of class membership directly.</li>
+      <li>Produces a <strong>linear decision boundary</strong> in feature space (where P = 0.5).</li>
+      <li>Extends to multiclass via softmax (multinomial logistic regression).</li>
+      <li>Regularization: <strong>L1</strong> produces sparse feature weights (feature selection), <strong>L2</strong> (default in sklearn) shrinks all weights uniformly.</li>
+      <li>No closed-form solution; optimized with gradient descent, L-BFGS, or Newton-CG methods.</li>
+      <li>Logistic regression outputs are <strong>well-calibrated</strong> probabilities since it directly optimizes log-likelihood.</li>
+      <li>Feature scaling matters for regularized logistic regression (L1/L2 penalize magnitude).</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "Why is it called regression if it's a classifier?" -- It models the log-odds (a continuous value) as a linear function of features, then maps to probability via sigmoid. The "regression" refers to this linear model of log-odds.
+    </div>
+    <div class="key-insight">
+      <strong>Key Insight:</strong> The decision boundary is where $w^Tx + b = 0$. The weight vector $w$ is perpendicular to this boundary, and $b/\|w\|$ is the signed distance from the origin to the boundary.
+    </div>
+    <div class="highlight">
+      <strong>🧠 Mnemonic — "SLOW":</strong> <strong>S</strong>igmoid squashes, <strong>L</strong>og-odds are linear, <strong>O</strong>utput is probability, <strong>W</strong>eights show importance. The logit (log-odds) is: $\log\frac{P}{1-P} = w^Tx + b$. Each weight $w_j$ means "a 1-unit increase in $x_j$ changes the log-odds by $w_j$."
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Linear boundary</span>
+    <span class="tag tag-prop">Probabilistic output</span>
+    <span class="tag tag-warn">Binary CE loss</span>
+    <span class="tag tag-fw">sklearn LogisticRegression</span>
+  </div>
+</div>
+
+<!-- Card 2: Naive Bayes -->
+<div class="card">
+  <div class="card-header">2. Naive Bayes</div>
+  <div class="eq-block">
+    $$P(y|x_1,\dots,x_n) \propto P(y)\prod_{i=1}^n P(x_i|y)$$
+  </div>
+  <div class="plot-container" id="plot-nb"></div>
+  <div class="controls">
+    <label>Separation: <input type="range" id="nb-sep" min="1" max="5" step="0.5" value="2.5"><span class="val" id="nb-sep-val">2.5</span></label>
+  </div>
+  <details>
+    <summary>Description</summary>
+    <ul>
+      <li>Applies Bayes' theorem with a strong <strong>conditional independence assumption</strong>: features are independent given the class label.</li>
+      <li><strong>Gaussian NB</strong>: continuous features, assumes each feature is Gaussian per class.</li>
+      <li><strong>Multinomial NB</strong>: count features, widely used for text classification (bag-of-words).</li>
+      <li><strong>Bernoulli NB</strong>: binary features (presence/absence of terms).</li>
+      <li>Surprisingly effective for text classification despite the incorrect independence assumption.</li>
+      <li>Extremely fast: training is just counting occurrences. Works well with small data and high-dimensional features.</li>
+      <li>Laplace smoothing (alpha=1) prevents zero probabilities for unseen feature-class combinations.</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "Why does Naive Bayes work well despite the wrong assumption?" -- The independence assumption affects the probability magnitudes but often preserves the correct ranking. For classification, you only need the correct argmax, not calibrated probabilities.
+    </div>
+    <div class="key-insight">
+      <strong>Key Insight:</strong> The decision boundary of Gaussian NB can be quadratic (curved) because each class can have different variances. If all classes share the same covariance, the boundary becomes linear (equivalent to Linear Discriminant Analysis).
+    </div>
+    <div class="highlight">
+      <strong>🧠 Mnemonic — "NBC":</strong> <strong>N</strong>aive = independence assumed, <strong>B</strong>ayes = posterior ∝ prior × likelihood, <strong>C</strong>ounting = that's all training does. Laplace smoothing formula: $P(x_i|y) = \frac{\text{count}(x_i, y) + \alpha}{N_y + \alpha \cdot |V|}$ — adds $\alpha$ phantom observations to prevent zero probabilities.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-warn">Independence assumption</span>
+    <span class="tag tag-prop">Fast training</span>
+    <span class="tag tag-use">Text classification</span>
+    <span class="tag tag-prop">Works with small data</span>
+    <span class="tag tag-fw">GaussianNB / MultinomialNB</span>
+  </div>
+</div>
+
+<!-- Card 3: Softmax -->
+<div class="card">
+  <div class="card-header">3. Multinomial Logistic Regression (Softmax)</div>
+  <div class="eq-block">
+    $$P(y=k|x) = \frac{e^{w_k^Tx}}{\sum_{j=1}^K e^{w_j^Tx}}$$
+    $$L = -\frac{1}{n}\sum_i\sum_k y_{ik}\log\hat{y}_{ik}$$
+  </div>
+  <div class="plot-container" id="plot-softmax"></div>
+  <details>
+    <summary>Description</summary>
+    <ul>
+      <li>Generalizes logistic regression to <strong>K classes</strong>. Each class has its own weight vector $w_k$.</li>
+      <li>Decision boundaries between any two classes are <strong>linear</strong> (piecewise linear overall).</li>
+      <li>Softmax output ensures probabilities sum to 1 across all classes.</li>
+      <li>For K=2, softmax is equivalent to one-vs-rest logistic regression.</li>
+      <li><strong>Softmax (joint training)</strong>: single model, trained end-to-end, shared representation.</li>
+      <li><strong>OvR</strong>: K independent binary classifiers, can use any binary classifier, easier to parallelize.</li>
+      <li>Loss is categorical cross-entropy (negative log-likelihood of the correct class).</li>
+      <li>Numerically: subtract max logit before exp to prevent overflow (log-sum-exp trick).</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "Softmax vs sigmoid for multi-class?" -- Softmax enforces mutual exclusivity (exactly one class), outputting a proper distribution. Sigmoid treats each output independently (used for multi-label). For single-label multi-class, always use softmax.
+    </div>
+    <div class="key-insight">
+      <strong>Key Insight — Temperature Scaling:</strong> Dividing logits by $T$ before softmax: $P(y{=}k|x) = \frac{e^{z_k/T}}{\sum_j e^{z_j/T}}$. High $T$ → uniform (soft) outputs; $T \to 0$ → argmax (hard). Used in knowledge distillation and neural network calibration.
+    </div>
+    <div class="highlight">
+      <strong>🧠 Mnemonic:</strong> "Softmax = Sigmoid's big sibling" — for K=2 it reduces to sigmoid. Temperature is a thermostat: <strong>hot</strong> = soft/uncertain, <strong>cold</strong> = sharp/confident.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Multi-class extension</span>
+    <span class="tag tag-prop">Probabilities sum to 1</span>
+    <span class="tag tag-warn">Cross-entropy loss</span>
+    <span class="tag tag-fw">sklearn multi_class='multinomial'</span>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ===== TAB 2: Distance & Margin ===== -->
+<div class="tab-content" id="tab-distance">
+<div class="grid">
+
+<!-- Card 4: KNN -->
+<div class="card">
+  <div class="card-header">4. K-Nearest Neighbors (KNN)</div>
+  <div class="plot-container" id="plot-knn"></div>
+  <div class="controls">
+    <label>K: <input type="range" id="knn-k" min="0" max="4" step="1" value="1"><span class="val" id="knn-k-val">3</span></label>
+  </div>
+  <details>
+    <summary>Description</summary>
+    <ul>
+      <li><strong>Lazy learner</strong>: no training phase at all. The entire dataset is the model.</li>
+      <li>At prediction time: find K nearest neighbors by distance, take majority vote for classification.</li>
+      <li>K=1: complex, jagged boundary (overfits, memorizes noise). Large K: smooth boundary (may underfit).</li>
+      <li>Distance metric matters: Euclidean (default), Manhattan (L1, robust to outliers), Minkowski (generalized).</li>
+      <li><strong>Curse of dimensionality</strong>: in high-d spaces, all points become equidistant, destroying the notion of "nearest."</li>
+      <li>Computational cost: O(nd) per prediction (brute force), or O(d log n) with KD-tree / ball tree.</li>
+      <li><strong>Weighted KNN</strong>: closer neighbors get higher weight (e.g., 1/distance), reducing sensitivity to K choice.</li>
+      <li>Feature scaling is critical: features with large ranges dominate the distance computation.</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "What is the bias-variance tradeoff in KNN?" -- Small K = low bias, high variance (boundary follows noise). Large K = high bias, low variance (boundary is overly smooth). The optimal K balances these and is typically found via cross-validation.
+    </div>
+    <div class="key-insight">
+      <strong>Key Insight:</strong> KNN's decision boundary is a Voronoi tessellation when K=1. As K increases, the boundary smooths because each prediction averages over more neighbors, effectively applying spatial smoothing.
+    </div>
+    <div class="highlight">
+      <strong>🧠 Mnemonic — "KNN = Keep Neighbors Near":</strong> No training (lazy), K is the bias-variance knob (small K = wiggly, large K = smooth), use odd K to avoid ties. The <strong>only</strong> major classifier with zero training cost but expensive prediction — the opposite of most models.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Lazy learner</span>
+    <span class="tag tag-warn">O(nd) prediction</span>
+    <span class="tag tag-warn">Curse of dimensionality</span>
+    <span class="tag tag-prop">No training</span>
+    <span class="tag tag-prop">K=odd avoids ties</span>
+  </div>
+</div>
+
+<!-- Card 5: SVM -->
+<div class="card">
+  <div class="card-header">5. Support Vector Machine (SVM)</div>
+  <div class="eq-block">
+    $$\text{Hard margin: } \min \tfrac{1}{2}\|w\|^2 \quad \text{s.t. } y_i(w^Tx_i + b) \ge 1$$
+    $$\text{Soft margin: } \min \tfrac{1}{2}\|w\|^2 + C\sum_i \xi_i \quad \text{s.t. } y_i(w^Tx_i+b) \ge 1-\xi_i$$
+    $$\text{Hinge loss: } L = \max(0,\; 1 - y\hat{y})$$
+  </div>
+  <div class="plot-container" id="plot-svm"></div>
+  <div class="controls">
+    <label>C: <input type="range" id="svm-c" min="-1" max="3" step="0.2" value="1"><span class="val" id="svm-c-val">10</span></label>
+  </div>
+  <details>
+    <summary>Description</summary>
+    <ul>
+      <li>Finds the hyperplane that <strong>maximizes the margin</strong> between classes.</li>
+      <li><strong>Support vectors</strong> = points on or within the margin. Only these affect the decision boundary; removing any non-support-vector point has zero effect.</li>
+      <li><strong>C parameter</strong>: trade-off between margin width and misclassification. Low C = wide margin + more violations; high C = narrow margin + fewer violations.</li>
+      <li>Soft margin allows some violations via <strong>slack variables</strong> (xi_i). Each violation incurs a penalty proportional to its distance from the correct side.</li>
+      <li>Hinge loss: $L = \max(0, 1 - y\hat{y})$ -- zero when correctly classified with margin >= 1, linear penalty otherwise.</li>
+      <li>Dual formulation uses Lagrange multipliers and only depends on dot products, enabling the <strong>kernel trick</strong>.</li>
+      <li>Works especially well in high-dimensional spaces where d >> n (e.g., text classification, genomics).</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "Why maximize the margin?" -- A larger margin provides better generalization by creating more separation between classes. PAC learning theory shows the generalization error is bounded by margin size, independent of dimensionality.
+    </div>
+    <div class="key-insight">
+      <strong>Key Insight:</strong> The margin width is $2/\|w\|$. Minimizing $\|w\|^2$ maximizes the margin. The number of support vectors relative to training size indicates model complexity -- fewer SVs = simpler model.
+    </div>
+    <div class="highlight">
+      <strong>🧠 Mnemonic — "SVM = Street, Violations, Maximize":</strong> The margin is a "street" between classes. <strong>C</strong> controls how many <strong>V</strong>iolations (misclassified points) you tolerate. The goal is to <strong>M</strong>aximize the street width. Wide street = better generalization.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Maximum margin</span>
+    <span class="tag tag-prop">Support vectors</span>
+    <span class="tag tag-warn">Hinge loss</span>
+    <span class="tag tag-use">C controls margin/violations</span>
+  </div>
+</div>
+
+<!-- Card 6: Kernel Trick -->
+<div class="card">
+  <div class="card-header">6. Kernel Trick (SVM)</div>
+  <div class="eq-block">
+    $$K(x_i, x_j) = \phi(x_i) \cdot \phi(x_j)$$
+    $$\text{RBF: } K(x,x') = \exp\!\bigl(-\gamma\|x-x'\|^2\bigr)$$
+    $$\text{Polynomial: } K(x,x') = (x \cdot x' + c)^d$$
+  </div>
+  <div class="plot-container" id="plot-kernel"></div>
+  <div class="controls">
+    <label>gamma: <input type="range" id="kernel-gamma" min="-2" max="2" step="0.2" value="0"><span class="val" id="kernel-gamma-val">1.0</span></label>
+  </div>
+  <details>
+    <summary>Description</summary>
+    <ul>
+      <li>Maps data to a higher (even infinite) dimensional space <strong>without computing the mapping explicitly</strong>.</li>
+      <li>Only dot products in the high-dimensional space are needed = kernel evaluation. This avoids the computational cost of working in high-d directly.</li>
+      <li><strong>RBF kernel</strong>: equivalent to an infinite-dimensional feature space (Taylor expansion of Gaussian has infinite terms).</li>
+      <li>gamma controls the "reach" of each support vector: small gamma = smooth boundary (each SV influences a wide area), large gamma = complex boundary (each SV only affects nearby points, overfitting).</li>
+      <li>Common kernels: <strong>linear</strong> (no transform, $K = x \cdot x'$), <strong>polynomial</strong> (feature interactions up to degree d), <strong>RBF/Gaussian</strong> (local similarity).</li>
+      <li>Practical advice: try RBF first as the default kernel. If data is linearly separable or very high-d, use linear kernel.</li>
+      <li>Kernel matrix (Gram matrix) must be positive semi-definite (Mercer's condition) to guarantee a valid inner product space.</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "Explain the kernel trick in simple terms." -- Instead of explicitly transforming every data point to a high-dimensional space (expensive), we compute the similarity between pairs of points directly using a kernel function. This gives the same result as if we had transformed and taken the dot product, but at a fraction of the cost.
+    </div>
+    <div class="key-insight">
+      <strong>Key Insight:</strong> The RBF kernel with very large gamma makes SVM behave like KNN (each support vector only influences its immediate neighborhood). With very small gamma, it approximates a linear kernel.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Implicit high-dim mapping</span>
+    <span class="tag tag-prop">RBF = infinite dim</span>
+    <span class="tag tag-warn">gamma controls complexity</span>
+    <span class="tag tag-prop">Kernel matrix must be PSD</span>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ===== TAB 3: Multi-class ===== -->
+<div class="tab-content" id="tab-multiclass">
+<div class="grid">
+
+<!-- Card 7: OvR and OvO -->
+<div class="card full-width">
+  <div class="card-header">7. One-vs-Rest (OvR) and One-vs-One (OvO)</div>
+  <details open>
+    <summary>Description</summary>
+    <p><strong>One-vs-Rest (OvR):</strong></p>
+    <ul>
+      <li>Train K binary classifiers, each distinguishing class k from all other classes.</li>
+      <li>At prediction: run all K classifiers, pick the class with the highest confidence score.</li>
+      <li>Requires only O(K) classifiers.</li>
+      <li>Training sets are imbalanced (1 class vs K-1 classes combined).</li>
+    </ul>
+    <p style="margin-top:.5rem"><strong>One-vs-One (OvO):</strong></p>
+    <ul>
+      <li>Train K(K-1)/2 binary classifiers for all pairs of classes.</li>
+      <li>At prediction: majority vote across all pair classifiers.</li>
+      <li>O(K^2) classifiers, but each is trained on a smaller subset of data.</li>
+    </ul>
+    <table class="comparison-table" style="margin:.8rem 0">
+      <tr><th>Aspect</th><th>OvR</th><th>OvO</th></tr>
+      <tr><td># Classifiers</td><td>K</td><td>K(K-1)/2</td></tr>
+      <tr><td>Training data per classifier</td><td>All samples</td><td>Samples from 2 classes</td></tr>
+      <tr><td>Training balance</td><td>Imbalanced</td><td>More balanced</td></tr>
+      <tr><td>sklearn default for SVM</td><td>No</td><td>Yes (SVC)</td></tr>
+      <tr><td>sklearn default for LogReg</td><td>Yes</td><td>No</td></tr>
+    </table>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "When would you choose OvO over OvR?" -- OvO is preferred when the base classifier is expensive on large datasets (like SVM with kernels) because each OvO classifier trains on only a subset of data. OvR is simpler and preferred when the classifier scales well with data size.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">OvR: K classifiers</span>
+    <span class="tag tag-use">OvO: K(K-1)/2 classifiers</span>
+    <span class="tag tag-fw">sklearn OneVsRestClassifier</span>
+  </div>
+</div>
+
+<!-- Card 8: Multi-label -->
+<div class="card">
+  <div class="card-header">8. Multi-label Classification</div>
+  <details open>
+    <summary>Description</summary>
+    <ul>
+      <li>Each sample can belong to <strong>multiple classes simultaneously</strong> (not mutually exclusive).</li>
+      <li>Use <strong>independent sigmoid per class</strong> (not softmax). Each output is an independent binary decision.</li>
+      <li>Loss: binary cross-entropy per label.</li>
+      <li>Examples: image tagging, document categorization, music genre classification.</li>
+      <li><strong>Threshold selection</strong> matters: default 0.5 may not be optimal; tune per label.</li>
+      <li>Metrics: subset accuracy (exact match), Hamming loss, per-label F1, macro/micro averaged F1.</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "Multi-class vs multi-label?" -- Multi-class: each sample belongs to exactly one of K classes (mutually exclusive, use softmax). Multi-label: each sample can belong to any combination of classes (not exclusive, use independent sigmoids). Example: an image is classified as "cat" (multi-class) vs tagged as "outdoor", "sunny", "animal" (multi-label).
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Independent sigmoids</span>
+    <span class="tag tag-warn">Not softmax</span>
+    <span class="tag tag-prop">Binary CE per label</span>
+    <span class="tag tag-fw">sklearn MultiOutputClassifier</span>
+  </div>
+</div>
+
+<!-- Card: Confusion Matrix -->
+<div class="card full-width">
+  <div class="card-header">Confusion Matrix</div>
+  <div class="eq-block">
+    $$\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN} \qquad \text{Error Rate} = 1 - \text{Accuracy}$$
+  </div>
+  <details open>
+    <summary>Description</summary>
+    <table class="comparison-table" style="margin:.5rem 0;text-align:center">
+      <tr><th></th><th>Predicted Positive</th><th>Predicted Negative</th></tr>
+      <tr><td><strong>Actual Positive</strong></td><td style="color:var(--green)"><strong>TP</strong> (True Positive)</td><td style="color:var(--red)"><strong>FN</strong> (False Negative)<br>"Type II error"</td></tr>
+      <tr><td><strong>Actual Negative</strong></td><td style="color:var(--red)"><strong>FP</strong> (False Positive)<br>"Type I error"</td><td style="color:var(--green)"><strong>TN</strong> (True Negative)</td></tr>
+    </table>
+    <ul>
+      <li><strong>TP</strong>: correctly predicted positive. <strong>TN</strong>: correctly predicted negative.</li>
+      <li><strong>FP</strong> (false alarm): predicted positive, but actually negative.</li>
+      <li><strong>FN</strong> (miss): predicted negative, but actually positive.</li>
+      <li>Accuracy is misleading on imbalanced data — a 99% negative dataset gives 99% accuracy by predicting all negatives.</li>
+    </ul>
+    <div class="highlight">
+      <strong>🧠 Mnemonic — "The second word is the truth":</strong> In <strong>True</strong> Positive / <strong>True</strong> Negative, the prediction was <em>correct</em>. In <strong>False</strong> Positive / <strong>False</strong> Negative, the prediction was <em>wrong</em>. The second word (Positive/Negative) is <em>what the model predicted</em>.
+    </div>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> Always clarify which class is "positive." In medical testing, positive = disease present (so FN = missed disease = dangerous). In spam filtering, positive = spam (so FP = good email sent to spam = annoying). The cost of FP vs FN depends entirely on the application.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Foundation of all metrics</span>
+    <span class="tag tag-warn">Accuracy misleads on imbalanced data</span>
+  </div>
+</div>
+
+<!-- Card: ROC-AUC -->
+<div class="card">
+  <div class="card-header">ROC Curve &amp; AUC</div>
+  <div class="eq-block">
+    $$\text{TPR (Recall)} = \frac{TP}{TP + FN} \qquad \text{FPR} = \frac{FP}{FP + TN}$$
+    $$\text{AUC} = P(\text{score}(x^+) > \text{score}(x^-))$$
+  </div>
+  <details open>
+    <summary>Description</summary>
+    <ul>
+      <li>ROC curve plots <strong>TPR (sensitivity)</strong> vs <strong>FPR (1 − specificity)</strong> as the classification threshold varies from 0 to 1.</li>
+      <li><strong>AUC = 0.5</strong>: random classifier (diagonal line). <strong>AUC = 1.0</strong>: perfect separation.</li>
+      <li>AUC has a beautiful probabilistic interpretation: it's the probability that a randomly chosen positive example has a higher score than a randomly chosen negative example.</li>
+      <li>ROC-AUC is <strong>threshold-independent</strong> — it evaluates the ranking quality of the model, not a specific operating point.</li>
+      <li><strong>Invariant to class balance</strong>: unlike accuracy, ROC-AUC doesn't change if you resample the test set to different class ratios (both axes use within-class rates).</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "When is ROC-AUC misleading?" — On highly imbalanced data (e.g., 1% positive), a model can have high AUC but useless precision. The FPR denominator (FP + TN) is dominated by TN, so even many false positives barely move FPR. Use <strong>Precision-Recall AUC</strong> instead for imbalanced problems.
+    </div>
+    <div class="highlight">
+      <strong>🧠 Mnemonic:</strong> ROC = "<strong>R</strong>anking <strong>O</strong>ver <strong>C</strong>lasses." AUC measures how well you <em>rank</em> positives above negatives. Diagonal = coin flip. Hug the top-left corner = good model.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Threshold-independent</span>
+    <span class="tag tag-prop">AUC = ranking quality</span>
+    <span class="tag tag-warn">Can mislead on imbalanced data</span>
+    <span class="tag tag-fw">sklearn roc_auc_score</span>
+  </div>
+</div>
+
+<!-- Card: Precision, Recall & F1 -->
+<div class="card">
+  <div class="card-header">Precision, Recall &amp; F1 Score</div>
+  <div class="eq-block">
+    $$\text{Precision} = \frac{TP}{TP + FP} \quad \text{Recall} = \frac{TP}{TP + FN} \quad F_1 = \frac{2 \cdot P \cdot R}{P + R} = \frac{2 \cdot TP}{2 \cdot TP + FP + FN}$$
+    $$F_\beta = \frac{(1+\beta^2) \cdot P \cdot R}{\beta^2 \cdot P + R}$$
+  </div>
+  <details open>
+    <summary>Description</summary>
+    <ul>
+      <li><strong>Precision</strong> (positive predictive value): "Of all predicted positives, how many are truly positive?" Answers: "Can I trust a positive prediction?"</li>
+      <li><strong>Recall</strong> (sensitivity/TPR): "Of all actual positives, how many did we find?" Answers: "Did we miss any positives?"</li>
+      <li><strong>F1 score</strong>: harmonic mean of precision and recall. Penalizes extreme imbalances — both P and R must be high for high F1.</li>
+      <li>$F_\beta$: $\beta > 1$ weights recall more (e.g., $F_2$ for medical screening); $\beta < 1$ weights precision more (e.g., $F_{0.5}$ for search results).</li>
+      <li><strong>Precision-Recall curve</strong>: preferred over ROC on <strong>imbalanced datasets</strong> because precision is directly affected by class imbalance (FP matters more when negatives dominate).</li>
+      <li><strong>Precision vs Recall tradeoff</strong>: lowering the threshold increases recall but decreases precision (more predictions → more true catches but also more false alarms).</li>
+    </ul>
+    <div class="highlight">
+      <strong>🧠 Mnemonic:</strong> <strong>P</strong>recision = "<strong>P</strong>urity of positives" (how clean are your positive predictions?). <strong>R</strong>ecall = "<strong>R</strong>etrieve all positives" (did you find them all?). F1 = you need <strong>both</strong>.
+    </div>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "When to use PR-AUC over ROC-AUC?" — Use PR-AUC when the <strong>positive class is rare</strong> (fraud detection, disease screening, anomaly detection). A model with high ROC-AUC can still have terrible precision on the rare class. PR-AUC directly measures performance on the minority class you care about.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">F1 = harmonic mean</span>
+    <span class="tag tag-prop">PR-AUC for imbalanced data</span>
+    <span class="tag tag-warn">Precision-recall tradeoff</span>
+    <span class="tag tag-fw">sklearn f1_score, precision_recall_curve</span>
+  </div>
+</div>
+
+<!-- Card 9: Calibration -->
+<div class="card">
+  <div class="card-header">9. Calibration</div>
+  <div class="eq-block">
+    $$\text{Perfect calibration: among predictions with } P(y{=}1)=p,\text{ exactly fraction } p \text{ are positive}$$
+  </div>
+  <div class="plot-container" id="plot-calibration"></div>
+  <details>
+    <summary>Description</summary>
+    <ul>
+      <li>Many models output scores that are <strong>not true probabilities</strong>.</li>
+      <li>Calibration = making predicted probabilities match actual frequencies.</li>
+      <li><strong>Platt scaling</strong>: fit a sigmoid to the model's logits (2 parameters).</li>
+      <li><strong>Isotonic regression</strong>: non-parametric, piecewise-constant calibration map.</li>
+      <li><strong>Temperature scaling</strong>: divide logits by a learned temperature T (popular for neural nets).</li>
+      <li>Random forests tend to be poorly calibrated (biased toward 0.5). Logistic regression is usually well-calibrated.</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> "When does calibration matter?" -- Whenever you need actual probabilities, not just rankings. Examples: medical diagnosis (probability of disease), fraud detection (threshold depends on true probability), ensemble methods (combining model outputs), any downstream decision that uses predicted probabilities.
+    </div>
+    <div class="key-insight">
+      <strong>Key Insight:</strong> SVMs and boosted trees are typically overconfident (sigmoid-shaped calibration curve). Temperature scaling with a single parameter T is the simplest post-hoc fix: divide all logits by T > 1 to soften the distribution.
+    </div>
+  </details>
+  <div class="tags">
+    <span class="tag tag-use">Platt scaling</span>
+    <span class="tag tag-use">Isotonic regression</span>
+    <span class="tag tag-prop">Temperature scaling</span>
+    <span class="tag tag-fw">Reliability diagram</span>
+  </div>
+</div>
+
+</div>
+</div>
+
+<!-- ===== TAB 4: Comparison ===== -->
+<div class="tab-content" id="tab-comparison">
+<div class="grid">
+<div class="card full-width">
+  <div class="card-header">Algorithm Comparison</div>
+  <div style="padding:1rem;overflow-x:auto">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Algorithm</th><th>Boundary</th><th>Probabilistic</th><th>Training</th><th>Prediction</th><th>Pros</th><th>Cons</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Logistic Regression</strong></td>
+          <td>Linear</td><td>Yes</td><td>O(nd)</td><td>O(d)</td>
+          <td>Probabilistic, interpretable, well-calibrated</td>
+          <td>Linear boundary only</td>
+        </tr>
+        <tr>
+          <td><strong>Naive Bayes</strong></td>
+          <td>Can be nonlinear</td><td>Yes</td><td>O(nd)</td><td>O(d)</td>
+          <td>Very fast, works with small data</td>
+          <td>Independence assumption rarely holds</td>
+        </tr>
+        <tr>
+          <td><strong>KNN</strong></td>
+          <td>Nonlinear</td><td>No (can approx)</td><td>None</td><td>O(nd)</td>
+          <td>Simple, no assumptions, non-parametric</td>
+          <td>Slow prediction, curse of dimensionality</td>
+        </tr>
+        <tr>
+          <td><strong>SVM (linear)</strong></td>
+          <td>Linear</td><td>No (calibrate)</td><td>O(n^2 d)</td><td>O(d)</td>
+          <td>Max margin, works in high-d</td>
+          <td>Not probabilistic, slow training on large n</td>
+        </tr>
+        <tr>
+          <td><strong>SVM (RBF)</strong></td>
+          <td>Nonlinear</td><td>No</td><td>O(n^2 d)</td><td>O(n_sv * d)</td>
+          <td>Flexible, powerful</td>
+          <td>Slow, kernel/hyperparameter choice</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <details>
+    <summary>When to Use Which Classifier</summary>
+    <ul>
+      <li><strong>Small dataset, high-d features (text):</strong> Naive Bayes or linear SVM -- both handle sparse high-dimensional data well.</li>
+      <li><strong>Need interpretable probabilities:</strong> Logistic Regression -- well-calibrated, coefficients are interpretable as log-odds.</li>
+      <li><strong>Few features, nonlinear boundary:</strong> SVM with RBF kernel or KNN -- both can capture complex boundaries.</li>
+      <li><strong>Large dataset, fast prediction needed:</strong> Logistic Regression -- O(d) prediction, easy to deploy.</li>
+      <li><strong>Quick baseline:</strong> Logistic Regression for linear, or start with SVM (RBF) for nonlinear.</li>
+      <li><strong>No training time budget:</strong> KNN -- zero training, but prediction is slow.</li>
+    </ul>
+    <div class="interview-tip">
+      <strong>Interview Tip:</strong> When asked "which classifier would you choose?", always ask about: (1) dataset size, (2) number of features, (3) need for probabilities, (4) interpretability requirements, (5) latency constraints. There is no universally best classifier -- it depends on the problem context.
+    </div>
+  </details>
+</div>
+</div>
+</div>
+
+<script>
+// ===== Tab switching =====
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== Utility: seeded random =====
+function seededRandom(seed) {
+  let s = seed;
+  return function() {
+    s = (s * 16807 + 0) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+function randn(rng) {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+
+const plotLayout = {
+  paper_bgcolor: '#0d1117',
+  plot_bgcolor: '#161b22',
+  font: { color: '#e6edf3', family: "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif", size: 11 },
+  margin: { t: 30, b: 40, l: 45, r: 20 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' }
+};
+
+// ===== 1. Logistic Regression =====
+(function() {
+  const rng = seededRandom(42);
+  const N = 60;
+  const x0 = [], y0 = [], x1 = [], y1 = [];
+  for (let i = 0; i < N; i++) {
+    const px = randn(rng) * 0.8 - 1.2, py = randn(rng) * 0.8 - 0.5;
+    x0.push(px); y0.push(py);
+  }
+  for (let i = 0; i < N; i++) {
+    const px = randn(rng) * 0.8 + 1.2, py = randn(rng) * 0.8 + 0.5;
+    x1.push(px); y1.push(py);
+  }
+
+  function fitAndPlot(C) {
+    const allX = x0.concat(x1), allY = y0.concat(y1);
+    const labels = new Array(N).fill(0).concat(new Array(N).fill(1));
+    // Simple gradient descent logistic regression
+    let w1 = 0, w2 = 0, b = 0;
+    const lr = 0.1, reg = 1 / C;
+    for (let iter = 0; iter < 300; iter++) {
+      let gw1 = 0, gw2 = 0, gb = 0;
+      for (let i = 0; i < 2 * N; i++) {
+        const z = w1 * allX[i] + w2 * allY[i] + b;
+        const p = 1 / (1 + Math.exp(-z));
+        const err = p - labels[i];
+        gw1 += err * allX[i]; gw2 += err * allY[i]; gb += err;
+      }
+      gw1 = gw1 / (2 * N) + reg * w1;
+      gw2 = gw2 / (2 * N) + reg * w2;
+      gb /= (2 * N);
+      w1 -= lr * gw1; w2 -= lr * gw2; b -= lr * gb;
+    }
+    // Decision boundary heatmap
+    const gSize = 50;
+    const xr = [], yr = [], zr = [];
+    for (let j = 0; j < gSize; j++) {
+      const row = [];
+      const yv = -3 + 6 * j / (gSize - 1);
+      yr.push(yv);
+      for (let i = 0; i < gSize; i++) {
+        const xv = -3 + 6 * i / (gSize - 1);
+        if (j === 0) xr.push(xv);
+        const z = w1 * xv + w2 * yv + b;
+        row.push(1 / (1 + Math.exp(-z)));
+      }
+      zr.push(row);
+    }
+    const heatmap = { x: xr, y: yr, z: zr, type: 'heatmap', colorscale: [[0, '#f85149'], [0.5, '#161b22'], [1, '#58a6ff']], showscale: false, opacity: 0.4 };
+    const cls0 = { x: x0, y: y0, mode: 'markers', type: 'scatter', marker: { color: '#f85149', size: 6, line: { color: '#e6edf3', width: 0.5 } }, name: 'Class 0' };
+    const cls1 = { x: x1, y: y1, mode: 'markers', type: 'scatter', marker: { color: '#58a6ff', size: 6, line: { color: '#e6edf3', width: 0.5 } }, name: 'Class 1' };
+    // Decision boundary line: w1*x + w2*y + b = 0 => y = -(w1*x+b)/w2
+    const bx = [-3, 3];
+    const by = [-(w1 * (-3) + b) / w2, -(w1 * 3 + b) / w2];
+    const boundary = { x: bx, y: by, mode: 'lines', type: 'scatter', line: { color: '#e3b341', width: 2, dash: 'dash' }, name: 'P=0.5 boundary' };
+
+    Plotly.newPlot('plot-logreg', [heatmap, cls0, cls1, boundary], {
+      ...plotLayout,
+      title: { text: 'Logistic Regression (C=' + C.toFixed(1) + ')', font: { size: 13, color: '#e6edf3' } },
+      xaxis: { ...plotLayout.xaxis, range: [-3, 3] },
+      yaxis: { ...plotLayout.yaxis, range: [-3, 3], scaleanchor: 'x' },
+      showlegend: false, height: 320
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  const slider = document.getElementById('logreg-c');
+  const valDisplay = document.getElementById('logreg-c-val');
+  function update() {
+    const C = Math.pow(10, parseFloat(slider.value));
+    valDisplay.textContent = C.toFixed(1);
+    fitAndPlot(C);
+  }
+  slider.addEventListener('input', update);
+  update();
+})();
+
+// ===== 2. Naive Bayes =====
+(function() {
+  function plotNB(sep) {
+    const rng = seededRandom(123);
+    const N = 80;
+    const x0 = [], y0 = [], x1 = [], y1 = [];
+    for (let i = 0; i < N; i++) {
+      x0.push(randn(rng) * 1.0 - sep / 2); y0.push(randn(rng) * 1.5);
+      x1.push(randn(rng) * 1.5 + sep / 2); y1.push(randn(rng) * 0.8);
+    }
+    // Compute Gaussian parameters per class
+    const mean = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
+    const variance = (arr, m) => arr.reduce((a, b) => a + (b - m) ** 2, 0) / arr.length;
+    const mx0 = mean(x0), my0 = mean(y0), mx1 = mean(x1), my1 = mean(y1);
+    const vx0 = variance(x0, mx0), vy0 = variance(y0, my0);
+    const vx1 = variance(x1, mx1), vy1 = variance(y1, my1);
+
+    function gaussLogProb(x, m, v) { return -0.5 * Math.log(2 * Math.PI * v) - (x - m) ** 2 / (2 * v); }
+
+    const gSize = 60;
+    const xr = [], yr = [], zr = [];
+    for (let j = 0; j < gSize; j++) {
+      const row = [];
+      const yv = -5 + 10 * j / (gSize - 1);
+      yr.push(yv);
+      for (let i = 0; i < gSize; i++) {
+        const xv = -5 + 10 * i / (gSize - 1);
+        if (j === 0) xr.push(xv);
+        const lp0 = gaussLogProb(xv, mx0, vx0) + gaussLogProb(yv, my0, vy0);
+        const lp1 = gaussLogProb(xv, mx1, vx1) + gaussLogProb(yv, my1, vy1);
+        const maxL = Math.max(lp0, lp1);
+        const p1 = Math.exp(lp1 - maxL) / (Math.exp(lp0 - maxL) + Math.exp(lp1 - maxL));
+        row.push(p1);
+      }
+      zr.push(row);
+    }
+    const heatmap = { x: xr, y: yr, z: zr, type: 'heatmap', colorscale: [[0, '#f85149'], [0.5, '#161b22'], [1, '#3fb950']], showscale: false, opacity: 0.4 };
+    const cls0 = { x: x0, y: y0, mode: 'markers', type: 'scatter', marker: { color: '#f85149', size: 5 }, name: 'Class 0' };
+    const cls1 = { x: x1, y: y1, mode: 'markers', type: 'scatter', marker: { color: '#3fb950', size: 5 }, name: 'Class 1' };
+    // Decision boundary contour
+    const contour = { x: xr, y: yr, z: zr, type: 'contour', contours: { start: 0.5, end: 0.5, size: 0 }, line: { color: '#e3b341', width: 2 }, showscale: false, showlabels: false };
+
+    Plotly.newPlot('plot-nb', [heatmap, contour, cls0, cls1], {
+      ...plotLayout,
+      title: { text: 'Gaussian Naive Bayes', font: { size: 13, color: '#e6edf3' } },
+      xaxis: { ...plotLayout.xaxis, range: [-5, 5] },
+      yaxis: { ...plotLayout.yaxis, range: [-5, 5], scaleanchor: 'x' },
+      showlegend: false, height: 320
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  const slider = document.getElementById('nb-sep');
+  const valDisplay = document.getElementById('nb-sep-val');
+  function update() {
+    const v = parseFloat(slider.value);
+    valDisplay.textContent = v.toFixed(1);
+    plotNB(v);
+  }
+  slider.addEventListener('input', update);
+  update();
+})();
+
+// ===== 3. Softmax (3-class) =====
+(function() {
+  const rng = seededRandom(77);
+  const N = 50;
+  const classes = [
+    { cx: -1.5, cy: 1, color: '#58a6ff' },
+    { cx: 1.5, cy: 1, color: '#3fb950' },
+    { cx: 0, cy: -1.5, color: '#bc8cff' }
+  ];
+  const pts = [];
+  classes.forEach((c, ci) => {
+    for (let i = 0; i < N; i++) {
+      pts.push({ x: randn(rng) * 0.7 + c.cx, y: randn(rng) * 0.7 + c.cy, label: ci });
+    }
+  });
+
+  // Fit softmax with gradient descent
+  const K = 3, D = 3; // features: x, y, bias
+  let W = Array.from({ length: K }, () => [rng() * 0.1, rng() * 0.1, rng() * 0.1]);
+  const lr = 0.05;
+  for (let iter = 0; iter < 500; iter++) {
+    const grad = Array.from({ length: K }, () => [0, 0, 0]);
+    for (const p of pts) {
+      const feat = [p.x, p.y, 1];
+      const logits = W.map(w => w[0] * feat[0] + w[1] * feat[1] + w[2] * feat[2]);
+      const maxL = Math.max(...logits);
+      const exps = logits.map(l => Math.exp(l - maxL));
+      const sumE = exps.reduce((a, b) => a + b, 0);
+      const probs = exps.map(e => e / sumE);
+      for (let k = 0; k < K; k++) {
+        const target = k === p.label ? 1 : 0;
+        for (let d = 0; d < D; d++) grad[k][d] += (probs[k] - target) * feat[d];
+      }
+    }
+    for (let k = 0; k < K; k++)
+      for (let d = 0; d < D; d++) W[k][d] -= lr * grad[k][d] / pts.length;
+  }
+
+  const gSize = 60;
+  const xr = [], yr = [], zr = [];
+  for (let j = 0; j < gSize; j++) {
+    const row = [];
+    const yv = -4 + 8 * j / (gSize - 1);
+    yr.push(yv);
+    for (let i = 0; i < gSize; i++) {
+      const xv = -4 + 8 * i / (gSize - 1);
+      if (j === 0) xr.push(xv);
+      const feat = [xv, yv, 1];
+      const logits = W.map(w => w[0] * feat[0] + w[1] * feat[1] + w[2] * feat[2]);
+      const maxL = Math.max(...logits);
+      const exps = logits.map(l => Math.exp(l - maxL));
+      const sumE = exps.reduce((a, b) => a + b, 0);
+      row.push(exps.indexOf(Math.max(...exps)));
+    }
+    zr.push(row);
+  }
+  const heatmap = { x: xr, y: yr, z: zr, type: 'heatmap', colorscale: [[0, 'rgba(88,166,255,0.25)'], [0.5, 'rgba(63,185,80,0.25)'], [1, 'rgba(188,140,255,0.25)']], showscale: false };
+  const traces = classes.map((c, ci) => ({
+    x: pts.filter(p => p.label === ci).map(p => p.x),
+    y: pts.filter(p => p.label === ci).map(p => p.y),
+    mode: 'markers', type: 'scatter',
+    marker: { color: c.color, size: 6 },
+    name: 'Class ' + ci
+  }));
+
+  Plotly.newPlot('plot-softmax', [heatmap, ...traces], {
+    ...plotLayout,
+    title: { text: 'Softmax (3-class)', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, range: [-4, 4] },
+    yaxis: { ...plotLayout.yaxis, range: [-4, 4], scaleanchor: 'x' },
+    showlegend: false, height: 320
+  }, { responsive: true, displayModeBar: false });
+})();
+
+// ===== 4. KNN =====
+(function() {
+  const rng = seededRandom(99);
+  const N = 40;
+  const classColors = ['#58a6ff', '#3fb950', '#f85149'];
+  const centers = [[-1.5, 1.5], [1.5, 1.5], [0, -1.5]];
+  const pts = [];
+  centers.forEach((c, ci) => {
+    for (let i = 0; i < N; i++) {
+      pts.push({ x: randn(rng) * 0.8 + c[0], y: randn(rng) * 0.8 + c[1], label: ci });
+    }
+  });
+
+  const kValues = [1, 3, 5, 11, 21];
+
+  function plotKNN(kIdx) {
+    const K = kValues[kIdx];
+    const gSize = 50;
+    const xr = [], yr = [], zr = [];
+    for (let j = 0; j < gSize; j++) {
+      const row = [];
+      const yv = -4 + 8 * j / (gSize - 1);
+      yr.push(yv);
+      for (let i = 0; i < gSize; i++) {
+        const xv = -4 + 8 * i / (gSize - 1);
+        if (j === 0) xr.push(xv);
+        // KNN prediction
+        const dists = pts.map(p => ({ d: (p.x - xv) ** 2 + (p.y - yv) ** 2, label: p.label }));
+        dists.sort((a, b) => a.d - b.d);
+        const votes = [0, 0, 0];
+        for (let n = 0; n < K; n++) votes[dists[n].label]++;
+        row.push(votes.indexOf(Math.max(...votes)));
+      }
+      zr.push(row);
+    }
+    const heatmap = { x: xr, y: yr, z: zr, type: 'heatmap', colorscale: [[0, 'rgba(88,166,255,0.3)'], [0.5, 'rgba(63,185,80,0.3)'], [1, 'rgba(248,81,73,0.3)']], showscale: false };
+    const traces = centers.map((c, ci) => ({
+      x: pts.filter(p => p.label === ci).map(p => p.x),
+      y: pts.filter(p => p.label === ci).map(p => p.y),
+      mode: 'markers', type: 'scatter',
+      marker: { color: classColors[ci], size: 6, line: { color: '#e6edf3', width: 0.5 } },
+      name: 'Class ' + ci
+    }));
+
+    Plotly.newPlot('plot-knn', [heatmap, ...traces], {
+      ...plotLayout,
+      title: { text: 'KNN (K=' + K + ')', font: { size: 13, color: '#e6edf3' } },
+      xaxis: { ...plotLayout.xaxis, range: [-4, 4] },
+      yaxis: { ...plotLayout.yaxis, range: [-4, 4], scaleanchor: 'x' },
+      showlegend: false, height: 320
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  const slider = document.getElementById('knn-k');
+  const valDisplay = document.getElementById('knn-k-val');
+  function update() {
+    const idx = parseInt(slider.value);
+    valDisplay.textContent = kValues[idx];
+    plotKNN(idx);
+  }
+  slider.addEventListener('input', update);
+  update();
+})();
+
+// ===== 5. SVM =====
+(function() {
+  const rng = seededRandom(55);
+  const N = 40;
+  const x0 = [], y0 = [], x1 = [], y1 = [];
+  for (let i = 0; i < N; i++) {
+    x0.push(randn(rng) * 0.7 - 1.3); y0.push(randn(rng) * 0.7 - 0.3);
+    x1.push(randn(rng) * 0.7 + 1.3); y1.push(randn(rng) * 0.7 + 0.3);
+  }
+
+  function plotSVM(C) {
+    // Train linear SVM with SGD (simplified hinge loss + L2)
+    let w1 = 0, w2 = 0, b = 0;
+    const lr = 0.01;
+    const allX = x0.concat(x1), allY = y0.concat(y1);
+    const labels = new Array(N).fill(-1).concat(new Array(N).fill(1));
+    for (let iter = 0; iter < 800; iter++) {
+      let gw1 = 0, gw2 = 0, gb = 0;
+      for (let i = 0; i < 2 * N; i++) {
+        const margin = labels[i] * (w1 * allX[i] + w2 * allY[i] + b);
+        if (margin < 1) {
+          gw1 -= C * labels[i] * allX[i];
+          gw2 -= C * labels[i] * allY[i];
+          gb -= C * labels[i];
+        }
+      }
+      gw1 = gw1 / (2 * N) + w1;
+      gw2 = gw2 / (2 * N) + w2;
+      gb /= (2 * N);
+      w1 -= lr * gw1; w2 -= lr * gw2; b -= lr * gb;
+    }
+    const norm = Math.sqrt(w1 * w1 + w2 * w2);
+    // Decision boundary: w1*x + w2*y + b = 0
+    // Margin lines: w1*x + w2*y + b = +-1
+    const bx = [-3, 3];
+    const byMain = [-(w1 * (-3) + b) / w2, -(w1 * 3 + b) / w2];
+    const byPlus = [-(w1 * (-3) + b - 1) / w2, -(w1 * 3 + b - 1) / w2];
+    const byMinus = [-(w1 * (-3) + b + 1) / w2, -(w1 * 3 + b + 1) / w2];
+
+    // Find support vectors (points near margin)
+    const svX = [], svY = [];
+    for (let i = 0; i < 2 * N; i++) {
+      const margin = Math.abs(w1 * allX[i] + w2 * allY[i] + b) / norm;
+      if (margin < 1.2 / norm + 0.3) { svX.push(allX[i]); svY.push(allY[i]); }
+    }
+
+    const cls0 = { x: x0, y: y0, mode: 'markers', type: 'scatter', marker: { color: '#f85149', size: 6 }, name: 'Class -1' };
+    const cls1 = { x: x1, y: y1, mode: 'markers', type: 'scatter', marker: { color: '#58a6ff', size: 6 }, name: 'Class +1' };
+    const sv = { x: svX, y: svY, mode: 'markers', type: 'scatter', marker: { color: 'rgba(0,0,0,0)', size: 14, line: { color: '#e3b341', width: 2 } }, name: 'Support vectors' };
+    const mainLine = { x: bx, y: byMain, mode: 'lines', line: { color: '#e3b341', width: 2 }, name: 'Boundary' };
+    const plusLine = { x: bx, y: byPlus, mode: 'lines', line: { color: '#e3b341', width: 1, dash: 'dash' }, name: 'Margin +1' };
+    const minusLine = { x: bx, y: byMinus, mode: 'lines', line: { color: '#e3b341', width: 1, dash: 'dash' }, name: 'Margin -1' };
+
+    Plotly.newPlot('plot-svm', [cls0, cls1, sv, mainLine, plusLine, minusLine], {
+      ...plotLayout,
+      title: { text: 'SVM (C=' + C.toFixed(1) + ')', font: { size: 13, color: '#e6edf3' } },
+      xaxis: { ...plotLayout.xaxis, range: [-3, 3] },
+      yaxis: { ...plotLayout.yaxis, range: [-3, 3], scaleanchor: 'x' },
+      showlegend: false, height: 320
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  const slider = document.getElementById('svm-c');
+  const valDisplay = document.getElementById('svm-c-val');
+  function update() {
+    const C = Math.pow(10, parseFloat(slider.value));
+    valDisplay.textContent = C.toFixed(1);
+    plotSVM(C);
+  }
+  slider.addEventListener('input', update);
+  update();
+})();
+
+// ===== 6. Kernel SVM =====
+(function() {
+  const rng = seededRandom(200);
+  // XOR-like data
+  const pts = [];
+  const N = 30;
+  for (let i = 0; i < N; i++) {
+    pts.push({ x: randn(rng) * 0.5 + 1, y: randn(rng) * 0.5 + 1, label: 1 });
+    pts.push({ x: randn(rng) * 0.5 - 1, y: randn(rng) * 0.5 - 1, label: 1 });
+    pts.push({ x: randn(rng) * 0.5 + 1, y: randn(rng) * 0.5 - 1, label: -1 });
+    pts.push({ x: randn(rng) * 0.5 - 1, y: randn(rng) * 0.5 + 1, label: -1 });
+  }
+
+  function rbfKernel(x1, y1, x2, y2, gamma) {
+    return Math.exp(-gamma * ((x1 - x2) ** 2 + (y1 - y2) ** 2));
+  }
+
+  function plotKernel(gamma) {
+    // Simplified kernel SVM via weighted kernel density approach
+    // For each grid point, compute weighted kernel response
+    const gSize = 50;
+    const xr = [], yr = [], zr = [];
+    for (let j = 0; j < gSize; j++) {
+      const row = [];
+      const yv = -3 + 6 * j / (gSize - 1);
+      yr.push(yv);
+      for (let i = 0; i < gSize; i++) {
+        const xv = -3 + 6 * i / (gSize - 1);
+        if (j === 0) xr.push(xv);
+        let score = 0;
+        for (const p of pts) {
+          score += p.label * rbfKernel(xv, yv, p.x, p.y, gamma);
+        }
+        row.push(score > 0 ? 1 : 0);
+      }
+      zr.push(row);
+    }
+    const heatmap = { x: xr, y: yr, z: zr, type: 'heatmap', colorscale: [[0, 'rgba(248,81,73,0.25)'], [1, 'rgba(88,166,255,0.25)']], showscale: false };
+    const pos = pts.filter(p => p.label === 1);
+    const neg = pts.filter(p => p.label === -1);
+    const cls1 = { x: pos.map(p => p.x), y: pos.map(p => p.y), mode: 'markers', type: 'scatter', marker: { color: '#58a6ff', size: 5 }, name: '+1' };
+    const cls0 = { x: neg.map(p => p.x), y: neg.map(p => p.y), mode: 'markers', type: 'scatter', marker: { color: '#f85149', size: 5 }, name: '-1' };
+
+    Plotly.newPlot('plot-kernel', [heatmap, cls1, cls0], {
+      ...plotLayout,
+      title: { text: 'RBF Kernel SVM (gamma=' + gamma.toFixed(2) + ')', font: { size: 13, color: '#e6edf3' } },
+      xaxis: { ...plotLayout.xaxis, range: [-3, 3] },
+      yaxis: { ...plotLayout.yaxis, range: [-3, 3], scaleanchor: 'x' },
+      showlegend: false, height: 320
+    }, { responsive: true, displayModeBar: false });
+  }
+
+  const slider = document.getElementById('kernel-gamma');
+  const valDisplay = document.getElementById('kernel-gamma-val');
+  function update() {
+    const gamma = Math.pow(10, parseFloat(slider.value));
+    valDisplay.textContent = gamma.toFixed(2);
+    plotKernel(gamma);
+  }
+  slider.addEventListener('input', update);
+  update();
+})();
+
+// ===== 9. Calibration =====
+(function() {
+  const rng = seededRandom(314);
+  const bins = 10;
+  const x = Array.from({ length: bins }, (_, i) => (i + 0.5) / bins);
+
+  // Well-calibrated: y ~ x with small noise
+  const wellCal = x.map(v => Math.min(1, Math.max(0, v + (rng() * 0.06 - 0.03))));
+  // Overconfident: sigmoid-shaped (pushes predictions toward 0 and 1)
+  const overConf = x.map(v => 1 / (1 + Math.exp(-8 * (v - 0.5))));
+  // Underconfident: compressed toward center (predictions cluster near 0.5)
+  const underConf = x.map(v => 0.25 + 0.5 * v + 0.03 * Math.sin(v * Math.PI));
+
+  const perfect = {
+    x: [0, 1], y: [0, 1], mode: 'lines',
+    line: { color: '#30363d', width: 1, dash: 'dash' },
+    name: 'Perfectly calibrated', showlegend: true
+  };
+  const wellTrace = {
+    x: x, y: wellCal, mode: 'lines+markers',
+    line: { color: '#3fb950', width: 2 },
+    marker: { size: 6 }, name: 'Well-calibrated (LogReg)'
+  };
+  const overTrace = {
+    x: x, y: overConf, mode: 'lines+markers',
+    line: { color: '#f85149', width: 2 },
+    marker: { size: 6 }, name: 'Overconfident (SVM/Boosting)'
+  };
+  const underTrace = {
+    x: x, y: underConf, mode: 'lines+markers',
+    line: { color: '#d29922', width: 2 },
+    marker: { size: 6 }, name: 'Underconfident (Random Forest)'
+  };
+
+  Plotly.newPlot('plot-calibration', [perfect, wellTrace, overTrace, underTrace], {
+    ...plotLayout,
+    title: { text: 'Reliability Diagram', font: { size: 13, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: { text: 'Predicted probability', font: { size: 11 } }, range: [0, 1] },
+    yaxis: { ...plotLayout.yaxis, title: { text: 'Actual fraction positive', font: { size: 11 } }, range: [0, 1], scaleanchor: 'x' },
+    legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(22,27,34,0.8)', font: { size: 10, color: '#e6edf3' } },
+    height: 340
+  }, { responsive: true, displayModeBar: false });
+})();
+
+// ===== Render KaTeX =====
+renderMathInElement(document.body, {
+  delimiters: [
+    { left: '$$', right: '$$', display: true },
+    { left: '$', right: '$', display: false }
+  ],
+  throwOnError: false
+});
+</script>
+</body>
+</html>

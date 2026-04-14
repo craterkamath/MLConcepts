@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Serving &amp; Deployment</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .header { margin-bottom: 2rem; }
+  .header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+  .back-link { font-size: 0.9rem; }
+
+  /* Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--text);
+    border: none;
+    padding: 0.75rem 1.25rem;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    opacity: 0.7;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { opacity: 1; }
+  .tab-btn.active {
+    opacity: 1;
+    border-bottom-color: var(--accent);
+    color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Card Grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 768px) { .card-grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+  .card h3 {
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-size: 1.1rem;
+  }
+  .card h4 {
+    color: var(--accent);
+    opacity: 0.85;
+    margin: 0.75rem 0 0.4rem;
+    font-size: 0.95rem;
+  }
+  .card p, .card li { font-size: 0.9rem; }
+  .card ul { padding-left: 1.25rem; margin: 0.4rem 0; }
+  .card li { margin-bottom: 0.25rem; }
+  .card code {
+    background: var(--bg);
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+  }
+  .card pre {
+    background: var(--bg);
+    padding: 0.75rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 0.5rem 0;
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+  .card-wide {
+    grid-column: 1 / -1;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+  }
+  th, td {
+    padding: 0.6rem 0.8rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  tr:nth-child(even) { background: rgba(88,166,255,0.03); }
+
+  /* KaTeX display */
+  .katex-display { margin: 0.75rem 0; overflow-x: auto; }
+
+  /* Plotly container */
+  .plotly-chart { width: 100%; height: 380px; margin: 0.75rem 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <a class="back-link" href="index.html">&larr; Back to Index</a>
+  <h1>Model Serving &amp; Deployment</h1>
+  <p>Formats, optimization, serving frameworks, and LLM inference techniques.</p>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab(0)">Formats &amp; Frameworks</button>
+  <button class="tab-btn" onclick="switchTab(1)">Quantization, Pruning &amp; Distillation</button>
+  <button class="tab-btn" onclick="switchTab(2)">LLM Serving</button>
+  <button class="tab-btn" onclick="switchTab(3)">Technique Comparison</button>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 0: Model Formats & Serving Frameworks                     -->
+<!-- ============================================================ -->
+<div class="tab-panel active" id="tab-0">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>ONNX (Open Neural Network Exchange)</h3>
+    <p>Framework-agnostic intermediate representation for ML models.</p>
+    <ul>
+      <li>Converts from PyTorch, TensorFlow, Keras, scikit-learn</li>
+      <li>Graph-based IR with typed operators and tensors</li>
+      <li>ONNX Runtime for optimized CPU/GPU/NPU inference</li>
+      <li>Supports dynamic axes for variable batch/sequence lengths</li>
+    </ul>
+    <h4>Export Example (PyTorch)</h4>
+    <pre><code>import torch
+model = MyModel().eval()
+dummy = torch.randn(1, 3, 224, 224)
+torch.onnx.export(model, dummy, "model.onnx",
+    input_names=["input"],
+    output_names=["output"],
+    dynamic_axes={"input": {0: "batch"}})</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>TorchScript</h3>
+    <p>PyTorch's serialization format for production deployment.</p>
+    <ul>
+      <li><strong>Tracing</strong>: records ops on example input (no control flow)</li>
+      <li><strong>Scripting</strong>: compiles Python to TorchScript IR (handles control flow)</li>
+      <li>Self-contained: includes weights + computation graph</li>
+      <li>Runs in C++ runtime (libtorch) without Python</li>
+    </ul>
+    <pre><code># Tracing
+traced = torch.jit.trace(model, dummy)
+# Scripting
+scripted = torch.jit.script(model)
+scripted.save("model.pt")</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>TensorFlow SavedModel</h3>
+    <p>TensorFlow's standard serialization format.</p>
+    <ul>
+      <li>Contains computation graph + variable values</li>
+      <li>Supports <code>tf.function</code> signatures for serving</li>
+      <li>TF Lite conversion for mobile/edge</li>
+      <li>Native TF Serving integration via gRPC/REST</li>
+    </ul>
+    <pre><code>import tensorflow as tf
+model = tf.keras.models.load_model("my_model")
+tf.saved_model.save(model, "saved_model_dir")
+# Inspect signatures
+loaded = tf.saved_model.load("saved_model_dir")
+print(list(loaded.signatures.keys()))</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Format Comparison</h3>
+    <table>
+      <tr><th>Feature</th><th>ONNX</th><th>TorchScript</th><th>SavedModel</th></tr>
+      <tr><td>Framework</td><td>Agnostic</td><td>PyTorch</td><td>TensorFlow</td></tr>
+      <tr><td>Dynamic shapes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Control flow</td><td>Limited</td><td>Full (script)</td><td>Full (tf.function)</td></tr>
+      <tr><td>Mobile/Edge</td><td>ONNX RT Mobile</td><td>PyTorch Mobile</td><td>TF Lite</td></tr>
+      <tr><td>Custom ops</td><td>Custom domain</td><td>C++ extensions</td><td>tf.custom_gradient</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>TorchServe</h3>
+    <p>PyTorch's official model serving solution.</p>
+    <ul>
+      <li>Multi-model serving with per-model workers</li>
+      <li>Custom handlers: preprocess, inference, postprocess</li>
+      <li>Built-in REST + gRPC endpoints</li>
+      <li>Dynamic batching and model versioning</li>
+      <li>Metrics via Prometheus, logging via log4j</li>
+    </ul>
+    <pre><code># Package model archive
+torch-model-archiver \
+  --model-name resnet \
+  --version 1.0 \
+  --serialized-file model.pt \
+  --handler image_classifier
+# Start server
+torchserve --start \
+  --model-store model_store \
+  --models resnet=resnet.mar</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>NVIDIA Triton Inference Server</h3>
+    <p>High-performance, multi-framework inference server.</p>
+    <ul>
+      <li>Supports ONNX, TensorRT, TF, PyTorch, OpenVINO, custom backends</li>
+      <li>Dynamic batching with configurable delay</li>
+      <li>Model ensembles and pipelines (DAG scheduling)</li>
+      <li>Concurrent model execution on multiple GPUs</li>
+      <li>Kubernetes-native with Helm charts</li>
+    </ul>
+    <pre><code># config.pbtxt
+name: "bert"
+platform: "onnxruntime_onnx"
+max_batch_size: 64
+dynamic_batching {
+  preferred_batch_size: [16, 32]
+  max_queue_delay_microseconds: 100
+}</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>vLLM</h3>
+    <p>High-throughput LLM serving engine with PagedAttention.</p>
+    <ul>
+      <li>PagedAttention: manages KV-cache in non-contiguous pages</li>
+      <li>Continuous batching for max GPU utilization</li>
+      <li>Tensor parallelism across multiple GPUs</li>
+      <li>OpenAI-compatible API server</li>
+      <li>Supports HuggingFace models out of the box</li>
+    </ul>
+    <pre><code>from vllm import LLM, SamplingParams
+llm = LLM(model="meta-llama/Llama-2-7b-hf",
+           tensor_parallel_size=2)
+params = SamplingParams(temperature=0.7,
+                        max_tokens=256)
+outputs = llm.generate(prompts, params)</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>TGI (Text Generation Inference)</h3>
+    <p>HuggingFace's optimized LLM serving solution.</p>
+    <ul>
+      <li>Flash Attention 2 for fast attention computation</li>
+      <li>Continuous batching with token streaming</li>
+      <li>Quantization support (GPTQ, AWQ, bitsandbytes)</li>
+      <li>Watermarking for generated text</li>
+      <li>Guidance/grammar-constrained generation</li>
+    </ul>
+    <pre><code># Docker deployment
+docker run --gpus all \
+  -p 8080:80 \
+  -v $PWD/data:/data \
+  ghcr.io/huggingface/text-generation-inference \
+  --model-id meta-llama/Llama-2-13b-hf \
+  --quantize gptq \
+  --max-batch-prefill-tokens 4096</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Latency Percentiles (p50/p95/p99)</h3>
+    <p>Latency budgets are defined using percentiles, not averages, because averages hide tail latency.</p>
+    <table>
+      <tr><th>Percentile</th><th>Meaning</th><th>Typical SLA</th></tr>
+      <tr><td><strong>p50</strong> (median)</td><td>50% of requests are faster</td><td>Baseline user experience</td></tr>
+      <tr><td><strong>p95</strong></td><td>95% of requests are faster</td><td>Standard SLA target</td></tr>
+      <tr><td><strong>p99</strong></td><td>99% of requests are faster</td><td>Critical for large-scale systems</td></tr>
+      <tr><td><strong>p99.9</strong></td><td>1 in 1000 worst case</td><td>Tail latency; often 5–10x of p50</td></tr>
+    </table>
+    <h4>Why p99 Matters</h4>
+    <ul>
+      <li>At scale (millions of requests), p99 affects thousands of users</li>
+      <li>Fan-out architectures: if a request touches N services, overall p99 ≈ worst individual p99</li>
+      <li>Tail latency amplification: \(P(\text{any slow}) = 1 - (1 - p_{\text{tail}})^N\)</li>
+    </ul>
+    <h4>QPS Capacity Formula</h4>
+    <p>\[\text{QPS}_{\text{max}} = \frac{1000}{\text{latency}_{\text{p50\_ms}}} \times \text{num\_replicas} \times \text{batch\_size}\]</p>
+    <p>Example: 20ms p50 latency, 4 replicas, batch size 8 → \(\frac{1000}{20} \times 4 \times 8 = 1{,}600\) QPS.</p>
+  </div>
+
+  <div class="card">
+    <h3>Batching Strategies</h3>
+    <table>
+      <tr><th>Strategy</th><th>Mechanism</th><th>Latency</th><th>Throughput</th><th>Best For</th></tr>
+      <tr><td><strong>No batching</strong></td><td>Process one request at a time</td><td>Lowest</td><td>Lowest</td><td>Ultra-low-latency SLAs</td></tr>
+      <tr><td><strong>Static batching</strong></td><td>Fixed batch size, pad shorter inputs</td><td>Medium</td><td>Medium</td><td>Predictable workloads</td></tr>
+      <tr><td><strong>Dynamic batching</strong></td><td>Accumulate up to max batch or timeout</td><td>Slightly higher</td><td>High</td><td>Triton, TorchServe</td></tr>
+      <tr><td><strong>Continuous batching</strong></td><td>Per-iteration scheduling, slot reuse</td><td>Variable</td><td>Highest</td><td>LLM serving (vLLM, TGI)</td></tr>
+    </table>
+    <p><strong>Dynamic batching tuning</strong>: set <code>max_queue_delay_microseconds</code> (e.g., 100µs) to trade <em>small</em> latency increase for <em>large</em> throughput gains. Monitor p99 to ensure the delay budget isn't exceeded.</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 1: Quantization, Pruning & Distillation                   -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-1">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>Post-Training Quantization (PTQ)</h3>
+    <p>Quantize a pre-trained model without additional training.</p>
+    <ul>
+      <li><strong>Dynamic quantization</strong>: weights quantized statically, activations dynamically at runtime</li>
+      <li><strong>Static quantization</strong>: calibrate activation ranges on representative data, then fix scales</li>
+      <li>Typically FP32 &rarr; INT8 (4x memory reduction)</li>
+    </ul>
+    <p>Quantization mapping:</p>
+    <p>\[ q = \text{round}\!\left(\frac{x}{s}\right) + z, \quad s = \frac{x_{\max} - x_{\min}}{2^b - 1} \]</p>
+    <p>where \(s\) is the scale, \(z\) is the zero-point, and \(b\) is the bit width.</p>
+  </div>
+
+  <div class="card">
+    <h3>Quantization-Aware Training (QAT)</h3>
+    <p>Simulate quantization during training to learn robust representations.</p>
+    <ul>
+      <li>Insert fake-quantize nodes in forward pass</li>
+      <li>Straight-Through Estimator (STE) for gradients through rounding</li>
+      <li>Learns scale and zero-point parameters</li>
+      <li>Typically 1-2% better accuracy than PTQ at same bit width</li>
+    </ul>
+    <p>STE gradient approximation:</p>
+    <p>\[ \frac{\partial \mathcal{L}}{\partial x} \approx \frac{\partial \mathcal{L}}{\partial \hat{x}} \cdot \mathbf{1}_{x_{\min} \le x \le x_{\max}} \]</p>
+    <pre><code># PyTorch QAT
+model.qconfig = torch.ao.quantization\
+    .get_default_qat_qconfig("x86")
+model_prepared = torch.ao.quantization\
+    .prepare_qat(model.train())
+# Fine-tune, then convert
+model_int8 = torch.ao.quantization\
+    .convert(model_prepared.eval())</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>GPTQ &mdash; LLM Weight Quantization</h3>
+    <p>Layer-wise quantization using approximate second-order information.</p>
+    <ul>
+      <li>Based on Optimal Brain Quantization (OBQ) framework</li>
+      <li>Quantizes one column at a time, updating remaining weights to compensate</li>
+      <li>Uses Hessian inverse for optimal error compensation</li>
+      <li>Achieves INT4 with minimal perplexity loss on LLMs</li>
+    </ul>
+    <p>Weight update rule for column \(j\):</p>
+    <p>\[ \delta_j = -\frac{w_j - \text{quant}(w_j)}{[\mathbf{H}^{-1}]_{jj}} \cdot (\mathbf{H}^{-1})_{:,j} \]</p>
+  </div>
+
+  <div class="card">
+    <h3>AWQ &mdash; Activation-Aware Quantization</h3>
+    <p>Protects salient weight channels identified by activation magnitudes.</p>
+    <ul>
+      <li>Observes activation distributions on calibration data</li>
+      <li>Finds &lt;1% of salient channels that disproportionately affect output</li>
+      <li>Applies per-channel scaling before quantization to protect them</li>
+      <li>Faster than GPTQ (no backpropagation needed)</li>
+    </ul>
+    <p>Optimal scale factor per channel \(i\):</p>
+    <p>\[ s_i^* = \arg\min_s \left\| Q(w_i \cdot s) \cdot \frac{x_i}{s} - w_i \cdot x_i \right\| \]</p>
+  </div>
+
+  <div class="card card-wide">
+    <h3>Model Size vs. Accuracy Trade-off</h3>
+    <div id="quant-chart" class="plotly-chart"></div>
+  </div>
+
+  <div class="card">
+    <h3>Structured Pruning</h3>
+    <p>Remove entire structural units (filters, heads, layers).</p>
+    <ul>
+      <li>Prune entire convolutional filters or attention heads</li>
+      <li>Result is a genuinely smaller model (no sparse support needed)</li>
+      <li>Criteria: L1/L2 norm, Taylor expansion, gradient-based importance</li>
+      <li>Typically 2-4x speedup with &lt;2% accuracy drop</li>
+    </ul>
+    <p>Taylor importance score for filter \(f\):</p>
+    <p>\[ I_f = \left| \sum_{x \in \mathcal{D}} \frac{\partial \mathcal{L}}{\partial h_f} \cdot h_f \right| \]</p>
+    <p>where \(h_f\) is the feature map produced by filter \(f\).</p>
+  </div>
+
+  <div class="card">
+    <h3>Unstructured Pruning</h3>
+    <p>Zero out individual weights based on magnitude or learned masks.</p>
+    <ul>
+      <li><strong>Magnitude pruning</strong>: remove weights with smallest absolute values</li>
+      <li><strong>Lottery Ticket Hypothesis</strong>: sparse subnetworks exist at initialization that train to full accuracy</li>
+      <li>Can achieve 90%+ sparsity on CNNs</li>
+      <li>Requires sparse hardware/libraries (sparse GEMM) for actual speedup</li>
+    </ul>
+    <pre><code>import torch.nn.utils.prune as prune
+# Global unstructured pruning (80%)
+parameters_to_prune = [
+    (model.conv1, 'weight'),
+    (model.fc1, 'weight'),
+]
+prune.global_unstructured(
+    parameters_to_prune,
+    pruning_method=prune.L1Unstructured,
+    amount=0.8)</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Knowledge Distillation &mdash; Soft Targets</h3>
+    <p>Transfer knowledge from a large teacher to a smaller student.</p>
+    <ul>
+      <li>Student learns from teacher's soft probability distribution</li>
+      <li>Temperature \(T\) softens logits to reveal inter-class relationships</li>
+      <li>Combined loss: hard labels + soft teacher targets</li>
+    </ul>
+    <p>Softened probabilities at temperature \(T\):</p>
+    <p>\[ p_i = \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)} \]</p>
+    <p>Distillation loss:</p>
+    <p>\[ \mathcal{L} = \alpha \cdot T^2 \cdot \text{KL}\!\big(p^T_{\text{teacher}} \| p^T_{\text{student}}\big) + (1-\alpha) \cdot \text{CE}(y, p_{\text{student}}) \]</p>
+    <p>The \(T^2\) factor compensates for the gradient magnitude reduction from temperature scaling.</p>
+  </div>
+
+  <div class="card">
+    <h3>DistilBERT &mdash; Case Study</h3>
+    <p>A landmark application of knowledge distillation to transformers.</p>
+    <ul>
+      <li>Student: 6-layer BERT (vs. 12-layer teacher)</li>
+      <li>Triple loss: distillation + MLM + cosine embedding alignment</li>
+      <li>Initialization from alternating teacher layers</li>
+      <li>Results: <strong>40% smaller</strong>, <strong>60% faster</strong>, retains <strong>97%</strong> of BERT performance on GLUE</li>
+    </ul>
+    <p>Training objective:</p>
+    <p>\[ \mathcal{L}_{\text{DistilBERT}} = \underbrace{\alpha \cdot \mathcal{L}_{\text{distill}}}_{\text{soft targets}} + \underbrace{\beta \cdot \mathcal{L}_{\text{MLM}}}_{\text{masked LM}} + \underbrace{\gamma \cdot \mathcal{L}_{\text{cos}}}_{\text{hidden alignment}} \]</p>
+    <table>
+      <tr><th>Metric</th><th>BERT-base</th><th>DistilBERT</th></tr>
+      <tr><td>Parameters</td><td>110M</td><td>66M</td></tr>
+      <tr><td>Inference time</td><td>1x</td><td>0.6x</td></tr>
+      <tr><td>GLUE avg.</td><td>79.6</td><td>77.0</td></tr>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 2: LLM Serving                                            -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-2">
+<div class="card-grid">
+
+  <div class="card">
+    <h3>KV-Cache Fundamentals</h3>
+    <p>Avoid redundant recomputation during autoregressive generation.</p>
+    <ul>
+      <li>In self-attention, each new token attends to all previous tokens</li>
+      <li>KV-cache stores Key and Value projections from all prior positions</li>
+      <li>Reduces per-token computation from \(O(n^2)\) to \(O(n)\)</li>
+      <li>Memory cost: \(2 \times L \times d \times n \times b\) (layers, dim, seq, batch) per precision unit</li>
+    </ul>
+    <p>Attention with cached KV pairs:</p>
+    <p>\[ \text{Attn}(q_t, K_{1:t}, V_{1:t}) = \text{softmax}\!\left(\frac{q_t \, K_{1:t}^\top}{\sqrt{d_k}}\right) V_{1:t} \]</p>
+    <p>For a 70B model (80 layers, \(d=8192\), FP16), serving a single sequence of 4096 tokens requires:</p>
+    <p>\[ 2 \times 80 \times 8192 \times 4096 \times 2 \text{ bytes} \approx 10 \text{ GB} \]</p>
+  </div>
+
+  <div class="card">
+    <h3>PagedAttention (vLLM)</h3>
+    <p>Virtual memory for KV-cache: eliminates fragmentation and enables sharing.</p>
+    <ul>
+      <li>KV-cache divided into fixed-size <strong>blocks</strong> (like OS pages)</li>
+      <li>Block table maps logical positions &rarr; physical GPU memory blocks</li>
+      <li>Allocate blocks on demand as sequences grow</li>
+      <li>Memory waste reduced from ~60% to &lt;4%</li>
+    </ul>
+    <h4>Key Benefits</h4>
+    <ul>
+      <li><strong>No pre-allocation</strong>: memory reserved only as tokens are generated</li>
+      <li><strong>Copy-on-write</strong>: shared prefixes (e.g., system prompt) share physical blocks across sequences</li>
+      <li><strong>Beam search</strong>: candidate beams share common prefix blocks</li>
+      <li>2-4x higher throughput than naive KV-cache management</li>
+    </ul>
+    <pre><code># Logical blocks: [0,1,2,...] per sequence
+# Physical blocks: allocated from GPU pool
+# Block table per sequence:
+#   seq_0: [phys_5, phys_12, phys_3]
+#   seq_1: [phys_5, phys_8]  (shared prefix)
+# Copy-on-write triggered on divergence</code></pre>
+  </div>
+
+  <div class="card">
+    <h3>Continuous Batching</h3>
+    <p>Replace static batching with iteration-level scheduling.</p>
+    <h4>Static Batching (Naive)</h4>
+    <ul>
+      <li>All sequences in a batch padded to max length</li>
+      <li>Short completions idle until longest finishes</li>
+      <li>GPU utilization drops as sequences complete</li>
+    </ul>
+    <h4>Continuous Batching</h4>
+    <ul>
+      <li>Scheduler operates at each forward-pass iteration</li>
+      <li>Finished sequences evicted immediately, new ones inserted</li>
+      <li>GPU stays saturated: up to 10-20x throughput improvement</li>
+    </ul>
+    <p>Effective throughput:</p>
+    <p>\[ \text{Throughput}_{\text{continuous}} \approx \frac{B_{\max} \times \text{tokens/sec per slot}}{\text{avg output length}} \times \text{avg output length} = B_{\max} \times \text{tok/s} \]</p>
+    <p>while static batching yields \(\frac{B \times \text{avg\_len}}{\max\_\text{len}} \times \text{tok/s}\).</p>
+  </div>
+
+  <div class="card">
+    <h3>Speculative Decoding</h3>
+    <p>Use a small draft model to propose tokens, verified in parallel by the target model.</p>
+    <ul>
+      <li>Draft model generates \(K\) candidate tokens autoregressively (fast)</li>
+      <li>Target model verifies all \(K\) tokens in a single forward pass</li>
+      <li>Accept tokens while draft matches target distribution</li>
+      <li>Mathematically lossless: output distribution identical to target model</li>
+    </ul>
+    <h4>Algorithm</h4>
+    <ol>
+      <li>Draft model generates tokens \(x_1, \ldots, x_K\) with probs \(q(x_i)\)</li>
+      <li>Target model computes \(p(x_i)\) for all positions in one pass</li>
+      <li>Accept token \(i\) with probability \(\min\!\left(1, \frac{p(x_i)}{q(x_i)}\right)\)</li>
+      <li>On first rejection at position \(j\): sample replacement from adjusted distribution</li>
+    </ol>
+    <p>Adjusted distribution on rejection:</p>
+    <p>\[ p'(x) = \text{norm}\!\Big(\max\!\big(0,\; p(x) - q(x)\big)\Big) \]</p>
+    <h4>Speedup</h4>
+    <p>Expected accepted tokens per step: \(\mathbb{E}[\text{accepted}] = \sum_{k=1}^{K} \prod_{i=1}^{k} \alpha_i\) where \(\alpha_i\) is the acceptance rate at position \(i\). Typical speedup: <strong>2-3x</strong> with a well-chosen draft model.</p>
+  </div>
+
+  <div class="card">
+    <h3>Multi-Query &amp; Grouped-Query Attention</h3>
+    <p>Reduce KV-cache size by sharing K/V heads across query heads.</p>
+    <ul>
+      <li><strong>Multi-Head Attention (MHA)</strong>: separate K, V per head &mdash; full KV-cache</li>
+      <li><strong>Multi-Query Attention (MQA)</strong>: single shared K, V &mdash; reduces KV-cache by \(n_h\times\)</li>
+      <li><strong>Grouped-Query Attention (GQA)</strong>: \(G\) groups of K, V &mdash; compromise: \(n_h/G\times\) reduction</li>
+    </ul>
+    <p>KV-cache per token:</p>
+    <p>\[ \text{MHA}: 2 \cdot L \cdot n_h \cdot d_k, \quad \text{GQA}: 2 \cdot L \cdot G \cdot d_k, \quad \text{MQA}: 2 \cdot L \cdot d_k \]</p>
+    <table>
+      <tr><th>Model</th><th>Attention</th><th>Heads/KV-Heads</th></tr>
+      <tr><td>GPT-3</td><td>MHA</td><td>96 / 96</td></tr>
+      <tr><td>Llama-2 70B</td><td>GQA</td><td>64 / 8</td></tr>
+      <tr><td>PaLM</td><td>MQA</td><td>16 / 1</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Inference Optimization Stack</h3>
+    <p>Layers of optimization applied in modern LLM serving.</p>
+    <table>
+      <tr><th>Layer</th><th>Technique</th><th>Impact</th></tr>
+      <tr><td>Algorithmic</td><td>Speculative decoding</td><td>2-3x latency reduction</td></tr>
+      <tr><td>Memory</td><td>PagedAttention</td><td>2-4x throughput</td></tr>
+      <tr><td>Scheduling</td><td>Continuous batching</td><td>10-20x throughput</td></tr>
+      <tr><td>Compute</td><td>Flash Attention 2</td><td>2-4x attention speedup</td></tr>
+      <tr><td>Precision</td><td>INT4/INT8 quantization</td><td>2-4x memory + speedup</td></tr>
+      <tr><td>Parallelism</td><td>Tensor/Pipeline parallel</td><td>Linear scaling</td></tr>
+      <tr><td>Kernel</td><td>Fused ops, CUDA graphs</td><td>20-40% overhead reduction</td></tr>
+    </table>
+  </div>
+
+</div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TAB 3: Technique Comparison                                   -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-3">
+<div class="card-grid">
+
+  <div class="card card-wide">
+    <h3>Comprehensive Technique Comparison</h3>
+    <table>
+      <tr>
+        <th>Technique</th>
+        <th>Size Reduction</th>
+        <th>Speed Gain</th>
+        <th>Quality Impact</th>
+        <th>Training Required</th>
+        <th>Best For</th>
+      </tr>
+      <tr>
+        <td>PTQ (INT8)</td>
+        <td>~4x</td>
+        <td>1.5-3x</td>
+        <td>Minimal (&lt;1% drop)</td>
+        <td>No (calibration only)</td>
+        <td>Quick deployment, CNNs</td>
+      </tr>
+      <tr>
+        <td>PTQ (INT4)</td>
+        <td>~8x</td>
+        <td>2-4x</td>
+        <td>Moderate (1-3% drop)</td>
+        <td>No</td>
+        <td>LLM serving (memory-bound)</td>
+      </tr>
+      <tr>
+        <td>QAT (INT8)</td>
+        <td>~4x</td>
+        <td>1.5-3x</td>
+        <td>Near-zero (&lt;0.5% drop)</td>
+        <td>Yes (fine-tuning)</td>
+        <td>Production accuracy-critical</td>
+      </tr>
+      <tr>
+        <td>GPTQ (INT4)</td>
+        <td>~8x</td>
+        <td>2-4x</td>
+        <td>Low (0.5-2% perplexity)</td>
+        <td>No (calibration)</td>
+        <td>LLM weight compression</td>
+      </tr>
+      <tr>
+        <td>AWQ (INT4)</td>
+        <td>~8x</td>
+        <td>2-4x</td>
+        <td>Low (0.3-1.5% perplexity)</td>
+        <td>No (calibration)</td>
+        <td>LLM weight compression</td>
+      </tr>
+      <tr>
+        <td>Structured Pruning</td>
+        <td>2-4x</td>
+        <td>2-4x</td>
+        <td>Low-Moderate (1-3%)</td>
+        <td>Yes (fine-tuning)</td>
+        <td>CNN filter/attention head removal</td>
+      </tr>
+      <tr>
+        <td>Unstructured Pruning</td>
+        <td>5-20x (sparse)</td>
+        <td>1-2x (hw dependent)</td>
+        <td>Low at 80-90% sparsity</td>
+        <td>Yes (iterative)</td>
+        <td>Research, sparse accelerators</td>
+      </tr>
+      <tr>
+        <td>Knowledge Distillation</td>
+        <td>2-10x (by design)</td>
+        <td>2-10x (by design)</td>
+        <td>Low (within 1-3% of teacher)</td>
+        <td>Yes (full training)</td>
+        <td>Task-specific deployment</td>
+      </tr>
+      <tr>
+        <td>Speculative Decoding</td>
+        <td>None (adds draft model)</td>
+        <td>2-3x latency</td>
+        <td>None (lossless)</td>
+        <td>No</td>
+        <td>Latency-sensitive LLM serving</td>
+      </tr>
+      <tr>
+        <td>Continuous Batching</td>
+        <td>None</td>
+        <td>10-20x throughput</td>
+        <td>None (lossless)</td>
+        <td>No</td>
+        <td>High-throughput LLM serving</td>
+      </tr>
+      <tr>
+        <td>PagedAttention</td>
+        <td>~60% less cache waste</td>
+        <td>2-4x throughput</td>
+        <td>None (lossless)</td>
+        <td>No</td>
+        <td>LLM serving (memory efficiency)</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Decision Framework</h3>
+    <h4>When to Use Each Technique</h4>
+    <ul>
+      <li><strong>Memory-constrained deployment</strong>: INT4 quantization (GPTQ/AWQ) first, then pruning if needed</li>
+      <li><strong>Latency-critical path</strong>: Speculative decoding + INT8 quantization</li>
+      <li><strong>Maximum throughput</strong>: Continuous batching + PagedAttention + quantization</li>
+      <li><strong>Edge/mobile</strong>: Knowledge distillation + structured pruning + INT8</li>
+      <li><strong>Accuracy-sensitive</strong>: QAT (INT8) or distillation &mdash; avoid aggressive pruning/INT4</li>
+    </ul>
+    <h4>Composability</h4>
+    <p>These techniques compose well:</p>
+    <ul>
+      <li>Quantization + PagedAttention + Continuous Batching (standard vLLM stack)</li>
+      <li>Distillation + Quantization (train small model, then quantize)</li>
+      <li>Pruning + Quantization (prune then quantize for compound gains)</li>
+      <li>Speculative Decoding + Quantized Draft Model</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>Practical Deployment Checklist</h3>
+    <ol>
+      <li><strong>Profile baseline</strong>: measure latency, throughput, memory on target hardware</li>
+      <li><strong>Identify bottleneck</strong>: compute-bound vs. memory-bound (roofline model)</li>
+      <li><strong>Select format</strong>: ONNX for cross-framework, TorchScript for PyTorch ecosystem</li>
+      <li><strong>Apply quantization</strong>: start with PTQ INT8 &mdash; only move to INT4 or QAT if needed</li>
+      <li><strong>Evaluate quality</strong>: benchmark on held-out set, task-specific metrics</li>
+      <li><strong>Choose serving stack</strong>: Triton for heterogeneous models, vLLM/TGI for LLMs</li>
+      <li><strong>Configure batching</strong>: dynamic batching for Triton, continuous for LLMs</li>
+      <li><strong>Monitor production</strong>: latency p50/p95/p99, throughput, memory utilization, error rates</li>
+    </ol>
+  </div>
+
+</div>
+</div>
+
+<script>
+/* ---- Tab switching ---- */
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+  if (idx === 1 && !window._quantChartRendered) renderQuantChart();
+}
+
+/* ---- Plotly: Size vs Accuracy chart ---- */
+function renderQuantChart() {
+  window._quantChartRendered = true;
+  const techniques = ['FP32 Baseline', 'PTQ INT8', 'QAT INT8', 'GPTQ INT4', 'AWQ INT4', 'Pruning 80%', 'DistilBERT'];
+  const sizeReduction = [1, 4, 4, 8, 8, 3, 1.7];
+  const accuracyRetained = [100, 99.2, 99.6, 98.5, 98.8, 97.5, 97.0];
+  const colors = ['#8b949e','#58a6ff','#3fb950','#d29922','#f0883e','#bc8cff','#f778ba'];
+
+  const trace = {
+    x: sizeReduction,
+    y: accuracyRetained,
+    mode: 'markers+text',
+    type: 'scatter',
+    text: techniques,
+    textposition: 'top center',
+    textfont: { color: '#e6edf3', size: 11 },
+    marker: { size: 18, color: colors, line: { color: '#30363d', width: 1.5 } }
+  };
+
+  const layout = {
+    title: { text: 'Compression Ratio vs. Accuracy Retained', font: { color: '#e6edf3', size: 14 } },
+    xaxis: {
+      title: { text: 'Size Reduction Factor (x)', font: { color: '#8b949e' } },
+      color: '#8b949e', gridcolor: '#21262d', zerolinecolor: '#30363d',
+      range: [0, 10]
+    },
+    yaxis: {
+      title: { text: 'Accuracy Retained (%)', font: { color: '#8b949e' } },
+      color: '#8b949e', gridcolor: '#21262d', zerolinecolor: '#30363d',
+      range: [95, 101]
+    },
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    margin: { t: 50, r: 30, b: 60, l: 60 },
+    showlegend: false,
+    annotations: [{
+      x: 8, y: 96.5,
+      text: 'Sweet spot: INT4 methods<br>achieve 8x compression<br>with &lt;2% quality loss',
+      showarrow: false,
+      font: { color: '#8b949e', size: 10 },
+      bordercolor: '#30363d', borderwidth: 1, borderpad: 6,
+      bgcolor: '#161b22'
+    }]
+  };
+
+  Plotly.newPlot('quant-chart', [trace], layout, { responsive: true, displayModeBar: false });
+}
+
+/* ---- KaTeX rendering ---- */
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '\\[', right: '\\]', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+});
+</script>
+
+</body>
+</html>

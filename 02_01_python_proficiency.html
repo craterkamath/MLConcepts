@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Proficiency for ML - #02.01</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 100px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  pre.code-block { background: #0d1117; border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; overflow-x: auto; margin: 10px 0; font-size: 13px; line-height: 1.6; }
+  pre.code-block code { background: none; padding: 0; font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace; color: var(--text); }
+  .kw { color: var(--purple); }
+  .fn { color: var(--accent); }
+  .st { color: var(--green); }
+  .cm { color: var(--muted); font-style: italic; }
+  .nu { color: var(--orange); }
+  .bi { color: var(--cyan); }
+  .op { color: var(--red); }
+  .dc { color: var(--yellow); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a> &middot; &sect;2 Programming &amp; CS Fundamentals</div>
+  <h1>Python Proficiency for ML</h1>
+  <p>Essential Python features and patterns for ML engineering</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="datastruct">Data Structures</div>
+  <div class="tab" data-tab="features">Python Features</div>
+  <div class="tab" data-tab="perf">Performance &amp; Concurrency</div>
+  <div class="tab" data-tab="mlpython">ML-Specific Python</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: DATA STRUCTURES ===== -->
+<div class="section active" id="sec-datastruct">
+  <div class="grid-2">
+
+    <!-- Lists, Dicts, Sets, Tuples -->
+    <div class="card">
+      <div class="card-header"><h3>Lists, Dicts, Sets &amp; Tuples</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Dict Lookup</span><span>$$O(1) \text{ average}$$</span></div>
+        <div><span class="eq-name">List Search</span><span>$$O(n) \text{ linear scan}$$</span></div>
+        <div><span class="eq-name">Set Membership</span><span>$$O(1) \text{ average (hash-based)}$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-ds-lookup"></div></div>
+      <div class="controls">
+        <label>Collection size (n): <input type="range" min="100" max="10000" step="100" value="5000" id="ds-n"> <span class="val" id="ds-n-val">5000</span></label>
+        <button onclick="updateDSPlot()">Update</button>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>When to Use Each</h4>
+        <ul>
+          <li><strong>list:</strong> Ordered, mutable, allows duplicates. Use for sequential data, iteration, stacks (append/pop). Random access O(1), search O(n), insert at end O(1) amortized.</li>
+          <li><strong>dict:</strong> Key-value store. O(1) average lookup, insert, delete. Keys must be hashable (immutable). Use for fast lookups, counting, caching.</li>
+          <li><strong>set:</strong> Unordered, unique elements. O(1) membership test, union/intersection. Use for deduplication, fast membership checks, set operations.</li>
+          <li><strong>tuple:</strong> Ordered, immutable. Hashable (can be dict keys). Use for fixed records, function returns, dict keys (e.g., coordinate pairs).</li>
+        </ul>
+        <h4>List vs Tuple Performance</h4>
+        <ul>
+          <li><strong>Tuples are faster to create</strong> than lists because CPython caches small tuples (length 0&ndash;20) and reuses them. Tuple construction avoids memory allocation calls.</li>
+          <li><strong>Tuples use less memory:</strong> a tuple of 5 elements is ~56 bytes vs ~104 bytes for a list (list has overallocation buffer for appends).</li>
+          <li><strong>Tuple unpacking</strong> is highly optimized at the bytecode level (<code>UNPACK_SEQUENCE</code> opcode).</li>
+          <li><strong>Use tuples</strong> for fixed-size records, function returns, dict keys, and data you will not modify. Use lists when you need mutability (append, sort, etc.).</li>
+        </ul>
+<pre class="code-block"><code><span class="kw">import</span> sys
+<span class="cm"># Memory comparison</span>
+<span class="bi">print</span>(sys.getsizeof((<span class="nu">1</span>,<span class="nu">2</span>,<span class="nu">3</span>,<span class="nu">4</span>,<span class="nu">5</span>)))  <span class="cm"># 80 bytes (tuple)</span>
+<span class="bi">print</span>(sys.getsizeof([<span class="nu">1</span>,<span class="nu">2</span>,<span class="nu">3</span>,<span class="nu">4</span>,<span class="nu">5</span>]))  <span class="cm"># 120 bytes (list - extra buffer)</span>
+
+<span class="cm"># Timeit: tuple creation ~5x faster than list creation</span>
+<span class="cm"># %timeit (1,2,3,4,5)  -&gt; ~20 ns</span>
+<span class="cm"># %timeit [1,2,3,4,5]  -&gt; ~100 ns</span>
+</code></pre>
+        <h4>Hashability Requirements</h4>
+        <p>Dict keys and set elements must be <strong>hashable</strong>: they need a <code>__hash__</code> method and immutability. Strings, numbers, tuples (of hashables) work. Lists, dicts, and sets do not.</p>
+        <h4>Specialized Collections</h4>
+        <ul>
+          <li><code>defaultdict(int)</code> &mdash; auto-initializes missing keys (no KeyError). Great for counting, grouping.</li>
+          <li><code>Counter</code> &mdash; dict subclass for counting hashable objects. <code>most_common(k)</code> returns top-k.</li>
+          <li><code>OrderedDict</code> &mdash; remembers insertion order (standard dict does too since Python 3.7, but OrderedDict has <code>move_to_end()</code>).</li>
+        </ul>
+<pre class="code-block"><code><span class="kw">from</span> collections <span class="kw">import</span> defaultdict, Counter
+
+<span class="cm"># defaultdict for grouping</span>
+groups = defaultdict(<span class="bi">list</span>)
+<span class="kw">for</span> item <span class="kw">in</span> data:
+    groups[item[<span class="st">'category'</span>]].append(item)
+
+<span class="cm"># Counter for frequency analysis</span>
+word_counts = Counter(tokens)
+top_10 = word_counts.most_common(<span class="nu">10</span>)
+</code></pre>
+        <div class="warning"><strong>Interview Tip:</strong> "When would you use a set over a list for membership checks?" &mdash; Always when you have repeated lookups. A set check is O(1) vs O(n) for a list. For 10k elements and 10k lookups: list = 100M ops, set = 10k ops.</div>
+        <div class="tags">
+          <span class="tag tag-use">core-python</span>
+          <span class="tag tag-prop">O(1) lookup</span>
+          <span class="tag tag-warn">hashability</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Heaps & Deques -->
+    <div class="card">
+      <div class="card-header"><h3>Heaps &amp; Deques</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Heap Push</span><span>$$O(\log n)$$</span></div>
+        <div><span class="eq-name">Heap Pop</span><span>$$O(\log n)$$</span></div>
+        <div><span class="eq-name">Heapify</span><span>$$O(n)$$</span></div>
+        <div><span class="eq-name">Deque Append</span><span>$$O(1) \text{ both ends}$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-heap-deque"></div></div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>heapq Module (Min-Heap)</h4>
+        <ul>
+          <li><code>heapq.heappush(heap, item)</code> &mdash; push item, maintain heap invariant, O(log n)</li>
+          <li><code>heapq.heappop(heap)</code> &mdash; pop smallest, O(log n)</li>
+          <li><code>heapq.heapify(list)</code> &mdash; transform list into heap in-place, O(n)</li>
+          <li><code>heapq.nlargest(k, iterable)</code> / <code>nsmallest(k, iterable)</code> &mdash; top-k selection</li>
+        </ul>
+<pre class="code-block"><code><span class="kw">import</span> heapq
+
+<span class="cm"># Top-k elements (useful for beam search, top-k accuracy)</span>
+scores = [<span class="nu">0.95</span>, <span class="nu">0.23</span>, <span class="nu">0.87</span>, <span class="nu">0.61</span>, <span class="nu">0.44</span>, <span class="nu">0.99</span>]
+top_3 = heapq.nlargest(<span class="nu">3</span>, scores)  <span class="cm"># [0.99, 0.95, 0.87]</span>
+
+<span class="cm"># Max-heap trick: negate values</span>
+max_heap = []
+heapq.heappush(max_heap, -<span class="nu">5</span>)
+heapq.heappush(max_heap, -<span class="nu">3</span>)
+largest = -heapq.heappop(max_heap)  <span class="cm"># 5</span>
+</code></pre>
+        <h4>collections.deque (Double-Ended Queue)</h4>
+        <ul>
+          <li>O(1) append/pop from both ends (vs list's O(n) for left operations)</li>
+          <li><code>maxlen</code> parameter for fixed-size sliding windows</li>
+          <li>Used in BFS, sliding window problems, and recent-item caches</li>
+        </ul>
+<pre class="code-block"><code><span class="kw">from</span> collections <span class="kw">import</span> deque
+
+<span class="cm"># BFS traversal</span>
+queue = deque([start_node])
+<span class="kw">while</span> queue:
+    node = queue.popleft()   <span class="cm"># O(1)</span>
+    <span class="kw">for</span> neighbor <span class="kw">in</span> graph[node]:
+        queue.append(neighbor)
+
+<span class="cm"># Sliding window of size k</span>
+window = deque(maxlen=<span class="nu">5</span>)
+<span class="kw">for</span> val <span class="kw">in</span> stream:
+    window.append(val)  <span class="cm"># auto-evicts oldest when full</span>
+</code></pre>
+        <h4>Complexity Comparison Table</h4>
+        <table>
+          <tr><th>Operation</th><th>list</th><th>deque</th><th>heapq</th></tr>
+          <tr><td>Append right</td><td>O(1)*</td><td>O(1)</td><td>O(log n)</td></tr>
+          <tr><td>Pop right</td><td>O(1)</td><td>O(1)</td><td>&mdash;</td></tr>
+          <tr><td>Append left</td><td>O(n)</td><td>O(1)</td><td>&mdash;</td></tr>
+          <tr><td>Pop left</td><td>O(n)</td><td>O(1)</td><td>O(log n)</td></tr>
+          <tr><td>Random access</td><td>O(1)</td><td>O(n)</td><td>&mdash;</td></tr>
+          <tr><td>Find min</td><td>O(n)</td><td>O(n)</td><td>O(1)</td></tr>
+        </table>
+        <p>* amortized</p>
+        <div class="tags">
+          <span class="tag tag-use">priority-queue</span>
+          <span class="tag tag-use">sliding-window</span>
+          <span class="tag tag-prop">O(log n) heap ops</span>
+          <span class="tag tag-fw">beam-search</span>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Comparison Table (full-width) -->
+  <div class="card">
+    <div class="card-header"><h3>Data Structure Comparison</h3></div>
+    <div class="desc" style="border-top:none;">
+      <table>
+        <tr>
+          <th>Structure</th><th>Ordered?</th><th>Mutable?</th><th>Duplicates?</th><th>Lookup Time</th><th>Insert Time</th><th>Use Case</th>
+        </tr>
+        <tr><td><strong>list</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>O(n)</td><td>O(1)*</td><td>Sequential data, iteration, stacks</td></tr>
+        <tr><td><strong>tuple</strong></td><td>Yes</td><td>No</td><td>Yes</td><td>O(n)</td><td>&mdash;</td><td>Fixed records, dict keys, function returns</td></tr>
+        <tr><td><strong>dict</strong></td><td>Insert&dagger;</td><td>Yes</td><td>Keys: No</td><td>O(1)</td><td>O(1)</td><td>Key-value mapping, counting, caching</td></tr>
+        <tr><td><strong>set</strong></td><td>No</td><td>Yes</td><td>No</td><td>O(1)</td><td>O(1)</td><td>Deduplication, membership tests, set ops</td></tr>
+        <tr><td><strong>frozenset</strong></td><td>No</td><td>No</td><td>No</td><td>O(1)</td><td>&mdash;</td><td>Hashable set, dict keys, immutable sets</td></tr>
+        <tr><td><strong>deque</strong></td><td>Yes</td><td>Yes</td><td>Yes</td><td>O(n)</td><td>O(1) both ends</td><td>BFS, sliding window, recent-item buffer</td></tr>
+        <tr><td><strong>heapq</strong></td><td>Partial</td><td>Yes</td><td>Yes</td><td>O(1) min</td><td>O(log n)</td><td>Priority queue, top-k, scheduling</td></tr>
+        <tr><td><strong>defaultdict</strong></td><td>Insert&dagger;</td><td>Yes</td><td>Keys: No</td><td>O(1)</td><td>O(1)</td><td>Grouping, counting, graph adjacency</td></tr>
+        <tr><td><strong>Counter</strong></td><td>Insert&dagger;</td><td>Yes</td><td>Keys: No</td><td>O(1)</td><td>O(1)</td><td>Frequency analysis, most_common(k)</td></tr>
+      </table>
+      <p>* amortized &nbsp; &dagger; insertion-ordered since Python 3.7</p>
+    </div>
+  </div>
+
+  <!-- Common Interview Patterns -->
+  <div class="card">
+    <div class="card-header"><h3>Common Interview Patterns</h3></div>
+    <div class="desc" style="border-top:none;">
+      <h4>namedtuple: Lightweight Immutable Records</h4>
+<pre class="code-block"><code><span class="kw">from</span> collections <span class="kw">import</span> namedtuple
+
+<span class="cm"># Define a lightweight, immutable record type</span>
+Metric = namedtuple(<span class="st">'Metric'</span>, [<span class="st">'name'</span>, <span class="st">'value'</span>, <span class="st">'epoch'</span>])
+
+m = Metric(<span class="st">'accuracy'</span>, <span class="nu">0.95</span>, <span class="nu">10</span>)
+m.name      <span class="cm"># 'accuracy' — attribute access</span>
+m[<span class="nu">0</span>]        <span class="cm"># 'accuracy' — index access (it's a tuple)</span>
+name, val, ep = m  <span class="cm"># unpacking works</span>
+
+<span class="cm"># Use as dict key (it's hashable!)</span>
+results = {Metric(<span class="st">'loss'</span>, <span class="nu">0.05</span>, <span class="nu">50</span>): <span class="st">'best_model.pt'</span>}
+
+<span class="cm"># _replace creates a new instance (immutable, so no mutation)</span>
+m2 = m._replace(value=<span class="nu">0.97</span>)  <span class="cm"># Metric('accuracy', 0.97, 10)</span>
+</code></pre>
+      <h4>Pattern: Frequency Analysis with Counter</h4>
+<pre class="code-block"><code><span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+<span class="cm"># Top-k tokens in a corpus</span>
+token_freq = Counter(all_tokens)
+top_vocab = [word <span class="kw">for</span> word, _ <span class="kw">in</span> token_freq.most_common(<span class="nu">10000</span>)]
+
+<span class="cm"># Counter arithmetic</span>
+train_dist = Counter(train_labels)
+test_dist = Counter(test_labels)
+label_drift = train_dist - test_dist  <span class="cm"># labels in train but not test</span>
+
+<span class="cm"># Check if one is subset of another</span>
+Counter({<span class="st">'a'</span>: <span class="nu">1</span>}) &lt;= Counter({<span class="st">'a'</span>: <span class="nu">2</span>, <span class="st">'b'</span>: <span class="nu">1</span>})  <span class="cm"># True (multiset subset)</span>
+</code></pre>
+      <h4>Pattern: defaultdict for Graph Adjacency &amp; Grouping</h4>
+<pre class="code-block"><code><span class="kw">from</span> collections <span class="kw">import</span> defaultdict
+
+<span class="cm"># Build adjacency list</span>
+graph = defaultdict(<span class="bi">list</span>)
+<span class="kw">for</span> u, v <span class="kw">in</span> edges:
+    graph[u].append(v)
+    graph[v].append(u)  <span class="cm"># undirected</span>
+
+<span class="cm"># Nested defaultdict (auto-creates nested dicts)</span>
+metrics = defaultdict(<span class="kw">lambda</span>: defaultdict(<span class="bi">list</span>))
+metrics[<span class="st">'train'</span>][<span class="st">'loss'</span>].append(<span class="nu">0.5</span>)
+metrics[<span class="st">'val'</span>][<span class="st">'accuracy'</span>].append(<span class="nu">0.92</span>)
+</code></pre>
+      <div class="warning"><strong>Interview Tip:</strong> When asked "implement X without using library Y", these patterns are your building blocks: <code>defaultdict(list)</code> for grouping, <code>Counter</code> for frequencies, <code>namedtuple</code> for structured returns, and <code>heapq</code> for top-k. Know when each one replaces verbose manual code.</div>
+      <div class="tags">
+        <span class="tag tag-use">interview-patterns</span>
+        <span class="tag tag-prop">collections</span>
+        <span class="tag tag-fw">namedtuple</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: PYTHON FEATURES ===== -->
+<div class="section" id="sec-features">
+  <div class="grid-2">
+
+    <!-- Generators & Iterators -->
+    <div class="card">
+      <div class="card-header"><h3>Generators &amp; Iterators</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Memory</span><span>$$\text{Generator: } O(1) \quad \text{vs} \quad \text{List: } O(n)$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-gen-mem"></div></div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>yield vs return</h4>
+        <p><code>yield</code> pauses execution and remembers state. The function becomes a <strong>generator</strong> that produces values lazily, one at a time. <code>return</code> terminates the function and discards state.</p>
+<pre class="code-block"><code><span class="cm"># Generator: yields one batch at a time, O(1) memory</span>
+<span class="kw">def</span> <span class="fn">data_loader</span>(dataset, batch_size=<span class="nu">32</span>):
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="bi">range</span>(<span class="nu">0</span>, <span class="bi">len</span>(dataset), batch_size):
+        <span class="kw">yield</span> dataset[i:i + batch_size]
+
+<span class="cm"># Usage: only one batch in memory at a time</span>
+<span class="kw">for</span> batch <span class="kw">in</span> data_loader(large_dataset):
+    train_step(batch)
+</code></pre>
+        <h4>Generator Expressions vs List Comprehensions</h4>
+<pre class="code-block"><code><span class="cm"># List comprehension: materializes entire list in memory</span>
+squares_list = [x**<span class="nu">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="bi">range</span>(<span class="nu">10_000_000</span>)]  <span class="cm"># ~80MB</span>
+
+<span class="cm"># Generator expression: lazy, O(1) memory</span>
+squares_gen = (x**<span class="nu">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="bi">range</span>(<span class="nu">10_000_000</span>))   <span class="cm"># ~120 bytes</span>
+
+<span class="cm"># sum() works with both - prefer generator for large data</span>
+total = <span class="bi">sum</span>(x**<span class="nu">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="bi">range</span>(<span class="nu">10_000_000</span>))
+</code></pre>
+        <h4>itertools Essentials</h4>
+<pre class="code-block"><code><span class="kw">import</span> itertools
+
+<span class="cm"># chain: flatten multiple iterables</span>
+all_data = itertools.chain(train_data, val_data, test_data)
+
+<span class="cm"># product: cartesian product (hyperparameter grid)</span>
+<span class="kw">for</span> lr, bs <span class="kw">in</span> itertools.product(
+    [<span class="nu">0.001</span>, <span class="nu">0.01</span>, <span class="nu">0.1</span>], [<span class="nu">16</span>, <span class="nu">32</span>, <span class="nu">64</span>]):
+    train(lr=lr, batch_size=bs)
+
+<span class="cm"># combinations: feature pairs</span>
+<span class="kw">for</span> f1, f2 <span class="kw">in</span> itertools.combinations(features, <span class="nu">2</span>):
+    compute_interaction(f1, f2)
+
+<span class="cm"># islice: take first n from infinite generator</span>
+first_100 = itertools.islice(infinite_stream, <span class="nu">100</span>)
+</code></pre>
+        <div class="highlight"><strong>ML Application:</strong> PyTorch's <code>DataLoader</code> internally uses a generator pattern. When you iterate over it, batches are produced lazily with optional multiprocessing for data loading.</div>
+        <div class="highlight"><strong>Mnemonic — "Brackets Build, Parens Pause":</strong> <code>[x for x in items]</code> (brackets) <strong>builds</strong> the full list in memory. <code>(x for x in items)</code> (parens) <strong>pauses</strong> after each item, yielding lazily. If you only need to iterate once and don't need random access, always prefer parens.</div>
+        <h4>More itertools Patterns</h4>
+<pre class="code-block"><code><span class="kw">import</span> itertools
+
+<span class="cm"># groupby: group consecutive items (MUST be pre-sorted by key!)</span>
+data = sorted(records, key=<span class="kw">lambda</span> r: r[<span class="st">'label'</span>])
+<span class="kw">for</span> label, group <span class="kw">in</span> itertools.groupby(data, key=<span class="kw">lambda</span> r: r[<span class="st">'label'</span>]):
+    items = <span class="bi">list</span>(group)  <span class="cm"># must consume before next iteration</span>
+
+<span class="cm"># accumulate: running totals (prefix sums)</span>
+losses = [<span class="nu">0.9</span>, <span class="nu">0.7</span>, <span class="nu">0.5</span>, <span class="nu">0.3</span>]
+running_sum = <span class="bi">list</span>(itertools.accumulate(losses))  <span class="cm"># [0.9, 1.6, 2.1, 2.4]</span>
+
+<span class="cm"># starmap: apply func to unpacked argument tuples</span>
+pairs = [(<span class="nu">2</span>, <span class="nu">3</span>), (<span class="nu">4</span>, <span class="nu">5</span>), (<span class="nu">6</span>, <span class="nu">7</span>)]
+results = <span class="bi">list</span>(itertools.starmap(<span class="bi">pow</span>, pairs))  <span class="cm"># [8, 1024, 279936]</span>
+</code></pre>
+        <div class="warning"><strong>Interview Tip:</strong> <code>itertools.groupby</code> requires data <strong>pre-sorted</strong> by the grouping key — it only groups <em>consecutive</em> identical keys. Forgetting to sort first is a classic bug. For non-consecutive grouping, use <code>defaultdict(list)</code> instead.</div>
+        <div class="tags">
+          <span class="tag tag-use">lazy-evaluation</span>
+          <span class="tag tag-prop">O(1) memory</span>
+          <span class="tag tag-fw">pytorch-dataloader</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Decorators -->
+    <div class="card">
+      <div class="card-header"><h3>Decorators</h3></div>
+      <div class="card-body">
+        <p>A decorator wraps a function, adding behavior before/after the original call without modifying it. Decorators are syntactic sugar for higher-order functions.</p>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>Basic Decorator Pattern</h4>
+<pre class="code-block"><code><span class="kw">import</span> functools, time
+
+<span class="kw">def</span> <span class="fn">timer</span>(func):
+    <span class="dc">@functools.wraps(func)</span>  <span class="cm"># preserves __name__, __doc__</span>
+    <span class="kw">def</span> <span class="fn">wrapper</span>(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        <span class="bi">print</span>(<span class="st">f"</span>{func.__name__}<span class="st"> took </span>{elapsed:.4f}<span class="st">s"</span>)
+        <span class="kw">return</span> result
+    <span class="kw">return</span> wrapper
+
+<span class="dc">@timer</span>
+<span class="kw">def</span> <span class="fn">train_epoch</span>(model, data):
+    ...  <span class="cm"># training logic</span>
+</code></pre>
+        <h4>Built-in Decorators</h4>
+        <ul>
+          <li><code>@property</code> &mdash; getter/setter pattern for computed attributes</li>
+          <li><code>@staticmethod</code> &mdash; no access to instance (<code>self</code>) or class (<code>cls</code>)</li>
+          <li><code>@classmethod</code> &mdash; receives class as first argument; alternative constructors</li>
+          <li><code>@functools.lru_cache</code> &mdash; memoization with LRU eviction</li>
+        </ul>
+        <h4>Common ML Patterns</h4>
+<pre class="code-block"><code><span class="kw">import</span> functools
+
+<span class="cm"># Caching expensive computations</span>
+<span class="dc">@functools.lru_cache(maxsize=128)</span>
+<span class="kw">def</span> <span class="fn">compute_features</span>(sample_id):
+    <span class="kw">return</span> expensive_feature_extraction(sample_id)
+
+<span class="cm"># Retry with exponential backoff (API calls)</span>
+<span class="kw">def</span> <span class="fn">retry</span>(max_retries=<span class="nu">3</span>, backoff=<span class="nu">2</span>):
+    <span class="kw">def</span> <span class="fn">decorator</span>(func):
+        <span class="dc">@functools.wraps(func)</span>
+        <span class="kw">def</span> <span class="fn">wrapper</span>(*args, **kwargs):
+            <span class="kw">for</span> attempt <span class="kw">in</span> <span class="bi">range</span>(max_retries):
+                <span class="kw">try</span>:
+                    <span class="kw">return</span> func(*args, **kwargs)
+                <span class="kw">except</span> <span class="bi">Exception</span> <span class="kw">as</span> e:
+                    <span class="kw">if</span> attempt == max_retries - <span class="nu">1</span>:
+                        <span class="kw">raise</span>
+                    time.sleep(backoff ** attempt)
+        <span class="kw">return</span> wrapper
+    <span class="kw">return</span> decorator
+
+<span class="dc">@retry(max_retries=5)</span>
+<span class="kw">def</span> <span class="fn">call_inference_api</span>(payload):
+    ...
+</code></pre>
+        <div class="warning"><strong>Interview Tip:</strong> Always use <code>@functools.wraps(func)</code> in your decorator. Without it, the wrapped function loses its name, docstring, and other metadata &mdash; making debugging and introspection difficult.</div>
+        <div class="tags">
+          <span class="tag tag-use">metaprogramming</span>
+          <span class="tag tag-prop">composable</span>
+          <span class="tag tag-fw">functools</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Context Managers -->
+    <div class="card">
+      <div class="card-header"><h3>Context Managers</h3></div>
+      <div class="card-body">
+        <p>Context managers ensure proper resource acquisition and release via the <code>with</code> statement, even if exceptions occur.</p>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>The Protocol: __enter__ / __exit__</h4>
+<pre class="code-block"><code><span class="kw">class</span> <span class="fn">GPUMemoryManager</span>:
+    <span class="kw">def</span> <span class="fn">__enter__</span>(self):
+        torch.cuda.empty_cache()
+        self.start_mem = torch.cuda.memory_allocated()
+        <span class="kw">return</span> self
+
+    <span class="kw">def</span> <span class="fn">__exit__</span>(self, exc_type, exc_val, exc_tb):
+        torch.cuda.empty_cache()
+        end_mem = torch.cuda.memory_allocated()
+        <span class="bi">print</span>(<span class="st">f"GPU memory delta: </span>{end_mem - self.start_mem}<span class="st"> bytes"</span>)
+        <span class="kw">return</span> <span class="kw">False</span>  <span class="cm"># don't suppress exceptions</span>
+
+<span class="kw">with</span> GPUMemoryManager():
+    model = load_large_model()
+    predictions = model(data)
+</code></pre>
+        <h4>contextlib.contextmanager (Decorator Approach)</h4>
+<pre class="code-block"><code><span class="kw">from</span> contextlib <span class="kw">import</span> contextmanager
+
+<span class="dc">@contextmanager</span>
+<span class="kw">def</span> <span class="fn">timer</span>(label):
+    start = time.perf_counter()
+    <span class="kw">yield</span>  <span class="cm"># code inside 'with' block runs here</span>
+    elapsed = time.perf_counter() - start
+    <span class="bi">print</span>(<span class="st">f"</span>{label}<span class="st">: </span>{elapsed:.3f}<span class="st">s"</span>)
+
+<span class="kw">with</span> timer(<span class="st">"Training"</span>):
+    train(model, data)
+</code></pre>
+        <h4>ML Use Cases</h4>
+        <ul>
+          <li><strong>GPU memory:</strong> <code>torch.no_grad()</code> is a context manager that disables gradient computation</li>
+          <li><strong>File handles:</strong> reading large datasets ensures files close on error</li>
+          <li><strong>Database connections:</strong> ensure connection cleanup after queries</li>
+          <li><strong>Temporary directories:</strong> <code>tempfile.TemporaryDirectory()</code> for intermediate artifacts</li>
+          <li><strong>Mixed precision:</strong> <code>torch.cuda.amp.autocast()</code> for FP16 training</li>
+        </ul>
+        <div class="tags">
+          <span class="tag tag-use">resource-management</span>
+          <span class="tag tag-prop">exception-safe</span>
+          <span class="tag tag-fw">pytorch</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Type Hints -->
+    <div class="card">
+      <div class="card-header"><h3>Type Hints</h3></div>
+      <div class="card-body">
+        <p>Type annotations improve code clarity, enable IDE support, and catch bugs early with static analysis tools like <code>mypy</code>.</p>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>Basic Type Annotations</h4>
+<pre class="code-block"><code><span class="kw">from</span> typing <span class="kw">import</span> (
+    List, Dict, Tuple, Optional, Union,
+    Callable, TypeVar, Sequence, Iterator
+)
+
+<span class="cm"># Basic types</span>
+<span class="kw">def</span> <span class="fn">compute_loss</span>(predictions: List[<span class="bi">float</span>],
+                 targets: List[<span class="bi">float</span>]) -> <span class="bi">float</span>:
+    ...
+
+<span class="cm"># Optional = Union[X, None]</span>
+<span class="kw">def</span> <span class="fn">get_model</span>(name: <span class="bi">str</span>,
+              pretrained: <span class="bi">bool</span> = <span class="kw">True</span>) -> Optional[nn.Module]:
+    ...
+
+<span class="cm"># Callable[[arg_types], return_type]</span>
+<span class="kw">def</span> <span class="fn">train</span>(model: nn.Module,
+          loss_fn: Callable[[Tensor, Tensor], Tensor],
+          optimizer: optim.Optimizer) -> Dict[<span class="bi">str</span>, <span class="bi">float</span>]:
+    ...
+</code></pre>
+        <h4>Generics with TypeVar</h4>
+<pre class="code-block"><code>T = TypeVar(<span class="st">'T'</span>)
+
+<span class="kw">def</span> <span class="fn">first_or_default</span>(items: Sequence[T],
+                     default: T) -> T:
+    <span class="kw">return</span> items[<span class="nu">0</span>] <span class="kw">if</span> items <span class="kw">else</span> default
+
+<span class="cm"># Python 3.10+ syntax (no import needed)</span>
+<span class="kw">def</span> <span class="fn">process</span>(data: <span class="bi">list</span>[<span class="bi">int</span>] | <span class="kw">None</span>) -> <span class="bi">dict</span>[<span class="bi">str</span>, <span class="bi">float</span>]:
+    ...
+</code></pre>
+        <h4>Why Type Hints Matter for ML</h4>
+        <ul>
+          <li><strong>Documentation:</strong> Makes function signatures self-documenting &mdash; tensor shapes, config types, return formats</li>
+          <li><strong>IDE Support:</strong> Autocompletion, inline error detection, refactoring confidence</li>
+          <li><strong>Bug Prevention:</strong> <code>mypy</code> catches None-related bugs, wrong argument types before runtime</li>
+          <li><strong>Team Scale:</strong> Essential for large ML codebases where data flows are complex</li>
+        </ul>
+        <div class="highlight"><strong>Modern Python:</strong> Since Python 3.10, use <code>X | Y</code> instead of <code>Union[X, Y]</code> and <code>list[int]</code> instead of <code>List[int]</code>. Since 3.12, <code>type</code> keyword replaces <code>TypeAlias</code>.</div>
+        <h4>Protocol: Structural Subtyping (Duck Typing with Types)</h4>
+        <p><code>Protocol</code> (Python 3.8+) lets you define interfaces based on <strong>structure</strong>, not inheritance. A class satisfies a Protocol if it has the right methods/attributes — no explicit subclassing needed. This is Python's answer to Go-style interfaces.</p>
+<pre class="code-block"><code><span class="kw">from</span> typing <span class="kw">import</span> Protocol, runtime_checkable
+
+<span class="dc">@runtime_checkable</span>  <span class="cm"># enables isinstance() checks</span>
+<span class="kw">class</span> <span class="fn">Predictable</span>(Protocol):
+    <span class="kw">def</span> <span class="fn">predict</span>(self, X: np.ndarray) -> np.ndarray: ...
+    <span class="kw">def</span> <span class="fn">score</span>(self, X: np.ndarray, y: np.ndarray) -> <span class="bi">float</span>: ...
+
+<span class="cm"># Any class with predict() and score() satisfies this — no inheritance!</span>
+<span class="kw">class</span> <span class="fn">MyModel</span>:  <span class="cm"># does NOT inherit from Predictable</span>
+    <span class="kw">def</span> <span class="fn">predict</span>(self, X): <span class="kw">return</span> self.weights @ X.T
+    <span class="kw">def</span> <span class="fn">score</span>(self, X, y): <span class="kw">return</span> accuracy(self.predict(X), y)
+
+<span class="kw">def</span> <span class="fn">evaluate</span>(model: Predictable, X_test, y_test) -> <span class="bi">float</span>:
+    <span class="kw">return</span> model.score(X_test, y_test)  <span class="cm"># mypy validates this</span>
+
+<span class="bi">isinstance</span>(MyModel(), Predictable)  <span class="cm"># True at runtime!</span>
+</code></pre>
+        <div class="warning"><strong>Interview Tip:</strong> Protocol is increasingly asked about in senior ML interviews. It's how you type-check duck typing — "if it walks like a model and quacks like a model, it IS a model." Use it to define interfaces for model wrappers, data loaders, and metric calculators without forcing inheritance.</div>
+        <div class="tags">
+          <span class="tag tag-use">static-analysis</span>
+          <span class="tag tag-prop">documentation</span>
+          <span class="tag tag-fw">mypy</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Dataclasses & f-strings -->
+    <div class="card">
+      <div class="card-header"><h3>Dataclasses &amp; Modern Python Features</h3></div>
+      <div class="card-body">
+        <p><code>dataclasses</code> (Python 3.7+) auto-generate <code>__init__</code>, <code>__repr__</code>, <code>__eq__</code>, and more from annotated class fields. Essential for ML config objects, hyperparameter sets, and data records.</p>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>dataclasses: Structured Data Without Boilerplate</h4>
+<pre class="code-block"><code><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> typing <span class="kw">import</span> Optional, List
+
+<span class="dc">@dataclass</span>
+<span class="kw">class</span> <span class="fn">TrainingConfig</span>:
+    lr: <span class="bi">float</span> = <span class="nu">0.001</span>
+    batch_size: <span class="bi">int</span> = <span class="nu">32</span>
+    epochs: <span class="bi">int</span> = <span class="nu">100</span>
+    optimizer: <span class="bi">str</span> = <span class="st">"adam"</span>
+    hidden_dims: List[<span class="bi">int</span>] = field(default_factory=<span class="kw">lambda</span>: [<span class="nu">256</span>, <span class="nu">128</span>])
+    device: Optional[<span class="bi">str</span>] = <span class="kw">None</span>
+
+<span class="cm"># Auto-generated: __init__, __repr__, __eq__</span>
+cfg = TrainingConfig(lr=<span class="nu">0.01</span>, epochs=<span class="nu">50</span>)
+<span class="bi">print</span>(cfg)  <span class="cm"># TrainingConfig(lr=0.01, batch_size=32, ...)</span>
+
+<span class="cm"># Frozen dataclass = immutable (hashable, usable as dict key)</span>
+<span class="dc">@dataclass(frozen=True)</span>
+<span class="kw">class</span> <span class="fn">ExperimentKey</span>:
+    model: <span class="bi">str</span>
+    dataset: <span class="bi">str</span>
+    seed: <span class="bi">int</span>
+
+<span class="cm"># Can be used as dict key or in sets</span>
+results = {ExperimentKey(<span class="st">"resnet"</span>, <span class="st">"cifar10"</span>, <span class="nu">42</span>): <span class="nu">0.95</span>}
+</code></pre>
+        <h4>dataclass vs namedtuple vs __slots__ vs dict</h4>
+        <table>
+          <tr><th>Feature</th><th>dataclass</th><th>namedtuple</th><th>__slots__ class</th><th>dict</th></tr>
+          <tr><td>Mutable</td><td>Default yes (frozen=no)</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Type hints</td><td>Yes (built-in)</td><td>Optional</td><td>Manual</td><td>No</td></tr>
+          <tr><td>Default values</td><td>Yes (with field())</td><td>Yes (3.6.1+)</td><td>Manual</td><td>N/A</td></tr>
+          <tr><td>Memory</td><td>~dict overhead</td><td>Tuple-like (small)</td><td>Smallest</td><td>Largest</td></tr>
+          <tr><td>Hashable</td><td>Only if frozen</td><td>Yes</td><td>If you add __hash__</td><td>No</td></tr>
+          <tr><td>Best for</td><td>Config objects, records</td><td>Immutable records</td><td>Millions of instances</td><td>Ad-hoc data</td></tr>
+        </table>
+        <h4>f-strings vs format() vs % Formatting</h4>
+<pre class="code-block"><code>name = <span class="st">"ResNet"</span>; acc = <span class="nu">0.9523</span>; epoch = <span class="nu">42</span>
+
+<span class="cm"># f-string (Python 3.6+) -- fastest and most readable</span>
+msg = <span class="st">f"</span>{name}<span class="st"> achieved </span>{acc:<span class="nu">.2%</span>}<span class="st"> accuracy at epoch </span>{epoch}<span class="st">"</span>
+<span class="cm"># "ResNet achieved 95.23% accuracy at epoch 42"</span>
+
+<span class="cm"># f-string with expressions (3.8+ self-documenting with =)</span>
+<span class="bi">print</span>(<span class="st">f"</span>{acc=:<span class="nu">.4f</span>}<span class="st">"</span>)  <span class="cm"># "acc=0.9523" -- great for debugging</span>
+
+<span class="cm"># .format() -- older, still useful for reusable templates</span>
+template = <span class="st">"Epoch {epoch}: loss={loss:.4f}"</span>
+<span class="kw">for</span> e, l <span class="kw">in</span> results:
+    <span class="bi">print</span>(template.format(epoch=e, loss=l))
+
+<span class="cm"># % formatting -- legacy, avoid in new code</span>
+msg = <span class="st">"%s: %.4f"</span> % (name, acc)
+</code></pre>
+        <ul>
+          <li><strong>f-strings</strong> are ~3x faster than <code>.format()</code> and ~2x faster than <code>%</code> formatting because they are compiled to efficient bytecode (FORMAT_VALUE opcode).</li>
+          <li>Use <code>.format()</code> when you need a reusable template string (e.g., logging formatters).</li>
+          <li>Avoid <code>%</code> formatting in new code -- it lacks f-string features and is harder to read with many arguments.</li>
+        </ul>
+        <h4>functools.lru_cache: Memoization in Detail</h4>
+<pre class="code-block"><code><span class="kw">import</span> functools
+
+<span class="cm"># lru_cache stores results in a dict keyed by arguments</span>
+<span class="cm"># maxsize=None means unbounded cache (use for pure functions)</span>
+<span class="dc">@functools.lru_cache(maxsize=256)</span>
+<span class="kw">def</span> <span class="fn">compute_embedding</span>(text: <span class="bi">str</span>) -> <span class="bi">list</span>:
+    <span class="kw">return</span> expensive_model.encode(text)
+
+<span class="cm"># Cache info: hits, misses, current size</span>
+<span class="bi">print</span>(compute_embedding.cache_info())
+<span class="cm"># CacheInfo(hits=142, misses=58, maxsize=256, currsize=58)</span>
+
+<span class="cm"># Clear cache (e.g., when model changes)</span>
+compute_embedding.cache_clear()
+
+<span class="cm"># Arguments MUST be hashable (no lists/dicts -- use tuples)</span>
+<span class="dc">@functools.lru_cache(maxsize=128)</span>
+<span class="kw">def</span> <span class="fn">grid_search_result</span>(params: <span class="bi">tuple</span>) -> <span class="bi">float</span>:
+    <span class="kw">return</span> evaluate(dict(params))  <span class="cm"># convert back to dict inside</span>
+
+<span class="cm"># Python 3.9+: @functools.cache is shorthand for lru_cache(maxsize=None)</span>
+</code></pre>
+        <div class="warning"><strong>Interview Tip:</strong> "When should you NOT use lru_cache?" &mdash; (1) When arguments are unhashable (lists, dicts, numpy arrays). (2) When the function has side effects. (3) When inputs are unique per call (cache never hits, just wastes memory). (4) In multi-threaded code where cache entries can become stale.</div>
+        <div class="tags">
+          <span class="tag tag-use">dataclasses</span>
+          <span class="tag tag-prop">f-strings (3.6+)</span>
+          <span class="tag tag-fw">functools.lru_cache</span>
+          <span class="tag tag-prop">ML configs</span>
+        </div>
+      </details>
+    </div>
+
+  </div>
+
+  <!-- Common Gotchas & MRO (full-width) -->
+  <div class="card">
+    <div class="card-header"><h3>Common Gotchas &amp; MRO</h3></div>
+    <div class="desc" style="border-top:none;">
+      <h4>Gotcha #1: Mutable Default Arguments</h4>
+      <p>Default arguments are evaluated <strong>once</strong> at function definition time, not at each call. Mutable defaults (lists, dicts) are shared across all calls.</p>
+<pre class="code-block"><code><span class="cm"># BUG: shared list across calls</span>
+<span class="kw">def</span> <span class="fn">add_item</span>(item, items=[]):  <span class="cm"># ❌ mutable default!</span>
+    items.append(item)
+    <span class="kw">return</span> items
+
+add_item(<span class="nu">1</span>)  <span class="cm"># [1]</span>
+add_item(<span class="nu">2</span>)  <span class="cm"># [1, 2] — not [2]! Same list object.</span>
+
+<span class="cm"># FIX: use None sentinel</span>
+<span class="kw">def</span> <span class="fn">add_item</span>(item, items=<span class="kw">None</span>):  <span class="cm"># ✅</span>
+    <span class="kw">if</span> items <span class="kw">is</span> <span class="kw">None</span>:
+        items = []
+    items.append(item)
+    <span class="kw">return</span> items
+</code></pre>
+      <div class="highlight"><strong>Mnemonic — "Defaults are Defined, not Deferred":</strong> The 3 D's — default values are baked in at <strong>d</strong>efinition time. Use <code>None</code> + create inside the function for mutable types.</div>
+
+      <h4>Gotcha #2: Late Binding Closures</h4>
+      <p>Closures capture <strong>variables</strong>, not <strong>values</strong>. In a loop, all closures share the same loop variable.</p>
+<pre class="code-block"><code><span class="cm"># BUG: all functions return 4</span>
+funcs = [<span class="kw">lambda</span>: i <span class="kw">for</span> i <span class="kw">in</span> <span class="bi">range</span>(<span class="nu">5</span>)]
+[f() <span class="kw">for</span> f <span class="kw">in</span> funcs]  <span class="cm"># [4, 4, 4, 4, 4] — not [0, 1, 2, 3, 4]!</span>
+
+<span class="cm"># FIX: capture current value via default arg</span>
+funcs = [<span class="kw">lambda</span> i=i: i <span class="kw">for</span> i <span class="kw">in</span> <span class="bi">range</span>(<span class="nu">5</span>)]  <span class="cm"># ✅</span>
+[f() <span class="kw">for</span> f <span class="kw">in</span> funcs]  <span class="cm"># [0, 1, 2, 3, 4]</span>
+</code></pre>
+
+      <h4>Gotcha #3: <code>is</code> vs <code>==</code></h4>
+      <table>
+        <tr><th>Operator</th><th>Checks</th><th>When to Use</th></tr>
+        <tr><td><code>==</code></td><td>Value equality (<code>__eq__</code>)</td><td>Comparing values, data, content</td></tr>
+        <tr><td><code>is</code></td><td>Identity (same object in memory)</td><td><strong>Only</strong> for <code>None</code>, <code>True</code>, <code>False</code>, singletons</td></tr>
+      </table>
+<pre class="code-block"><code>a = [<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>]
+b = [<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>]
+a == b   <span class="cm"># True  — same content</span>
+a <span class="kw">is</span> b   <span class="cm"># False — different objects</span>
+
+<span class="cm"># CPython integer interning gotcha:</span>
+x = <span class="nu">256</span>
+y = <span class="nu">256</span>
+x <span class="kw">is</span> y   <span class="cm"># True  — CPython caches ints -5 to 256</span>
+x = <span class="nu">257</span>
+y = <span class="nu">257</span>
+x <span class="kw">is</span> y   <span class="cm"># False (usually) — outside cached range</span>
+
+<span class="cm"># ALWAYS use 'is' for None checks</span>
+<span class="kw">if</span> result <span class="kw">is</span> <span class="kw">None</span>:  <span class="cm"># ✅ correct</span>
+<span class="kw">if</span> result == <span class="kw">None</span>:  <span class="cm"># ❌ works but wrong — can trigger custom __eq__</span>
+</code></pre>
+      <div class="warning"><strong>Interview Tip:</strong> "What's the difference between <code>is</code> and <code>==</code>?" is one of the most common Python screening questions. Always mention: (1) <code>is</code> checks identity via <code>id()</code>, (2) <code>==</code> checks value via <code>__eq__</code>, (3) use <code>is</code> only for <code>None</code>/<code>True</code>/<code>False</code>, (4) CPython caches small ints, making <code>is</code> unreliable for numbers.</div>
+
+      <h4>Python MRO (Method Resolution Order)</h4>
+      <p>Python uses <strong>C3 linearization</strong> to determine method lookup order in multiple inheritance. This prevents the "diamond problem" and ensures a consistent ordering.</p>
+<pre class="code-block"><code><span class="kw">class</span> <span class="fn">A</span>: <span class="kw">pass</span>
+<span class="kw">class</span> <span class="fn">B</span>(A): <span class="kw">pass</span>
+<span class="kw">class</span> <span class="fn">C</span>(A): <span class="kw">pass</span>
+<span class="kw">class</span> <span class="fn">D</span>(B, C): <span class="kw">pass</span>
+
+<span class="bi">print</span>(D.__mro__)
+<span class="cm"># (D, B, C, A, object)</span>
+<span class="cm"># NOT D -> B -> A -> C -> A (depth-first would visit A twice)</span>
+</code></pre>
+      <div class="highlight"><strong>Mnemonic — "Left-Right-Depth, But Kids Before Parents":</strong> C3 linearization goes left-to-right across parent classes, depth-first, but <strong>no class appears before all its subclasses</strong>. Think of it as: "children always cut in line ahead of their parents." Use <code>ClassName.__mro__</code> or <code>ClassName.mro()</code> to inspect.</div>
+      <div class="tags">
+        <span class="tag tag-warn">gotcha</span>
+        <span class="tag tag-use">core-python</span>
+        <span class="tag tag-prop">C3 linearization</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 3: PERFORMANCE & CONCURRENCY ===== -->
+<div class="section" id="sec-perf">
+  <div class="grid-2">
+
+    <!-- Concurrency -->
+    <div class="card">
+      <div class="card-header"><h3>Concurrency: Threading vs Multiprocessing vs Asyncio</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">GIL</span><span>Only one thread executes Python bytecode at a time</span></div>
+        <div><span class="eq-name">Threading</span><span>$$\text{I/O-bound: releases GIL during I/O waits}$$</span></div>
+        <div><span class="eq-name">Multiprocessing</span><span>$$\text{CPU-bound: separate processes, no GIL sharing}$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-concurrency"></div></div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>The GIL (Global Interpreter Lock)</h4>
+        <p>CPython's GIL ensures only one thread runs Python bytecode at a time. This means <strong>threading does NOT speed up CPU-bound Python code</strong>. However, the GIL is released during I/O operations (network, disk, sleep), making threading effective for I/O-bound tasks.</p>
+        <h4>GIL Deep Dive</h4>
+        <ul>
+          <li><strong>Mechanism:</strong> The GIL is a mutex that protects access to Python objects, preventing multiple threads from executing Python bytecodes at once. CPython uses reference counting for memory management, and concurrent increments/decrements without the GIL would cause race conditions and memory corruption.</li>
+          <li><strong>Tick interval:</strong> In Python 3.2+, the GIL switches threads every 5 ms (configurable via <code>sys.setswitchinterval()</code>). Before 3.2, it switched every 100 bytecode instructions, causing priority inversion and unfairness.</li>
+          <li><strong>C extensions release the GIL:</strong> NumPy, PyTorch, scikit-learn, OpenCV, and other C/C++ extensions call <code>Py_BEGIN_ALLOW_THREADS</code> before heavy computation, enabling true parallelism for numerical work even with threading.</li>
+          <li><strong>Python 3.13+ free-threaded mode:</strong> Experimental <code>--disable-gil</code> build removes the GIL entirely. Uses per-object locks, biased reference counting, and deferred reference counting. Still maturing; expect ~10% single-threaded slowdown.</li>
+          <li><strong>Alternatives to CPython:</strong> Jython (no GIL, JVM), PyPy (has GIL but faster), GraalPy, Cython (can release GIL in <code>nogil</code> blocks).</li>
+        </ul>
+        <div class="highlight"><strong>Mnemonic — "GIL = Gate for Interpreted Lines":</strong> The GIL is a <strong>gate</strong> that lets only one thread through at a time for <strong>interpreted</strong> Python <strong>lines</strong>. <em>But the gate opens for C extensions</em> (NumPy, PyTorch) and <em>I/O waits</em>. Know the 3 escape routes: (1) <strong>multiprocessing</strong> = separate gates, (2) <strong>C extensions</strong> = bypass the gate, (3) <strong>asyncio</strong> = one thread, no gate needed.</div>
+        <div class="highlight"><strong>Note:</strong> NumPy, PyTorch, and other C-extension libraries release the GIL during computations. So parallel NumPy operations can benefit from threading. Python 3.13 introduced a free-threaded build (no GIL) as an experimental option.</div>
+
+        <h4>When to Use Each</h4>
+        <table>
+          <tr><th>Model</th><th>Best For</th><th>GIL Impact</th><th>ML Example</th></tr>
+          <tr><td><strong>threading</strong></td><td>I/O-bound tasks</td><td>Released during I/O</td><td>Downloading data, API calls, reading files</td></tr>
+          <tr><td><strong>multiprocessing</strong></td><td>CPU-bound tasks</td><td>Separate processes</td><td>Data preprocessing, feature extraction</td></tr>
+          <tr><td><strong>asyncio</strong></td><td>Many concurrent I/O</td><td>Single-threaded</td><td>Batch API calls, async inference endpoints</td></tr>
+        </table>
+
+<pre class="code-block"><code><span class="cm"># Threading for I/O-bound (downloading datasets)</span>
+<span class="kw">from</span> concurrent.futures <span class="kw">import</span> ThreadPoolExecutor
+
+<span class="kw">def</span> <span class="fn">download</span>(url):
+    <span class="kw">return</span> requests.get(url).content
+
+<span class="kw">with</span> ThreadPoolExecutor(max_workers=<span class="nu">8</span>) <span class="kw">as</span> pool:
+    results = <span class="bi">list</span>(pool.map(download, urls))
+
+<span class="cm"># Multiprocessing for CPU-bound (data preprocessing)</span>
+<span class="kw">from</span> multiprocessing <span class="kw">import</span> Pool
+
+<span class="kw">def</span> <span class="fn">preprocess</span>(image_path):
+    img = load_image(image_path)
+    <span class="kw">return</span> resize(augment(img))
+
+<span class="kw">with</span> Pool(processes=<span class="nu">8</span>) <span class="kw">as</span> pool:
+    processed = pool.map(preprocess, image_paths)
+
+<span class="cm"># Asyncio for many concurrent I/O operations</span>
+<span class="kw">import</span> asyncio, aiohttp
+
+<span class="kw">async def</span> <span class="fn">fetch_prediction</span>(session, payload):
+    <span class="kw">async with</span> session.post(url, json=payload) <span class="kw">as</span> resp:
+        <span class="kw">return await</span> resp.json()
+
+<span class="kw">async def</span> <span class="fn">batch_infer</span>(payloads):
+    <span class="kw">async with</span> aiohttp.ClientSession() <span class="kw">as</span> session:
+        tasks = [fetch_prediction(session, p) <span class="kw">for</span> p <span class="kw">in</span> payloads]
+        <span class="kw">return await</span> asyncio.gather(*tasks)
+</code></pre>
+        <div class="warning"><strong>Interview Insight:</strong> "Why does Python have the GIL?" &mdash; It simplifies CPython's memory management (reference counting) and makes C extensions thread-safe. The trade-off is no true CPU parallelism from threads.</div>
+        <div class="tags">
+          <span class="tag tag-use">concurrency</span>
+          <span class="tag tag-warn">GIL</span>
+          <span class="tag tag-fw">pytorch-dataloader</span>
+          <span class="tag tag-prop">parallelism</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Memory Management -->
+    <div class="card">
+      <div class="card-header"><h3>Memory Management</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Ref Count</span><span>$$\text{del object when } \text{ref\_count} = 0$$</span></div>
+        <div><span class="eq-name">GC Generations</span><span>$$\text{Gen 0 (young)} \to \text{Gen 1} \to \text{Gen 2 (old)}$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-memory"></div></div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>Reference Counting</h4>
+        <p>Every Python object has a reference count. When it reaches zero, the object is immediately deallocated. <code>sys.getrefcount(obj)</code> shows the count (note: the call itself adds a temporary reference).</p>
+        <h4>Generational Garbage Collection</h4>
+        <p>Handles circular references that reference counting cannot detect. Objects start in Generation 0 and are promoted to older generations if they survive collections. Older generations are collected less frequently.</p>
+        <h4>__slots__ for Memory Efficiency</h4>
+<pre class="code-block"><code><span class="cm"># Without __slots__: each instance has a __dict__ (~104 bytes overhead)</span>
+<span class="kw">class</span> <span class="fn">DataPoint</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, x, y, label):
+        self.x = x
+        self.y = y
+        self.label = label
+
+<span class="cm"># With __slots__: no __dict__, fixed attribute set (~56 bytes)</span>
+<span class="kw">class</span> <span class="fn">DataPoint</span>:
+    __slots__ = (<span class="st">'x'</span>, <span class="st">'y'</span>, <span class="st">'label'</span>)
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, x, y, label):
+        self.x = x
+        self.y = y
+        self.label = label
+
+<span class="cm"># For 1M datapoints: ~48MB savings with __slots__</span>
+</code></pre>
+        <h4>Memory Profiling</h4>
+<pre class="code-block"><code><span class="kw">import</span> tracemalloc
+
+tracemalloc.start()
+
+<span class="cm"># ... your code ...</span>
+
+snapshot = tracemalloc.take_snapshot()
+top_stats = snapshot.statistics(<span class="st">'lineno'</span>)
+<span class="kw">for</span> stat <span class="kw">in</span> top_stats[:<span class="nu">10</span>]:
+    <span class="bi">print</span>(stat)
+</code></pre>
+        <h4>ML Memory Pitfalls</h4>
+        <ul>
+          <li><strong>Training loops:</strong> Storing loss tensors with gradients in a list accumulates GPU memory. Use <code>loss.item()</code> to get a Python float.</li>
+          <li><strong>DataLoader workers:</strong> Each worker process has its own memory copy. Large datasets need shared memory or memory-mapped files.</li>
+          <li><strong>Weak references:</strong> <code>weakref.ref(obj)</code> doesn't increase ref count &mdash; useful for caches that shouldn't prevent garbage collection.</li>
+        </ul>
+        <div class="warning"><strong>Common Bug:</strong> <code>losses.append(loss)</code> in a training loop keeps the entire computation graph alive on GPU. Always use <code>losses.append(loss.item())</code> or <code>loss.detach()</code>.</div>
+        <div class="tags">
+          <span class="tag tag-use">memory-optimization</span>
+          <span class="tag tag-warn">GPU-memory-leaks</span>
+          <span class="tag tag-prop">__slots__</span>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- Profiling (full-width) -->
+  <div class="card">
+    <div class="card-header"><h3>Profiling &amp; Optimization</h3></div>
+    <div class="card-body"><div class="plot" id="plot-profiling"></div></div>
+    <details class="desc">
+      <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+      <h4>Profiling Tools</h4>
+      <table>
+        <tr><th>Tool</th><th>What it Measures</th><th>Usage</th></tr>
+        <tr><td><code>cProfile</code></td><td>Function-level CPU time</td><td><code>python -m cProfile -s cumulative script.py</code></td></tr>
+        <tr><td><code>line_profiler</code></td><td>Line-by-line CPU time</td><td><code>@profile</code> decorator, <code>kernprof -l -v script.py</code></td></tr>
+        <tr><td><code>timeit</code></td><td>Micro-benchmarks</td><td><code>timeit.timeit(stmt, number=1000)</code></td></tr>
+        <tr><td><code>memory_profiler</code></td><td>Line-by-line memory</td><td><code>@profile</code> decorator, <code>mprof run script.py</code></td></tr>
+        <tr><td><code>tracemalloc</code></td><td>Memory allocation traces</td><td>Built-in, shows allocation source</td></tr>
+        <tr><td><code>py-spy</code></td><td>Sampling profiler (no overhead)</td><td><code>py-spy top --pid PID</code></td></tr>
+      </table>
+      <h4>Optimization Strategies</h4>
+      <ul>
+        <li><strong>Vectorization over loops:</strong> Replace Python for-loops with NumPy/Pandas vectorized ops. 10-100x speedup.</li>
+        <li><strong>Avoid unnecessary copies:</strong> Use <code>inplace=True</code> in Pandas, views in NumPy.</li>
+        <li><strong>String building:</strong> Use <code>''.join(list)</code> not <code>s += substr</code> (O(n) vs O(n^2)).</li>
+        <li><strong>Local variable lookup:</strong> Local vars are faster than global/attribute lookups. Assign <code>len = len</code> in hot loops.</li>
+      </ul>
+<pre class="code-block"><code><span class="kw">import</span> timeit
+
+<span class="cm"># Comparing loop vs vectorized</span>
+setup = <span class="st">"import numpy as np; a = np.random.randn(1000000)"</span>
+
+<span class="cm"># Slow: Python loop</span>
+loop_time = timeit.timeit(
+    <span class="st">"sum(x**2 for x in a)"</span>, setup=setup, number=<span class="nu">10</span>)
+
+<span class="cm"># Fast: NumPy vectorized</span>
+vec_time = timeit.timeit(
+    <span class="st">"np.sum(a**2)"</span>, setup=setup, number=<span class="nu">10</span>)
+
+<span class="cm"># vec_time is typically 50-100x faster</span>
+</code></pre>
+      <div class="tags">
+        <span class="tag tag-use">profiling</span>
+        <span class="tag tag-prop">vectorization</span>
+        <span class="tag tag-fw">cProfile</span>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- ===== TAB 4: ML-SPECIFIC PYTHON ===== -->
+<div class="section" id="sec-mlpython">
+  <div class="grid-2">
+
+    <!-- NumPy Essentials -->
+    <div class="card">
+      <div class="card-header"><h3>NumPy Essentials</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Broadcasting</span><span>Shapes are compared element-wise from trailing dimensions</span></div>
+        <div><span class="eq-name">Rule 1</span><span>$$\text{If ndim differs, prepend 1s to smaller shape}$$</span></div>
+        <div><span class="eq-name">Rule 2</span><span>$$\text{Size 1 dimensions stretch to match the other}$$</span></div>
+        <div><span class="eq-name">Rule 3</span><span>$$\text{Sizes must be equal or one of them must be 1}$$</span></div>
+      </div></div>
+      <div class="card-body"><div class="plot" id="plot-broadcasting"></div></div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>Broadcasting Examples</h4>
+<pre class="code-block"><code><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># (3,4) + (4,)  -> (3,4) + (1,4) -> (3,4) + (3,4)</span>
+A = np.ones((<span class="nu">3</span>, <span class="nu">4</span>))
+b = np.array([<span class="nu">1</span>, <span class="nu">2</span>, <span class="nu">3</span>, <span class="nu">4</span>])
+C = A + b  <span class="cm"># shape (3, 4) - b broadcast across rows</span>
+
+<span class="cm"># (3,1) + (1,4) -> (3,4) + (3,4) -> (3,4)</span>
+col = np.array([[<span class="nu">1</span>], [<span class="nu">2</span>], [<span class="nu">3</span>]])  <span class="cm"># shape (3,1)</span>
+row = np.array([<span class="nu">10</span>, <span class="nu">20</span>, <span class="nu">30</span>, <span class="nu">40</span>])  <span class="cm"># shape (4,)</span>
+result = col + row  <span class="cm"># shape (3,4)</span>
+
+<span class="cm"># Pairwise distances via broadcasting</span>
+X = np.random.randn(<span class="nu">100</span>, <span class="nu">3</span>)  <span class="cm"># 100 points in 3D</span>
+diff = X[:, <span class="kw">None</span>, :] - X[<span class="kw">None</span>, :, :]  <span class="cm"># (100,100,3)</span>
+dists = np.sqrt((diff**<span class="nu">2</span>).sum(axis=-<span class="nu">1</span>))  <span class="cm"># (100,100)</span>
+</code></pre>
+        <div class="highlight"><strong>Mnemonic — "Right-Align, Ones Stretch, Else Match":</strong> NumPy broadcasting in 3 steps: (1) <strong>Right-align</strong> shapes by prepending 1s to the shorter shape. (2) Dimensions of <strong>1 stretch</strong> to match the other. (3) Otherwise dimensions must be <strong>equal</strong>, or it fails. Example: <code>(3,1) + (4,)</code> → right-align → <code>(3,1) + (1,4)</code> → stretch → <code>(3,4)</code>.</div>
+        <h4>Advanced Indexing</h4>
+<pre class="code-block"><code><span class="cm"># Boolean indexing (masking)</span>
+mask = predictions > <span class="nu">0.5</span>
+high_conf = predictions[mask]
+
+<span class="cm"># Fancy indexing</span>
+indices = np.argsort(scores)[:<span class="nu">-10</span>:]  <span class="cm"># top 10</span>
+top_items = items[indices]
+
+<span class="cm"># np.where: conditional selection</span>
+labels = np.where(scores > <span class="nu">0.5</span>, <span class="nu">1</span>, <span class="nu">0</span>)
+</code></pre>
+        <h4>np.einsum: The Swiss Army Knife</h4>
+<pre class="code-block"><code><span class="cm"># Matrix multiplication: C_ij = sum_k A_ik * B_kj</span>
+C = np.einsum(<span class="st">'ik,kj->ij'</span>, A, B)
+
+<span class="cm"># Batch matrix multiply: C_bij = sum_k A_bik * B_bkj</span>
+C = np.einsum(<span class="st">'bik,bkj->bij'</span>, A, B)
+
+<span class="cm"># Trace: sum of diagonal</span>
+tr = np.einsum(<span class="st">'ii->'</span>, A)
+
+<span class="cm"># Dot product of each row pair</span>
+dots = np.einsum(<span class="st">'ij,ij->i'</span>, A, B)
+</code></pre>
+        <h4>Memory Layout: C vs Fortran Order</h4>
+        <ul>
+          <li><strong>C order (row-major):</strong> Default. Rows are contiguous in memory. Row-wise operations are fast.</li>
+          <li><strong>Fortran order (column-major):</strong> Columns are contiguous. Column-wise operations are fast.</li>
+          <li><strong>ML impact:</strong> Ensure data layout matches your access pattern. <code>np.ascontiguousarray()</code> forces C order for GPU transfers.</li>
+        </ul>
+        <div class="tags">
+          <span class="tag tag-use">vectorization</span>
+          <span class="tag tag-prop">broadcasting</span>
+          <span class="tag tag-fw">numpy</span>
+          <span class="tag tag-warn">memory-layout</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- Pandas Patterns -->
+    <div class="card">
+      <div class="card-header"><h3>Pandas Patterns</h3></div>
+      <div class="card-body"><div class="plot" id="plot-pandas"></div></div>
+      <details class="desc">
+        <summary style="cursor:pointer; color:var(--text); font-weight:600; font-size:14px;">Details &amp; Usage</summary>
+        <h4>GroupBy / Aggregation</h4>
+<pre class="code-block"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+<span class="cm"># Multi-column aggregation</span>
+summary = (df
+    .groupby(<span class="st">'category'</span>)
+    .agg(
+        count=(<span class="st">'id'</span>, <span class="st">'count'</span>),
+        avg_score=(<span class="st">'score'</span>, <span class="st">'mean'</span>),
+        total_revenue=(<span class="st">'revenue'</span>, <span class="st">'sum'</span>),
+        unique_users=(<span class="st">'user_id'</span>, <span class="st">'nunique'</span>)
+    )
+    .reset_index()
+)
+</code></pre>
+        <h4>Merge / Join Types</h4>
+        <table>
+          <tr><th>Join Type</th><th>Keeps</th><th>SQL Equivalent</th></tr>
+          <tr><td><code>inner</code></td><td>Only matching rows</td><td>INNER JOIN</td></tr>
+          <tr><td><code>left</code></td><td>All left + matching right</td><td>LEFT JOIN</td></tr>
+          <tr><td><code>right</code></td><td>All right + matching left</td><td>RIGHT JOIN</td></tr>
+          <tr><td><code>outer</code></td><td>All rows from both</td><td>FULL OUTER JOIN</td></tr>
+        </table>
+<pre class="code-block"><code><span class="cm"># Merge with indicator to debug join issues</span>
+merged = pd.merge(
+    users, orders,
+    on=<span class="st">'user_id'</span>,
+    how=<span class="st">'left'</span>,
+    indicator=<span class="kw">True</span>
+)
+unmatched = merged[merged[<span class="st">'_merge'</span>] == <span class="st">'left_only'</span>]
+</code></pre>
+        <h4>apply() vs Vectorized Operations</h4>
+<pre class="code-block"><code><span class="cm"># SLOW: apply (runs Python loop internally)</span>
+df[<span class="st">'bmi'</span>] = df.apply(
+    <span class="kw">lambda</span> row: row[<span class="st">'weight'</span>] / row[<span class="st">'height'</span>]**<span class="nu">2</span>, axis=<span class="nu">1</span>)
+
+<span class="cm"># FAST: vectorized (C-level loop)</span>
+df[<span class="st">'bmi'</span>] = df[<span class="st">'weight'</span>] / df[<span class="st">'height'</span>]**<span class="nu">2</span>
+
+<span class="cm"># Method chaining for clean pipelines</span>
+result = (df
+    .query(<span class="st">"age > 18 and score > 0.5"</span>)
+    .assign(normalized=<span class="kw">lambda</span> d: d[<span class="st">'score'</span>] / d[<span class="st">'score'</span>].max())
+    .sort_values(<span class="st">'normalized'</span>, ascending=<span class="kw">False</span>)
+    .head(<span class="nu">100</span>)
+)
+</code></pre>
+        <h4>Memory Optimization</h4>
+<pre class="code-block"><code><span class="cm"># Downcast numeric types</span>
+df[<span class="st">'age'</span>] = pd.to_numeric(df[<span class="st">'age'</span>], downcast=<span class="st">'integer'</span>)
+df[<span class="st">'score'</span>] = pd.to_numeric(df[<span class="st">'score'</span>], downcast=<span class="st">'float'</span>)
+
+<span class="cm"># Category dtype for low-cardinality strings</span>
+df[<span class="st">'country'</span>] = df[<span class="st">'country'</span>].astype(<span class="st">'category'</span>)
+<span class="cm"># Typical savings: 90%+ for columns with < 1000 unique values</span>
+
+<span class="cm"># Check memory usage</span>
+<span class="bi">print</span>(df.memory_usage(deep=<span class="kw">True</span>) / <span class="nu">1024</span>**<span class="nu">2</span>)  <span class="cm"># MB per column</span>
+</code></pre>
+        <div class="warning"><strong>Performance Rule:</strong> If you are using <code>.apply()</code> with <code>axis=1</code>, you are almost always doing it wrong. Look for a vectorized alternative first. <code>apply</code> can be 100x slower than vectorized operations.</div>
+        <div class="tags">
+          <span class="tag tag-use">data-wrangling</span>
+          <span class="tag tag-prop">vectorized-ops</span>
+          <span class="tag tag-fw">pandas</span>
+          <span class="tag tag-warn">avoid-apply</span>
+        </div>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="index.html">&larr; Back to Index</a>
+  <a href="02_02_data_structures_algorithms.html">Data Structures &amp; Algorithms &rarr;</a>
+</nav>
+</div>
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // KaTeX auto-render
+  if (window.renderMathInElement) {
+    renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ]
+    });
+  }
+});
+
+// Tab switching
+var tabs = document.querySelectorAll('.tab');
+var sections = {
+  'datastruct': document.getElementById('sec-datastruct'),
+  'features': document.getElementById('sec-features'),
+  'perf': document.getElementById('sec-perf'),
+  'mlpython': document.getElementById('sec-mlpython')
+};
+
+tabs.forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    tabs.forEach(function(t) { t.classList.remove('active'); });
+    Object.values(sections).forEach(function(s) { if(s) s.classList.remove('active'); });
+    tab.classList.add('active');
+    var key = tab.getAttribute('data-tab');
+    if (sections[key]) sections[key].classList.add('active');
+  });
+});
+
+// Plotly dark layout
+var darkLayout = {
+  paper_bgcolor: '#0d1117',
+  plot_bgcolor: '#161b22',
+  font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif', size: 12 },
+  xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  margin: { l: 50, r: 30, t: 40, b: 40 }
+};
+
+var config = { responsive: true, displayModeBar: false };
+
+// ===== Plot: DS Lookup Performance =====
+function updateDSPlot() {
+  var n = parseInt(document.getElementById('ds-n').value);
+  document.getElementById('ds-n-val').textContent = n;
+  var sizes = [];
+  var listTimes = [];
+  var dictTimes = [];
+  var setTimes = [];
+  for (var s = 100; s <= n; s += Math.max(100, Math.floor(n/50))) {
+    sizes.push(s);
+    listTimes.push(s * 0.05);  // O(n) linear search
+    dictTimes.push(0.05);       // O(1) hash lookup
+    setTimes.push(0.05);        // O(1) hash lookup
+  }
+  var traces = [
+    { x: sizes, y: listTimes, name: 'list (O(n))', line: { color: '#f85149', width: 2 } },
+    { x: sizes, y: dictTimes, name: 'dict (O(1))', line: { color: '#3fb950', width: 2 } },
+    { x: sizes, y: setTimes, name: 'set (O(1))', line: { color: '#58a6ff', width: 2, dash: 'dash' } }
+  ];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Lookup Time vs Collection Size', font: { size: 14 } },
+    xaxis: Object.assign({}, darkLayout.xaxis, { title: 'Collection Size (n)' }),
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Relative Time (arbitrary units)' }),
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+  });
+  Plotly.newPlot('plot-ds-lookup', traces, layout, config);
+}
+
+document.getElementById('ds-n').addEventListener('input', function() {
+  document.getElementById('ds-n-val').textContent = this.value;
+});
+
+// ===== Plot: Heap & Deque Operations =====
+function plotHeapDeque() {
+  var ops = ['Append\nRight', 'Pop\nRight', 'Append\nLeft', 'Pop\nLeft', 'Random\nAccess', 'Find Min'];
+  var listComplexity = [1, 1, 100, 100, 1, 100];
+  var dequeComplexity = [1, 1, 1, 1, 100, 100];
+  var heapComplexity = [17, null, null, 17, null, 1]; // log(100k) ~ 17
+  var traces = [
+    { x: ops, y: listComplexity, name: 'list', type: 'bar', marker: { color: '#f85149' } },
+    { x: ops, y: dequeComplexity, name: 'deque', type: 'bar', marker: { color: '#58a6ff' } },
+    { x: ops, y: heapComplexity, name: 'heapq', type: 'bar', marker: { color: '#3fb950' } }
+  ];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Relative Operation Cost (n=100k)', font: { size: 14 } },
+    barmode: 'group',
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Relative Cost', type: 'log' }),
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+  });
+  Plotly.newPlot('plot-heap-deque', traces, layout, config);
+}
+
+// ===== Plot: Generator Memory =====
+function plotGenMemory() {
+  var sizes = [1e4, 1e5, 1e6, 1e7, 1e8];
+  var labels = ['10K', '100K', '1M', '10M', '100M'];
+  var listMem = sizes.map(function(s) { return s * 8 / 1024 / 1024; }); // 8 bytes per int, in MB
+  var genMem = [0.0001, 0.0001, 0.0001, 0.0001, 0.0001]; // ~120 bytes constant
+  var traces = [
+    { x: labels, y: listMem, name: 'List Comprehension', type: 'bar', marker: { color: '#f85149' } },
+    { x: labels, y: genMem, name: 'Generator Expression', type: 'bar', marker: { color: '#3fb950' } }
+  ];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Memory Usage: List vs Generator (MB)', font: { size: 14 } },
+    barmode: 'group',
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Memory (MB)', type: 'log' }),
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+  });
+  Plotly.newPlot('plot-gen-mem', traces, layout, config);
+}
+
+// ===== Plot: Concurrency Model Comparison =====
+function plotConcurrency() {
+  var tasks = ['CPU-bound\n(Math)', 'I/O-bound\n(Network)', 'Mixed\n(Load+Process)', 'Many I/O\n(1000 requests)'];
+  var sequential = [10, 10, 10, 100];
+  var threading = [10, 2, 5, 15];
+  var multiproc = [2, 10, 4, 100];
+  var asyncio = [10, 10, 10, 3];
+  var traces = [
+    { x: tasks, y: sequential, name: 'Sequential', type: 'bar', marker: { color: '#8b949e' } },
+    { x: tasks, y: threading, name: 'Threading', type: 'bar', marker: { color: '#58a6ff' } },
+    { x: tasks, y: multiproc, name: 'Multiprocessing', type: 'bar', marker: { color: '#3fb950' } },
+    { x: tasks, y: asyncio, name: 'Asyncio', type: 'bar', marker: { color: '#bc8cff' } }
+  ];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Relative Execution Time by Task Type (lower = better)', font: { size: 14 } },
+    barmode: 'group',
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Relative Time (s)' }),
+    showlegend: true,
+    legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+  });
+  Plotly.newPlot('plot-concurrency', traces, layout, config);
+}
+
+// ===== Plot: Memory Management =====
+function plotMemory() {
+  var categories = ['Regular\nClass', '__slots__\nClass', 'dict', 'namedtuple', 'dataclass'];
+  var memPerObj = [152, 56, 232, 72, 152];
+  var memFor1M = memPerObj.map(function(m) { return m * 1e6 / 1024 / 1024; }); // MB
+  var traces = [
+    { x: categories, y: memFor1M, type: 'bar', marker: {
+      color: ['#f85149', '#3fb950', '#f85149', '#58a6ff', '#d29922']
+    }}
+  ];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Memory per 1M Objects (MB)', font: { size: 14 } },
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Memory (MB)' }),
+    showlegend: false
+  });
+  Plotly.newPlot('plot-memory', traces, layout, config);
+}
+
+// ===== Plot: Profiling Speedups =====
+function plotProfiling() {
+  var methods = ['Python Loop', 'List Comp', 'map()', 'NumPy\nVectorized', 'NumPy\neinsum'];
+  var relTime = [100, 70, 65, 1.5, 1.0];
+  var traces = [
+    { x: methods, y: relTime, type: 'bar', marker: {
+      color: relTime.map(function(t) {
+        if (t < 5) return '#3fb950';
+        if (t < 50) return '#d29922';
+        return '#f85149';
+      })
+    }}
+  ];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Relative Execution Time (sum of squares, n=1M)', font: { size: 14 } },
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Relative Time', type: 'log' }),
+    showlegend: false
+  });
+  Plotly.newPlot('plot-profiling', traces, layout, config);
+}
+
+// ===== Plot: Broadcasting Visualization =====
+function plotBroadcasting() {
+  // Heatmap showing result of broadcasting (3,1) + (1,4)
+  var col = [1, 2, 3];
+  var row = [10, 20, 30, 40];
+  var z = col.map(function(c) {
+    return row.map(function(r) { return c + r; });
+  });
+  var traces = [{
+    z: z,
+    type: 'heatmap',
+    colorscale: [[0, '#0d1117'], [0.5, '#1f6feb'], [1, '#58a6ff']],
+    text: z.map(function(r) { return r.map(function(v) { return String(v); }); }),
+    texttemplate: '%{text}',
+    textfont: { size: 14, color: '#e6edf3' },
+    hovertemplate: 'col[%{y}] + row[%{x}] = %{z}<extra></extra>',
+    showscale: false,
+    xgap: 3, ygap: 3
+  }];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Broadcasting: (3,1) + (1,4) = (3,4)', font: { size: 14 } },
+    xaxis: Object.assign({}, darkLayout.xaxis, { title: 'row: [10, 20, 30, 40]', tickvals: [0,1,2,3], ticktext: ['10','20','30','40'] }),
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'col: [1, 2, 3]', tickvals: [0,1,2], ticktext: ['1','2','3'] }),
+    height: 300
+  });
+  Plotly.newPlot('plot-broadcasting', traces, layout, config);
+}
+
+// ===== Plot: Pandas Operations Performance =====
+function plotPandas() {
+  var ops = ['apply()\naxis=1', 'iterrows()', 'vectorized\ncolumn op', 'np.where()', '.query()'];
+  var relTime = [80, 200, 1, 1.2, 5];
+  var traces = [{
+    x: ops,
+    y: relTime,
+    type: 'bar',
+    marker: {
+      color: relTime.map(function(t) {
+        if (t < 5) return '#3fb950';
+        if (t < 50) return '#d29922';
+        return '#f85149';
+      })
+    }
+  }];
+  var layout = Object.assign({}, darkLayout, {
+    title: { text: 'Pandas Operation Speed (relative, lower = faster)', font: { size: 14 } },
+    yaxis: Object.assign({}, darkLayout.yaxis, { title: 'Relative Time', type: 'log' }),
+    showlegend: false
+  });
+  Plotly.newPlot('plot-pandas', traces, layout, config);
+}
+
+// Initialize all plots
+updateDSPlot();
+plotHeapDeque();
+plotGenMemory();
+plotConcurrency();
+plotMemory();
+plotProfiling();
+plotBroadcasting();
+plotPandas();
+</script>
+
+</body>
+</html>

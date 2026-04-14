@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Engineering Interview Knowledge Base</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --pink: #f778ba;
+    --cyan: #39d2c0;
+    --yellow: #e3b341;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Header ── */
+  .header {
+    text-align: center;
+    padding: 52px 24px 36px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(22,27,34,0.5) 0%, var(--bg) 100%);
+  }
+
+  .header h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    max-width: 640px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .stat strong {
+    color: var(--text);
+    font-size: 1.15rem;
+  }
+
+  /* ── Search ── */
+  .search-container {
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 24px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--bg);
+  }
+
+  .search-wrapper {
+    position: relative;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 10px 16px 10px 40px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .search-input::placeholder {
+    color: var(--muted);
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+  }
+
+  .filter-info {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 10px;
+    min-height: 1.4em;
+  }
+
+  /* ── Grid ── */
+  .grid {
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 20px 24px 56px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    flex: 1;
+  }
+
+  @media (max-width: 1060px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.55rem; }
+    .header { padding: 32px 16px 24px; }
+    .grid { padding: 16px 16px 40px; }
+    .search-container { padding: 16px 16px 0; }
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 20px 16px 20px;
+    border-left: 3.5px solid var(--border);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card:hover {
+    box-shadow: 0 6px 28px rgba(0,0,0,0.35);
+    transform: translateY(-2px);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .card-icon {
+    font-size: 1.35rem;
+    flex-shrink: 0;
+    width: 30px;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  .card-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-number {
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+  }
+
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .card-desc {
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-bottom: 14px;
+    line-height: 1.55;
+  }
+
+  .card-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: auto;
+  }
+
+  .card-links li a {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.84rem;
+    transition: background 0.15s;
+    line-height: 1.45;
+  }
+
+  .card-links li a:hover {
+    background: rgba(88, 166, 255, 0.08);
+  }
+
+  .link-bullet {
+    color: var(--muted);
+    flex-shrink: 0;
+    font-size: 0.55rem;
+    position: relative;
+    top: 2px;
+  }
+
+  .link-name {
+    font-weight: 500;
+  }
+
+  .link-detail {
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 28px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.3px;
+  }
+
+  /* ── Hidden state for search ── */
+  .card.hidden {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════ Header ════════════════ -->
+<div class="header">
+  <h1>ML Engineering Interview Knowledge Base</h1>
+  <p class="subtitle">Comprehensive interactive guides covering mathematics, ML theory, deep learning, NLP, computer vision, system design, and beyond &mdash; with equations, derivations, diagrams, and interview tips.</p>
+  <div class="stats">
+    <span class="stat"><strong>13</strong>&nbsp;sections</span>
+    <span class="stat"><strong>47</strong>&nbsp;topic guides</span>
+  </div>
+</div>
+
+<!-- ════════════════ Search ════════════════ -->
+<div class="search-container">
+  <div class="search-wrapper">
+    <span class="search-icon">&#x1F50D;</span>
+    <input type="text" class="search-input" id="searchInput" placeholder="Search topics, sections, or keywords..." autocomplete="off" />
+  </div>
+  <div class="filter-info" id="filterInfo"></div>
+</div>
+
+<!-- ════════════════ Card Grid ════════════════ -->
+<div class="grid" id="cardGrid">
+
+  <!-- ── 1  Mathematical Foundations ── -->
+  <div class="card" style="border-left-color: var(--cyan);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F4D0;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 1</div>
+        <div class="card-title">Mathematical Foundations</div>
+      </div>
+    </div>
+    <div class="card-desc">Core mathematics underpinning ML &mdash; linear algebra, multivariable calculus, probability theory, and information theory.</div>
+    <ul class="card-links">
+      <li><a href="01_01_linear_algebra.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Linear Algebra</span> <span class="link-detail">&mdash; Vectors, matrices, eigendecomposition, SVD</span></span></a></li>
+      <li><a href="01_02_calculus.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Calculus</span> <span class="link-detail">&mdash; Derivatives, gradients, Jacobians, Hessians</span></span></a></li>
+      <li><a href="01_03_probability_statistics.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Probability &amp; Statistics</span> <span class="link-detail">&mdash; Distributions, Bayes, MLE/MAP, hypothesis testing</span></span></a></li>
+      <li><a href="01_04_information_theory.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Information Theory</span> <span class="link-detail">&mdash; Entropy, cross-entropy, KL divergence</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 2  Programming & CS Fundamentals ── -->
+  <div class="card" style="border-left-color: var(--green);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F4BB;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 2</div>
+        <div class="card-title">Programming &amp; CS Fundamentals</div>
+      </div>
+    </div>
+    <div class="card-desc">Python mastery and essential data structures &amp; algorithms for coding interviews.</div>
+    <ul class="card-links">
+      <li><a href="02_01_python_proficiency.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Python Proficiency</span> <span class="link-detail">&mdash; Data structures, generators, concurrency</span></span></a></li>
+      <li><a href="02_02_data_structures_algorithms.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Data Structures &amp; Algorithms</span> <span class="link-detail">&mdash; Trees, graphs, DP, sorting</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 3  Core Machine Learning ── -->
+  <div class="card" style="border-left-color: var(--accent);">
+    <div class="card-header">
+      <span class="card-icon">&#x2699;&#xFE0F;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 3</div>
+        <div class="card-title">Core Machine Learning</div>
+      </div>
+    </div>
+    <div class="card-desc">Classical ML algorithms, evaluation metrics, regularization techniques, and feature engineering fundamentals.</div>
+    <ul class="card-links">
+      <li><a href="03_01_foundational_concepts.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Foundational Concepts</span> <span class="link-detail">&mdash; Bias-variance, cross-validation, curse of dimensionality</span></span></a></li>
+      <li><a href="03_02_regression.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Regression</span> <span class="link-detail">&mdash; Linear, Ridge, Lasso, Elastic Net</span></span></a></li>
+      <li><a href="03_03_classification.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Classification</span> <span class="link-detail">&mdash; Logistic regression, SVM, Naive Bayes, KNN</span></span></a></li>
+      <li><a href="03_04_trees_ensembles.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Trees &amp; Ensembles</span> <span class="link-detail">&mdash; Decision trees, Random Forest, XGBoost, LightGBM</span></span></a></li>
+      <li><a href="03_05_unsupervised_learning.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Unsupervised Learning</span> <span class="link-detail">&mdash; K-Means, DBSCAN, GMM, PCA, t-SNE</span></span></a></li>
+      <li><a href="03_06_loss_functions_metrics.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Loss Functions &amp; Metrics</span> <span class="link-detail">&mdash; MSE, cross-entropy, AUC-ROC, F1</span></span></a></li>
+      <li><a href="03_07_regularization.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Regularization</span> <span class="link-detail">&mdash; L1/L2, dropout, early stopping, label smoothing</span></span></a></li>
+      <li><a href="03_08_feature_engineering.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Feature Engineering</span> <span class="link-detail">&mdash; Scaling, encoding, selection, imputation</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 4  Deep Learning ── -->
+  <div class="card" style="border-left-color: var(--purple);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F9E0;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 4</div>
+        <div class="card-title">Deep Learning</div>
+      </div>
+    </div>
+    <div class="card-desc">Neural network architectures from MLPs to transformers, generative models, and distributed training at scale.</div>
+    <ul class="card-links">
+      <li><a href="04_01_neural_network_fundamentals.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Neural Network Fundamentals</span> <span class="link-detail">&mdash; MLP, backprop, weight init, normalization</span></span></a></li>
+      <li><a href="04_02_cnns.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">CNNs</span> <span class="link-detail">&mdash; Convolutions, pooling, ResNet, EfficientNet</span></span></a></li>
+      <li><a href="04_03_rnns.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">RNNs</span> <span class="link-detail">&mdash; LSTM, GRU, seq2seq, BPTT</span></span></a></li>
+      <li><a href="04_04_attention_transformers.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Attention &amp; Transformers</span> <span class="link-detail">&mdash; Self-attention, multi-head, positional encoding</span></span></a></li>
+      <li><a href="04_05_generative_models.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Generative Models</span> <span class="link-detail">&mdash; VAE, GAN, diffusion models</span></span></a></li>
+      <li><a href="04_06_training_at_scale.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Training at Scale</span> <span class="link-detail">&mdash; Data/model parallelism, FSDP, mixed precision</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 5  NLP ── -->
+  <div class="card" style="border-left-color: var(--pink);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F4AC;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 5</div>
+        <div class="card-title">Natural Language Processing</div>
+      </div>
+    </div>
+    <div class="card-desc">Text processing pipelines, language model architectures, NLP tasks, and the landscape of large language models.</div>
+    <ul class="card-links">
+      <li><a href="05_01_text_preprocessing.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Text Preprocessing</span> <span class="link-detail">&mdash; Tokenization, BPE, Word2Vec, GloVe</span></span></a></li>
+      <li><a href="05_02_language_models.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Language Models</span> <span class="link-detail">&mdash; BERT, GPT, T5, encoder vs decoder</span></span></a></li>
+      <li><a href="05_03_nlp_tasks.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">NLP Tasks</span> <span class="link-detail">&mdash; NER, QA, summarization, translation</span></span></a></li>
+      <li><a href="05_04_llms.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Large Language Models</span> <span class="link-detail">&mdash; Scaling laws, RLHF, RAG, agents</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 6  Computer Vision ── -->
+  <div class="card" style="border-left-color: var(--orange);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F441;&#xFE0F;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 6</div>
+        <div class="card-title">Computer Vision</div>
+      </div>
+    </div>
+    <div class="card-desc">Image processing fundamentals, detection and segmentation tasks, and modern vision architectures.</div>
+    <ul class="card-links">
+      <li><a href="06_01_image_processing.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Image Processing</span> <span class="link-detail">&mdash; Color spaces, edge detection, filtering</span></span></a></li>
+      <li><a href="06_02_cv_tasks.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">CV Tasks</span> <span class="link-detail">&mdash; YOLO, DETR, U-Net, Mask R-CNN</span></span></a></li>
+      <li><a href="06_03_modern_cv.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Modern CV</span> <span class="link-detail">&mdash; ViT, CLIP, SAM, DINOv2</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 7  Recommender Systems ── -->
+  <div class="card" style="border-left-color: var(--yellow);">
+    <div class="card-header">
+      <span class="card-icon">&#x2B50;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 7</div>
+        <div class="card-title">Recommender Systems</div>
+      </div>
+    </div>
+    <div class="card-desc">Collaborative and content-based filtering, matrix factorization, and deep recommendation models.</div>
+    <ul class="card-links">
+      <li><a href="07_01_recommender_systems.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Recommender Systems</span> <span class="link-detail">&mdash; Collaborative filtering, matrix factorization, deep recsys</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 8  Reinforcement Learning ── -->
+  <div class="card" style="border-left-color: var(--red);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F3AE;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 8</div>
+        <div class="card-title">Reinforcement Learning</div>
+      </div>
+    </div>
+    <div class="card-desc">Markov decision processes, value-based and policy-based methods, and multi-armed bandits.</div>
+    <ul class="card-links">
+      <li><a href="08_01_reinforcement_learning.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Reinforcement Learning</span> <span class="link-detail">&mdash; MDPs, Q-learning, DQN, PPO, bandits</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 9  ML System Design & MLOps ── -->
+  <div class="card" style="border-left-color: var(--green);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F680;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 9</div>
+        <div class="card-title">ML System Design &amp; MLOps</div>
+      </div>
+    </div>
+    <div class="card-desc">End-to-end system design, infrastructure, model serving, production monitoring, and data engineering.</div>
+    <ul class="card-links">
+      <li><a href="09_01_ml_system_design.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">ML System Design</span> <span class="link-detail">&mdash; Problem framing, candidate gen/ranking</span></span></a></li>
+      <li><a href="09_02_ml_infrastructure.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">ML Infrastructure</span> <span class="link-detail">&mdash; Feature stores, experiment tracking, HPO</span></span></a></li>
+      <li><a href="09_03_model_serving.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Model Serving</span> <span class="link-detail">&mdash; Quantization, distillation, pruning, serving frameworks</span></span></a></li>
+      <li><a href="09_04_monitoring_testing.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Monitoring &amp; Testing</span> <span class="link-detail">&mdash; Data drift, A/B testing, shadow deployments</span></span></a></li>
+      <li><a href="09_05_data_engineering.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Data Engineering</span> <span class="link-detail">&mdash; Batch/streaming pipelines, Spark, data formats</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 10  Responsible AI ── -->
+  <div class="card" style="border-left-color: var(--cyan);">
+    <div class="card-header">
+      <span class="card-icon">&#x2696;&#xFE0F;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 10</div>
+        <div class="card-title">Responsible AI</div>
+      </div>
+    </div>
+    <div class="card-desc">Fairness, interpretability, explainability, and privacy-preserving machine learning techniques.</div>
+    <ul class="card-links">
+      <li><a href="10_01_fairness.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Fairness</span> <span class="link-detail">&mdash; Bias sources, fairness metrics, mitigation</span></span></a></li>
+      <li><a href="10_02_interpretability.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Interpretability</span> <span class="link-detail">&mdash; SHAP, LIME, Grad-CAM, PDP</span></span></a></li>
+      <li><a href="10_03_safety_privacy.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Safety &amp; Privacy</span> <span class="link-detail">&mdash; Differential privacy, federated learning</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 11  Specialized Topics ── -->
+  <div class="card" style="border-left-color: var(--purple);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F52C;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 11</div>
+        <div class="card-title">Specialized Topics</div>
+      </div>
+    </div>
+    <div class="card-desc">Time series, graph neural networks, self-supervised learning, transfer learning, multi-modal, speech, and retrieval.</div>
+    <ul class="card-links">
+      <li><a href="11_01_time_series.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Time Series</span> <span class="link-detail">&mdash; ARIMA, Prophet, Temporal Fusion Transformer</span></span></a></li>
+      <li><a href="11_02_graph_ml.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Graph ML</span> <span class="link-detail">&mdash; GNN, GCN, GraphSAGE, GAT</span></span></a></li>
+      <li><a href="11_03_self_supervised_contrastive.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Self-Supervised &amp; Contrastive</span> <span class="link-detail">&mdash; SimCLR, MoCo, BYOL</span></span></a></li>
+      <li><a href="11_04_transfer_learning.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Transfer Learning</span> <span class="link-detail">&mdash; Domain adaptation, meta-learning, multi-task</span></span></a></li>
+      <li><a href="11_05_multimodal.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Multi-Modal Learning</span> <span class="link-detail">&mdash; CLIP, LLaVA, Whisper</span></span></a></li>
+      <li><a href="11_06_speech_audio.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Speech &amp; Audio</span> <span class="link-detail">&mdash; MFCCs, spectrograms, CTC, Wav2Vec2</span></span></a></li>
+      <li><a href="11_07_retrieval_search.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Retrieval &amp; Search</span> <span class="link-detail">&mdash; Vector DBs, ANN, RAG, BM25</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 12  Coding & Problem-Solving ── -->
+  <div class="card" style="border-left-color: var(--orange);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F4DD;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 12</div>
+        <div class="card-title">Coding &amp; Problem-Solving</div>
+      </div>
+    </div>
+    <div class="card-desc">Hands-on ML coding challenges and common system design interview patterns.</div>
+    <ul class="card-links">
+      <li><a href="12_01_ml_coding.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">ML Coding</span> <span class="link-detail">&mdash; Implement models from scratch, NumPy operations</span></span></a></li>
+      <li><a href="12_02_system_design_patterns.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">System Design Patterns</span> <span class="link-detail">&mdash; Common ML system design interview problems</span></span></a></li>
+    </ul>
+  </div>
+
+  <!-- ── 13  Behavioral ── -->
+  <div class="card" style="border-left-color: var(--pink);">
+    <div class="card-header">
+      <span class="card-icon">&#x1F91D;</span>
+      <div class="card-meta">
+        <div class="card-number">Section 13</div>
+        <div class="card-title">Behavioral</div>
+      </div>
+    </div>
+    <div class="card-desc">Communication strategies, navigating tradeoffs, and structured debugging methodology for interviews.</div>
+    <ul class="card-links">
+      <li><a href="13_01_behavioral.html"><span class="link-bullet">&#x25B6;</span><span><span class="link-name">Behavioral</span> <span class="link-detail">&mdash; Communication, tradeoffs, debugging methodology</span></span></a></li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- ════════════════ Footer ════════════════ -->
+<footer class="footer">
+  ML Interview Knowledge Base
+</footer>
+
+<!-- ════════════════ Search Script ════════════════ -->
+<script>
+(function () {
+  var input = document.getElementById('searchInput');
+  var grid  = document.getElementById('cardGrid');
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+  var info  = document.getElementById('filterInfo');
+  var total = cards.length;
+
+  input.addEventListener('input', function () {
+    var query = this.value.trim().toLowerCase();
+
+    if (!query) {
+      cards.forEach(function (c) { c.classList.remove('hidden'); });
+      info.textContent = '';
+      return;
+    }
+
+    var visible = 0;
+    cards.forEach(function (card) {
+      var text = card.textContent.toLowerCase();
+      if (text.indexOf(query) !== -1) {
+        card.classList.remove('hidden');
+        visible++;
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+
+    if (visible === 0) {
+      info.textContent = 'No sections match your search.';
+    } else {
+      info.textContent = 'Showing ' + visible + ' of ' + total + ' sections';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

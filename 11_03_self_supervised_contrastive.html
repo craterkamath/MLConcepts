@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Supervised &amp; Contrastive Learning</title>
+<!-- KaTeX 0.16.9 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]});">
+</script>
+<!-- Plotly.js 2.27.0 -->
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 0 0 3rem 0;
+  }
+  /* ── Header ── */
+  .page-header {
+    background: linear-gradient(135deg, #1a1e2e 0%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .page-header h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    background: linear-gradient(90deg, var(--accent), #79c0ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .back-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    border: 1px solid var(--border);
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .back-link:hover { background: var(--surface); }
+
+  /* ── Tabs ── */
+  .tabs-container { max-width: 1280px; margin: 2rem auto; padding: 0 1.5rem; }
+  .tab-bar {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    background: transparent;
+    color: #8b949e;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── 2-Column Card Grid ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+  @media (max-width: 820px) {
+    .card-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .card:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 18px rgba(88, 166, 255, 0.08);
+  }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.15rem;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .card h3 .badge {
+    font-size: 0.7rem;
+    background: rgba(88, 166, 255, 0.15);
+    color: var(--accent);
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    font-weight: 500;
+  }
+  .card p, .card li { font-size: 0.9rem; color: #c9d1d9; }
+  .card ul { list-style: disc; padding-left: 1.25rem; margin-top: 0.5rem; }
+  .card li { margin-bottom: 0.35rem; }
+  .card .math-block {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 0.75rem 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .card .key-insight {
+    background: rgba(88, 166, 255, 0.06);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 6px 6px 0;
+    margin-top: 0.75rem;
+    font-size: 0.85rem;
+  }
+  .card .key-insight strong { color: var(--accent); }
+  .card code {
+    background: rgba(88, 166, 255, 0.1);
+    color: #79c0ff;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.82rem;
+  }
+
+  /* ── Plotly chart containers ── */
+  .chart-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    margin-top: 1.5rem;
+  }
+  .chart-container h3 {
+    color: var(--accent);
+    font-size: 1.05rem;
+    margin-bottom: 0.5rem;
+    padding-left: 0.5rem;
+  }
+  .plotly-chart { width: 100%; height: 380px; }
+
+  /* ── Section headings inside panels ── */
+  .section-heading {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    margin: 2rem 0 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-heading:first-child { margin-top: 0; }
+
+  /* ── Comparison table ── */
+  .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.85rem;
+  }
+  .comparison-table th, .comparison-table td {
+    border: 1px solid var(--border);
+    padding: 0.6rem 0.85rem;
+    text-align: left;
+  }
+  .comparison-table th {
+    background: rgba(88, 166, 255, 0.08);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .comparison-table td { color: #c9d1d9; }
+  .comparison-table tr:hover td { background: rgba(88, 166, 255, 0.03); }
+
+  /* full-width card */
+  .card.full-width { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<!-- ════════════ HEADER ════════════ -->
+<header class="page-header">
+  <h1>Self-Supervised &amp; Contrastive Learning</h1>
+  <a href="index.html" class="back-link">Back to Index</a>
+</header>
+
+<!-- ════════════ TABS ════════════ -->
+<div class="tabs-container">
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="contrastive">Contrastive Methods</button>
+    <button class="tab-btn" data-tab="pretext">Pretext &amp; Masked Prediction</button>
+  </div>
+
+  <!-- ──────────── TAB 1: Contrastive Methods ──────────── -->
+  <div id="contrastive" class="tab-panel active">
+
+    <h2 class="section-heading">Core Contrastive Frameworks</h2>
+
+    <div class="card-grid">
+
+      <!-- ── SimCLR Card ── -->
+      <div class="card">
+        <h3>SimCLR <span class="badge">Chen et al. 2020</span></h3>
+        <p>
+          A <strong>simple framework for contrastive learning</strong> of visual representations.
+          Two random augmentations of the same image form a positive pair; all other
+          samples in the mini-batch serve as negatives.
+        </p>
+        <p style="margin-top:0.5rem;">
+          The training objective is the <strong>NT-Xent</strong> (Normalized Temperature-scaled
+          Cross-Entropy) loss, a form of InfoNCE:
+        </p>
+        <div class="math-block">
+          $$\mathcal{L}_{i,j} = -\log \frac{\exp\!\bigl(\mathrm{sim}(z_i, z_j)/\tau\bigr)}{\displaystyle\sum_{k=1}^{2N} \mathbf{1}_{[k \neq i]}\;\exp\!\bigl(\mathrm{sim}(z_i, z_k)/\tau\bigr)}$$
+        </div>
+        <p>
+          where $\mathrm{sim}(z_i, z_j) = \frac{z_i^\top z_j}{\|z_i\|\,\|z_j\|}$
+          is cosine similarity, $\tau$ is a temperature scalar, and $N$ is the batch size.
+        </p>
+        <ul>
+          <li><strong>Large batches required</strong> &mdash; performance scales with batch size (4096&ndash;8192 typical); more negatives improve the contrastive signal</li>
+          <li>Nonlinear <strong>projection head</strong> (MLP) maps representations to the space where the loss is applied, then discarded at evaluation</li>
+          <li>Aggressive data augmentation pipeline: random crop + resize, color jitter, Gaussian blur, horizontal flip</li>
+          <li>SimCLR v2 adds a deeper projection head and distillation from a larger teacher</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> The quality of learned representations is surprisingly
+          sensitive to the composition of data augmentations &mdash; crop + color jitter alone
+          accounts for most of the gains.
+        </div>
+      </div>
+
+      <!-- ── MoCo Card ── -->
+      <div class="card">
+        <h3>MoCo <span class="badge">He et al. 2020</span></h3>
+        <p>
+          <strong>Momentum Contrast</strong> decouples the dictionary size from the mini-batch
+          size by maintaining a <em>queue</em> of encoded keys and a slowly-updated
+          <em>momentum encoder</em>.
+        </p>
+        <div class="math-block">
+          $$\theta_k \leftarrow m\,\theta_k + (1 - m)\,\theta_q, \quad m \in [0.999, 1)$$
+        </div>
+        <p>
+          The query encoder $\theta_q$ is updated by gradient descent; the key
+          encoder $\theta_k$ is an exponential moving average (EMA) of $\theta_q$.
+        </p>
+        <ul>
+          <li><strong>Queue</strong> stores keys from recent mini-batches (e.g., 65536 keys) enabling a large and consistent dictionary without huge batch sizes</li>
+          <li>Uses the same InfoNCE loss as SimCLR, but negatives come from the queue rather than the current batch</li>
+          <li><strong>MoCo v2</strong> adds SimCLR-style augmentations and an MLP projection head</li>
+          <li><strong>MoCo v3</strong> adapts the framework to Vision Transformers (ViT)</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> The momentum update provides key consistency &mdash;
+          without it, the rapidly changing encoder produces inconsistent keys that
+          degrade the contrastive dictionary.
+        </div>
+      </div>
+
+      <!-- ── BYOL Card ── -->
+      <div class="card">
+        <h3>BYOL <span class="badge">Grill et al. 2020</span></h3>
+        <p>
+          <strong>Bootstrap Your Own Latent</strong> achieves state-of-the-art self-supervised
+          performance <em>without negative pairs</em>, challenging the assumption that
+          contrastive negatives are essential.
+        </p>
+        <div class="math-block">
+          $$\mathcal{L}_\text{BYOL} = \left\| \bar{q}_\theta(z_\theta) - \bar{z}_\xi' \right\|_2^2$$
+        </div>
+        <p>
+          where $\bar{\cdot}$ denotes $\ell_2$-normalization, $q_\theta$ is the
+          <strong>predictor</strong> (asymmetric MLP applied only to the online branch),
+          and $\xi$ are the target (EMA) network parameters.
+        </p>
+        <ul>
+          <li><strong>Asymmetric architecture:</strong> the predictor head breaks symmetry and prevents representational collapse</li>
+          <li>Target network updated via EMA: $\xi \leftarrow \tau\,\xi + (1-\tau)\,\theta$</li>
+          <li>No negative samples, no large batches, no momentum queue &mdash; dramatically simpler training</li>
+          <li>Robust to smaller batch sizes (256 works well)</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> The predictor + stop-gradient on the target branch
+          creates an implicit regularization that avoids collapse. Removing either causes
+          all representations to converge to a constant.
+        </div>
+      </div>
+
+      <!-- ── DINO Card ── -->
+      <div class="card">
+        <h3>DINO <span class="badge">Caron et al. 2021</span></h3>
+        <p>
+          <strong>Self-Distillation with No Labels</strong> trains a student network to
+          match the output of a momentum teacher, using a cross-entropy loss on
+          sharpened softmax distributions.
+        </p>
+        <div class="math-block">
+          $$\mathcal{L}_\text{DINO} = -\sum_x p_t(x)\,\log\,p_s(x)$$
+        </div>
+        <p>
+          The teacher outputs are centered and sharpened with a lower temperature
+          $\tau_t < \tau_s$ to avoid collapse:
+        </p>
+        <div class="math-block">
+          $$p_t(x) = \frac{\exp\bigl(g_t(x)/\tau_t\bigr)}{\sum_{x'}\exp\bigl(g_t(x')/\tau_t\bigr)}$$
+        </div>
+        <ul>
+          <li><strong>Multi-crop strategy:</strong> two global crops (224px) + several local crops (96px); teacher sees only global, student sees all</li>
+          <li>Teacher updated via EMA (same as BYOL/MoCo); <strong>centering</strong> of teacher outputs prevents mode collapse</li>
+          <li>ViT-based DINO features exhibit emergent <strong>object segmentation</strong> in self-attention maps</li>
+          <li><strong>DINOv2</strong> (Oquab et al. 2023) scales up with iBOT-style masked image modeling for even stronger features</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> DINO attention heads in ViTs learn to attend to
+          semantically meaningful regions without any supervision, producing features
+          useful as-is for segmentation and retrieval.
+        </div>
+      </div>
+
+    </div><!-- /card-grid -->
+
+    <!-- ── Comparison Table ── -->
+    <h2 class="section-heading">Method Comparison</h2>
+    <div class="card full-width" style="overflow-x:auto;">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th>SimCLR</th>
+            <th>MoCo</th>
+            <th>BYOL</th>
+            <th>DINO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Negative samples</td>
+            <td>Yes (in-batch)</td>
+            <td>Yes (queue)</td>
+            <td>No</td>
+            <td>No (implicit via centering)</td>
+          </tr>
+          <tr>
+            <td>Large batch required</td>
+            <td>Yes (4096+)</td>
+            <td>No (queue decouples)</td>
+            <td>No</td>
+            <td>No</td>
+          </tr>
+          <tr>
+            <td>Momentum encoder</td>
+            <td>No</td>
+            <td>Yes</td>
+            <td>Yes (target)</td>
+            <td>Yes (teacher)</td>
+          </tr>
+          <tr>
+            <td>Projection head</td>
+            <td>MLP (2-layer)</td>
+            <td>MLP</td>
+            <td>MLP + Predictor</td>
+            <td>MLP + Centering</td>
+          </tr>
+          <tr>
+            <td>Loss function</td>
+            <td>NT-Xent / InfoNCE</td>
+            <td>InfoNCE</td>
+            <td>MSE (cosine)</td>
+            <td>Cross-entropy (distillation)</td>
+          </tr>
+          <tr>
+            <td>Collapse prevention</td>
+            <td>Negatives</td>
+            <td>Negatives + EMA</td>
+            <td>Predictor + stop-grad</td>
+            <td>Centering + sharpening</td>
+          </tr>
+          <tr>
+            <td>ImageNet linear probe (top-1)</td>
+            <td>76.5% (v2, RN50)</td>
+            <td>76.7% (v3, RN50)</td>
+            <td>74.3% (RN50)</td>
+            <td>77.3% (ViT-S/16)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top:0.75rem; font-size:0.88rem;"><strong>Mnemonic for collapse prevention:</strong> "<strong>SimCLR</strong> needs <em>negatives</em>, <strong>BYOL</strong> needs a <em>momentum</em> teacher + predictor, <strong>DINO</strong> needs <em>centering</em> + sharpening." Each method solves the collapse problem differently — knowing which mechanism prevents trivial constant representations is a key interview differentiator.</p>
+    </div>
+
+    <!-- Interview Tips -->
+    <div class="card full-width">
+      <h3>Interview Tips: Self-Supervised Learning</h3>
+      <ul>
+        <li><strong>"Why does SimCLR need large batch sizes?"</strong> — Larger batches provide more in-batch negatives, improving the quality of the contrastive signal. MoCo solves this with a queue, decoupling dictionary size from batch size.</li>
+        <li><strong>"How does BYOL avoid collapse without negatives?"</strong> — Two mechanisms: (1) the asymmetric predictor head on the online branch, and (2) stop-gradient on the target network. Removing either causes all representations to collapse to a constant.</li>
+        <li><strong>"What is the role of temperature $\tau$ in InfoNCE?"</strong> — Low $\tau$ sharpens the distribution (focuses on hard negatives, can be unstable). High $\tau$ flattens it (treats all negatives equally, weaker signal). Typical values: $\tau \in [0.05, 0.5]$.</li>
+        <li><strong>"MAE uses 75% masking but BERT uses 15%. Why?"</strong> — Images have much higher spatial redundancy than text. With only 15% masking, a vision model can solve the task via local interpolation without learning semantics. The 75% ratio forces global scene understanding.</li>
+      </ul>
+    </div>
+
+    <div class="chart-container">
+      <h3>InfoNCE Loss: Effect of Temperature on Similarity Scores</h3>
+      <div id="chart-temperature" class="plotly-chart"></div>
+    </div>
+
+    <!-- ── Plotly: Method Performance ── -->
+    <div class="chart-container">
+      <h3>ImageNet Linear Probe Accuracy by Method</h3>
+      <div id="chart-performance" class="plotly-chart"></div>
+    </div>
+
+  </div><!-- /tab contrastive -->
+
+  <!-- ──────────── TAB 2: Pretext & Masked Prediction ──────────── -->
+  <div id="pretext" class="tab-panel">
+
+    <h2 class="section-heading">Pretext Tasks (Visual)</h2>
+
+    <div class="card-grid">
+
+      <!-- ── Rotation Prediction ── -->
+      <div class="card">
+        <h3>Rotation Prediction <span class="badge">Gidaris et al. 2018</span></h3>
+        <p>
+          The network predicts which of four discrete rotations
+          ($0\degree$, $90\degree$, $180\degree$, $270\degree$) was applied to an input image.
+          This forces the model to learn about object orientation, shape, and canonical poses.
+        </p>
+        <div class="math-block">
+          $$\mathcal{L}_\text{rot} = -\sum_{r \in \{0,90,180,270\}} \mathbf{1}_{[y=r]} \log p_\theta(r \mid x^{(r)})$$
+        </div>
+        <ul>
+          <li>Simple 4-class classification objective over a standard cross-entropy loss</li>
+          <li>Forces semantic understanding: random texture patches are rotation-ambiguous, so the model must recognize meaningful structure</li>
+          <li>Serves as a strong baseline despite its simplicity; representations transfer well to downstream tasks</li>
+          <li>Can be combined with other pretext tasks for multi-task pre-training</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> The network cannot rely on low-level shortcuts (edges,
+          textures) alone to solve rotation prediction &mdash; it must understand high-level
+          object semantics like "sky is above ground."
+        </div>
+      </div>
+
+      <!-- ── Jigsaw Puzzle ── -->
+      <div class="card">
+        <h3>Jigsaw Puzzle <span class="badge">Noroozi &amp; Favaro 2016</span></h3>
+        <p>
+          The image is split into a grid of patches (typically $3 \times 3 = 9$ tiles),
+          shuffled according to a randomly chosen permutation, and the network must predict
+          which permutation was applied.
+        </p>
+        <ul>
+          <li>Uses a fixed set of permutations (e.g., 100 out of $9! = 362880$) selected to maximize Hamming distance between permutations</li>
+          <li>Each patch is processed independently by shared-weight sub-networks (Siamese-style), then features are concatenated for classification</li>
+          <li>Learns spatial relationships, part-whole hierarchies, and relative positioning</li>
+          <li>Chromatic aberration at patch boundaries can be a shortcut &mdash; addressed by applying a small gap or grayscale conversion</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> Successful jigsaw solving requires understanding
+          semantic content at boundaries (matching textures, edges, object continuity)
+          &mdash; pushing features toward mid-level representations.
+        </div>
+      </div>
+
+      <!-- ── Colorization ── -->
+      <div class="card">
+        <h3>Colorization <span class="badge">Zhang et al. 2016</span></h3>
+        <p>
+          Given a grayscale image (L channel), the model predicts the missing
+          color channels (ab in CIE Lab space). This requires semantic understanding
+          of objects to assign plausible colors.
+        </p>
+        <div class="math-block">
+          $$\hat{Y} = f_\theta(X_L), \quad \mathcal{L} = -\sum_{h,w} \sum_{q} v(Z_{h,w})\;Z_{h,w,q}\,\log(\hat{Z}_{h,w,q})$$
+        </div>
+        <p>
+          Colors are quantized into bins; a rebalancing weight $v(\cdot)$ handles the
+          skewed distribution (most pixels are unsaturated).
+        </p>
+        <ul>
+          <li>Framed as a per-pixel classification over quantized ab values (313 bins), not a regression</li>
+          <li>Class-rebalancing loss upweights rare, saturated colors to avoid averaging to gray</li>
+          <li>Forces recognition of materials, objects, and scene context (e.g., grass is green, sky is blue)</li>
+          <li>Learned features transfer well to detection and segmentation tasks</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> The inherent ambiguity of colorization (a car can be
+          any color) means the model must capture semantic categories, not memorize
+          pixel mappings.
+        </div>
+      </div>
+
+      <!-- ── Other Pretext Tasks ── -->
+      <div class="card">
+        <h3>Other Classic Pretext Tasks</h3>
+        <p>A variety of additional self-supervised objectives have been explored:</p>
+        <ul>
+          <li><strong>Relative Patch Position</strong> (Doersch et al. 2015): Predict the spatial relation between two patches &mdash; 8-class classification</li>
+          <li><strong>Exemplar CNN</strong> (Dosovitskiy et al. 2014): Treat each image + its augmentations as a unique class (surrogate classification)</li>
+          <li><strong>Inpainting</strong> (Pathak et al. 2016): Reconstruct missing image regions using an encoder-decoder; related to denoising autoencoders</li>
+          <li><strong>Counting</strong> (Noroozi et al. 2017): Learn features that preserve the count of visual primitives across augmented views</li>
+          <li><strong>Multi-task</strong>: Combine rotation + jigsaw + colorization for richer representations</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> The best pretext tasks create objectives that
+          are <em>hard to solve</em> without semantic understanding, while avoiding
+          low-level shortcuts (chromatic aberration, edge patterns).
+        </div>
+      </div>
+
+    </div><!-- /card-grid pretext -->
+
+    <h2 class="section-heading">Masked Prediction</h2>
+
+    <div class="card-grid">
+
+      <!-- ── BERT MLM ── -->
+      <div class="card">
+        <h3>BERT &mdash; Masked Language Modeling <span class="badge">Devlin et al. 2019</span></h3>
+        <p>
+          <strong>Masked Language Modeling (MLM)</strong> randomly masks 15% of input tokens
+          and trains the model to reconstruct them from bidirectional context.
+        </p>
+        <div class="math-block">
+          $$\mathcal{L}_\text{MLM} = -\sum_{i \in \mathcal{M}} \log\,p_\theta\!\bigl(x_i \mid x_{\backslash\mathcal{M}}\bigr)$$
+        </div>
+        <p>where $\mathcal{M}$ is the set of masked positions and $x_{\backslash\mathcal{M}}$ denotes all non-masked tokens.</p>
+        <ul>
+          <li>Of the 15% selected tokens: 80% replaced with <code>[MASK]</code>, 10% replaced with a random token, 10% kept unchanged</li>
+          <li>This mixed strategy mitigates the train-test mismatch (no <code>[MASK]</code> tokens at fine-tuning time)</li>
+          <li>Bidirectional attention enables each position to attend to both left and right context</li>
+          <li>Pre-training also includes <strong>Next Sentence Prediction (NSP)</strong>: binary classification of whether two sentences are consecutive</li>
+          <li>Later work (RoBERTa, ALBERT) showed NSP can be dropped or replaced with sentence-order prediction</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> MLM forces deep bidirectional representations &mdash;
+          unlike autoregressive LMs which can only condition on one direction. The 15%
+          masking rate balances between enough context and enough prediction signal.
+        </div>
+      </div>
+
+      <!-- ── MAE ── -->
+      <div class="card">
+        <h3>MAE &mdash; Masked Autoencoders <span class="badge">He et al. 2022</span></h3>
+        <p>
+          <strong>Masked Autoencoders</strong> mask a very high proportion (<strong>75%</strong>)
+          of image patches, encode only the visible patches with a ViT encoder, then
+          reconstruct pixel values of masked patches with a lightweight decoder.
+        </p>
+        <div class="math-block">
+          $$\mathcal{L}_\text{MAE} = \frac{1}{|\mathcal{M}|}\sum_{i \in \mathcal{M}} \bigl\| x_i - \hat{x}_i \bigr\|_2^2$$
+        </div>
+        <p>The loss is computed <em>only</em> on masked patches (MSE in pixel space).</p>
+        <ul>
+          <li><strong>75% masking ratio</strong> &mdash; much higher than BERT's 15%, because images have higher spatial redundancy than language</li>
+          <li><strong>Asymmetric encoder-decoder:</strong> heavy encoder processes only 25% of patches (3&ndash;4x speedup); lightweight decoder reconstructs</li>
+          <li>The encoder never sees mask tokens &mdash; mask tokens are only introduced at the decoder, saving computation</li>
+          <li>Learns holistic scene understanding: must infer object shape, texture, and scene layout from sparse visible patches</li>
+          <li>Scales well with model size: ViT-Huge achieves 87.8% ImageNet accuracy when fine-tuned</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> The extreme 75% masking ratio is critical &mdash; lower
+          ratios allow the model to solve the task via local interpolation. High masking
+          forces global reasoning about image semantics.
+        </div>
+      </div>
+
+      <!-- ── BEiT ── -->
+      <div class="card">
+        <h3>BEiT &mdash; BERT Pre-Training for Images <span class="badge">Bao et al. 2022</span></h3>
+        <p>
+          Applies BERT-style masked prediction to images by predicting discrete
+          <strong>visual tokens</strong> (from a pre-trained dVAE tokenizer) instead of raw pixels.
+        </p>
+        <ul>
+          <li>Image patches are tokenized into discrete codes via a dVAE (discrete Variational Autoencoder)</li>
+          <li>40% of patches are masked; the ViT predicts the visual token ID for each masked patch</li>
+          <li>Predicting discrete tokens avoids the blurriness issue of pixel-space regression</li>
+          <li>Bridges the gap between NLP-style pre-training and vision</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> Using a tokenizer to convert patches to discrete
+          codes makes the masked prediction task a classification problem, which is
+          easier to optimize than pixel regression and produces better features.
+        </div>
+      </div>
+
+      <!-- ── Data2Vec & Others ── -->
+      <div class="card">
+        <h3>Unified &amp; Multimodal Masked Prediction</h3>
+        <p>Recent work unifies masked prediction across modalities:</p>
+        <ul>
+          <li><strong>data2vec</strong> (Baevski et al. 2022): Predicts <em>latent representations</em> (from EMA teacher) rather than raw inputs or discrete tokens; works for text, speech, and vision with the same framework</li>
+          <li><strong>I-JEPA</strong> (Assran et al. 2023): Predicts representations of target blocks in latent space from context blocks; avoids pixel-level reconstruction entirely</li>
+          <li><strong>iBOT</strong> (Zhou et al. 2022): Combines masked image modeling with self-distillation (DINO-style); used in DINOv2</li>
+          <li><strong>AudioMAE</strong>: Extends MAE to spectrograms for audio self-supervised learning</li>
+          <li><strong>VideoMAE</strong>: Applies 90%+ masking to video tubes; even higher redundancy than images</li>
+        </ul>
+        <div class="key-insight">
+          <strong>Key insight:</strong> Predicting in latent space (data2vec, I-JEPA)
+          rather than pixel/token space produces features that are more semantic and
+          less sensitive to low-level noise.
+        </div>
+      </div>
+
+    </div><!-- /card-grid masked -->
+
+    <!-- ── Plotly: Masking Ratio Chart ── -->
+    <div class="chart-container">
+      <h3>Effect of Masking Ratio on MAE Performance</h3>
+      <div id="chart-masking" class="plotly-chart"></div>
+    </div>
+
+    <!-- ── Plotly: Pretext Task Timeline ── -->
+    <div class="chart-container">
+      <h3>Self-Supervised Learning Timeline</h3>
+      <div id="chart-timeline" class="plotly-chart"></div>
+    </div>
+
+  </div><!-- /tab pretext -->
+
+</div><!-- /tabs-container -->
+
+<!-- ════════════ SCRIPTS ════════════ -->
+<script>
+  // ── Tab switching ──
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ── Plotly config ──
+  const plotlyLayout = {
+    paper_bgcolor: '#161b22',
+    plot_bgcolor: '#0d1117',
+    font: { color: '#e6edf3', family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial' },
+    margin: { t: 30, r: 30, b: 50, l: 60 },
+    xaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+    yaxis: { gridcolor: '#30363d', zerolinecolor: '#30363d' },
+  };
+  const plotlyConfig = { displayModeBar: false, responsive: true };
+
+  // ── Chart 1: Temperature effect on softmax similarities ──
+  (function() {
+    const sims = [];
+    for (let s = -1; s <= 1; s += 0.02) sims.push(parseFloat(s.toFixed(2)));
+    function softmaxWeight(sim, tau) {
+      return Math.exp(sim / tau);
+    }
+    const taus = [0.05, 0.1, 0.5, 1.0];
+    const colors = ['#f97583', '#f0883e', '#58a6ff', '#7ee787'];
+    const traces = taus.map((tau, i) => ({
+      x: sims,
+      y: sims.map(s => softmaxWeight(s, tau)),
+      name: '\u03C4 = ' + tau,
+      type: 'scatter',
+      mode: 'lines',
+      line: { color: colors[i], width: 2.5 },
+    }));
+    Plotly.newPlot('chart-temperature', traces, {
+      ...plotlyLayout,
+      xaxis: { ...plotlyLayout.xaxis, title: 'Cosine Similarity' },
+      yaxis: { ...plotlyLayout.yaxis, title: 'exp(sim / \u03C4)', type: 'log' },
+      legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } },
+    }, plotlyConfig);
+  })();
+
+  // ── Chart 2: Method performance comparison ──
+  (function() {
+    const methods = ['SimCLR v1', 'SimCLR v2', 'MoCo v2', 'MoCo v3', 'BYOL', 'DINO', 'DINOv2', 'MAE'];
+    const accs = [69.3, 76.5, 71.1, 76.7, 74.3, 77.3, 82.0, 76.0];
+    const colors = accs.map(a => a >= 76 ? '#58a6ff' : a >= 73 ? '#79c0ff' : '#388bfd');
+    Plotly.newPlot('chart-performance', [{
+      x: methods, y: accs, type: 'bar',
+      marker: { color: colors, line: { color: '#58a6ff', width: 1 } },
+      text: accs.map(a => a + '%'), textposition: 'outside',
+      textfont: { color: '#e6edf3', size: 11 },
+    }], {
+      ...plotlyLayout,
+      xaxis: { ...plotlyLayout.xaxis, title: 'Method' },
+      yaxis: { ...plotlyLayout.yaxis, title: 'ImageNet Top-1 (Linear Probe %)', range: [60, 85] },
+      showlegend: false,
+    }, plotlyConfig);
+  })();
+
+  // ── Chart 3: Masking ratio effect on MAE ──
+  (function() {
+    const ratios = [0.10, 0.25, 0.40, 0.50, 0.60, 0.75, 0.85, 0.90];
+    const ftAcc =  [82.5, 83.1, 83.6, 84.0, 84.4, 84.6, 84.1, 83.2];
+    const linAcc = [60.5, 63.2, 65.0, 66.5, 67.8, 68.0, 66.0, 62.5];
+    Plotly.newPlot('chart-masking', [
+      {
+        x: ratios.map(r => (r * 100) + '%'), y: ftAcc, name: 'Fine-tuning Acc.',
+        type: 'scatter', mode: 'lines+markers',
+        line: { color: '#58a6ff', width: 2.5 },
+        marker: { size: 7, color: '#58a6ff' },
+      },
+      {
+        x: ratios.map(r => (r * 100) + '%'), y: linAcc, name: 'Linear Probe Acc.',
+        type: 'scatter', mode: 'lines+markers',
+        line: { color: '#f0883e', width: 2.5, dash: 'dash' },
+        marker: { size: 7, color: '#f0883e' },
+      }
+    ], {
+      ...plotlyLayout,
+      xaxis: { ...plotlyLayout.xaxis, title: 'Masking Ratio' },
+      yaxis: { ...plotlyLayout.yaxis, title: 'ImageNet Accuracy (%)', range: [55, 88] },
+      legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } },
+      annotations: [{
+        x: '75%', y: 84.6,
+        text: 'Optimal (75%)', showarrow: true,
+        arrowhead: 2, arrowcolor: '#7ee787',
+        font: { color: '#7ee787', size: 11 },
+        ax: 40, ay: -30
+      }]
+    }, plotlyConfig);
+  })();
+
+  // ── Chart 4: SSL timeline ──
+  (function() {
+    const events = [
+      { year: 2014, name: 'Exemplar CNN', cat: 'Pretext' },
+      { year: 2015, name: 'Rel. Patch Pos.', cat: 'Pretext' },
+      { year: 2016, name: 'Jigsaw / Color.', cat: 'Pretext' },
+      { year: 2018, name: 'RotNet / CPC', cat: 'Pretext' },
+      { year: 2019, name: 'BERT / MoCo v1', cat: 'Contrastive' },
+      { year: 2020, name: 'SimCLR / BYOL', cat: 'Contrastive' },
+      { year: 2021, name: 'DINO / BEiT', cat: 'Masked+Distill' },
+      { year: 2022, name: 'MAE / data2vec', cat: 'Masked' },
+      { year: 2023, name: 'DINOv2 / I-JEPA', cat: 'Latent Pred.' },
+    ];
+    const catColors = {
+      'Pretext': '#f97583', 'Contrastive': '#58a6ff',
+      'Masked+Distill': '#d2a8ff', 'Masked': '#f0883e', 'Latent Pred.': '#7ee787'
+    };
+    Plotly.newPlot('chart-timeline', [{
+      x: events.map(e => e.year),
+      y: events.map((_, i) => 1),
+      text: events.map(e => e.name),
+      mode: 'markers+text',
+      type: 'scatter',
+      textposition: events.map((_, i) => i % 2 === 0 ? 'top center' : 'bottom center'),
+      textfont: { color: '#e6edf3', size: 11 },
+      marker: {
+        size: 14,
+        color: events.map(e => catColors[e.cat]),
+        line: { width: 2, color: '#0d1117' },
+      },
+      hovertemplate: '%{text} (%{x})<extra></extra>',
+    }], {
+      ...plotlyLayout,
+      xaxis: { ...plotlyLayout.xaxis, title: 'Year', dtick: 1, range: [2013, 2024] },
+      yaxis: { visible: false, range: [0.4, 1.6] },
+      showlegend: false,
+      height: 260,
+      margin: { t: 40, r: 30, b: 50, l: 30 },
+    }, plotlyConfig);
+  })();
+</script>
+
+</body>
+</html>

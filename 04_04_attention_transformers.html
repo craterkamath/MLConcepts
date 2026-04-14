@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attention & Transformers - ML Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --orange: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 0 20px 40px;
+  }
+
+  header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 0 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  header a {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 4px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: border-color 0.2s;
+  }
+  header a:hover { border-color: var(--accent); }
+
+  header h1 { font-size: 1.6rem; font-weight: 600; }
+
+  .tabs {
+    max-width: 1200px;
+    margin: 24px auto 0;
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; max-width: 1200px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
+    gap: 20px;
+    margin-top: 24px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card.full-width { grid-column: 1 / -1; }
+
+  .card h3 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-core      { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-math      { background: rgba(188,140,255,0.15); color: var(--purple); }
+  .tag-arch      { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-modern    { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-perf      { background: rgba(248,81,73,0.15); color: var(--red); }
+
+  .katex-display { margin: 14px 0; overflow-x: auto; overflow-y: hidden; }
+
+  .desc {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+
+  details {
+    margin-top: 10px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--accent);
+    font-size: 0.85rem;
+    user-select: none;
+  }
+  details summary:hover { text-decoration: underline; }
+  details .desc { margin-top: 8px; }
+
+  .plot-container { width: 100%; margin: 12px 0; }
+
+  .highlight {
+    background: rgba(63,185,80,0.08);
+    border-left: 3px solid var(--green);
+    padding: 8px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 10px 0;
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+
+  ul.bullet {
+    list-style: disc;
+    padding-left: 20px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-top: 6px;
+  }
+  ul.bullet li { margin-bottom: 4px; }
+  ul.bullet li strong { color: var(--text); }
+
+  table.comp {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 0.85rem;
+  }
+  table.comp th, table.comp td {
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    text-align: left;
+  }
+  table.comp th {
+    background: var(--bg);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  table.comp td { color: var(--muted); }
+  table.comp tr:hover td { background: rgba(88,166,255,0.04); }
+
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 16px 0;
+    font-size: 0.82rem;
+  }
+  .diagram .block {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 18px;
+    text-align: center;
+    color: var(--text);
+    min-width: 220px;
+  }
+  .diagram .block.accent { border-color: var(--accent); color: var(--accent); }
+  .diagram .block.green  { border-color: var(--green); color: var(--green); }
+  .diagram .block.orange { border-color: var(--orange); color: var(--orange); }
+  .diagram .block.purple { border-color: var(--purple); color: var(--purple); }
+  .diagram .arrow {
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    padding: 2px 0;
+  }
+  .diagram .repeat-label {
+    color: var(--orange);
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin: 4px 0 2px;
+  }
+
+  code {
+    background: var(--bg);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    color: var(--accent);
+  }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .tabs { gap: 0; }
+    .tab-btn { padding: 8px 12px; font-size: 0.85rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="index.html">Back to Index</a>
+  <h1>Attention & Transformers</h1>
+</header>
+
+<!-- ========== TABS ========== -->
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(event, 'tab-attention')">Attention Mechanism</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-architecture')">Transformer Architecture</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-modern')">Modern Variants</button>
+  <button class="tab-btn" onclick="switchTab(event, 'tab-comparison')">Comparison</button>
+</div>
+
+<!-- ================================================================
+     TAB 1 — Attention Mechanism
+     ================================================================ -->
+<div id="tab-attention" class="tab-content active">
+  <div class="grid">
+
+    <!-- Scaled Dot-Product Attention -->
+    <div class="card">
+      <h3>Scaled Dot-Product Attention <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">The fundamental building block of Transformers. Each token queries all other tokens to decide what to attend to.</p>
+      <div class="katex-display">$$\text{Attention}(Q,K,V) = \text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$</div>
+      <ul class="bullet">
+        <li><strong>Q</strong> (Query): what am I looking for? &mdash; shape \((n, d_k)\)</li>
+        <li><strong>K</strong> (Key): what do I contain? &mdash; shape \((m, d_k)\)</li>
+        <li><strong>V</strong> (Value): what information do I carry? &mdash; shape \((m, d_v)\)</li>
+      </ul>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> "QKV = <strong>Q</strong>uery asks, <strong>K</strong>ey indexes, <strong>V</strong>alue answers" — like a dictionary lookup. The query is your search term, keys are the index entries, and values are the content you retrieve. Attention weights = how well each key matches your query.</div>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Attention complexity is $O(n^2 d)$ where $n$ is sequence length — the quadratic bottleneck. This comes from the $QK^\top$ matrix multiplication producing an $n \times n$ attention matrix. This is why context windows were limited to 512–2048 tokens in early Transformers, and why efficient attention (FlashAttention, sparse, linear) is an active research area.</div>
+      <details>
+        <summary>Why scale by sqrt(d_k)?</summary>
+        <p class="desc">
+          For large \(d_k\), the dot products \(q \cdot k\) grow in magnitude proportional to \(\sqrt{d_k}\)
+          (assuming entries are i.i.d. with zero mean and unit variance, their dot product has variance \(d_k\)).
+          Large magnitudes push softmax into regions with extremely small gradients (saturation).
+          Dividing by \(\sqrt{d_k}\) keeps the variance at 1, maintaining healthy gradient flow.
+        </p>
+        <div class="katex-display">$$\text{Var}(q \cdot k) = \sum_{i=1}^{d_k} \text{Var}(q_i)\,\text{Var}(k_i) = d_k \implies \text{scale by } \frac{1}{\sqrt{d_k}}$$</div>
+      </details>
+    </div>
+
+    <!-- Attention Heatmap -->
+    <div class="card">
+      <h3>Attention Weight Heatmap <span class="tag tag-core">Core</span></h3>
+      <p class="desc">Visualization of attention weights after softmax. Each row shows how one query token distributes attention over key tokens.</p>
+      <div id="plot-attention-heatmap" class="plot-container"></div>
+      <details>
+        <summary>How to read this heatmap</summary>
+        <p class="desc">
+          Bright cells indicate high attention weight. Row \(i\) shows the distribution of attention from query token \(i\).
+          Each row sums to 1 (softmax output). In self-attention, tokens can attend to themselves (diagonal), and
+          semantically related tokens tend to have higher weights.
+        </p>
+      </details>
+    </div>
+
+    <!-- Multi-Head Attention -->
+    <div class="card">
+      <h3>Multi-Head Attention <span class="tag tag-core">Core</span> <span class="tag tag-math">Math</span></h3>
+      <p class="desc">Run \(h\) attention functions in parallel, each with different learned projections, then concatenate and project.</p>
+      <div class="katex-display">$$\text{MultiHead}(Q,K,V) = \text{Concat}(\text{head}_1, \dots, \text{head}_h)\,W^O$$</div>
+      <div class="katex-display">$$\text{head}_i = \text{Attention}(QW_i^Q,\; KW_i^K,\; VW_i^V)$$</div>
+      <ul class="bullet">
+        <li>Projection matrices: \(W_i^Q, W_i^K \in \mathbb{R}^{d_{\text{model}} \times d_k}\), \(W_i^V \in \mathbb{R}^{d_{\text{model}} \times d_v}\)</li>
+        <li>Output projection: \(W^O \in \mathbb{R}^{hd_v \times d_{\text{model}}}\)</li>
+        <li>Typically: \(d_k = d_v = d_{\text{model}} / h\)</li>
+        <li>Total compute is similar to single-head with full dimensionality</li>
+      </ul>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "Why multiple heads instead of one big attention?" — Multiple heads let the model attend to information from <em>different representation subspaces at different positions simultaneously</em>. A single head averages over all these patterns. Think of it as having multiple "reading comprehension strategies" running in parallel.</div>
+      <details>
+        <summary>What do different heads learn?</summary>
+        <p class="desc">
+          Empirically, different heads specialize: some attend to adjacent tokens (local syntax),
+          others to the sentence subject (long-range coreference), and some form positional patterns.
+          Pruning studies show some heads are redundant, motivating techniques like Multi-Query Attention.
+        </p>
+      </details>
+    </div>
+
+    <!-- Bahdanau vs Luong -->
+    <div class="card">
+      <h3>Bahdanau vs Luong Attention <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Two foundational attention mechanisms from the seq2seq era, before Transformers.</p>
+
+      <h4 style="color:var(--accent); margin-top:14px; font-size:0.95rem;">Bahdanau (Additive)</h4>
+      <div class="katex-display">$$e_{ij} = v_a^\top \tanh(W_a\, s_{i-1} + U_a\, h_j)$$</div>
+      <ul class="bullet">
+        <li>Concatenation-based: combines decoder state \(s_{i-1}\) with encoder hidden state \(h_j\)</li>
+        <li>More expressive (learnable non-linear alignment)</li>
+        <li>Slower due to the feedforward network</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:14px; font-size:0.95rem;">Luong (Multiplicative)</h4>
+      <div class="katex-display">$$e_{ij} = s_i^\top\, W_a\, h_j \quad \text{(general)} \qquad \text{or} \qquad e_{ij} = s_i^\top h_j \quad \text{(dot)}$$</div>
+      <ul class="bullet">
+        <li>Dot-product based: faster, simpler</li>
+        <li>Uses current decoder state \(s_i\) (not previous)</li>
+        <li>Scales better to longer sequences</li>
+        <li>Directly inspired Transformer's scaled dot-product attention</li>
+      </ul>
+
+      <details>
+        <summary>Interview tip</summary>
+        <p class="desc">
+          The Transformer's attention is essentially Luong-style dot-product attention, but applied as
+          <em>self-attention</em> (Q, K, V all come from the same sequence in the encoder) with the
+          \(1/\sqrt{d_k}\) scaling factor. Be ready to explain this lineage.
+        </p>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 2 — Transformer Architecture
+     ================================================================ -->
+<div id="tab-architecture" class="tab-content">
+  <div class="grid">
+
+    <!-- Transformer Diagram -->
+    <div class="card full-width">
+      <h3>Full Transformer Architecture <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">The "Attention Is All You Need" encoder-decoder architecture. Both sides repeat N times (typically N=6).</p>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> Encoder = "understand", Decoder = "generate". The encoder uses <strong>self-attention</strong> (Q, K, V all from the same sequence). The decoder uses <strong>masked self-attention</strong> (can't peek at future tokens) + <strong>cross-attention</strong> (Q from decoder, K &amp; V from encoder output — "ask the source").</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:30px; margin-top:16px;">
+        <!-- Encoder Column -->
+        <div>
+          <h4 style="color:var(--accent); text-align:center; margin-bottom:10px;">Encoder</h4>
+          <div class="diagram">
+            <div class="block">Input Embedding + Positional Encoding</div>
+            <div class="arrow">&#8595;</div>
+            <div class="repeat-label">x N</div>
+            <div class="block accent">Multi-Head Self-Attention</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block green">Add & Layer Norm</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block purple">Feed-Forward Network</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block green">Add & Layer Norm</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block" style="border-color:var(--muted);">Encoder Output</div>
+          </div>
+        </div>
+        <!-- Decoder Column -->
+        <div>
+          <h4 style="color:var(--orange); text-align:center; margin-bottom:10px;">Decoder</h4>
+          <div class="diagram">
+            <div class="block">Output Embedding + Positional Encoding</div>
+            <div class="arrow">&#8595;</div>
+            <div class="repeat-label">x N</div>
+            <div class="block orange">Masked Multi-Head Self-Attention</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block green">Add & Layer Norm</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block accent">Multi-Head Cross-Attention (K,V from Encoder)</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block green">Add & Layer Norm</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block purple">Feed-Forward Network</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block green">Add & Layer Norm</div>
+            <div class="arrow">&#8595;</div>
+            <div class="block" style="border-color:var(--muted);">Linear + Softmax</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Positional Encoding -->
+    <div class="card">
+      <h3>Positional Encoding <span class="tag tag-math">Math</span> <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Since attention is permutation-invariant, position information must be injected explicitly.</p>
+
+      <h4 style="color:var(--purple); margin-top:12px; font-size:0.9rem;">Sinusoidal (Original)</h4>
+      <div class="katex-display">$$PE_{(pos, 2i)} = \sin\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$</div>
+      <div class="katex-display">$$PE_{(pos, 2i+1)} = \cos\!\left(\frac{pos}{10000^{2i/d_{\text{model}}}}\right)$$</div>
+      <ul class="bullet">
+        <li>Fixed (not learned), can generalize to unseen sequence lengths</li>
+        <li>Each dimension has a different frequency &mdash; a "spectrum" of wavelengths</li>
+        <li>Relative positions can be represented as linear functions of PE</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:14px; font-size:0.9rem;">RoPE (Rotary Position Embedding)</h4>
+      <ul class="bullet">
+        <li>Encodes position by rotating query/key vectors in 2D subspaces</li>
+        <li>Attention score depends only on relative position \((m-n)\)</li>
+        <li>Used in LLaMA, Mistral, Gemma, and most modern LLMs</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:14px; font-size:0.9rem;">ALiBi (Attention with Linear Biases)</h4>
+      <ul class="bullet">
+        <li>No position embedding: adds a linear bias \(-m \cdot |i - j|\) directly to attention logits</li>
+        <li>Different heads use different slopes \(m\)</li>
+        <li>Excellent length extrapolation; used in BLOOM, MPT</li>
+      </ul>
+      <div class="highlight"><strong>🧠 Mnemonic:</strong> Positional encoding evolution: <strong>S → L → R → A</strong> = "<strong>S</strong>inusoidal (fixed waves) → <strong>L</strong>earned (trainable but can't extrapolate) → <strong>R</strong>oPE (rotation = relative positions) → <strong>A</strong>LiBi (just penalize distance, simplest)." Modern LLMs mostly use RoPE; ALiBi for extrapolation.</div>
+
+      <div id="plot-pe-heatmap" class="plot-container"></div>
+    </div>
+
+    <!-- Feed-Forward Network -->
+    <div class="card">
+      <h3>Position-wise Feed-Forward Network <span class="tag tag-math">Math</span></h3>
+      <p class="desc">Applied independently to each position. Acts as a two-layer MLP expanding then contracting the representation.</p>
+
+      <div class="katex-display">$$\text{FFN}(x) = \text{GELU}(xW_1 + b_1)\,W_2 + b_2$$</div>
+
+      <ul class="bullet">
+        <li><strong>Inner dimension</strong>: \(d_{ff} = 4 \times d_{\text{model}}\) (standard ratio)</li>
+        <li><strong>GELU</strong> activation (used in GPT-2+, BERT): smooth approximation of ReLU</li>
+        <li>Some models use <strong>SwiGLU</strong>: \(\text{SwiGLU}(x) = (\text{Swish}(xW_1)) \odot (xW_3)\) &mdash; used in LLaMA, PaLM</li>
+        <li>FFN parameters account for ~2/3 of Transformer parameters</li>
+        <li>Interpreted as key-value memories: \(W_1\) rows are "keys", \(W_2\) columns are "values"</li>
+      </ul>
+
+      <details>
+        <summary>GELU definition</summary>
+        <div class="katex-display">$$\text{GELU}(x) = x \cdot \Phi(x) = x \cdot \frac{1}{2}\left[1 + \text{erf}\!\left(\frac{x}{\sqrt{2}}\right)\right]$$</div>
+        <p class="desc">
+          Unlike ReLU, GELU is smooth everywhere and allows small negative values through,
+          which empirically improves training on NLP tasks.
+        </p>
+      </details>
+    </div>
+
+    <!-- Encoder vs Decoder Comparison -->
+    <div class="card">
+      <h3>Encoder-only vs Decoder-only vs Enc-Dec <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Three architectural paradigms that emerged from the Transformer.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Encoder-only (BERT)</th>
+            <th>Decoder-only (GPT)</th>
+            <th>Encoder-Decoder (T5)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Attention</strong></td>
+            <td>Bidirectional self-attention</td>
+            <td>Causal (masked) self-attention</td>
+            <td>Bidirectional encoder + causal decoder + cross-attention</td>
+          </tr>
+          <tr>
+            <td><strong>Pre-training</strong></td>
+            <td>Masked Language Model (MLM)</td>
+            <td>Autoregressive next-token prediction</td>
+            <td>Span corruption / denoising</td>
+          </tr>
+          <tr>
+            <td><strong>Best for</strong></td>
+            <td>Classification, NER, embeddings, retrieval</td>
+            <td>Text generation, chat, code, reasoning</td>
+            <td>Translation, summarization, structured generation</td>
+          </tr>
+          <tr>
+            <td><strong>Examples</strong></td>
+            <td>BERT, RoBERTa, DeBERTa</td>
+            <td>GPT-4, LLaMA, Mistral, Claude</td>
+            <td>T5, BART, UL2, Flan-T5</td>
+          </tr>
+          <tr>
+            <td><strong>Scaling trend</strong></td>
+            <td>Plateaued at ~1B params</td>
+            <td>Dominant paradigm (100B+ params)</td>
+            <td>Used selectively for specific tasks</td>
+          </tr>
+        </tbody>
+      </table>
+      <details>
+        <summary>Why did decoder-only win?</summary>
+        <p class="desc">
+          Decoder-only models are simpler (one stack, one objective), scale better, and the autoregressive
+          objective naturally supports in-context learning and instruction following. Encoder-only models
+          require task-specific heads for generation. The "bitter lesson" favors general architectures
+          that improve with scale over task-specific designs.
+        </p>
+      </details>
+    </div>
+
+    <!-- Self-Attention vs Cross-Attention -->
+    <div class="card">
+      <h3>Self-Attention vs Cross-Attention <span class="tag tag-core">Core</span></h3>
+      <p class="desc">The difference is simply <em>where Q, K, V come from</em>.</p>
+      <table class="comp">
+        <thead>
+          <tr><th>Type</th><th>Q source</th><th>K, V source</th><th>Where used</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Self-Attention</strong></td><td>Same sequence</td><td>Same sequence</td><td>Encoder layers, decoder masked attention</td></tr>
+          <tr><td><strong>Cross-Attention</strong></td><td>Decoder hidden states</td><td>Encoder output</td><td>Decoder cross-attention sublayer</td></tr>
+        </tbody>
+      </table>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "Self-attention = tokens talking to each other within the same sequence. Cross-attention = decoder tokens querying encoder tokens." In decoder-only models (GPT), there is no cross-attention — only causal self-attention. BERT uses bidirectional self-attention (no masking). This distinction is a favorite interview question.</div>
+    </div>
+
+    <!-- Pre-Norm vs Post-Norm -->
+    <div class="card">
+      <h3>Pre-Norm vs Post-Norm <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Two ways to place Layer Normalization relative to the sublayer (attention or FFN).</p>
+      <table class="comp">
+        <thead>
+          <tr><th>Variant</th><th>Formula</th><th>Properties</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Post-Norm</strong> (original)</td>
+            <td>\(x + \text{LayerNorm}(\text{Sublayer}(x))\)</td>
+            <td>Better final quality; harder to train, needs warmup</td>
+          </tr>
+          <tr>
+            <td><strong>Pre-Norm</strong> (GPT-2+)</td>
+            <td>\(x + \text{Sublayer}(\text{LayerNorm}(x))\)</td>
+            <td>More stable training; no warmup needed; dominant in modern LLMs</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> Pre-norm is preferred for large models because the residual path stays "clean" (unnormalized), preserving gradient flow. Post-norm normalizes <em>after</em> the residual addition, which can cause gradient issues at scale. Nearly all modern LLMs (GPT, LLaMA, Mistral) use pre-norm.</div>
+    </div>
+
+  </div>
+</div>
+<div id="tab-modern" class="tab-content">
+  <div class="grid">
+
+    <!-- KV-Cache -->
+    <div class="card">
+      <h3>KV-Cache for Inference <span class="tag tag-perf">Performance</span></h3>
+      <p class="desc">During autoregressive decoding, previously computed keys and values are cached to avoid redundant computation.</p>
+      <ul class="bullet">
+        <li><strong>Problem</strong>: Generating token \(t\) naively recomputes attention over all \(t-1\) tokens</li>
+        <li><strong>Solution</strong>: Cache \(K\) and \(V\) matrices from all previous steps; only compute new \(q_t, k_t, v_t\)</li>
+        <li><strong>Speedup</strong>: Reduces per-step compute from \(O(t \cdot d)\) to \(O(d)\) for Q projection</li>
+        <li><strong>Memory cost</strong>: \(2 \times n_{\text{layers}} \times n_{\text{heads}} \times \text{seq\_len} \times d_k\) per sequence</li>
+      </ul>
+      <div class="katex-display">$$\text{Memory}_{\text{KV}} = 2 \cdot L \cdot s \cdot d_{\text{model}} \cdot \text{precision\_bytes}$$</div>
+      <details>
+        <summary>Example: LLaMA-2 70B KV-Cache size</summary>
+        <p class="desc">
+          With 80 layers, 4096 context, \(d_{\text{model}} = 8192\), FP16 (2 bytes):
+          \(2 \times 80 \times 4096 \times 8192 \times 2 \approx 10.7\text{ GB}\) per sequence.
+          This is why KV-cache compression (GQA, quantization, eviction) is critical for serving.
+        </p>
+      </details>
+      <div class="highlight"><strong>💡 Interview Tip:</strong> "Why is KV-cache important?" — Without it, generating token $t$ recomputes attention over all previous tokens from scratch: $O(t^2)$ total work for a sequence. With KV-cache, each new token only computes one new row of attention: $O(t)$ per step, $O(T^2)$ total — same FLOPs but constant factor savings and much better memory access patterns. The trade-off is memory: KV-cache can exceed model weights for long contexts.</div>
+    </div>
+
+    <!-- GQA / MQA -->
+    <div class="card">
+      <h3>GQA & MQA <span class="tag tag-modern">Modern</span> <span class="tag tag-perf">Performance</span></h3>
+      <p class="desc">Reduce KV-cache memory by sharing key-value heads across query heads.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Multi-Query Attention (MQA)</h4>
+      <ul class="bullet">
+        <li>All query heads share a <strong>single</strong> K and V head</li>
+        <li>KV-cache reduced by factor of \(h\) (number of heads)</li>
+        <li>Slight quality degradation; used in PaLM, Falcon</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Grouped-Query Attention (GQA)</h4>
+      <ul class="bullet">
+        <li>Query heads are divided into \(g\) groups, each group shares one K, V head</li>
+        <li>Interpolates between MHA (\(g = h\)) and MQA (\(g = 1\))</li>
+        <li>LLaMA-2 70B uses \(g = 8\) groups with 64 query heads</li>
+        <li>Near-MHA quality with near-MQA speed</li>
+      </ul>
+
+      <div class="katex-display">$$\text{KV-cache ratio} = \frac{g}{h} \quad \text{(GQA saves } 1 - g/h \text{ memory)}$$</div>
+
+      <details>
+        <summary>When to use which?</summary>
+        <p class="desc">
+          MQA: maximum throughput, latency-sensitive serving, acceptable quality trade-off.
+          GQA: best quality-throughput balance, standard for modern large models.
+          MHA: when memory is not a bottleneck (small models, short contexts).
+        </p>
+      </details>
+    </div>
+
+    <!-- Flash Attention -->
+    <div class="card">
+      <h3>Flash Attention <span class="tag tag-perf">Performance</span> <span class="tag tag-modern">Modern</span></h3>
+      <p class="desc">An IO-aware exact attention algorithm that avoids materializing the full \(n \times n\) attention matrix.</p>
+      <ul class="bullet">
+        <li><strong>Standard attention</strong>: \(O(n^2)\) memory for the attention matrix</li>
+        <li><strong>Flash Attention</strong>: \(O(n)\) memory via tiling and online softmax</li>
+        <li>Computes exact attention (not approximate) &mdash; numerically equivalent results</li>
+        <li>2-4x faster than standard PyTorch attention through reduced HBM reads/writes</li>
+      </ul>
+
+      <h4 style="color:var(--purple); margin-top:12px; font-size:0.9rem;">Key Idea: Tiling + Online Softmax</h4>
+      <ul class="bullet">
+        <li>Partition Q, K, V into blocks that fit in SRAM (fast on-chip memory)</li>
+        <li>Compute attention block-by-block using the <strong>online softmax</strong> trick (track running max and sum)</li>
+        <li>Never write the full \(n \times n\) matrix to HBM (slow off-chip memory)</li>
+        <li>Recompute attention in backward pass instead of storing it (memory-compute trade-off)</li>
+      </ul>
+
+      <details>
+        <summary>Flash Attention v1 vs v2 vs v3</summary>
+        <p class="desc">
+          <strong>v1</strong> (2022): Introduced tiled attention with O(n) memory. <br>
+          <strong>v2</strong> (2023): Better work partitioning, reduced non-matmul FLOPs, 2x faster than v1. <br>
+          <strong>v3</strong> (2024): Hopper GPU-specific optimizations (TMA, FP8, warp specialization), 1.5-2x faster than v2 on H100.
+        </p>
+      </details>
+    </div>
+
+    <!-- Sparse Attention -->
+    <div class="card">
+      <h3>Sparse Attention Patterns <span class="tag tag-modern">Modern</span></h3>
+      <p class="desc">Reduce the \(O(n^2)\) attention cost by restricting which token pairs can attend to each other.</p>
+
+      <h4 style="color:var(--accent); margin-top:12px; font-size:0.9rem;">Sliding Window (Mistral, Longformer)</h4>
+      <ul class="bullet">
+        <li>Each token attends to a fixed window of \(w\) neighbors: \(O(n \cdot w)\)</li>
+        <li>Information propagates across layers: effective receptive field grows linearly with depth</li>
+        <li>Mistral 7B: window size \(w = 4096\) with rolling KV-cache</li>
+      </ul>
+
+      <h4 style="color:var(--orange); margin-top:12px; font-size:0.9rem;">Longformer Pattern</h4>
+      <ul class="bullet">
+        <li>Sliding window + global attention on special tokens (e.g., [CLS])</li>
+        <li>Global tokens attend to/from all positions</li>
+        <li>Complexity: \(O(n \cdot (w + g))\) where \(g\) is number of global tokens</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">BigBird</h4>
+      <ul class="bullet">
+        <li>Sliding window + global tokens + random attention connections</li>
+        <li>Random connections ensure any two tokens are connected within a few hops</li>
+        <li>Proven to be a universal approximator of sequence functions</li>
+      </ul>
+    </div>
+
+    <!-- MoE -->
+    <div class="card">
+      <h3>Mixture of Experts (MoE) <span class="tag tag-modern">Modern</span> <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Replace each dense FFN with a set of expert FFNs and a learned router that activates only a subset per token.</p>
+
+      <div class="katex-display">$$y = \sum_{i=1}^{E} g_i(x) \cdot \text{FFN}_i(x), \quad g(x) = \text{TopK}\!\left(\text{softmax}(W_g \cdot x)\right)$$</div>
+
+      <ul class="bullet">
+        <li><strong>Mixtral 8x7B</strong>: 8 experts per layer, top-2 routing. Total params: 47B, active per token: ~13B</li>
+        <li>More total parameters but same FLOPs per token as a smaller dense model</li>
+        <li>Achieves GPT-3.5 quality at a fraction of the compute budget</li>
+        <li>Challenges: load balancing (auxiliary loss), expert collapse, communication overhead</li>
+      </ul>
+
+      <details>
+        <summary>Load balancing loss</summary>
+        <div class="katex-display">$$\mathcal{L}_{\text{balance}} = E \cdot \sum_{i=1}^{E} f_i \cdot P_i$$</div>
+        <p class="desc">
+          Where \(f_i\) is the fraction of tokens routed to expert \(i\) and \(P_i\) is the average
+          router probability for expert \(i\). Minimized when all experts receive equal traffic.
+          Without this, the model collapses to using only 1-2 experts.
+        </p>
+      </details>
+    </div>
+
+    <!-- State Space Models -->
+    <div class="card">
+      <h3>State Space Models (SSMs) <span class="tag tag-modern">Modern</span> <span class="tag tag-arch">Architecture</span></h3>
+      <p class="desc">Linear recurrence models that process sequences in \(O(n)\) time while matching Transformer quality.</p>
+
+      <h4 style="color:var(--purple); margin-top:12px; font-size:0.9rem;">S4 (Structured State Spaces)</h4>
+      <div class="katex-display">$$h'(t) = Ah(t) + Bx(t), \qquad y(t) = Ch(t) + Dx(t)$$</div>
+      <ul class="bullet">
+        <li>Continuous-time latent state model, discretized for sequence processing</li>
+        <li>Uses HiPPO initialization for matrix \(A\) to capture long-range dependencies</li>
+        <li>Can be computed as convolution (parallel training) or recurrence (fast inference)</li>
+      </ul>
+
+      <h4 style="color:var(--green); margin-top:12px; font-size:0.9rem;">Mamba (Selective State Spaces)</h4>
+      <ul class="bullet">
+        <li>Makes \(B, C, \Delta\) (discretization step) <strong>input-dependent</strong> (selective mechanism)</li>
+        <li>Cannot use convolution mode &mdash; uses a hardware-aware parallel scan instead</li>
+        <li>Linear time complexity: \(O(n)\) for both training and inference</li>
+        <li>Mamba-2: connects selective SSMs to structured masked attention</li>
+        <li>Competitive with Transformers at 1-3B scale; ongoing research at larger scales</li>
+      </ul>
+
+      <details>
+        <summary>SSM vs Transformer trade-offs</summary>
+        <p class="desc">
+          <strong>SSMs excel</strong>: long sequences (>64K), constant-memory inference, throughput-bound tasks.<br>
+          <strong>Transformers excel</strong>: in-context learning, retrieval from context, tasks requiring random access to history.<br>
+          Hybrid architectures (Jamba, Zamba) combine both: SSM layers for efficiency + attention layers for recall.
+        </p>
+      </details>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================================================================
+     TAB 4 — Comparison
+     ================================================================ -->
+<div id="tab-comparison" class="tab-content">
+  <div class="grid">
+
+    <div class="card full-width">
+      <h3>Attention Variant Complexity Comparison <span class="tag tag-perf">Performance</span></h3>
+      <p class="desc">Time and memory complexity for different attention mechanisms, where \(n\) = sequence length, \(d\) = model dimension, \(w\) = window size, \(E\) = experts, \(k\) = active experts.</p>
+
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Mechanism</th>
+            <th>Time Complexity</th>
+            <th>Memory Complexity</th>
+            <th>KV-Cache (per layer)</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Full Attention (MHA)</strong></td>
+            <td>\(O(n^2 \cdot d)\)</td>
+            <td>\(O(n^2 + n \cdot d)\)</td>
+            <td>\(2 \cdot n \cdot d\)</td>
+            <td>Standard Transformer</td>
+          </tr>
+          <tr>
+            <td><strong>Flash Attention</strong></td>
+            <td>\(O(n^2 \cdot d)\)</td>
+            <td>\(O(n)\)</td>
+            <td>\(2 \cdot n \cdot d\)</td>
+            <td>Same FLOPs, IO-efficient</td>
+          </tr>
+          <tr>
+            <td><strong>Multi-Query (MQA)</strong></td>
+            <td>\(O(n^2 \cdot d)\)</td>
+            <td>\(O(n^2 + n \cdot d)\)</td>
+            <td>\(2 \cdot n \cdot d/h\)</td>
+            <td>1 KV head shared</td>
+          </tr>
+          <tr>
+            <td><strong>Grouped-Query (GQA)</strong></td>
+            <td>\(O(n^2 \cdot d)\)</td>
+            <td>\(O(n^2 + n \cdot d)\)</td>
+            <td>\(2 \cdot n \cdot d \cdot g/h\)</td>
+            <td>\(g\) groups of heads</td>
+          </tr>
+          <tr>
+            <td><strong>Sliding Window</strong></td>
+            <td>\(O(n \cdot w \cdot d)\)</td>
+            <td>\(O(n \cdot w)\)</td>
+            <td>\(2 \cdot w \cdot d\)</td>
+            <td>Local context only per layer</td>
+          </tr>
+          <tr>
+            <td><strong>Longformer</strong></td>
+            <td>\(O(n \cdot (w + g) \cdot d)\)</td>
+            <td>\(O(n \cdot (w + g))\)</td>
+            <td>&mdash;</td>
+            <td>\(g\) global tokens</td>
+          </tr>
+          <tr>
+            <td><strong>Linear Attention</strong></td>
+            <td>\(O(n \cdot d^2)\)</td>
+            <td>\(O(d^2)\)</td>
+            <td>\(O(d^2)\)</td>
+            <td>Kernel trick; quality degrades</td>
+          </tr>
+          <tr>
+            <td><strong>SSM (Mamba)</strong></td>
+            <td>\(O(n \cdot d \cdot s)\)</td>
+            <td>\(O(d \cdot s)\)</td>
+            <td>\(O(d \cdot s)\)</td>
+            <td>\(s\) = state dim; constant-time per step</td>
+          </tr>
+          <tr>
+            <td><strong>MoE (FFN only)</strong></td>
+            <td>\(O(n^2 \cdot d + n \cdot k \cdot d_{ff})\)</td>
+            <td>Same as base attention</td>
+            <td>Same as base attention</td>
+            <td>Attention unchanged; FFN is sparse</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <details>
+        <summary>How to discuss complexity in interviews</summary>
+        <p class="desc">
+          Always clarify: are we discussing <strong>training</strong> (parallelizable) or <strong>inference</strong> (sequential decoding)?
+          Flash Attention does not change asymptotic FLOPs but dramatically reduces wall-clock time by minimizing
+          HBM (high-bandwidth memory) accesses. KV-cache sizes matter more than FLOPs for serving throughput.
+          State the bottleneck: compute-bound (attention FLOPs) vs memory-bound (KV-cache, model weights).
+        </p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3>Scaling Laws <span class="tag tag-math">Math</span></h3>
+      <p class="desc">Key relationships between model size, data, and compute from Chinchilla-era analysis.</p>
+      <div class="katex-display">$$L(N, D) \approx \left(\frac{N_c}{N}\right)^{\alpha_N} + \left(\frac{D_c}{D}\right)^{\alpha_D} + L_\infty$$</div>
+      <ul class="bullet">
+        <li>\(N\) = parameters, \(D\) = training tokens, \(L\) = loss</li>
+        <li><strong>Chinchilla-optimal</strong>: \(D \approx 20N\) (train tokens = 20x parameters)</li>
+        <li>Practice has shifted to <strong>over-training</strong>: LLaMA-3 uses ~100x tokens-to-params</li>
+        <li>Inference cost favors smaller, over-trained models (cheaper to serve)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Practical Serving Comparison <span class="tag tag-perf">Performance</span></h3>
+      <p class="desc">Real-world considerations when choosing an architecture for deployment.</p>
+      <table class="comp">
+        <thead>
+          <tr>
+            <th>Factor</th>
+            <th>Dense Transformer</th>
+            <th>MoE Transformer</th>
+            <th>SSM (Mamba)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>TTFT (prefill)</strong></td>
+            <td>Moderate</td>
+            <td>Moderate (routing overhead)</td>
+            <td>Fast (linear in n)</td>
+          </tr>
+          <tr>
+            <td><strong>TPS (decode)</strong></td>
+            <td>Memory-bound (KV)</td>
+            <td>Memory-bound (KV + experts)</td>
+            <td>Very fast (fixed state)</td>
+          </tr>
+          <tr>
+            <td><strong>Memory (weights)</strong></td>
+            <td>N params</td>
+            <td>~4-8x N for same quality</td>
+            <td>~N params</td>
+          </tr>
+          <tr>
+            <td><strong>Memory (KV-cache)</strong></td>
+            <td>Linear in seq_len</td>
+            <td>Reducible with GQA</td>
+            <td>Constant (state only)</td>
+          </tr>
+          <tr>
+            <td><strong>In-context learning</strong></td>
+            <td>Excellent</td>
+            <td>Excellent</td>
+            <td>Weaker (limited recall)</td>
+          </tr>
+          <tr>
+            <td><strong>Batching efficiency</strong></td>
+            <td>Good (continuous batching)</td>
+            <td>Harder (load imbalance)</td>
+            <td>Excellent</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== SCRIPTS ========== -->
+<script>
+// Tab switching
+function switchTab(e, tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  e.currentTarget.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// KaTeX auto-render
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '\\(', right: '\\)', display: false }
+    ],
+    throwOnError: false
+  });
+
+  // ---- Plotly: Attention Heatmap ----
+  const tokens = ['The', 'cat', 'sat', 'on', 'the', 'mat', '.'];
+  const n = tokens.length;
+
+  // Simulate realistic attention weights (row-stochastic)
+  const rawWeights = [
+    [0.05, 0.15, 0.08, 0.05, 0.52, 0.10, 0.05],  // The -> the (coreference)
+    [0.08, 0.35, 0.25, 0.05, 0.05, 0.17, 0.05],  // cat -> cat, sat
+    [0.05, 0.30, 0.20, 0.10, 0.05, 0.25, 0.05],  // sat -> cat, mat
+    [0.10, 0.05, 0.15, 0.30, 0.10, 0.25, 0.05],  // on -> on, mat
+    [0.40, 0.05, 0.05, 0.10, 0.25, 0.10, 0.05],  // the -> The
+    [0.05, 0.15, 0.25, 0.20, 0.05, 0.25, 0.05],  // mat -> sat, on
+    [0.08, 0.10, 0.12, 0.10, 0.08, 0.12, 0.40],  // . -> .
+  ];
+
+  Plotly.newPlot('plot-attention-heatmap', [{
+    z: rawWeights,
+    x: tokens,
+    y: tokens,
+    type: 'heatmap',
+    colorscale: [
+      [0, '#0d1117'],
+      [0.2, '#161b44'],
+      [0.5, '#2a4080'],
+      [0.8, '#4080c0'],
+      [1, '#58a6ff']
+    ],
+    hovertemplate: 'Query: %{y}<br>Key: %{x}<br>Weight: %{z:.3f}<extra></extra>',
+    showscale: true,
+    colorbar: { tickfont: { color: '#8b949e' }, title: { text: 'Weight', font: { color: '#8b949e' } } }
+  }], {
+    title: { text: 'Self-Attention Weights (Single Head)', font: { color: '#e6edf3', size: 13 } },
+    xaxis: { title: 'Key tokens', color: '#8b949e', tickfont: { color: '#8b949e' }, gridcolor: '#30363d' },
+    yaxis: { title: 'Query tokens', color: '#8b949e', tickfont: { color: '#8b949e' }, gridcolor: '#30363d', autorange: 'reversed' },
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#0d1117',
+    margin: { t: 40, r: 20, b: 60, l: 70 },
+    height: 340
+  }, { responsive: true, displayModeBar: false });
+
+  // ---- Plotly: Positional Encoding Heatmap ----
+  const seqLen = 50;
+  const dModel = 64;
+  const peMatrix = [];
+
+  for (let pos = 0; pos < seqLen; pos++) {
+    const row = [];
+    for (let i = 0; i < dModel; i++) {
+      const angle = pos / Math.pow(10000, (2 * Math.floor(i / 2)) / dModel);
+      row.push(i % 2 === 0 ? Math.sin(angle) : Math.cos(angle));
+    }
+    peMatrix.push(row);
+  }
+
+  Plotly.newPlot('plot-pe-heatmap', [{
+    z: peMatrix,
+    type: 'heatmap',
+    colorscale: [
+      [0, '#f85149'],
+      [0.25, '#0d1117'],
+      [0.5, '#161b22'],
+      [0.75, '#0d1117'],
+      [1, '#3fb950']
+    ],
+    hovertemplate: 'Position: %{y}<br>Dimension: %{x}<br>Value: %{z:.3f}<extra></extra>',
+    showscale: true,
+    colorbar: { tickfont: { color: '#8b949e' } }
+  }], {
+    title: { text: 'Sinusoidal Positional Encoding Matrix', font: { color: '#e6edf3', size: 13 } },
+    xaxis: { title: 'Embedding Dimension', color: '#8b949e', tickfont: { color: '#8b949e' } },
+    yaxis: { title: 'Position', color: '#8b949e', tickfont: { color: '#8b949e' }, autorange: 'reversed' },
+    paper_bgcolor: '#0d1117',
+    plot_bgcolor: '#0d1117',
+    margin: { t: 40, r: 20, b: 60, l: 60 },
+    height: 340
+  }, { responsive: true, displayModeBar: false });
+});
+</script>
+
+</body>
+</html>

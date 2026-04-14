@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Theory for ML - #04</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 80px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  /* Venn diagram styles */
+  .venn-container { display: flex; justify-content: center; align-items: center; padding: 20px; }
+  .venn-container svg text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a> &middot; &sect;1 Math &amp; Statistics</div>
+  <h1>04 &mdash; Information Theory for ML</h1>
+  <p>Entropy, divergence, and mutual information &mdash; measuring uncertainty and similarity</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="core">Core Concepts</div>
+  <div class="tab" data-tab="advanced">Advanced Concepts</div>
+  <div class="tab" data-tab="connections">Connections to ML</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: CORE CONCEPTS ===== -->
+<div class="section active" id="sec-core">
+  <div class="grid-2">
+
+    <!-- 1. Shannon Entropy -->
+    <div class="card">
+      <div class="card-header"><h3>1. Shannon Entropy</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Definition</span><span>$$H(X) = -\sum_{i} p(x_i) \log_2 p(x_i) = \mathbb{E}[-\log p(X)]$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-entropy" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Classes <em>n</em>: <input type="range" id="entropy-classes" min="2" max="32" value="2" step="1"> <span class="val" id="entropy-classes-val">2</span></label>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>What it measures</h4>
+        <ul>
+          <li>Average <strong>surprise</strong> or <strong>uncertainty</strong> in a random variable</li>
+          <li>Units: <strong>bits</strong> (log base 2) or <strong>nats</strong> (natural log)</li>
+        </ul>
+        <h4>Key Properties</h4>
+        <ul>
+          <li>Uniform distribution <strong>maximizes</strong> entropy (most uncertain)</li>
+          <li>Deterministic RV has entropy <strong>0</strong></li>
+          <li>For <em>n</em> classes uniform: \(H = \log_2(n)\)</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Decision tree splitting</strong> &mdash; maximize information gain = parent entropy &minus; weighted child entropy</li>
+          <li><strong>Maximum entropy principle</strong> &mdash; among all distributions consistent with constraints, prefer the one with highest entropy</li>
+        </ul>
+        <div class="highlight"><strong>🧠 Mnemonic:</strong> Entropy = <em>minimum average bits to encode</em>. Think of it as the <strong>compression limit</strong> &mdash; you can't losslessly compress below \(H(X)\) bits per symbol (Shannon's source coding theorem).</div>
+        <div class="highlight"><strong>💡 Interview Tip:</strong> If asked "what does entropy measure?" — don't just say "uncertainty." Say: "the expected number of bits needed to optimally encode samples from the distribution, or equivalently, the average surprise."</div>
+        <div class="tags">
+          <span class="tag tag-use">Uncertainty measure</span>
+          <span class="tag tag-use">Decision trees</span>
+          <span class="tag tag-prop">Maximum entropy</span>
+          <span class="tag tag-prop">Bits/Nats</span>
+          <span class="tag tag-prop">Source coding theorem</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 2. Cross-Entropy -->
+    <div class="card">
+      <div class="card-header"><h3>2. Cross-Entropy</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Definition</span><span>$$H(p, q) = -\sum_i p(x_i) \log q(x_i) = H(p) + D_{KL}(p \| q)$$</span></div>
+        <div><span class="eq-name">Loss form</span><span>$$\mathcal{L} = -\sum_i y_i \log \hat{y}_i$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-crossentropy" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>\(p_1\): <input type="range" id="ce-p1" min="0.05" max="0.9" value="0.7" step="0.05"> <span class="val" id="ce-p1-val">0.70</span></label>
+        <label>\(p_2\): <input type="range" id="ce-p2" min="0.05" max="0.9" value="0.2" step="0.05"> <span class="val" id="ce-p2-val">0.20</span></label>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>What it measures</h4>
+        <ul>
+          <li>Average number of <strong>bits</strong> needed to encode data from distribution \(p\) using a code optimized for distribution \(q\)</li>
+        </ul>
+        <h4>Key Properties</h4>
+        <ul>
+          <li><strong>Always</strong> \(\geq H(p)\)</li>
+          <li>Equals \(H(p)\) when \(q = p\) (optimal encoding)</li>
+          <li>Binary cross-entropy: \(-[y\log\hat{y} + (1-y)\log(1-\hat{y})]\)</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li>This <strong>IS</strong> the standard classification loss function</li>
+          <li><code>nn.CrossEntropyLoss</code> in PyTorch (includes softmax)</li>
+          <li><code>tf.keras.losses.CategoricalCrossentropy</code> in TensorFlow</li>
+        </ul>
+        <div class="highlight">Minimizing cross-entropy is equivalent to minimizing KL divergence (since \(H(p)\) is constant w.r.t. model parameters).</div>
+        <div class="highlight"><strong>🧠 Mnemonic:</strong> "Cross-entropy = Entropy + KL divergence" &mdash; <em>you pay the entropy tax (unavoidable cost) plus a KL penalty for using the wrong code.</em> Perfect model \(\Rightarrow\) KL = 0 \(\Rightarrow\) cross-entropy equals entropy.</div>
+        <div class="tags">
+          <span class="tag tag-use">Classification loss</span>
+          <span class="tag tag-prop">Always &ge; H(p)</span>
+          <span class="tag tag-use">Binary cross-entropy</span>
+          <span class="tag tag-fw">nn.CrossEntropyLoss</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 3. KL Divergence -->
+    <div class="card">
+      <div class="card-header"><h3>3. KL Divergence (Kullback-Leibler)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Definition</span><span>$$D_{KL}(p \| q) = \sum_i p(x_i) \log \frac{p(x_i)}{q(x_i)} = H(p, q) - H(p) \geq 0$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-kl" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>\(\mu_p\): <input type="range" id="kl-mu-p" min="-3" max="3" value="0" step="0.1"> <span class="val" id="kl-mu-p-val">0.0</span></label>
+        <label>\(\sigma_p\): <input type="range" id="kl-sig-p" min="0.3" max="3" value="1" step="0.1"> <span class="val" id="kl-sig-p-val">1.0</span></label>
+        <label>\(\mu_q\): <input type="range" id="kl-mu-q" min="-3" max="3" value="1" step="0.1"> <span class="val" id="kl-mu-q-val">1.0</span></label>
+        <label>\(\sigma_q\): <input type="range" id="kl-sig-q" min="0.3" max="3" value="1.5" step="0.1"> <span class="val" id="kl-sig-q-val">1.5</span></label>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>What it measures</h4>
+        <ul>
+          <li>How much distribution \(q\) differs from \(p\)</li>
+          <li><strong>NOT</strong> a distance &mdash; asymmetric: \(D_{KL}(p \| q) \neq D_{KL}(q \| p)\)</li>
+        </ul>
+        <h4>Key Properties</h4>
+        <ul>
+          <li>Always \(\geq 0\) (Gibbs' inequality)</li>
+          <li>\(= 0\) if and only if \(p = q\)</li>
+          <li><strong>Forward KL</strong> \(D_{KL}(p\|q)\): mean-seeking &mdash; \(q\) tries to cover all of \(p\)</li>
+          <li><strong>Reverse KL</strong> \(D_{KL}(q\|p)\): mode-seeking &mdash; \(q\) concentrates on modes of \(p\)</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>VAE loss</strong> &mdash; ELBO contains a KL term regularizing the latent distribution</li>
+          <li><strong>Knowledge distillation</strong> &mdash; student matches teacher's soft predictions</li>
+          <li><strong>Policy gradient methods</strong> &mdash; constraining policy updates (TRPO, PPO)</li>
+        </ul>
+        <div class="warning"><strong>Asymmetry matters!</strong> Forward KL is used for maximum likelihood / variational inference. Reverse KL is used for expectation propagation and mode-seeking behavior.</div>
+        <div class="highlight"><strong>🧠 Mnemonic for KL direction:</strong> "<strong>F</strong>orward KL = mode-<strong>c</strong>overing, forces \(q\) to <strong>spread</strong>; <strong>R</strong>everse KL = mode-<strong>s</strong>eeking, lets \(q\) <strong>concentrate</strong>." Forward penalizes \(q=0\) where \(p>0\) (must cover all modes). Reverse penalizes \(q>0\) where \(p=0\) (avoids placing mass on unlikely regions).</div>
+        <h4>Jensen's Inequality &amp; ELBO Derivation</h4>
+        <ul>
+          <li>The ELBO comes from applying <strong>Jensen's inequality</strong> to \(\log p(x)\): $$\log p(x) = \log \mathbb{E}_{q(z|x)}\!\left[\frac{p(x,z)}{q(z|x)}\right] \geq \mathbb{E}_{q(z|x)}\!\left[\log \frac{p(x,z)}{q(z|x)}\right] = \text{ELBO}$$</li>
+          <li>The gap between \(\log p(x)\) and the ELBO is exactly \(D_{KL}(q(z|x) \| p(z|x))\)</li>
+          <li>Maximizing ELBO simultaneously <strong>maximizes likelihood</strong> and <strong>minimizes KL</strong> to the true posterior</li>
+        </ul>
+        <div class="tags">
+          <span class="tag tag-warn">Asymmetric</span>
+          <span class="tag tag-use">VAE loss (ELBO)</span>
+          <span class="tag tag-use">Knowledge distillation</span>
+          <span class="tag tag-prop">KL &ge; 0</span>
+          <span class="tag tag-prop">Jensen's inequality</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 4. Jensen-Shannon Divergence -->
+    <div class="card">
+      <div class="card-header"><h3>4. Jensen-Shannon Divergence</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Definition</span><span>$$JSD(p \| q) = \frac{1}{2}D_{KL}\!\left(p \,\Big\|\, \frac{p+q}{2}\right) + \frac{1}{2}D_{KL}\!\left(q \,\Big\|\, \frac{p+q}{2}\right)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-jsd" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>\(\mu_p\): <input type="range" id="jsd-mu-p" min="-3" max="3" value="0" step="0.1"> <span class="val" id="jsd-mu-p-val">0.0</span></label>
+        <label>\(\mu_q\): <input type="range" id="jsd-mu-q" min="-3" max="3" value="2" step="0.1"> <span class="val" id="jsd-mu-q-val">2.0</span></label>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>Key Properties</h4>
+        <ul>
+          <li><strong>Symmetric</strong>: \(JSD(p\|q) = JSD(q\|p)\)</li>
+          <li><strong>Bounded</strong>: \(0 \leq JSD \leq \ln(2)\)</li>
+          <li>\(\sqrt{JSD}\) is a valid <strong>metric</strong> (satisfies triangle inequality)</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li>Original <strong>GAN loss</strong> is related to JSD between real and generated distributions</li>
+          <li>Used for measuring <strong>distributional similarity</strong></li>
+        </ul>
+        <div class="highlight">JSD fixes the asymmetry problem of KL divergence and is always finite, even when the supports of \(p\) and \(q\) don't fully overlap.</div>
+        <div class="tags">
+          <span class="tag tag-prop">Symmetric</span>
+          <span class="tag tag-prop">Bounded</span>
+          <span class="tag tag-use">GAN objective</span>
+          <span class="tag tag-prop">Valid metric (&radic;JSD)</span>
+        </div>
+      </details>
+    </div>
+
+  </div><!-- grid-2 -->
+</div><!-- sec-core -->
+
+<!-- ===== TAB 2: ADVANCED CONCEPTS ===== -->
+<div class="section" id="sec-advanced">
+  <div class="grid-2">
+
+    <!-- 5. Mutual Information -->
+    <div class="card">
+      <div class="card-header"><h3>5. Mutual Information</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Definition</span><span>$$I(X; Y) = D_{KL}\!\big(p(x,y) \,\|\, p(x)p(y)\big)$$</span></div>
+        <div><span class="eq-name">Equivalences</span><span>$$= H(X) - H(X|Y) = H(Y) - H(Y|X) = H(X) + H(Y) - H(X,Y)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="venn-container">
+          <svg id="venn-mi" width="520" height="340" viewBox="0 0 520 340">
+            <!-- H(X) circle -->
+            <circle cx="190" cy="170" r="120" fill="rgba(88,166,255,0.12)" stroke="var(--accent)" stroke-width="2"/>
+            <!-- H(Y) circle -->
+            <circle cx="330" cy="170" r="120" fill="rgba(63,185,80,0.12)" stroke="var(--green)" stroke-width="2"/>
+            <!-- Labels -->
+            <text x="120" y="170" fill="#58a6ff" font-size="14" font-weight="600" text-anchor="middle">H(X|Y)</text>
+            <text x="260" y="145" fill="#f778ba" font-size="15" font-weight="700" text-anchor="middle">I(X;Y)</text>
+            <text x="400" y="170" fill="#3fb950" font-size="14" font-weight="600" text-anchor="middle">H(Y|X)</text>
+            <!-- Outer labels -->
+            <text x="130" y="50" fill="#58a6ff" font-size="13" font-weight="600" text-anchor="middle">H(X)</text>
+            <line x1="130" y1="53" x2="160" y2="70" stroke="#58a6ff" stroke-width="1" stroke-dasharray="4"/>
+            <text x="390" y="50" fill="#3fb950" font-size="13" font-weight="600" text-anchor="middle">H(Y)</text>
+            <line x1="390" y1="53" x2="360" y2="70" stroke="#3fb950" stroke-width="1" stroke-dasharray="4"/>
+            <text x="260" y="325" fill="var(--muted)" font-size="13" text-anchor="middle">H(X, Y) = entire region</text>
+            <!-- Brace for H(X,Y) -->
+            <rect x="68" y="298" width="384" height="1" fill="var(--muted)" opacity="0.4"/>
+          </svg>
+        </div>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>What it measures</h4>
+        <ul>
+          <li>How much knowing \(Y\) tells you about \(X\) (and vice versa)</li>
+          <li><strong>Generalizes correlation</strong> to non-linear relationships</li>
+        </ul>
+        <h4>Key Properties</h4>
+        <ul>
+          <li>\(I(X;Y) = 0\) iff \(X\) and \(Y\) are <strong>independent</strong></li>
+          <li><strong>Symmetric</strong>: \(I(X;Y) = I(Y;X)\)</li>
+          <li>Always \(\geq 0\)</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Feature selection</strong> &mdash; select features with high MI with target</li>
+          <li><strong>Representation learning</strong> &mdash; InfoMax principle</li>
+          <li><strong>Contrastive learning</strong> &mdash; InfoNCE loss maximizes a lower bound on MI</li>
+        </ul>
+        <div class="highlight"><strong>💡 Interview Tip:</strong> "Why use MI instead of correlation for feature selection?" &mdash; Pearson correlation only captures <strong>linear</strong> relationships. MI detects <em>any</em> statistical dependency, including non-monotonic patterns like \(Y = X^2\). If features have complex non-linear relationships with the target, MI will find them while correlation misses them.</div>
+        <div class="highlight"><strong>🧠 Mnemonic:</strong> MI is the <strong>Venn diagram overlap</strong> &mdash; it's the shared uncertainty between \(X\) and \(Y\). Zero overlap = independence. Complete overlap = one determines the other.</div>
+        <div class="tags">
+          <span class="tag tag-use">Feature selection</span>
+          <span class="tag tag-prop">Non-linear correlation</span>
+          <span class="tag tag-fw">InfoNCE</span>
+          <span class="tag tag-prop">Symmetric</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 6. Conditional Entropy -->
+    <div class="card">
+      <div class="card-header"><h3>6. Conditional Entropy</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Definition</span><span>$$H(X|Y) = -\sum_{x,y} p(x,y) \log p(x|y) = H(X,Y) - H(Y)$$</span></div>
+        <div><span class="eq-name">Chain rule</span><span>$$H(X,Y) = H(X) + H(Y|X) = H(Y) + H(X|Y)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-condent" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Correlation \(\rho\): <input type="range" id="ce-rho" min="0" max="0.99" value="0.5" step="0.01"> <span class="val" id="ce-rho-val">0.50</span></label>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>What it measures</h4>
+        <ul>
+          <li>Remaining uncertainty in \(X\) <strong>after observing</strong> \(Y\)</li>
+        </ul>
+        <h4>Key Properties</h4>
+        <ul>
+          <li>\(H(X|Y) \leq H(X)\) &mdash; <strong>conditioning reduces entropy</strong> (on average)</li>
+          <li>\(H(X|Y) = 0\) means \(Y\) completely determines \(X\)</li>
+          <li>Chain rule: \(H(X,Y) = H(X) + H(Y|X)\)</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li><strong>Information gain</strong> = \(H(\text{parent}) - H(\text{children}|\text{split})\) in decision trees</li>
+          <li>Feature that reduces conditional entropy the most is the best split</li>
+        </ul>
+        <div class="tags">
+          <span class="tag tag-prop">Conditioning reduces entropy</span>
+          <span class="tag tag-use">Information gain</span>
+          <span class="tag tag-prop">Chain rule</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 7. Data Processing Inequality -->
+    <div class="card">
+      <div class="card-header"><h3>7. Data Processing Inequality</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Markov chain</span><span>$$\text{If } X \to Y \to Z: \quad I(X; Z) \leq I(X; Y)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-dpi" class="plot"></div>
+      </div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>What it says</h4>
+        <ul>
+          <li>No processing of \(Y\) can <strong>increase</strong> information about \(X\)</li>
+          <li>Information can only be <strong>lost</strong> (not created) through transformations</li>
+        </ul>
+        <h4>In ML</h4>
+        <ul>
+          <li>Deep network layers can only <strong>lose</strong> information about the input &mdash; they cannot create new information about it</li>
+          <li>Motivates <strong>skip connections</strong> (residual networks bypass the bottleneck)</li>
+          <li>Foundation of <strong>information bottleneck theory</strong>: optimal representation compresses input while retaining task-relevant info</li>
+        </ul>
+        <div class="highlight">The Data Processing Inequality is why deep networks need skip connections &mdash; without them, each layer can only discard information, never recover it.</div>
+        <div class="highlight"><strong>🧠 Mnemonic:</strong> "You can't <strong>un-scramble</strong> an egg." Once a layer discards information about the input, no subsequent layer can recover it. The only remedy is a <strong>shortcut</strong> (skip connection) that bypasses the bottleneck.</div>
+        <div class="highlight"><strong>💡 Interview Tip:</strong> DPI is the theoretical reason <strong>sufficient statistics</strong> matter &mdash; a sufficient statistic \(T(X)\) for parameter \(\theta\) satisfies \(I(\theta; T(X)) = I(\theta; X)\), meaning no information is lost. This is the equality condition in DPI.</div>
+        <div class="tags">
+          <span class="tag tag-warn">Information loss</span>
+          <span class="tag tag-use">Skip connections motivation</span>
+          <span class="tag tag-prop">Markov chain</span>
+          <span class="tag tag-prop">Sufficient statistics</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 7b. Information Bottleneck -->
+    <div class="card">
+      <div class="card-header"><h3>7b. Information Bottleneck</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Objective</span><span>$$\min_{p(t|x)} \; I(X; T) - \beta \, I(T; Y)$$</span></div>
+        <div><span class="eq-name">Trade-off</span><span>$$\text{Compress } X \text{ into } T \text{ while preserving info about } Y$$</span></div>
+      </div></div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>Tishby's Theory (2015)</h4>
+        <ul>
+          <li>Deep networks learn by <strong>compressing</strong> input (\(I(X;T)\) decreases) while <strong>retaining</strong> task-relevant info (\(I(T;Y)\) stays high)</li>
+          <li>Parameter \(\beta\) controls the <strong>compression-prediction trade-off</strong>: high \(\beta\) = keep more info about \(Y\), low \(\beta\) = compress more aggressively</li>
+          <li>Builds directly on the <strong>Data Processing Inequality</strong>: \(I(X;Y) \geq I(T;Y)\) for any representation \(T\)</li>
+        </ul>
+        <h4>Connection to Deep Learning</h4>
+        <ul>
+          <li><strong>Fitting phase</strong>: early training increases \(I(T;Y)\) &mdash; layers learn to predict</li>
+          <li><strong>Compression phase</strong>: later training decreases \(I(X;T)\) &mdash; layers learn to forget irrelevant input details</li>
+          <li>This view is <strong>debated</strong> &mdash; compression phase may not occur with ReLU activations (Saxe et al., 2018)</li>
+        </ul>
+        <div class="highlight"><strong>🧠 Mnemonic:</strong> The Information Bottleneck is like a <strong>funnel</strong> &mdash; squeeze the input through a narrow representation (reduce \(I(X;T)\)), but don't let the label signal leak out (preserve \(I(T;Y)\)).</div>
+        <div class="highlight"><strong>💡 Interview Tip:</strong> If asked about the information bottleneck, mention both the theory AND the controversy. The compression phase is empirically observed with tanh/sigmoid but not consistently with ReLU.</div>
+        <div class="tags">
+          <span class="tag tag-use">Representation learning</span>
+          <span class="tag tag-prop">Compression-prediction trade-off</span>
+          <span class="tag tag-warn">Debated for ReLU</span>
+          <span class="tag tag-fw">Deep learning theory</span>
+        </div>
+      </details>
+    </div>
+
+    <!-- 7c. Minimum Description Length & Rate-Distortion -->
+    <div class="card">
+      <div class="card-header"><h3>7c. MDL Principle &amp; Rate-Distortion Theory</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">MDL</span><span>$$\text{Best model} = \arg\min_M \left[ L(\text{model}) + L(\text{data} \mid \text{model}) \right]$$</span></div>
+        <div><span class="eq-name">Rate-Distortion</span><span>$$R(D) = \min_{p(\hat{x}|x):\, \mathbb{E}[d(x,\hat{x})] \leq D} I(X; \hat{X})$$</span></div>
+      </div></div>
+      <details class="desc">
+        <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Description</summary>
+        <h4>Minimum Description Length (MDL)</h4>
+        <ul>
+          <li><strong>Occam's razor formalized</strong>: the best model minimizes the total description length (model complexity + data misfit)</li>
+          <li>\(L(\text{model})\) = bits to describe the model parameters; \(L(\text{data} | \text{model})\) = bits to describe residuals</li>
+          <li>Directly connects to <strong>BIC/AIC</strong> criteria for model selection &mdash; BIC approximates two-part MDL</li>
+          <li>Overfitting = spending too many bits on the model, underfitting = spending too many bits encoding residuals</li>
+        </ul>
+        <h4>Rate-Distortion Theory</h4>
+        <ul>
+          <li>Answers: what is the <strong>minimum bit rate</strong> \(R\) needed to represent data with distortion \(\leq D\)?</li>
+          <li>Fundamental trade-off: <strong>more compression</strong> (lower rate) = <strong>more distortion</strong> (lower fidelity)</li>
+          <li>In ML: connects to <strong>lossy autoencoders</strong> and <strong>VQ-VAE</strong> (vector quantized representations)</li>
+        </ul>
+        <div class="highlight"><strong>🧠 Mnemonic:</strong> MDL = <strong>"the best zip file"</strong>. A good model is one that compresses the data well. If your model is too complex, the "zip header" (model description) is huge. If too simple, the "zip body" (residuals) is huge.</div>
+        <div class="tags">
+          <span class="tag tag-use">Model selection</span>
+          <span class="tag tag-prop">Occam's razor</span>
+          <span class="tag tag-use">Lossy compression</span>
+          <span class="tag tag-prop">BIC/AIC connection</span>
+        </div>
+      </details>
+    </div>
+
+  </div><!-- grid-2 -->
+</div><!-- sec-advanced -->
+
+<!-- ===== TAB 3: CONNECTIONS TO ML ===== -->
+<div class="section" id="sec-connections">
+
+  <!-- 8. Information Theory <-> ML Mapping -->
+  <div class="card">
+    <div class="card-header"><h3>8. Information Theory &harr; ML Mapping</h3></div>
+    <div class="card-body">
+      <table class="mapping-table" style="width:100%;border-collapse:collapse;font-size:13.5px;">
+        <thead>
+          <tr>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Info Theory Concept</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">ML Application</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">How It's Used</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Cross-Entropy</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Classification loss</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Standard loss for softmax classifiers; minimized via SGD</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">KL Divergence</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">VAE regularization, distillation</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">ELBO = reconstruction - KL; student matches teacher's softmax</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Entropy</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Decision tree splitting, exploration in RL</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Information gain = entropy reduction; entropy bonus encourages exploration</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Mutual Information</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Feature selection, contrastive learning</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">InfoNCE maximizes MI lower bound; MI-based feature ranking</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Data Processing Inequality</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Justifies residual connections</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Skip connections preserve information across layers</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Maximum Entropy</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Logistic regression</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Logistic regression is the max-entropy classifier for given feature constraints</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Bits-Back Coding</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Variational inference</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Theoretical justification for ELBO; coding cost = reconstruction + KL</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Information Bottleneck</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Deep learning theory</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Networks compress inputs while retaining task-relevant info; justifies representation learning</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">MDL Principle</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Model selection (BIC/AIC)</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Best model = shortest total description; formalizes Occam's razor for choosing model complexity</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Rate-Distortion</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">Autoencoders, VQ-VAE</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Minimum bits for lossy representation; governs compression-fidelity trade-off in learned codebooks</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--accent);font-weight:600;">Jensen's Inequality</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);">ELBO derivation (VAEs)</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">log E[·] &ge; E[log ·] gives the evidence lower bound; gap = KL to true posterior</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Divergence Comparison Card -->
+  <div class="card">
+    <div class="card-header"><h3>When to Use Which Divergence</h3></div>
+    <div class="card-body">
+      <table class="mapping-table" style="width:100%;border-collapse:collapse;font-size:13.5px;">
+        <thead>
+          <tr>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Property</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">KL Divergence</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Jensen-Shannon</th>
+            <th style="padding:10px 14px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);font-weight:600;">Wasserstein</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Symmetric?</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--red);">No</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Yes</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Yes</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Triangle inequality?</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--red);">No</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Yes (&radic;JSD)</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Yes</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Bounded?</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--red);">No (can be &infin;)</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Yes [0, ln 2]</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--red);">No</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Works with non-overlapping supports?</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--red);">No (&infin; or undefined)</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Yes</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Yes</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Gradient quality</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--orange);">Can vanish</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--orange);">Can vanish</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Smooth everywhere</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Typical ML use</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">VAEs, distillation, VI</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">Original GANs</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--muted);">WGAN, Earth Mover</td>
+          </tr>
+          <tr>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text);font-weight:600;">Computation</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Cheap (closed-form for Gaussians)</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--green);">Cheap</td>
+            <td style="padding:10px 14px;border:1px solid var(--border);color:var(--orange);">Requires solving LP / critic network</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="desc">
+      <summary style="cursor:pointer;color:var(--text);font-weight:600;font-size:14px;">Guidance</summary>
+      <h4>Quick Decision Guide</h4>
+      <ul>
+        <li><strong>Classification / supervised learning?</strong> &rarr; Cross-entropy (which minimizes KL)</li>
+        <li><strong>VAE / variational inference?</strong> &rarr; KL divergence (in the ELBO)</li>
+        <li><strong>GAN with overlapping supports?</strong> &rarr; JSD (original GAN) or KL</li>
+        <li><strong>GAN with non-overlapping supports?</strong> &rarr; Wasserstein (WGAN)</li>
+        <li><strong>Measuring similarity between two distributions?</strong> &rarr; JSD (bounded, symmetric) or Wasserstein (geometrically meaningful)</li>
+        <li><strong>Knowledge distillation?</strong> &rarr; KL divergence (student matches teacher)</li>
+      </ul>
+      <div class="warning"><strong>GAN training tip:</strong> Original GANs use JSD, but when the generator is far from the real distribution, JSD saturates (gradient vanishes). Wasserstein distance provides useful gradients everywhere, which is why WGAN improved training stability.</div>
+      <div class="highlight"><strong>🧠 Mnemonic for Bits-Back Coding &amp; VAEs:</strong> In a VAE, the ELBO = reconstruction &minus; KL. The <strong>bits-back</strong> interpretation: you "spend" bits to encode the latent code from \\(q(z|x)\\), then "get bits back" because the decoder \\(p(x|z)\\) compresses \\(x\\) well given \\(z\\). The net cost is exactly the ELBO. This is why minimizing negative ELBO is equivalent to minimizing total coding length.</div>
+      <div class="tags">
+        <span class="tag tag-use">GAN training</span>
+        <span class="tag tag-use">VAE design</span>
+        <span class="tag tag-fw">WGAN</span>
+        <span class="tag tag-warn">Gradient vanishing</span>
+        <span class="tag tag-prop">Bits-back coding</span>
+      </div>
+    </details>
+  </div>
+
+  <!-- Visual summary card -->
+  <div class="card">
+    <div class="card-header"><h3>Entropy Relationships at a Glance</h3></div>
+    <div class="card-body">
+      <div class="venn-container">
+        <svg width="600" height="380" viewBox="0 0 600 380">
+          <!-- Background rectangle for joint entropy -->
+          <rect x="40" y="30" width="520" height="300" rx="12" fill="none" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6"/>
+          <text x="300" y="22" fill="var(--muted)" font-size="12" text-anchor="middle">Universe of outcomes</text>
+
+          <!-- H(X) circle -->
+          <circle cx="220" cy="180" r="130" fill="rgba(88,166,255,0.08)" stroke="var(--accent)" stroke-width="2.5"/>
+          <!-- H(Y) circle -->
+          <circle cx="380" cy="180" r="130" fill="rgba(63,185,80,0.08)" stroke="var(--green)" stroke-width="2.5"/>
+
+          <!-- Region labels -->
+          <text x="140" y="175" fill="#58a6ff" font-size="14" font-weight="600" text-anchor="middle">H(X|Y)</text>
+          <text x="140" y="195" fill="var(--muted)" font-size="11" text-anchor="middle">Uncertainty in X</text>
+          <text x="140" y="209" fill="var(--muted)" font-size="11" text-anchor="middle">not explained by Y</text>
+
+          <text x="300" y="155" fill="#f778ba" font-size="16" font-weight="700" text-anchor="middle">I(X;Y)</text>
+          <text x="300" y="175" fill="var(--muted)" font-size="11" text-anchor="middle">Mutual</text>
+          <text x="300" y="189" fill="var(--muted)" font-size="11" text-anchor="middle">Information</text>
+
+          <text x="460" y="175" fill="#3fb950" font-size="14" font-weight="600" text-anchor="middle">H(Y|X)</text>
+          <text x="460" y="195" fill="var(--muted)" font-size="11" text-anchor="middle">Uncertainty in Y</text>
+          <text x="460" y="209" fill="var(--muted)" font-size="11" text-anchor="middle">not explained by X</text>
+
+          <!-- Circle labels -->
+          <text x="170" y="62" fill="#58a6ff" font-size="15" font-weight="700" text-anchor="middle">H(X)</text>
+          <text x="430" y="62" fill="#3fb950" font-size="15" font-weight="700" text-anchor="middle">H(Y)</text>
+
+          <!-- Bottom label -->
+          <text x="300" y="355" fill="var(--muted)" font-size="13" font-weight="600" text-anchor="middle">H(X, Y) = H(X) + H(Y) - I(X;Y) = H(X) + H(Y|X) = H(Y) + H(X|Y)</text>
+
+          <!-- Key equations on the side -->
+          <text x="300" y="250" fill="var(--cyan)" font-size="11" text-anchor="middle">I(X;Y) = H(X) - H(X|Y) = H(Y) - H(Y|X)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+</div><!-- sec-connections -->
+
+</div><!-- content -->
+
+<script>
+// ========== Tab switching ==========
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+    // Trigger resize for Plotly plots in newly visible section
+    window.dispatchEvent(new Event('resize'));
+  });
+});
+
+// ========== Plotly dark layout ==========
+const darkLayout = {
+  paper_bgcolor: 'rgba(0,0,0,0)',
+  plot_bgcolor: 'rgba(0,0,0,0)',
+  font: { color: '#8b949e', family: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif", size: 12 },
+  margin: { l: 50, r: 30, t: 40, b: 45 },
+  xaxis: { gridcolor: '#21262d', zerolinecolor: '#30363d', tickcolor: '#30363d' },
+  yaxis: { gridcolor: '#21262d', zerolinecolor: '#30363d', tickcolor: '#30363d' },
+  legend: { bgcolor: 'rgba(0,0,0,0)', font: { color: '#8b949e' } }
+};
+const plotConfig = { responsive: true, displayModeBar: false };
+
+// ========== Utility functions ==========
+function linspace(a, b, n) {
+  const arr = [];
+  const step = (b - a) / (n - 1);
+  for (let i = 0; i < n; i++) arr.push(a + i * step);
+  return arr;
+}
+
+function gaussian(x, mu, sigma) {
+  return (1 / (sigma * Math.sqrt(2 * Math.PI))) * Math.exp(-0.5 * Math.pow((x - mu) / sigma, 2));
+}
+
+function klGaussian(mu1, sig1, mu2, sig2) {
+  return Math.log(sig2 / sig1) + (sig1 * sig1 + (mu1 - mu2) * (mu1 - mu2)) / (2 * sig2 * sig2) - 0.5;
+}
+
+// ========== 1. Shannon Entropy Plot ==========
+function plotEntropy() {
+  const n = parseInt(document.getElementById('entropy-classes').value);
+  document.getElementById('entropy-classes-val').textContent = n;
+
+  // Binary entropy curve
+  const p = linspace(0.001, 0.999, 200);
+  const hBinary = p.map(pp => -(pp * Math.log2(pp) + (1 - pp) * Math.log2(1 - pp)));
+
+  const traces = [
+    {
+      x: p, y: hBinary, mode: 'lines', name: 'H(p) binary',
+      line: { color: '#58a6ff', width: 2.5 }
+    },
+    {
+      x: [0.5], y: [1], mode: 'markers', name: 'Max at p=0.5',
+      marker: { color: '#f85149', size: 10, symbol: 'diamond' }
+    }
+  ];
+
+  // Uniform distribution entropy for n classes
+  const entropyUniform = Math.log2(n);
+  traces.push({
+    x: [0, 1], y: [entropyUniform, entropyUniform], mode: 'lines',
+    name: 'H(uniform, n=' + n + ') = ' + entropyUniform.toFixed(2) + ' bits',
+    line: { color: '#d29922', width: 2, dash: 'dash' }
+  });
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Binary Entropy & Uniform Distribution Entropy', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'p (probability of class 1)', range: [0, 1] },
+    yaxis: { ...darkLayout.yaxis, title: 'H (bits)', range: [0, Math.max(1.2, entropyUniform + 0.3)] },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.02, y: 0.98 }
+  };
+
+  Plotly.newPlot('plot-entropy', traces, layout, plotConfig);
+}
+
+document.getElementById('entropy-classes').addEventListener('input', plotEntropy);
+
+// ========== 2. Cross-Entropy Plot ==========
+function plotCrossEntropy() {
+  const p1 = parseFloat(document.getElementById('ce-p1').value);
+  const p2Raw = parseFloat(document.getElementById('ce-p2').value);
+  // Ensure p sums to 1
+  const p3Raw = 1 - p1 - p2Raw;
+  let p2, p3;
+  if (p3Raw < 0.01) {
+    p2 = 1 - p1 - 0.01;
+    p3 = 0.01;
+  } else {
+    p2 = p2Raw;
+    p3 = p3Raw;
+  }
+  document.getElementById('ce-p1-val').textContent = p1.toFixed(2);
+  document.getElementById('ce-p2-val').textContent = p2.toFixed(2);
+  const pTrue = [p1, p2, p3];
+
+  // Vary q along simplex edges: vary q1 from 0.01 to 0.98
+  const q1Range = linspace(0.01, 0.98, 200);
+  const ceValues = [];
+  const hpValues = [];
+
+  const hp = -pTrue.reduce((s, pi) => s + (pi > 0 ? pi * Math.log2(pi) : 0), 0);
+
+  for (const q1 of q1Range) {
+    // Distribute remaining probability proportionally to p2, p3
+    const remainder = 1 - q1;
+    const q2 = remainder * (p2 / (p2 + p3));
+    const q3 = remainder * (p3 / (p2 + p3));
+    const q = [q1, q2, q3];
+    let ce = 0;
+    for (let i = 0; i < 3; i++) {
+      if (pTrue[i] > 0 && q[i] > 0) {
+        ce -= pTrue[i] * Math.log2(q[i]);
+      }
+    }
+    ceValues.push(ce);
+    hpValues.push(hp);
+  }
+
+  const traces = [
+    {
+      x: q1Range, y: ceValues, mode: 'lines', name: 'H(p, q)',
+      line: { color: '#58a6ff', width: 2.5 }
+    },
+    {
+      x: q1Range, y: hpValues, mode: 'lines', name: 'H(p) = ' + hp.toFixed(3),
+      line: { color: '#3fb950', width: 2, dash: 'dash' }
+    },
+    {
+      x: [p1], y: [hp], mode: 'markers', name: 'Min at q=p',
+      marker: { color: '#f85149', size: 10, symbol: 'diamond' }
+    }
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Cross-Entropy H(p, q) as q\u2081 varies (p=[' + pTrue.map(v => v.toFixed(2)).join(', ') + '])', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'q\u2081', range: [0, 1] },
+    yaxis: { ...darkLayout.yaxis, title: 'H(p, q) in bits' },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.55, y: 0.98 }
+  };
+
+  Plotly.newPlot('plot-crossentropy', traces, layout, plotConfig);
+}
+
+document.getElementById('ce-p1').addEventListener('input', plotCrossEntropy);
+document.getElementById('ce-p2').addEventListener('input', plotCrossEntropy);
+
+// ========== 3. KL Divergence Plot ==========
+function plotKL() {
+  const muP = parseFloat(document.getElementById('kl-mu-p').value);
+  const sigP = parseFloat(document.getElementById('kl-sig-p').value);
+  const muQ = parseFloat(document.getElementById('kl-mu-q').value);
+  const sigQ = parseFloat(document.getElementById('kl-sig-q').value);
+  document.getElementById('kl-mu-p-val').textContent = muP.toFixed(1);
+  document.getElementById('kl-sig-p-val').textContent = sigP.toFixed(1);
+  document.getElementById('kl-mu-q-val').textContent = muQ.toFixed(1);
+  document.getElementById('kl-sig-q-val').textContent = sigQ.toFixed(1);
+
+  const x = linspace(-8, 8, 400);
+  const pVals = x.map(xi => gaussian(xi, muP, sigP));
+  const qVals = x.map(xi => gaussian(xi, muQ, sigQ));
+
+  const klPQ = klGaussian(muP, sigP, muQ, sigQ);
+  const klQP = klGaussian(muQ, sigQ, muP, sigP);
+
+  const traces = [
+    { x, y: pVals, mode: 'lines', name: 'p(x)', line: { color: '#58a6ff', width: 2.5 }, fill: 'tozeroy', fillcolor: 'rgba(88,166,255,0.1)' },
+    { x, y: qVals, mode: 'lines', name: 'q(x)', line: { color: '#3fb950', width: 2.5 }, fill: 'tozeroy', fillcolor: 'rgba(63,185,80,0.1)' }
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'KL(p||q) = ' + klPQ.toFixed(3) + ' nats  |  KL(q||p) = ' + klQP.toFixed(3) + ' nats', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'x', range: [-8, 8] },
+    yaxis: { ...darkLayout.yaxis, title: 'Density' },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.02, y: 0.98 },
+    annotations: [
+      { x: 0.5, y: 1.08, xref: 'paper', yref: 'paper', text: klPQ.toFixed(3) + ' \u2260 ' + klQP.toFixed(3) + ' \u2192 Asymmetric!', showarrow: false, font: { color: '#d29922', size: 12 } }
+    ]
+  };
+
+  Plotly.newPlot('plot-kl', traces, layout, plotConfig);
+}
+
+['kl-mu-p', 'kl-sig-p', 'kl-mu-q', 'kl-sig-q'].forEach(id => {
+  document.getElementById(id).addEventListener('input', plotKL);
+});
+
+// ========== 4. JSD Plot ==========
+function plotJSD() {
+  const muP = parseFloat(document.getElementById('jsd-mu-p').value);
+  const muQ = parseFloat(document.getElementById('jsd-mu-q').value);
+  document.getElementById('jsd-mu-p-val').textContent = muP.toFixed(1);
+  document.getElementById('jsd-mu-q-val').textContent = muQ.toFixed(1);
+
+  const sigP = 1.0, sigQ = 1.0;
+  const x = linspace(-6, 8, 400);
+  const dx = x[1] - x[0];
+  const pVals = x.map(xi => gaussian(xi, muP, sigP));
+  const qVals = x.map(xi => gaussian(xi, muQ, sigQ));
+  const mVals = x.map((_, i) => 0.5 * (pVals[i] + qVals[i]));
+
+  // Numerical JSD
+  let klPM = 0, klQM = 0;
+  for (let i = 0; i < x.length; i++) {
+    if (pVals[i] > 1e-12 && mVals[i] > 1e-12) klPM += pVals[i] * Math.log(pVals[i] / mVals[i]) * dx;
+    if (qVals[i] > 1e-12 && mVals[i] > 1e-12) klQM += qVals[i] * Math.log(qVals[i] / mVals[i]) * dx;
+  }
+  const jsd = 0.5 * klPM + 0.5 * klQM;
+
+  const traces = [
+    { x, y: pVals, mode: 'lines', name: 'p(x)', line: { color: '#58a6ff', width: 2.5 } },
+    { x, y: qVals, mode: 'lines', name: 'q(x)', line: { color: '#3fb950', width: 2.5 } },
+    { x, y: mVals, mode: 'lines', name: 'm = (p+q)/2', line: { color: '#bc8cff', width: 2, dash: 'dash' } }
+  ];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'JSD(p||q) = ' + jsd.toFixed(4) + ' nats  (max = ' + Math.LN2.toFixed(4) + ')', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'x', range: [-6, 8] },
+    yaxis: { ...darkLayout.yaxis, title: 'Density' },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.02, y: 0.98 }
+  };
+
+  Plotly.newPlot('plot-jsd', traces, layout, plotConfig);
+}
+
+['jsd-mu-p', 'jsd-mu-q'].forEach(id => {
+  document.getElementById(id).addEventListener('input', plotJSD);
+});
+
+// ========== 6. Conditional Entropy Plot ==========
+function plotCondEntropy() {
+  const rho = parseFloat(document.getElementById('ce-rho').value);
+  document.getElementById('ce-rho-val').textContent = rho.toFixed(2);
+
+  // For bivariate Gaussian with correlation rho:
+  // H(X) = 0.5 * ln(2*pi*e) (for sigma=1)
+  // H(X|Y) = 0.5 * ln(2*pi*e*(1-rho^2))
+  // I(X;Y) = -0.5 * ln(1-rho^2)
+  const hx = 0.5 * Math.log(2 * Math.PI * Math.E);
+  const hxGivenY = 0.5 * Math.log(2 * Math.PI * Math.E * (1 - rho * rho));
+  const mi = -0.5 * Math.log(1 - rho * rho);
+
+  // Show bar chart
+  const categories = ['H(X)', 'H(X|Y)', 'I(X;Y)'];
+  const values = [hx, hxGivenY, mi];
+  const colors = ['#58a6ff', '#d29922', '#f778ba'];
+
+  const traces = [{
+    x: categories, y: values, type: 'bar',
+    marker: { color: colors },
+    text: values.map(v => v.toFixed(3) + ' nats'),
+    textposition: 'auto',
+    textfont: { color: '#e6edf3', size: 12 }
+  }];
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Conditioning reduces entropy: H(X|Y) = H(X) - I(X;Y)', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: '' },
+    yaxis: { ...darkLayout.yaxis, title: 'Entropy (nats)', range: [0, hx * 1.2] },
+    showlegend: false,
+    annotations: [{
+      x: 0.5, y: -0.15, xref: 'paper', yref: 'paper',
+      text: 'Bivariate Gaussian, \u03C1 = ' + rho.toFixed(2) + '  |  H(X) = ' + hx.toFixed(3) + '  |  H(X|Y) = ' + hxGivenY.toFixed(3) + '  |  I(X;Y) = ' + mi.toFixed(3),
+      showarrow: false, font: { color: '#8b949e', size: 11 }
+    }]
+  };
+
+  Plotly.newPlot('plot-condent', traces, layout, plotConfig);
+}
+
+document.getElementById('ce-rho').addEventListener('input', plotCondEntropy);
+
+// ========== 7. Data Processing Inequality Plot ==========
+function plotDPI() {
+  // Visualize: X -> Y -> Z, mutual information decreasing
+  // Use a chain: X is original signal, Y = X + noise1, Z = Y + noise2
+  const noiseSteps = linspace(0, 3, 50);
+  const miXY = noiseSteps.map(n => {
+    const sigNoise = n;
+    // For X ~ N(0,1), Y = X + N(0, sigNoise^2):
+    // I(X;Y) = 0.5 * ln(1 + 1/sigNoise^2) if sigNoise>0
+    if (sigNoise < 0.01) return 3.0; // effectively infinite
+    return 0.5 * Math.log(1 + 1 / (sigNoise * sigNoise));
+  });
+
+  // Z = Y + more noise (same amount), so Z = X + noise1 + noise2
+  const miXZ = noiseSteps.map(n => {
+    const sigNoise = n;
+    if (sigNoise < 0.01) return 3.0;
+    // Total noise for Z = 2 * sigNoise^2
+    return 0.5 * Math.log(1 + 1 / (2 * sigNoise * sigNoise));
+  });
+
+  const traces = [
+    {
+      x: noiseSteps, y: miXY, mode: 'lines', name: 'I(X; Y)',
+      line: { color: '#58a6ff', width: 2.5 }
+    },
+    {
+      x: noiseSteps, y: miXZ, mode: 'lines', name: 'I(X; Z) \u2264 I(X; Y)',
+      line: { color: '#f85149', width: 2.5, dash: 'dash' }
+    }
+  ];
+
+  // Add shaded region between
+  const xFill = [...noiseSteps, ...noiseSteps.slice().reverse()];
+  const yFill = [...miXY, ...miXZ.slice().reverse()];
+  traces.push({
+    x: xFill, y: yFill, fill: 'toself', fillcolor: 'rgba(210,153,34,0.12)',
+    line: { color: 'transparent' }, name: 'Information lost', showlegend: true, type: 'scatter'
+  });
+
+  const layout = {
+    ...darkLayout,
+    title: { text: 'Data Processing Inequality: X \u2192 Y \u2192 Z implies I(X;Z) \u2264 I(X;Y)', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...darkLayout.xaxis, title: 'Noise level (\u03C3)', range: [0, 3] },
+    yaxis: { ...darkLayout.yaxis, title: 'Mutual Information (nats)', range: [0, 3.2] },
+    showlegend: true,
+    legend: { ...darkLayout.legend, x: 0.55, y: 0.98 },
+    annotations: [{
+      x: 1.5, y: 0.4, text: 'Processing can<br>only lose info',
+      showarrow: false, font: { color: '#d29922', size: 12 }
+    }]
+  };
+
+  Plotly.newPlot('plot-dpi', traces, layout, plotConfig);
+}
+
+// ========== KaTeX auto-render ==========
+document.addEventListener('DOMContentLoaded', () => {
+  // Wait for KaTeX to load
+  const katexReady = setInterval(() => {
+    if (typeof renderMathInElement !== 'undefined') {
+      clearInterval(katexReady);
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\(', right: '\\)', display: false },
+          { left: '\\[', right: '\\]', display: true }
+        ],
+        throwOnError: false
+      });
+      // Initialize all plots after KaTeX renders
+      plotEntropy();
+      plotCrossEntropy();
+      plotKL();
+      plotJSD();
+      plotCondEntropy();
+      plotDPI();
+    }
+  }, 50);
+});
+</script>
+
+</body>
+</html>

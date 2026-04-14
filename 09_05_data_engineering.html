@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Engineering for ML</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js@2.27.0/dist/plotly.min.js"></script>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --accent: #58a6ff;
+      --accent-dim: #1f6feb;
+      --green: #3fb950;
+      --yellow: #d29922;
+      --red: #f85149;
+      --purple: #bc8cff;
+      --orange: #f0883e;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      padding: 0 1rem 3rem;
+    }
+    header {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem 0 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 { font-size: 1.8rem; color: var(--accent); }
+    header a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      padding: 0.4rem 1rem;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+    header a:hover { background: var(--surface); }
+    .tabs {
+      max-width: 1200px;
+      margin: 1.5rem auto 0;
+      display: flex;
+      gap: 0.25rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .tab-btn {
+      padding: 0.65rem 1.25rem;
+      background: transparent;
+      color: var(--text);
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: color 0.2s, border-color 0.2s;
+      margin-bottom: -2px;
+    }
+    .tab-btn:hover { color: var(--accent); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+    .tab-content { display: none; max-width: 1200px; margin: 1.5rem auto 0; }
+    .tab-content.active { display: block; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(540px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1.4rem;
+    }
+    .card h3 {
+      color: var(--accent);
+      font-size: 1.1rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.5rem;
+    }
+    .card p, .card li { font-size: 0.9rem; color: #c9d1d9; }
+    .card ul, .card ol { padding-left: 1.25rem; margin: 0.5rem 0; }
+    .card li { margin-bottom: 0.35rem; }
+    .card code {
+      background: #1c2128;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: var(--orange);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th { background: #1c2128; color: var(--accent); font-weight: 600; }
+    td { color: #c9d1d9; }
+    tr:nth-child(even) td { background: rgba(22, 27, 34, 0.5); }
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-green { background: rgba(63,185,80,0.15); color: var(--green); }
+    .badge-yellow { background: rgba(210,153,34,0.15); color: var(--yellow); }
+    .badge-red { background: rgba(248,81,73,0.15); color: var(--red); }
+    .badge-blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+    .badge-purple { background: rgba(188,140,255,0.15); color: var(--purple); }
+    .highlight-box {
+      border-left: 3px solid var(--accent);
+      background: rgba(88,166,255,0.06);
+      padding: 0.75rem 1rem;
+      margin: 0.75rem 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 0.88rem;
+    }
+    .plot-container { margin: 1rem 0; border-radius: 8px; overflow: hidden; }
+    .comparison-arrow {
+      text-align: center;
+      font-size: 1.4rem;
+      color: var(--accent);
+      padding: 0.5rem;
+    }
+    .katex { font-size: 0.95em; }
+    @media (max-width: 768px) {
+      .card-grid { grid-template-columns: 1fr; }
+      header { flex-direction: column; gap: 0.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Data Engineering for ML</h1>
+  <a href="index.html">Back to Index</a>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" data-tab="processing">Batch &amp; Streaming</button>
+  <button class="tab-btn" data-tab="formats">Data Formats &amp; Storage</button>
+  <button class="tab-btn" data-tab="governance">Governance &amp; Compliance</button>
+</div>
+
+<!-- ======================== TAB 1: Batch & Streaming ======================== -->
+<div class="tab-content active" id="processing">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Batch Processing with Apache Spark</h3>
+      <p>Spark processes <strong>bounded datasets</strong> in discrete chunks, ideal for training pipelines and periodic ETL.</p>
+      <ul>
+        <li><strong>RDDs</strong> &rarr; <strong>DataFrames</strong> &rarr; <strong>Datasets</strong>: evolution toward structured, optimized APIs</li>
+        <li><strong>Catalyst Optimizer</strong>: rule-based + cost-based query plan optimization</li>
+        <li><strong>Tungsten</strong>: off-heap memory management, whole-stage code generation</li>
+        <li><strong>Partitioning</strong>: <code>repartition(n)</code> vs <code>coalesce(n)</code> for shuffle control</li>
+      </ul>
+      <div class="highlight-box">
+        Throughput formula: \( T = \frac{|D|}{P \cdot t_{\text{task}}} \) where \(|D|\) is dataset size, \(P\) is parallelism, and \(t_{\text{task}}\) is per-task compute time.
+      </div>
+      <p><span class="badge badge-green">Best for</span> Historical feature engineering, model training data preparation, nightly aggregations.</p>
+    </div>
+
+    <div class="card">
+      <h3>Stream Processing with Apache Flink</h3>
+      <p>Flink treats streams as the <strong>primary abstraction</strong>; batch is a special case of bounded streams.</p>
+      <ul>
+        <li><strong>Event Time vs Processing Time</strong>: watermarks handle out-of-order events</li>
+        <li><strong>Exactly-once</strong> via distributed snapshots (Chandy-Lamport algorithm)</li>
+        <li><strong>Stateful operators</strong>: keyed state backed by RocksDB for large state</li>
+        <li><strong>Windows</strong>: Tumbling, Sliding, Session, Global</li>
+        <li><strong>Backpressure</strong>: credit-based flow control between operators</li>
+      </ul>
+      <div class="highlight-box">
+        Latency bound: \( L_{\text{e2e}} = L_{\text{ingest}} + L_{\text{process}} + L_{\text{watermark\_delay}} + L_{\text{sink}} \)
+      </div>
+      <p><span class="badge badge-blue">Best for</span> Real-time feature stores, anomaly detection, streaming joins for online ML.</p>
+    </div>
+
+    <div class="card">
+      <h3>ETL vs ELT Paradigms</h3>
+      <table>
+        <tr><th>Aspect</th><th>ETL</th><th>ELT</th></tr>
+        <tr><td>Transform Location</td><td>Staging server / middleware</td><td>Inside target warehouse</td></tr>
+        <tr><td>Data Volume</td><td>Moderate (pre-filtered)</td><td>Large (raw ingest first)</td></tr>
+        <tr><td>Schema Approach</td><td>Schema-on-write</td><td>Schema-on-read</td></tr>
+        <tr><td>Tooling Examples</td><td>Informatica, Talend, SSIS</td><td>dbt, Spark SQL, BigQuery</td></tr>
+        <tr><td>Latency</td><td>Higher (extra hop)</td><td>Lower (direct load)</td></tr>
+        <tr><td>ML Relevance</td><td>Curated feature tables</td><td>Flexible exploration</td></tr>
+      </table>
+      <div class="highlight-box">
+        Modern ML pipelines increasingly favor <strong>ELT</strong> because raw data can be reprocessed with different feature engineering logic without re-extraction.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Batch vs Streaming: Key Trade-offs</h3>
+      <div id="plot-latency-throughput" class="plot-container"></div>
+      <table>
+        <tr><th>Dimension</th><th>Batch (Spark)</th><th>Stream (Flink)</th></tr>
+        <tr><td>Latency</td><td>Minutes to hours</td><td>Milliseconds to seconds</td></tr>
+        <tr><td>Throughput</td><td>Very high (optimized scans)</td><td>High (per-record overhead)</td></tr>
+        <tr><td>State Mgmt</td><td>Implicit (shuffle)</td><td>Explicit (checkpointed)</td></tr>
+        <tr><td>Fault Recovery</td><td>Recompute lineage</td><td>Checkpoint restore</td></tr>
+        <tr><td>Cost Model</td><td>Ephemeral clusters</td><td>Always-on resources</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Lambda Architecture</h3>
+      <p>Maintains <strong>three layers</strong> to balance latency and correctness:</p>
+      <ol>
+        <li><strong>Batch Layer</strong>: Immutable master dataset, precomputed batch views (e.g., Spark + HDFS)</li>
+        <li><strong>Speed Layer</strong>: Low-latency, approximate real-time views (e.g., Storm/Flink + Redis)</li>
+        <li><strong>Serving Layer</strong>: Merges batch + speed views for query-time reconciliation</li>
+      </ol>
+      <div class="highlight-box">
+        Query result: \( Q(t) = \text{BatchView}(t - \Delta) \cup \text{SpeedView}(\Delta) \) where \(\Delta\) is the batch recomputation interval.
+      </div>
+      <p><span class="badge badge-yellow">Drawback</span> Dual codebases (batch + stream) increase maintenance complexity and divergence risk.</p>
+    </div>
+
+    <div class="card">
+      <h3>Kappa Architecture</h3>
+      <p>Simplifies Lambda by using a <strong>single stream processing engine</strong> for both real-time and historical reprocessing.</p>
+      <ul>
+        <li>All data flows through a durable, replayable log (Kafka)</li>
+        <li>Reprocessing = deploy new consumer reading from offset 0</li>
+        <li>Single codebase for both real-time and batch-equivalent workloads</li>
+        <li>Output tables are rebuilt by replaying the immutable log</li>
+      </ul>
+      <table>
+        <tr><th>Aspect</th><th>Lambda</th><th>Kappa</th></tr>
+        <tr><td>Codebases</td><td>Two (batch + stream)</td><td>One (stream only)</td></tr>
+        <tr><td>Reprocessing</td><td>Batch recompute</td><td>Replay from log</td></tr>
+        <tr><td>Complexity</td><td>High</td><td>Lower</td></tr>
+        <tr><td>Maturity</td><td>Well-established</td><td>Growing adoption</td></tr>
+        <tr><td>Best When</td><td>Complex batch logic needed</td><td>Stream logic suffices</td></tr>
+      </table>
+      <p><span class="badge badge-green">ML Use Case</span> Feature stores that need both real-time serving and historical backfill from the same transformation code.</p>
+    </div>
+
+    <div class="card">
+      <h3>Data Quality Dimensions</h3>
+      <p>Mnemonic: <strong>"CACTV"</strong> — the five pillars of data quality for ML pipelines:</p>
+      <table>
+        <tr><th>Dimension</th><th>Definition</th><th>Measurement</th><th>ML Impact</th></tr>
+        <tr><td><strong>Completeness</strong></td><td>No missing values in required fields</td><td>Null rate per column</td><td>Missing features → biased models</td></tr>
+        <tr><td><strong>Accuracy</strong></td><td>Values correctly represent reality</td><td>Cross-reference with ground truth</td><td>Label noise → degraded AUC</td></tr>
+        <tr><td><strong>Consistency</strong></td><td>Same entity has same values across systems</td><td>Cross-system reconciliation</td><td>Train/serve skew</td></tr>
+        <tr><td><strong>Timeliness</strong></td><td>Data available within SLA window</td><td>Ingestion lag, freshness checks</td><td>Stale features → poor predictions</td></tr>
+        <tr><td><strong>Validity</strong></td><td>Values conform to schema and business rules</td><td>Range checks, regex, type checks</td><td>Invalid inputs → silent failures</td></tr>
+      </table>
+      <div class="highlight-box">
+        <strong>Interview tip:</strong> When asked "how do you ensure data quality?", walk through CACTV and give a concrete tool for each: Great Expectations for validity, dbt tests for consistency, Airflow sensors for timeliness.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Feature Engineering Pipeline</h3>
+      <p>The standard stages from raw data to model-ready features:</p>
+      <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0;margin:1rem 0;padding:1rem;background:#0d1117;border-radius:6px;border:1px solid var(--border);overflow-x:auto;">
+        <div style="background:var(--accent-dim);color:var(--text);padding:0.6rem 0.8rem;border-radius:6px;font-size:0.8rem;font-weight:500;text-align:center;min-width:90px;">Raw<br><small>logs, events</small></div>
+        <span style="font-size:1.3rem;color:var(--accent);padding:0 0.3rem;">&rarr;</span>
+        <div style="background:var(--green);color:#0d1117;padding:0.6rem 0.8rem;border-radius:6px;font-size:0.8rem;font-weight:500;text-align:center;min-width:90px;">Cleaned<br><small>nulls, dedup</small></div>
+        <span style="font-size:1.3rem;color:var(--accent);padding:0 0.3rem;">&rarr;</span>
+        <div style="background:var(--yellow);color:#0d1117;padding:0.6rem 0.8rem;border-radius:6px;font-size:0.8rem;font-weight:500;text-align:center;min-width:90px;">Transformed<br><small>log, ratio, agg</small></div>
+        <span style="font-size:1.3rem;color:var(--accent);padding:0 0.3rem;">&rarr;</span>
+        <div style="background:var(--purple);color:#0d1117;padding:0.6rem 0.8rem;border-radius:6px;font-size:0.8rem;font-weight:500;text-align:center;min-width:90px;">Encoded<br><small>OHE, embed</small></div>
+        <span style="font-size:1.3rem;color:var(--accent);padding:0 0.3rem;">&rarr;</span>
+        <div style="background:var(--red);color:var(--text);padding:0.6rem 0.8rem;border-radius:6px;font-size:0.8rem;font-weight:500;text-align:center;min-width:90px;">Selected<br><small>importance</small></div>
+      </div>
+      <table>
+        <tr><th>Stage</th><th>Operations</th><th>Tools</th></tr>
+        <tr><td><strong>Cleaning</strong></td><td>Deduplication, null imputation, outlier capping</td><td>Spark, Pandas, Great Expectations</td></tr>
+        <tr><td><strong>Transformation</strong></td><td>Log transform, ratios, time aggregations, window functions</td><td>Spark SQL, dbt, Flink</td></tr>
+        <tr><td><strong>Encoding</strong></td><td>One-hot, target encoding, embeddings, hashing</td><td>scikit-learn, feature store</td></tr>
+        <tr><td><strong>Selection</strong></td><td>Mutual information, L1 regularization, importance ranking</td><td>scikit-learn, XGBoost feature importance</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================== TAB 2: Data Formats & Storage ======================== -->
+<div class="tab-content" id="formats">
+  <div class="card-grid">
+
+    <div class="card" style="grid-column: 1 / -1;">
+      <h3>Data Format Comparison</h3>
+      <table>
+        <tr>
+          <th>Property</th>
+          <th>Parquet</th>
+          <th>Avro</th>
+          <th>ORC</th>
+          <th>Delta Lake</th>
+          <th>Apache Iceberg</th>
+        </tr>
+        <tr>
+          <td><strong>Layout</strong></td>
+          <td>Columnar</td>
+          <td>Row-based</td>
+          <td>Columnar</td>
+          <td>Columnar (Parquet)</td>
+          <td>Columnar (Parquet/ORC)</td>
+        </tr>
+        <tr>
+          <td><strong>Schema Evolution</strong></td>
+          <td>Add/remove columns</td>
+          <td>Full (union, aliases)</td>
+          <td>Add columns</td>
+          <td>Full (merge schema)</td>
+          <td>Full (add/drop/rename)</td>
+        </tr>
+        <tr>
+          <td><strong>Compression</strong></td>
+          <td>Snappy, Gzip, Zstd, LZ4</td>
+          <td>Snappy, Deflate, Zstd</td>
+          <td>Zlib, Snappy, LZO, Zstd</td>
+          <td>Inherits Parquet</td>
+          <td>Inherits underlying format</td>
+        </tr>
+        <tr>
+          <td><strong>ACID Transactions</strong></td>
+          <td>No</td>
+          <td>No</td>
+          <td>Hive ACID (limited)</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-green">Yes</span></td>
+        </tr>
+        <tr>
+          <td><strong>Time Travel</strong></td>
+          <td>No</td>
+          <td>No</td>
+          <td>No</td>
+          <td><span class="badge badge-green">Yes</span></td>
+          <td><span class="badge badge-green">Yes</span></td>
+        </tr>
+        <tr>
+          <td><strong>Predicate Pushdown</strong></td>
+          <td>Column + row group stats</td>
+          <td>No (row-based)</td>
+          <td>Stripe + row index</td>
+          <td>Data skipping + Z-order</td>
+          <td>Partition + manifest filtering</td>
+        </tr>
+        <tr>
+          <td><strong>Read Performance</strong></td>
+          <td><span class="badge badge-green">Excellent</span> (analytics)</td>
+          <td><span class="badge badge-yellow">Moderate</span></td>
+          <td><span class="badge badge-green">Excellent</span></td>
+          <td><span class="badge badge-green">Excellent</span></td>
+          <td><span class="badge badge-green">Excellent</span></td>
+        </tr>
+        <tr>
+          <td><strong>Write Performance</strong></td>
+          <td><span class="badge badge-yellow">Moderate</span></td>
+          <td><span class="badge badge-green">Fast</span> (streaming)</td>
+          <td><span class="badge badge-yellow">Moderate</span></td>
+          <td><span class="badge badge-yellow">Moderate</span></td>
+          <td><span class="badge badge-yellow">Moderate</span></td>
+        </tr>
+        <tr>
+          <td><strong>Ecosystem</strong></td>
+          <td>Spark, Presto, Hive, Pandas</td>
+          <td>Kafka, Hadoop, Spark</td>
+          <td>Hive, Presto, Spark</td>
+          <td>Spark, Databricks, Presto</td>
+          <td>Spark, Flink, Trino, Dremio</td>
+        </tr>
+        <tr>
+          <td><strong>Ideal ML Use</strong></td>
+          <td>Training data, feature stores</td>
+          <td>Event logs, schema registry</td>
+          <td>Hive-centric warehouses</td>
+          <td>Versioned ML datasets</td>
+          <td>Multi-engine lakehouse</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Columnar vs Row-Based Storage</h3>
+      <p>The fundamental layout choice affects every downstream operation:</p>
+      <ul>
+        <li><strong>Columnar</strong> (Parquet/ORC): Read only needed columns; excellent compression via type homogeneity; vectorized execution</li>
+        <li><strong>Row-based</strong> (Avro/JSON): Fast writes; efficient for full-row scans; natural for event streaming</li>
+      </ul>
+      <div class="highlight-box">
+        Compression ratio for column \(c\): \( R_c = \frac{|c_{\text{raw}}|}{|c_{\text{compressed}}|} \). Columnar formats achieve \(R_c \gg 1\) because similar values cluster together, enabling dictionary and run-length encoding.
+      </div>
+      <div id="plot-format-comparison" class="plot-container"></div>
+    </div>
+
+    <div class="card">
+      <h3>Delta Lake &amp; Apache Iceberg</h3>
+      <p>Table formats that add <strong>ACID transactions</strong> and <strong>time travel</strong> on top of open file formats:</p>
+      <ul>
+        <li><strong>Delta Lake</strong>: Transaction log (<code>_delta_log/</code>) records every change as JSON; optimistic concurrency via <code>commitInfo</code>; Z-order clustering for multi-dimensional skipping</li>
+        <li><strong>Iceberg</strong>: Catalog &rarr; Metadata &rarr; Manifest List &rarr; Manifest Files &rarr; Data Files hierarchy; hidden partitioning avoids user errors; engine-agnostic design</li>
+      </ul>
+      <table>
+        <tr><th>Feature</th><th>Delta Lake</th><th>Iceberg</th></tr>
+        <tr><td>Governance</td><td>Databricks-driven</td><td>Apache Foundation</td></tr>
+        <tr><td>Partition Evolution</td><td>Manual repartition</td><td><span class="badge badge-green">In-place</span></td></tr>
+        <tr><td>Engine Lock-in</td><td>Spark-first</td><td>Engine-agnostic</td></tr>
+        <tr><td>Row-level Deletes</td><td>Copy-on-write</td><td>CoW + Merge-on-read</td></tr>
+        <tr><td>Compaction</td><td><code>OPTIMIZE</code></td><td>Rewrite manifests</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>Data Lakes</h3>
+      <p>Centralized repositories for <strong>raw, multi-format data</strong> at any scale.</p>
+      <ul>
+        <li><strong>Storage</strong>: Object stores (S3, ADLS, GCS) with virtually unlimited capacity</li>
+        <li><strong>Schema</strong>: Schema-on-read; no upfront modeling required</li>
+        <li><strong>Cost</strong>: Low storage cost; decouple compute from storage</li>
+        <li><strong>Governance</strong>: Requires discipline to avoid "data swamp" (no metadata, stale data)</li>
+      </ul>
+      <p><span class="badge badge-blue">ML Advantage</span> Store raw events, images, text, and structured tables in one location for diverse feature engineering.</p>
+    </div>
+
+    <div class="card">
+      <h3>Data Warehouses</h3>
+      <p>Optimized for <strong>structured, schema-on-write</strong> analytical queries.</p>
+      <ul>
+        <li><strong>Engines</strong>: BigQuery, Snowflake, Redshift, Synapse, Teradata</li>
+        <li><strong>Star/Snowflake schemas</strong>: Fact + dimension tables for fast aggregation</li>
+        <li><strong>MPP</strong>: Massively Parallel Processing across distributed nodes</li>
+        <li><strong>Indexing</strong>: Materialized views, result caching, query optimization</li>
+      </ul>
+      <div class="highlight-box">
+        Query cost model: \( C_q = \sum_{i} (\text{bytes\_scanned}_i \cdot r_i) + t_{\text{compute}} \cdot r_{\text{compute}} \) where \(r_i\) are per-byte rates and \(r_{\text{compute}}\) is the compute rate.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>The Lakehouse Paradigm</h3>
+      <p>Combines the <strong>flexibility of data lakes</strong> with the <strong>governance of warehouses</strong>.</p>
+      <ul>
+        <li>Open file formats (Parquet) + table format (Delta/Iceberg) on cheap object storage</li>
+        <li>ACID transactions, schema enforcement, and time travel on raw data</li>
+        <li>Direct ML training from governed tables without data copies</li>
+        <li>Unified metadata layer supports SQL analytics and ML workloads</li>
+      </ul>
+      <table>
+        <tr><th>Capability</th><th>Lake</th><th>Warehouse</th><th>Lakehouse</th></tr>
+        <tr><td>Raw Data Storage</td><td><span class="badge badge-green">Yes</span></td><td>No</td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>ACID Transactions</td><td>No</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>Schema Enforcement</td><td>No</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td></tr>
+        <tr><td>ML/DS Workloads</td><td><span class="badge badge-green">Native</span></td><td>Export needed</td><td><span class="badge badge-green">Native</span></td></tr>
+        <tr><td>Cost Efficiency</td><td><span class="badge badge-green">Low</span></td><td><span class="badge badge-red">High</span></td><td><span class="badge badge-green">Low</span></td></tr>
+        <tr><td>Query Performance</td><td><span class="badge badge-yellow">Variable</span></td><td><span class="badge badge-green">Optimized</span></td><td><span class="badge badge-green">Optimized</span></td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================== TAB 3: Governance & Compliance ======================== -->
+<div class="tab-content" id="governance">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Partitioning Strategies</h3>
+      <p>Distributing data to enable <strong>parallel processing</strong> and <strong>pruning</strong>:</p>
+      <ul>
+        <li><strong>Range Partitioning</strong>: Ordered key ranges (e.g., date). Good for time-series queries but risks hot spots</li>
+        <li><strong>Hash Partitioning</strong>: \(\text{partition} = \text{hash}(k) \mod N\). Uniform distribution; poor for range scans</li>
+        <li><strong>List Partitioning</strong>: Explicit value-to-partition mapping (e.g., country codes)</li>
+        <li><strong>Composite</strong>: Hash + Range (e.g., hash on user_id, range on date within each hash bucket)</li>
+      </ul>
+      <div class="highlight-box">
+        Optimal partition size for Spark: 128 MB to 256 MB per partition. Too small = excessive task overhead; too large = memory pressure and skew.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Sharding for Distributed Databases</h3>
+      <p>Horizontal partitioning across <strong>independent database nodes</strong>:</p>
+      <ul>
+        <li><strong>Shard Key Selection</strong>: High cardinality, even distribution, query-aligned</li>
+        <li><strong>Consistent Hashing</strong>: Minimizes reshuffling when nodes are added/removed; each node owns an arc on the hash ring</li>
+        <li><strong>Cross-shard Queries</strong>: Scatter-gather pattern increases latency; denormalize to avoid</li>
+        <li><strong>Rebalancing</strong>: Virtual nodes smooth out load imbalances</li>
+      </ul>
+      <div class="highlight-box">
+        With consistent hashing and \(V\) virtual nodes per physical node, adding a node reassigns only \(\frac{1}{N}\) fraction of keys (vs. reshuffling all with naive hashing).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Schema Evolution Strategies</h3>
+      <p>Production data schemas change over time; handling this gracefully is critical for ML pipelines:</p>
+      <table>
+        <tr><th>Change Type</th><th>Backward Compatible?</th><th>Forward Compatible?</th><th>Handling</th></tr>
+        <tr><td>Add optional column</td><td><span class="badge badge-green">Yes</span></td><td><span class="badge badge-green">Yes</span></td><td>Default value for old rows</td></tr>
+        <tr><td>Remove column</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-green">Yes</span></td><td>Deprecate first; soft delete</td></tr>
+        <tr><td>Rename column</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td><td>Add new + alias old; migrate</td></tr>
+        <tr><td>Change data type</td><td><span class="badge badge-yellow">Depends</span></td><td><span class="badge badge-yellow">Depends</span></td><td>Widen only (int &rarr; long)</td></tr>
+        <tr><td>Add required column</td><td><span class="badge badge-red">No</span></td><td><span class="badge badge-red">No</span></td><td>Avoid; use optional + validation</td></tr>
+      </table>
+      <ul>
+        <li><strong>Avro Schema Registry</strong>: Centralized schema versioning with compatibility checks</li>
+        <li><strong>Iceberg</strong>: Schema evolution tracked in metadata; no data rewrite needed</li>
+        <li><strong>Delta Lake</strong>: <code>mergeSchema</code> option on write; schema enforcement rejects non-conforming writes</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Data Lineage</h3>
+      <p>Tracking how data flows, transforms, and is consumed across the pipeline:</p>
+      <ul>
+        <li><strong>Column-level lineage</strong>: Trace which input columns contribute to each output column</li>
+        <li><strong>Job-level lineage</strong>: DAG of Spark/Flink jobs showing data dependencies</li>
+        <li><strong>Catalog integration</strong>: Apache Atlas, DataHub, Amundsen, OpenLineage spec</li>
+        <li><strong>Impact analysis</strong>: When a source schema changes, identify all downstream consumers</li>
+      </ul>
+      <div class="highlight-box">
+        For ML pipelines, lineage answers: "Which training data version produced this model?" and "Which models are affected if this data source changes?"
+      </div>
+      <p><strong>OpenLineage Standard</strong>: JSON events emitted at run start/complete/fail, describing inputs, outputs, and facets (schema, data quality, SQL).</p>
+    </div>
+
+    <div class="card">
+      <h3>PII Detection &amp; Handling</h3>
+      <p>Personally Identifiable Information must be identified and protected throughout the data lifecycle:</p>
+      <ul>
+        <li><strong>Detection Methods</strong>: Regex patterns, NER models, data profiling, catalog tagging</li>
+        <li><strong>Tokenization</strong>: Replace PII with reversible or irreversible tokens; format-preserving encryption (FPE) maintains data shape</li>
+        <li><strong>Anonymization</strong>: k-anonymity, l-diversity, t-closeness; differential privacy for aggregates</li>
+        <li><strong>Pseudonymization</strong>: Consistent hashing to allow joins without exposing raw PII</li>
+        <li><strong>Data Masking</strong>: Static (at rest) vs dynamic (at query time based on role)</li>
+      </ul>
+      <div class="highlight-box">
+        Differential Privacy guarantee: \( \Pr[\mathcal{M}(D) \in S] \leq e^{\varepsilon} \cdot \Pr[\mathcal{M}(D') \in S] + \delta \) where \(D, D'\) differ in one record, \(\varepsilon\) is the privacy budget, and \(\delta\) is the failure probability.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>GDPR Compliance for Data Pipelines</h3>
+      <p><strong>General Data Protection Regulation</strong> (EU) requirements for data engineering:</p>
+      <ul>
+        <li><strong>Right to Access (Art. 15)</strong>: Export all data associated with a data subject on request</li>
+        <li><strong>Right to Erasure (Art. 17)</strong>: "Right to be forgotten" &mdash; delete all PII across all systems, backups, and derived datasets</li>
+        <li><strong>Data Minimization (Art. 5)</strong>: Collect only what is necessary; enforce retention policies</li>
+        <li><strong>Purpose Limitation</strong>: Data collected for one purpose cannot be repurposed without consent</li>
+        <li><strong>Data Protection Impact Assessment</strong>: Required for high-risk processing (profiling, large-scale PII)</li>
+      </ul>
+      <table>
+        <tr><th>Pipeline Stage</th><th>GDPR Action</th></tr>
+        <tr><td>Ingestion</td><td>Consent tracking, purpose tagging, encryption in transit</td></tr>
+        <tr><td>Storage</td><td>Encryption at rest, access logging, retention TTL</td></tr>
+        <tr><td>Processing</td><td>Pseudonymization, audit trails, lawful basis check</td></tr>
+        <tr><td>Serving/Export</td><td>Access control, data subject request handlers, cross-border checks</td></tr>
+        <tr><td>Deletion</td><td>Cascading deletes across all derived tables and models</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>CCPA Compliance</h3>
+      <p><strong>California Consumer Privacy Act</strong> requirements overlapping with and diverging from GDPR:</p>
+      <ul>
+        <li><strong>Right to Know</strong>: Disclose categories and specific pieces of personal information collected</li>
+        <li><strong>Right to Delete</strong>: Similar to GDPR erasure, with exceptions for legal obligations</li>
+        <li><strong>Right to Opt-Out</strong>: "Do Not Sell My Personal Information" &mdash; must honor and propagate to third parties</li>
+        <li><strong>Non-Discrimination</strong>: Cannot penalize consumers who exercise privacy rights</li>
+        <li><strong>Scope</strong>: Businesses with &gt;$25M revenue, &gt;50K consumers/households, or &gt;50% revenue from selling data</li>
+      </ul>
+      <div class="highlight-box">
+        <strong>Key Difference from GDPR</strong>: CCPA uses opt-out (assume processing is allowed unless consumer opts out) vs GDPR's opt-in (require explicit consent before processing).
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Building Compliant ML Pipelines</h3>
+      <p>Practical engineering patterns to satisfy regulatory requirements:</p>
+      <ol>
+        <li><strong>Data Catalog with PII Tags</strong>: Every column classified as PII / quasi-identifier / non-sensitive at ingestion</li>
+        <li><strong>Deletion Propagation</strong>: Erasure requests trigger cascading deletes through lineage graph; tombstone records for immutable stores</li>
+        <li><strong>Consent-Aware Joins</strong>: Join keys check consent flags before materializing user-level features</li>
+        <li><strong>Audit Logging</strong>: Every data access, transformation, and export logged with timestamp, actor, purpose</li>
+        <li><strong>Retention Automation</strong>: TTL-based partition expiry (e.g., <code>ALTER TABLE SET TBLPROPERTIES ('delta.deletedFileRetentionDuration' = '30 days')</code>)</li>
+        <li><strong>Model Decontamination</strong>: When training data is deleted, retrain affected models or verify the data's influence was negligible via machine unlearning approximations</li>
+      </ol>
+      <div id="plot-compliance-timeline" class="plot-container"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Render KaTeX
+  renderMathInElement(document.body, {
+    delimiters: [
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true },
+      { left: '$$', right: '$$', display: true }
+    ],
+    throwOnError: false
+  });
+
+  // Plotly config
+  const plotBg = '#161b22';
+  const plotGridColor = '#30363d';
+  const plotTextColor = '#e6edf3';
+  const plotAccent = '#58a6ff';
+  const plotLayout = {
+    paper_bgcolor: plotBg,
+    plot_bgcolor: plotBg,
+    font: { color: plotTextColor, family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif' },
+    margin: { t: 40, r: 30, b: 50, l: 60 },
+    xaxis: { gridcolor: plotGridColor, zerolinecolor: plotGridColor },
+    yaxis: { gridcolor: plotGridColor, zerolinecolor: plotGridColor }
+  };
+  const plotConfig = { displayModeBar: false, responsive: true };
+
+  // Plot 1: Latency vs Throughput
+  Plotly.newPlot('plot-latency-throughput', [
+    {
+      x: ['Spark Batch', 'Spark Structured\nStreaming', 'Flink Batch', 'Flink Streaming', 'Kafka Streams'],
+      y: [300000, 5000, 180000, 50, 200],
+      type: 'bar',
+      name: 'Typical Latency (ms)',
+      marker: { color: '#f85149' },
+      yaxis: 'y'
+    },
+    {
+      x: ['Spark Batch', 'Spark Structured\nStreaming', 'Flink Batch', 'Flink Streaming', 'Kafka Streams'],
+      y: [500, 150, 450, 200, 100],
+      type: 'bar',
+      name: 'Throughput (GB/min)',
+      marker: { color: '#58a6ff' },
+      yaxis: 'y2'
+    }
+  ], {
+    ...plotLayout,
+    title: { text: 'Latency vs Throughput by Engine', font: { size: 14 } },
+    barmode: 'group',
+    yaxis: { ...plotLayout.yaxis, title: 'Latency (ms, log)', type: 'log', side: 'left' },
+    yaxis2: { title: 'Throughput (GB/min)', overlaying: 'y', side: 'right', gridcolor: plotGridColor, showgrid: false },
+    legend: { x: 0.01, y: 0.98, bgcolor: 'rgba(0,0,0,0)' },
+    height: 300
+  }, plotConfig);
+
+  // Plot 2: Format compression comparison
+  Plotly.newPlot('plot-format-comparison', [
+    {
+      x: ['Parquet', 'ORC', 'Avro', 'CSV', 'JSON'],
+      y: [0.12, 0.11, 0.28, 1.0, 1.45],
+      type: 'bar',
+      name: 'Relative Size (1.0 = CSV)',
+      marker: {
+        color: ['#58a6ff', '#3fb950', '#d29922', '#8b949e', '#f85149']
+      }
+    }
+  ], {
+    ...plotLayout,
+    title: { text: 'File Size Relative to CSV (lower is better)', font: { size: 14 } },
+    yaxis: { ...plotLayout.yaxis, title: 'Relative Size' },
+    xaxis: { ...plotLayout.xaxis, title: 'Format' },
+    height: 280,
+    showlegend: false
+  }, plotConfig);
+
+  // Plot 3: Compliance timeline
+  Plotly.newPlot('plot-compliance-timeline', [
+    {
+      x: ['GDPR\n(2018)', 'CCPA\n(2020)', 'CPRA\n(2023)', 'EU AI Act\n(2024)', 'DPDP India\n(2025)'],
+      y: [100, 60, 70, 85, 50],
+      type: 'scatter',
+      mode: 'lines+markers+text',
+      text: ['EU', 'California', 'California v2', 'EU', 'India'],
+      textposition: 'top center',
+      textfont: { color: plotTextColor, size: 11 },
+      line: { color: plotAccent, width: 2 },
+      marker: { size: 10, color: plotAccent }
+    }
+  ], {
+    ...plotLayout,
+    title: { text: 'Data Privacy Regulation Impact Score (relative)', font: { size: 14 } },
+    yaxis: { ...plotLayout.yaxis, title: 'Impact Score', range: [0, 120] },
+    height: 280,
+    showlegend: false
+  }, plotConfig);
+</script>
+
+</body>
+</html>

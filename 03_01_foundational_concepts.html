@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Foundational Concepts - Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 80px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  details { cursor: pointer; }
+  details summary { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  details summary:hover { text-decoration: underline; }
+  /* Paradigm diagram styles */
+  .paradigm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 20px; }
+  @media (max-width: 800px) { .paradigm-grid { grid-template-columns: 1fr; } }
+  .paradigm-box { border: 1px solid var(--border); border-radius: 8px; padding: 14px; background: rgba(13,17,23,0.5); }
+  .paradigm-box h4 { font-size: 13px; font-weight: 600; margin-bottom: 10px; color: var(--text); }
+  .paradigm-flow { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+  .paradigm-flow .pf-node { background: var(--surface); border: 1px solid var(--border); padding: 4px 10px; border-radius: 4px; font-size: 11px; color: var(--text); font-weight: 500; }
+  .paradigm-flow .pf-node.pf-input { border-color: var(--accent); color: var(--accent); }
+  .paradigm-flow .pf-node.pf-model { border-color: var(--green); color: var(--green); }
+  .paradigm-flow .pf-node.pf-output { border-color: var(--purple); color: var(--purple); }
+  .paradigm-flow .pf-node.pf-signal { border-color: var(--orange); color: var(--orange); }
+  .paradigm-flow .pf-arrow { color: var(--muted); font-size: 14px; }
+  .paradigm-box .pf-examples { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .paradigm-box .pf-examples strong { color: var(--text); }
+  /* Split diagram styles */
+  .split-diagram { padding: 16px 20px; }
+  .split-bar { display: flex; height: 32px; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+  .split-bar .split-seg { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #0d1117; }
+  .split-pipeline { display: flex; align-items: center; gap: 0; flex-wrap: wrap; margin-top: 12px; }
+  .split-pipeline .sp-step { background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 4px; font-size: 11px; color: var(--muted); text-align: center; }
+  .split-pipeline .sp-arrow { color: var(--muted); font-size: 16px; padding: 0 4px; }
+  /* CV diagram styles */
+  .cv-diagram { padding: 16px 20px; }
+  .cv-fold-row { display: flex; gap: 3px; margin-bottom: 4px; align-items: center; }
+  .cv-fold-row .cv-label { font-size: 11px; color: var(--muted); min-width: 50px; font-weight: 500; }
+  .cv-fold-row .cv-block { flex: 1; height: 24px; border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; }
+  .cv-block.cv-train { background: rgba(88,166,255,0.2); color: var(--accent); }
+  .cv-block.cv-val { background: rgba(210,153,34,0.3); color: var(--orange); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a></div>
+  <h1>ML Foundational Concepts</h1>
+  <p>The core principles that every ML concept builds upon</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="paradigms">Learning Paradigms</div>
+  <div class="tab" data-tab="biasvar">Bias-Variance</div>
+  <div class="tab" data-tab="validation">Validation &amp; Evaluation</div>
+  <div class="tab" data-tab="theory">Theory</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: LEARNING PARADIGMS ===== -->
+<div class="section active" id="sec-paradigms">
+  <div class="grid-2">
+
+    <!-- Card 1: Supervised vs Unsupervised vs Semi-Supervised vs Self-Supervised -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Supervised vs Unsupervised vs Semi-Supervised vs Self-Supervised vs Reinforcement Learning</h3></div>
+      <div class="paradigm-grid">
+        <!-- Supervised -->
+        <div class="paradigm-box" style="border-left: 3px solid var(--accent);">
+          <h4 style="color: var(--accent);">Supervised Learning</h4>
+          <div class="paradigm-flow">
+            <span class="pf-node pf-input">Labeled Data (X, y)</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-model">Model learns f(X) &rarr; y</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-output">Prediction y&#770;</span>
+          </div>
+          <div class="pf-examples"><strong>Examples:</strong> Classification, Regression, Sequence labeling</div>
+        </div>
+        <!-- Unsupervised -->
+        <div class="paradigm-box" style="border-left: 3px solid var(--green);">
+          <h4 style="color: var(--green);">Unsupervised Learning</h4>
+          <div class="paradigm-flow">
+            <span class="pf-node pf-input">Unlabeled Data (X only)</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-model">Model finds structure</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-output">Clusters / Latent Repr.</span>
+          </div>
+          <div class="pf-examples"><strong>Examples:</strong> Clustering, Dimensionality reduction, Anomaly detection</div>
+        </div>
+        <!-- Semi-supervised -->
+        <div class="paradigm-box" style="border-left: 3px solid var(--orange);">
+          <h4 style="color: var(--orange);">Semi-Supervised Learning</h4>
+          <div class="paradigm-flow">
+            <span class="pf-node pf-input">Small labeled + Large unlabeled</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-model">Leverages both</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-output">Better predictions</span>
+          </div>
+          <div class="pf-examples"><strong>Examples:</strong> Pseudo-labeling, Consistency regularization, Label propagation</div>
+        </div>
+        <!-- Self-supervised -->
+        <div class="paradigm-box" style="border-left: 3px solid var(--purple);">
+          <h4 style="color: var(--purple);">Self-Supervised Learning</h4>
+          <div class="paradigm-flow">
+            <span class="pf-node pf-input">Data creates own labels</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-model">Pretext task</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-output">Rich representations</span>
+          </div>
+          <div class="pf-examples"><strong>Examples:</strong> BERT (masked tokens), SimCLR (augmented views), GPT (next token prediction)</div>
+        </div>
+        <!-- Reinforcement Learning -->
+        <div class="paradigm-box" style="border-left: 3px solid var(--pink); grid-column: 1 / -1;">
+          <h4 style="color: var(--pink);">Reinforcement Learning</h4>
+          <div class="paradigm-flow">
+            <span class="pf-node pf-input">State s</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-model">Agent selects action a</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-signal">Environment returns reward r, next state s'</span>
+            <span class="pf-arrow">&rarr;</span>
+            <span class="pf-node pf-output">Learned policy &pi;</span>
+          </div>
+          <div class="pf-examples"><strong>Examples:</strong> Game playing (AlphaGo), Robotics, RLHF for LLMs</div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Detailed comparison and interview notes</summary>
+          <h4>Key Distinctions</h4>
+          <table>
+            <tr><th>Paradigm</th><th>Labels?</th><th>Signal</th><th>Data Requirement</th></tr>
+            <tr><td><strong>Supervised</strong></td><td>Yes (human-provided)</td><td>Explicit (X, y) pairs</td><td>Needs large labeled dataset</td></tr>
+            <tr><td><strong>Unsupervised</strong></td><td>No</td><td>Implicit structure in data</td><td>Abundant unlabeled data</td></tr>
+            <tr><td><strong>Semi-supervised</strong></td><td>Few labeled + many unlabeled</td><td>Both explicit and implicit</td><td>Small labeled + large unlabeled</td></tr>
+            <tr><td><strong>Self-supervised</strong></td><td>Auto-generated from data</td><td>Pretext task objective</td><td>Large corpus, no manual labels</td></tr>
+            <tr><td><strong>Reinforcement</strong></td><td>No (reward signal)</td><td>Delayed reward</td><td>Environment interaction</td></tr>
+          </table>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Self-supervised learning is the dominant paradigm behind modern foundation models (BERT, GPT, CLIP). Understand the pretext tasks: masked language modeling, next-token prediction, contrastive learning. These produce general representations that transfer to downstream tasks via fine-tuning.
+          </div>
+          <div class="warning">
+            <strong>Common confusion:</strong> Semi-supervised and self-supervised are different! Semi-supervised uses a small labeled set plus unlabeled data. Self-supervised creates artificial labels from the data structure itself (no human labels at all during pre-training).
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Supervised: classification, regression</span>
+            <span class="tag tag-prop">Unsupervised: clustering, PCA</span>
+            <span class="tag tag-warn">Semi-supervised: few labels + many unlabeled</span>
+            <span class="tag tag-fw">Self-supervised: BERT, GPT, SimCLR</span>
+            <span class="tag tag-use">RL: policy learning, RLHF</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: Train / Validation / Test Splits -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Training / Validation / Test Splits</h3></div>
+      <div class="split-diagram">
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500;">Typical Split: 70 / 15 / 15</div>
+        <div class="split-bar">
+          <div class="split-seg" style="flex: 70; background: var(--accent);">Train (70%)</div>
+          <div class="split-seg" style="flex: 15; background: var(--orange);">Val (15%)</div>
+          <div class="split-seg" style="flex: 15; background: var(--green);">Test (15%)</div>
+        </div>
+        <div style="font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500;">Alternative: 80 / 10 / 10</div>
+        <div class="split-bar">
+          <div class="split-seg" style="flex: 80; background: var(--accent);">Train (80%)</div>
+          <div class="split-seg" style="flex: 10; background: var(--orange);">Val (10%)</div>
+          <div class="split-seg" style="flex: 10; background: var(--green);">Test (10%)</div>
+        </div>
+        <div style="font-size: 13px; color: var(--muted); font-weight: 600; margin: 16px 0 8px;">Data Pipeline Flow</div>
+        <div class="split-pipeline">
+          <div class="sp-step" style="border-color: var(--muted);">Full Dataset</div>
+          <div class="sp-arrow">&rarr;</div>
+          <div class="sp-step" style="border-color: var(--accent);">Split into Train / Val / Test</div>
+          <div class="sp-arrow">&rarr;</div>
+          <div class="sp-step" style="border-color: var(--accent);">Train model on Train set</div>
+          <div class="sp-arrow">&rarr;</div>
+          <div class="sp-step" style="border-color: var(--orange);">Tune hyperparams on Val set</div>
+          <div class="sp-arrow">&rarr;</div>
+          <div class="sp-step" style="border-color: var(--green);">Final eval on Test set (ONE TIME)</div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Detailed explanation and pitfalls</summary>
+          <h4>Purpose of Each Split</h4>
+          <ul>
+            <li><strong>Training set:</strong> Used to fit model parameters (weights). The model sees this data repeatedly during training.</li>
+            <li><strong>Validation set:</strong> Used to tune hyperparameters (learning rate, regularization strength, architecture choices) and for early stopping. The model never trains on this data.</li>
+            <li><strong>Test set:</strong> Provides an <strong>unbiased</strong> estimate of final model performance. Used ONCE after all decisions are made. Never use for model selection.</li>
+          </ul>
+          <h4>Why a Separate Test Set?</h4>
+          <p>If you tune your model on the validation set and also report performance on it, you are essentially overfitting to the validation set. The test set gives you an honest, unbiased estimate of how the model will perform on truly unseen data.</p>
+          <div class="warning">
+            <strong>Data Leakage:</strong> Information from the test/validation set accidentally influencing training. Examples: normalizing before splitting (statistics leak), feature engineering using full dataset, time-series data shuffled randomly (future leaks into past). <strong>Always split FIRST, then preprocess.</strong>
+          </div>
+          <h4>Stratified Splitting</h4>
+          <p>For imbalanced classes (e.g., 95% negative, 5% positive), random splitting can produce validation/test sets with no positive examples. <strong>Stratified splitting</strong> maintains class proportions in each split.</p>
+          <h4>Time-Based Splitting</h4>
+          <p>For temporal data, <strong>never shuffle</strong>. Use chronological splitting: train on past, validate/test on future. This prevents look-ahead bias where the model sees future data during training.</p>
+          <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"TVT — Train, Validate, Test"</strong> in that order. Train fits parameters, Validation tunes hyperparameters, Test reports final score. <strong>Never go backwards.</strong></div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> NEVER tune on the test set. If asked about model selection, always mention using the validation set for hyperparameter tuning, and the test set strictly for final reporting. Repeated test-set evaluation constitutes implicit data leakage.
+          </div>
+          <div class="tags">
+            <span class="tag tag-warn">Data leakage: split FIRST</span>
+            <span class="tag tag-prop">Stratified split for imbalanced classes</span>
+            <span class="tag tag-use">Time-series: chronological split</span>
+            <span class="tag tag-warn">NEVER tune on test set</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 2: BIAS-VARIANCE ===== -->
+<div class="section" id="sec-biasvar">
+  <div class="grid-2">
+
+    <!-- Card 3: Bias-Variance Tradeoff -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Bias-Variance Tradeoff</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Decomposition</span><span>$$E[(y - \hat{f}(x))^2] = \text{Bias}^2 + \text{Variance} + \text{Irreducible Noise}$$</span></div>
+        <div><span class="eq-name">Bias</span><span>$$\text{Bias}[\hat{f}(x)] = E[\hat{f}(x)] - f(x)$$</span></div>
+        <div><span class="eq-name">Variance</span><span>$$\text{Var}[\hat{f}(x)] = E\left[(\hat{f}(x) - E[\hat{f}(x)])^2\right]$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-biasvar" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Noise level: <input type="range" id="bv-noise" min="0.05" max="0.5" step="0.05" value="0.15"> <span class="val" id="bv-noise-val">0.15</span></label>
+        <button onclick="plotBiasVariance()">Redraw</button>
+      </div>
+      <div class="card-body">
+        <div id="plot-polyfit" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Noise: <input type="range" id="poly-noise" min="0.1" max="1.5" step="0.1" value="0.5"> <span class="val" id="poly-noise-val">0.50</span></label>
+        <button onclick="plotPolyFit()">Redraw</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Deep dive: bias, variance, and their relationship</summary>
+          <h4>Intuition</h4>
+          <ul>
+            <li><strong>Bias</strong> measures how far off the model's average prediction is from the true value. High bias = the model consistently misses the target (underfitting).</li>
+            <li><strong>Variance</strong> measures how much predictions fluctuate across different training sets. High variance = the model is very sensitive to the specific training data (overfitting).</li>
+            <li><strong>Irreducible noise</strong> ($\sigma^2$) is the inherent randomness in the data that no model can eliminate.</li>
+          </ul>
+          <h4>The Tradeoff</h4>
+          <ul>
+            <li>Simple models (linear regression, shallow trees): <strong>high bias, low variance</strong>. Consistent but inaccurate.</li>
+            <li>Complex models (deep nets, high-degree polynomials): <strong>low bias, high variance</strong>. Accurate on training data but unstable.</li>
+            <li>The <strong>sweet spot</strong> minimizes total error (bias&sup2; + variance).</li>
+          </ul>
+          <h4>Relationship to Regularization and Ensembles</h4>
+          <ul>
+            <li><strong>Regularization</strong> (L1, L2, dropout) intentionally increases bias to reduce variance &mdash; constrains the model to simpler solutions.</li>
+            <li><strong>Bagging</strong> (Random Forest) reduces variance by averaging many high-variance models.</li>
+            <li><strong>Boosting</strong> (XGBoost, AdaBoost) reduces bias by sequentially correcting errors of weak learners.</li>
+          </ul>
+          <h4>Plot Explanation</h4>
+          <p><strong>Top plot:</strong> Classic U-shaped test error curve. As model complexity increases, training error decreases monotonically, but test error first decreases then increases. The gap between them is the overfitting zone. Bias&sup2; (decreasing) and variance (increasing) are shown as stacked areas.</p>
+          <p><strong>Bottom plot:</strong> Polynomial fits of degree 1 (linear, underfitting), 3, 9, and 15 (overfitting) on noisy sine data. Observe how degree-1 misses the pattern, degree-3 captures it well, and degree-15 oscillates wildly through every noise point.</p>
+          <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"BUFF — Bias Up, Flexibility Flat."</strong> High bias means underfitting: the model is too simple (flat/rigid) to capture the true pattern. Conversely, <strong>"VENOM — Variance Explodes, Noise Overfits Model"</strong> — high variance means the model memorizes noise.</div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Be ready to sketch the U-shaped curve and explain why test error goes up. The key insight: as you add complexity, you are fitting the training noise, not the true signal.
+          </div>
+          <div class="highlight">
+            <strong>💡 Occam's Razor:</strong> Among models with similar performance, prefer the <strong>simpler</strong> one. Simpler models generalize better because they have lower variance. This is the philosophical basis behind regularization — we penalize complexity to favor parsimonious solutions. In ML terms: if a linear model and a 15-degree polynomial achieve similar validation error, always pick the linear model.
+          </div>
+          <div class="tags">
+            <span class="tag tag-warn">Underfitting = high bias</span>
+            <span class="tag tag-warn">Overfitting = high variance</span>
+            <span class="tag tag-prop">Regularization trades variance for bias</span>
+            <span class="tag tag-use">Bagging reduces variance</span>
+            <span class="tag tag-use">Boosting reduces bias</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 4: Underfitting & Overfitting -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Underfitting &amp; Overfitting: Diagnosis and Remedies</h3></div>
+      <div class="desc" style="border-top: none;">
+        <table>
+          <tr>
+            <th>Symptom</th>
+            <th>Diagnosis</th>
+            <th>Remedies</th>
+          </tr>
+          <tr>
+            <td>High training error<br>High test error<br>Small gap between them</td>
+            <td style="color: var(--accent);"><strong>Underfitting</strong><br>(High Bias)</td>
+            <td>
+              <ul>
+                <li>Add more features / feature engineering</li>
+                <li>Use a more complex model</li>
+                <li>Reduce regularization strength</li>
+                <li>Train longer (more epochs)</li>
+                <li>Try non-linear models</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td>Low training error<br>High test error<br><strong>Large gap</strong> between them</td>
+            <td style="color: var(--red);"><strong>Overfitting</strong><br>(High Variance)</td>
+            <td>
+              <ul>
+                <li>Get more training data</li>
+                <li>Regularization (L1, L2, Dropout, Weight decay)</li>
+                <li>Simplify the model (fewer layers/parameters)</li>
+                <li>Early stopping</li>
+                <li>Data augmentation</li>
+                <li>Ensemble methods (bagging)</li>
+                <li>Cross-validation for model selection</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td>Low training error<br>Low test error<br>Small gap</td>
+            <td style="color: var(--green);"><strong>Good Fit</strong></td>
+            <td>Model generalizes well. Monitor for drift over time.</td>
+          </tr>
+        </table>
+        <div class="warning">
+          <strong>Practical note:</strong> In deep learning, the classical bias-variance tradeoff is nuanced. Very large models (overparameterized) can sometimes generalize well even with zero training error &mdash; the "double descent" phenomenon. Still, the diagnostic framework (compare train vs test error) remains the most practical tool.
+        </div>
+        <div class="tags">
+          <span class="tag tag-warn">Large train-test gap = overfitting</span>
+          <span class="tag tag-prop">More data is the best cure for overfitting</span>
+          <span class="tag tag-use">Early stopping: free regularization</span>
+          <span class="tag tag-fw">Double descent in deep learning</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 3: VALIDATION & EVALUATION ===== -->
+<div class="section" id="sec-validation">
+  <div class="grid-2">
+
+    <!-- Card 5: Cross-Validation -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Cross-Validation</h3></div>
+      <div class="cv-diagram">
+        <div style="font-size: 13px; color: var(--text); font-weight: 600; margin-bottom: 10px;">5-Fold Cross-Validation</div>
+        <div class="cv-fold-row">
+          <span class="cv-label">Fold 1</span>
+          <div class="cv-block cv-val">Val</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+        </div>
+        <div class="cv-fold-row">
+          <span class="cv-label">Fold 2</span>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-val">Val</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+        </div>
+        <div class="cv-fold-row">
+          <span class="cv-label">Fold 3</span>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-val">Val</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+        </div>
+        <div class="cv-fold-row">
+          <span class="cv-label">Fold 4</span>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-val">Val</div>
+          <div class="cv-block cv-train">Train</div>
+        </div>
+        <div class="cv-fold-row">
+          <span class="cv-label">Fold 5</span>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-train">Train</div>
+          <div class="cv-block cv-val">Val</div>
+        </div>
+        <div style="font-size: 11px; color: var(--muted); margin-top: 8px; text-align: center;">Final score = average of all 5 validation scores &plusmn; standard deviation</div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Variants and when to use each</summary>
+          <h4>K-Fold Cross-Validation</h4>
+          <ul>
+            <li>Divide data into $k$ equally-sized parts (folds).</li>
+            <li>For each fold $i$: train on all folds except $i$, validate on fold $i$.</li>
+            <li>Repeat $k$ times, average all validation scores.</li>
+            <li><strong>Typical values:</strong> $k = 5$ or $k = 10$. Higher $k$ = less bias but more variance and cost.</li>
+          </ul>
+          <h4>Stratified K-Fold</h4>
+          <ul>
+            <li>Preserves the class distribution in each fold.</li>
+            <li><strong>Essential</strong> for imbalanced datasets (e.g., fraud detection with 1% positive rate).</li>
+            <li>Without stratification, some folds may have zero positive examples.</li>
+          </ul>
+          <h4>Leave-One-Out (LOO)</h4>
+          <ul>
+            <li>Special case: $k = n$ (each fold has exactly 1 sample).</li>
+            <li>Minimum bias (trained on $n-1$ samples) but maximum variance and very expensive.</li>
+            <li>Useful only for very small datasets.</li>
+          </ul>
+          <h4>Time-Series Split</h4>
+          <ul>
+            <li><strong>Expanding window:</strong> Train on $[0, t]$, validate on $[t+1, t+h]$, then expand: train on $[0, t+h]$, validate on $[t+h+1, t+2h]$, etc.</li>
+            <li><strong>Sliding window:</strong> Fixed-size training window moves forward in time.</li>
+            <li><strong>Critical rule:</strong> Never shuffle time-series data. Never let future leak into training.</li>
+          </ul>
+          <h4>Nested Cross-Validation</h4>
+          <ul>
+            <li><strong>Outer loop:</strong> Model selection / final performance estimate ($k_1$ folds).</li>
+            <li><strong>Inner loop:</strong> Hyperparameter tuning ($k_2$ folds within each outer training set).</li>
+            <li>Provides an unbiased estimate of the model's generalization when both model selection and hyperparameter tuning are involved.</li>
+          </ul>
+          <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"SLoTs"</strong> — <strong>S</strong>tratified for imbalanced, <strong>L</strong>eave-one-out for tiny datasets, <strong>T</strong>ime-series split for temporal data, <strong>s</strong>tandard k-fold for everything else.</div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Know when to use which variant. Standard k-fold for most tabular data, stratified for imbalanced, time-series split for temporal data, nested CV for rigorous model comparison.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">k=5 or 10 typical</span>
+            <span class="tag tag-prop">Stratified for imbalanced data</span>
+            <span class="tag tag-warn">Time-series: no shuffle, no future leakage</span>
+            <span class="tag tag-fw">Nested CV: unbiased model selection</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 6: No Free Lunch Theorem -->
+    <div class="card">
+      <div class="card-header"><h3>No Free Lunch Theorem</h3></div>
+      <div class="desc" style="border-top: none;">
+        <details>
+          <summary>What it says and why it matters</summary>
+          <h4>Statement</h4>
+          <p>No single learning algorithm is universally best across <strong>all possible</strong> problems. Averaged over all conceivable data distributions, any two algorithms perform equally well.</p>
+          <h4>Implications</h4>
+          <ul>
+            <li>There is no "best" algorithm &mdash; only algorithms that are better for <strong>specific problem structures</strong>.</li>
+            <li>Algorithm choice depends on assumptions about the data (smoothness, linearity, sparsity, etc.).</li>
+            <li>You <strong>must validate on your data</strong>. A method that works brilliantly on one domain may fail on another.</li>
+            <li>This justifies <strong>trying multiple models</strong> and using cross-validation to select the best one for your specific problem.</li>
+          </ul>
+          <h4>Practical Takeaway</h4>
+          <p>Don't ask "what's the best ML algorithm?" Ask "what's the best algorithm <strong>for my problem</strong>, given the data characteristics, constraints, and prior knowledge I have?"</p>
+          <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"No Free Lunch = No Free Laziness"</strong> — you can't be lazy and assume one model works everywhere. You must always validate on your specific data.</div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> NFL is often cited to explain why ML is empirical. Mention it when discussing model selection strategy: always benchmark multiple approaches and let the data decide.
+          </div>
+          <div class="tags">
+            <span class="tag tag-warn">No universal best algorithm</span>
+            <span class="tag tag-prop">Domain knowledge matters</span>
+            <span class="tag tag-use">Always validate on your data</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 7: Curse of Dimensionality -->
+    <div class="card">
+      <div class="card-header"><h3>Curse of Dimensionality</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Volume ratio</span><span>$$\frac{V_{\text{sphere}}}{V_{\text{cube}}} = \frac{\pi^{d/2}}{2^d \,\Gamma(d/2+1)} \to 0 \text{ as } d \to \infty$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-curse" class="plot"></div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Why high dimensions break everything</summary>
+          <h4>Core Problem</h4>
+          <p>As the number of dimensions $d$ increases:</p>
+          <ul>
+            <li><strong>Data becomes sparse:</strong> Fixed number of data points become exponentially spread out. To maintain the same density, you need exponentially more data.</li>
+            <li><strong>Distances become meaningless:</strong> In high dimensions, all pairwise distances converge to roughly the same value. The concept of "nearest neighbor" breaks down.</li>
+            <li><strong>Volume concentrates near the surface:</strong> Most of the volume of a high-dimensional hypersphere is concentrated in a thin shell near the surface.</li>
+          </ul>
+          <h4>Impact on Algorithms</h4>
+          <ul>
+            <li><strong>KNN:</strong> Breaks down because all points appear equidistant. Predictions become unreliable.</li>
+            <li><strong>Distance-based methods</strong> (K-means, SVM with RBF kernel): Suffer from meaningless distances.</li>
+            <li><strong>Density estimation:</strong> Becomes impossible without exponentially more data.</li>
+          </ul>
+          <h4>Remedies</h4>
+          <ul>
+            <li><strong>Feature selection:</strong> Remove irrelevant features (filter, wrapper, embedded methods).</li>
+            <li><strong>Dimensionality reduction:</strong> PCA, t-SNE, UMAP, autoencoders.</li>
+            <li><strong>Regularization:</strong> L1 (Lasso) induces sparsity, effectively doing feature selection.</li>
+            <li><strong>Domain knowledge:</strong> Engineer fewer, more meaningful features.</li>
+          </ul>
+          <h4>Plot Explanation</h4>
+          <p>The plot shows two things: (1) the volume of a unit hypersphere relative to the enclosing unit hypercube, which vanishes rapidly, and (2) the fraction of randomly sampled points that fall within the hypersphere, illustrating how data "escapes" to corners in high dimensions.</p>
+          <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"More dimensions = more emptiness."</strong> Think of it as: in 1D, 10 points cover a line well. In 100D, you'd need $10^{100}$ points for the same coverage. Data becomes lonely in high dimensions.</div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> A classic question is "why does KNN fail in high dimensions?" Answer: all distances converge, so the nearest neighbor is almost as far as the farthest point. The ratio of nearest to farthest distance approaches 1.
+          </div>
+          <div class="tags">
+            <span class="tag tag-warn">High-d: sparse data</span>
+            <span class="tag tag-warn">KNN breaks down</span>
+            <span class="tag tag-prop">Feature selection / PCA</span>
+            <span class="tag tag-use">Regularization helps</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 4: THEORY ===== -->
+<div class="section" id="sec-theory">
+  <div class="grid-2">
+
+    <!-- Card 8: Inductive Bias -->
+    <div class="card">
+      <div class="card-header"><h3>Inductive Bias</h3></div>
+      <div class="desc" style="border-top: none;">
+        <details>
+          <summary>Assumptions every algorithm makes</summary>
+          <h4>Definition</h4>
+          <p>The set of assumptions a learning algorithm uses to predict outputs for unseen inputs. Without inductive bias, generalization is impossible (cf. No Free Lunch).</p>
+          <h4>Every Algorithm Has One</h4>
+          <table>
+            <tr><th>Algorithm</th><th>Inductive Bias</th></tr>
+            <tr><td>Linear Regression</td><td>Relationship between features and target is linear</td></tr>
+            <tr><td>Decision Trees</td><td>Axis-aligned splits are sufficient; shorter trees preferred (Occam's razor)</td></tr>
+            <tr><td>KNN</td><td>Similar inputs have similar outputs (smoothness / locality)</td></tr>
+            <tr><td>CNNs</td><td>Spatial locality and translation invariance (local patterns matter, same pattern anywhere)</td></tr>
+            <tr><td>RNNs/LSTMs</td><td>Sequential/temporal dependencies matter</td></tr>
+            <tr><td>Transformers</td><td>Attention over all positions is sufficient; no strong locality prior</td></tr>
+            <tr><td>SVMs</td><td>Maximum margin classifier generalizes best</td></tr>
+          </table>
+          <h4>Bias Strength Tradeoff</h4>
+          <ul>
+            <li><strong>Stronger bias</strong> (e.g., linear model): Learns faster from less data, but can be wrong if assumptions don't hold. Low variance, potentially high bias.</li>
+            <li><strong>Weaker bias</strong> (e.g., deep neural net): More flexible, can model complex functions, but needs much more data. Low bias, potentially high variance.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> When asked "why use X model over Y?", frame it in terms of inductive bias. CNNs work for images because their bias (locality, translation invariance) matches image structure. Transformers work for language because attention captures long-range dependencies without assuming locality.
+          </div>
+          <div class="tags">
+            <span class="tag tag-prop">Every algorithm has one</span>
+            <span class="tag tag-use">CNNs: spatial locality</span>
+            <span class="tag tag-use">Transformers: global attention</span>
+            <span class="tag tag-warn">Stronger bias = less data needed</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 9: PAC Learning & VC Dimension -->
+    <div class="card">
+      <div class="card-header"><h3>PAC Learning &amp; VC Dimension (Conceptual)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">PAC Bound</span><span>$$P\!\left(|L_{\text{true}} - L_{\text{empirical}}| \leq \epsilon\right) \geq 1 - \delta$$</span></div>
+        <div><span class="eq-name">VC Bound</span><span>$$L_{\text{true}} \leq L_{\text{empirical}} + \sqrt{\frac{d_{VC}\!\left(\log\!\left(\frac{2n}{d_{VC}}\right) + 1\right) - \log\!\left(\frac{\delta}{4}\right)}{n}}$$</span></div>
+      </div></div>
+      <div class="desc">
+        <details>
+          <summary>Sample complexity and model capacity theory</summary>
+          <h4>PAC Learning (Probably Approximately Correct)</h4>
+          <ul>
+            <li>A model is PAC-learnable if there exists an algorithm that, given enough samples $n$, can find a hypothesis with true error at most $\epsilon$ with probability at least $1 - \delta$.</li>
+            <li><strong>Sample complexity:</strong> How many training examples $n$ do you need to achieve a given accuracy ($\epsilon$) and confidence ($\delta$)?</li>
+            <li>More complex hypothesis spaces need more samples to learn reliably.</li>
+          </ul>
+          <h4>VC Dimension (Vapnik-Chervonenkis)</h4>
+          <ul>
+            <li><strong>Definition:</strong> The maximum number of points that can be <strong>shattered</strong> (correctly classified in all possible labelings) by a hypothesis class.</li>
+            <li><strong>Linear classifier in $\mathbb{R}^d$:</strong> VC dimension = $d + 1$. A line in 2D can shatter 3 points but not 4.</li>
+            <li><strong>Higher VC dim</strong> = model can fit more complex patterns, but also needs more data to generalize.</li>
+          </ul>
+          <h4>Practical Significance</h4>
+          <ul>
+            <li>The VC bound gives a theoretical upper bound on generalization error: $L_{\text{true}} \leq L_{\text{train}} + \text{complexity term}$.</li>
+            <li>The complexity term grows with $d_{VC}$ and shrinks with $n$ &mdash; more data tightens the bound.</li>
+            <li>This provides <strong>theoretical justification for regularization</strong>: by constraining model complexity (reducing effective VC dim), we tighten the generalization bound.</li>
+            <li>In practice, VC bounds are very loose for deep networks (VC dim is astronomical), so other tools (Rademacher complexity, PAC-Bayes) are used.</li>
+          </ul>
+          <h4>Key Numbers to Remember</h4>
+          <ul>
+            <li><strong>Linear classifier in $\mathbb{R}^d$:</strong> VC dim = $d + 1$. (A line in 2D shatters 3 points but not 4.)</li>
+            <li><strong>k-nearest neighbors:</strong> VC dim = $\infty$ (can shatter any finite set with $k=1$).</li>
+            <li><strong>Finite hypothesis class $|H|$:</strong> VC dim $\leq \log_2|H|$.</li>
+          </ul>
+          <div class="highlight"><strong>🧠 Mnemonic:</strong> <strong>"VC = Versatility Count"</strong> — it counts how many different labelings a model can perfectly fit. Higher VC dim = more versatile but needs more data to avoid overfitting.</div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> You likely won't be asked to derive VC bounds, but know the intuition: VC dimension measures model capacity (how complex the patterns it can represent). More capacity requires more data. This is the theoretical basis for the bias-variance tradeoff.
+          </div>
+          <div class="highlight">
+            <strong>Interview tip:</strong> The PAC framework connects sample complexity to generalization: to achieve error $\leq \epsilon$ with confidence $1 - \delta$, you need $n = O\!\left(\frac{d_{VC}}{\epsilon^2}\log\frac{1}{\delta}\right)$ samples. More complex models (higher $d_{VC}$) need more data.
+          </div>
+          <div class="tags">
+            <span class="tag tag-fw">Theoretical foundations</span>
+            <span class="tag tag-use">Sample complexity</span>
+            <span class="tag tag-prop">VC dim: model capacity measure</span>
+            <span class="tag tag-warn">VC bounds are loose for deep nets</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div> <!-- /content -->
+
+<script>
+// ===== TAB SWITCHING =====
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ===== KATEX RENDERING =====
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof renderMathInElement === 'function') {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+});
+
+// ===== PLOTLY THEME =====
+const plotBg = '#0d1117';
+const gridColor = '#21262d';
+const textColor = '#8b949e';
+const plotLayout = {
+  paper_bgcolor: plotBg, plot_bgcolor: plotBg,
+  font: { color: textColor, family: '-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif', size: 12 },
+  margin: { t: 40, r: 24, b: 44, l: 52 },
+  xaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  yaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  legend: { bgcolor: 'rgba(0,0,0,0)', font: { size: 11 } }
+};
+
+// ===== PLOT 1: BIAS-VARIANCE TRADEOFF CURVE =====
+function plotBiasVariance() {
+  const noiseLevel = parseFloat(document.getElementById('bv-noise').value);
+  document.getElementById('bv-noise-val').textContent = noiseLevel.toFixed(2);
+
+  const n = 50;
+  const complexity = [];
+  const bias2 = [];
+  const variance = [];
+  const trainError = [];
+  const testError = [];
+  const irreducible = [];
+
+  for (let i = 0; i < n; i++) {
+    const x = (i + 1) / n * 10;
+    complexity.push(x);
+    const b2 = 2.0 * Math.exp(-0.5 * x);
+    const v = 0.02 * Math.exp(0.35 * x);
+    const sigma2 = noiseLevel * noiseLevel;
+    bias2.push(b2);
+    variance.push(v);
+    irreducible.push(sigma2);
+    trainError.push(Math.max(0.01, b2 + sigma2 - v * 0.3));
+    testError.push(b2 + v + sigma2);
+  }
+
+  const traces = [
+    { x: complexity, y: testError, name: 'Test Error (total)', line: { color: '#f85149', width: 2.5 }, mode: 'lines' },
+    { x: complexity, y: trainError, name: 'Training Error', line: { color: '#58a6ff', width: 2, dash: 'dash' }, mode: 'lines' },
+    { x: complexity, y: bias2, name: 'Bias\u00B2', line: { color: '#d29922', width: 1.5, dash: 'dot' }, mode: 'lines', fill: 'tozeroy', fillcolor: 'rgba(210,153,34,0.08)' },
+    { x: complexity, y: variance, name: 'Variance', line: { color: '#bc8cff', width: 1.5, dash: 'dot' }, mode: 'lines', fill: 'tozeroy', fillcolor: 'rgba(188,140,255,0.08)' },
+    { x: complexity, y: irreducible, name: 'Irreducible Noise (\u03C3\u00B2)', line: { color: '#8b949e', width: 1, dash: 'dashdot' }, mode: 'lines' }
+  ];
+
+  // Find optimal complexity
+  let minTestIdx = 0;
+  for (let i = 1; i < testError.length; i++) {
+    if (testError[i] < testError[minTestIdx]) minTestIdx = i;
+  }
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Bias-Variance Tradeoff', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Model Complexity' },
+    yaxis: { ...plotLayout.yaxis, title: 'Error', rangemode: 'tozero' },
+    shapes: [{
+      type: 'line', x0: complexity[minTestIdx], x1: complexity[minTestIdx], y0: 0, y1: testError[minTestIdx] + 0.3,
+      line: { color: '#3fb950', width: 1.5, dash: 'dash' }
+    }],
+    annotations: [{
+      x: complexity[minTestIdx], y: testError[minTestIdx] + 0.35, text: 'Optimal',
+      showarrow: false, font: { color: '#3fb950', size: 11 }
+    }, {
+      x: 1.5, y: Math.max(...testError) * 0.75, text: 'Underfitting<br>Zone',
+      showarrow: false, font: { color: '#d29922', size: 10 }
+    }, {
+      x: 8.5, y: Math.max(...testError) * 0.75, text: 'Overfitting<br>Zone',
+      showarrow: false, font: { color: '#f85149', size: 10 }
+    }]
+  };
+
+  Plotly.newPlot('plot-biasvar', traces, layout, { responsive: true, displayModeBar: false });
+}
+
+// ===== PLOT 2: POLYNOMIAL FITS =====
+function plotPolyFit() {
+  const noise = parseFloat(document.getElementById('poly-noise').value);
+  document.getElementById('poly-noise-val').textContent = noise.toFixed(2);
+
+  // Generate noisy data from a sine curve
+  const nPoints = 30;
+  const xData = [];
+  const yData = [];
+  const seed = 42;
+  // Simple seeded pseudo-random
+  function seededRandom(s) {
+    let x = Math.sin(s) * 10000;
+    return x - Math.floor(x);
+  }
+
+  for (let i = 0; i < nPoints; i++) {
+    const x = i / (nPoints - 1) * 2 * Math.PI;
+    const y = Math.sin(x) + (seededRandom(seed + i) - 0.5) * 2 * noise;
+    xData.push(x);
+    yData.push(y);
+  }
+
+  // Polynomial fitting using normal equations (Vandermonde matrix)
+  function polyFit(xs, ys, degree) {
+    const n = xs.length;
+    const cols = degree + 1;
+    // Build Vandermonde matrix
+    const V = [];
+    for (let i = 0; i < n; i++) {
+      const row = [];
+      for (let j = 0; j < cols; j++) {
+        row.push(Math.pow(xs[i], j));
+      }
+      V.push(row);
+    }
+    // V^T * V
+    const VtV = [];
+    for (let i = 0; i < cols; i++) {
+      VtV.push([]);
+      for (let j = 0; j < cols; j++) {
+        let s = 0;
+        for (let k = 0; k < n; k++) s += V[k][i] * V[k][j];
+        VtV[i].push(s);
+      }
+    }
+    // V^T * y
+    const Vty = [];
+    for (let i = 0; i < cols; i++) {
+      let s = 0;
+      for (let k = 0; k < n; k++) s += V[k][i] * ys[k];
+      Vty.push(s);
+    }
+    // Solve via Gaussian elimination
+    const A = VtV.map((row, i) => [...row, Vty[i]]);
+    for (let i = 0; i < cols; i++) {
+      let maxRow = i;
+      for (let k = i + 1; k < cols; k++) {
+        if (Math.abs(A[k][i]) > Math.abs(A[maxRow][i])) maxRow = k;
+      }
+      [A[i], A[maxRow]] = [A[maxRow], A[i]];
+      if (Math.abs(A[i][i]) < 1e-12) continue;
+      for (let k = i + 1; k < cols; k++) {
+        const f = A[k][i] / A[i][i];
+        for (let j = i; j <= cols; j++) A[k][j] -= f * A[i][j];
+      }
+    }
+    const coeffs = new Array(cols).fill(0);
+    for (let i = cols - 1; i >= 0; i--) {
+      coeffs[i] = A[i][cols];
+      for (let j = i + 1; j < cols; j++) coeffs[i] -= A[i][j] * coeffs[j];
+      coeffs[i] /= A[i][i];
+    }
+    return coeffs;
+  }
+
+  function polyEval(coeffs, x) {
+    let y = 0;
+    for (let i = 0; i < coeffs.length; i++) y += coeffs[i] * Math.pow(x, i);
+    return y;
+  }
+
+  const degrees = [1, 3, 9, 15];
+  const colors = ['#d29922', '#3fb950', '#58a6ff', '#f85149'];
+  const labels = ['Degree 1 (underfit)', 'Degree 3 (good)', 'Degree 9', 'Degree 15 (overfit)'];
+
+  const xSmooth = [];
+  for (let i = 0; i <= 200; i++) xSmooth.push(i / 200 * 2 * Math.PI);
+
+  // True function
+  const yTrue = xSmooth.map(x => Math.sin(x));
+
+  const traces = [
+    { x: xData, y: yData, mode: 'markers', name: 'Noisy Data', marker: { color: '#e6edf3', size: 6, opacity: 0.6 } },
+    { x: xSmooth, y: yTrue, mode: 'lines', name: 'True: sin(x)', line: { color: '#8b949e', width: 1, dash: 'dash' } }
+  ];
+
+  degrees.forEach((deg, idx) => {
+    const coeffs = polyFit(xData, yData, deg);
+    const yFit = xSmooth.map(x => {
+      const v = polyEval(coeffs, x);
+      return Math.max(-4, Math.min(4, v)); // clamp for visual sanity
+    });
+    traces.push({
+      x: xSmooth, y: yFit, mode: 'lines', name: labels[idx],
+      line: { color: colors[idx], width: 2 }
+    });
+  });
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Polynomial Fits: Underfitting to Overfitting', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'x', range: [0, 2 * Math.PI] },
+    yaxis: { ...plotLayout.yaxis, title: 'y', range: [-3, 3] },
+  };
+
+  Plotly.newPlot('plot-polyfit', traces, layout, { responsive: true, displayModeBar: false });
+}
+
+// ===== PLOT 3: CURSE OF DIMENSIONALITY =====
+function plotCurse() {
+  const dims = [];
+  const volumeRatio = [];
+  const pointDensity = [];
+
+  // Gamma function approximation (Stirling's for large values, lookup for small)
+  function lnGamma(z) {
+    if (z < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * z)) - lnGamma(1 - z);
+    z -= 1;
+    const g = 7;
+    const c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313,
+      -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    let x = c[0];
+    for (let i = 1; i < g + 2; i++) x += c[i] / (z + i);
+    const t = z + g + 0.5;
+    return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  }
+
+  for (let d = 1; d <= 50; d++) {
+    dims.push(d);
+    // V_sphere / V_cube = pi^(d/2) / (2^d * Gamma(d/2 + 1))
+    const logRatio = (d / 2) * Math.log(Math.PI) - d * Math.log(2) - lnGamma(d / 2 + 1);
+    volumeRatio.push(Math.exp(logRatio));
+
+    // Effective "density" with N=1000 points: proxy is (N)^(1/d)
+    // Fraction of axis covered by 1000 points in d-dim unit hypercube
+    const N = 1000;
+    const coverage = Math.pow(N, 1 / d) / Math.pow(N, 1); // normalize to d=1
+    pointDensity.push(Math.pow(0.1, d / 5)); // exponential decay in density
+  }
+
+  const traces = [
+    {
+      x: dims, y: volumeRatio, name: 'V(sphere) / V(cube)',
+      line: { color: '#58a6ff', width: 2.5 }, mode: 'lines+markers',
+      marker: { size: 4 }, yaxis: 'y'
+    },
+    {
+      x: dims, y: pointDensity, name: 'Relative data density (N=1000)',
+      line: { color: '#f85149', width: 2, dash: 'dash' }, mode: 'lines',
+      yaxis: 'y2'
+    }
+  ];
+
+  const layout = {
+    ...plotLayout,
+    title: { text: 'Curse of Dimensionality', font: { size: 14, color: '#e6edf3' } },
+    xaxis: { ...plotLayout.xaxis, title: 'Dimensions (d)' },
+    yaxis: { ...plotLayout.yaxis, title: 'Volume Ratio', side: 'left', rangemode: 'tozero' },
+    yaxis2: {
+      title: 'Relative Density', overlaying: 'y', side: 'right',
+      gridcolor: gridColor, zerolinecolor: gridColor,
+      rangemode: 'tozero', showgrid: false
+    },
+    legend: { ...plotLayout.legend, x: 0.5, y: 1.0, xanchor: 'center' }
+  };
+
+  Plotly.newPlot('plot-curse', traces, layout, { responsive: true, displayModeBar: false });
+}
+
+// ===== SLIDER LISTENERS =====
+document.getElementById('bv-noise').addEventListener('input', function() {
+  document.getElementById('bv-noise-val').textContent = parseFloat(this.value).toFixed(2);
+});
+document.getElementById('poly-noise').addEventListener('input', function() {
+  document.getElementById('poly-noise-val').textContent = parseFloat(this.value).toFixed(2);
+});
+
+// ===== INIT PLOTS =====
+plotBiasVariance();
+plotPolyFit();
+plotCurse();
+</script>
+
+</body>
+</html>

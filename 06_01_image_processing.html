@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Processing Basics - Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 80px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .controls select { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  details { cursor: pointer; }
+  details summary { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  details summary:hover { text-decoration: underline; }
+  .kernel-grid { display: inline-grid; grid-template-columns: repeat(3, 48px); gap: 2px; margin: 8px 0; }
+  .kernel-cell { background: rgba(88,166,255,0.08); border: 1px solid var(--border); padding: 6px; text-align: center; font-family: monospace; font-size: 12px; color: var(--text); border-radius: 3px; }
+  .kernel-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .kernel-group { display: inline-block; margin-right: 24px; margin-bottom: 12px; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a></div>
+  <h1>Image Processing Basics</h1>
+  <p>Color spaces, filtering, and edge detection &mdash; the preprocessing layer of computer vision</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="color">Color &amp; Representation</div>
+  <div class="tab" data-tab="filtering">Filtering &amp; Edges</div>
+  <div class="tab" data-tab="histogram">Histogram &amp; Enhancement</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: COLOR & REPRESENTATION ===== -->
+<div class="section active" id="sec-color">
+  <div class="grid-2">
+
+    <!-- Card 1: Color Spaces -->
+    <div class="card">
+      <div class="card-header"><h3>Color Spaces</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">RGB</span><span>$$\text{pixel} = (R, G, B), \quad R,G,B \in [0, 255]$$</span></div>
+        <div><span class="eq-name">Grayscale</span><span>$$Y = 0.299R + 0.587G + 0.114B$$</span></div>
+        <div><span class="eq-name">HSV</span><span>$$H \in [0^\circ, 360^\circ], \quad S, V \in [0, 1]$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-colorspace" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>View:
+          <select id="cs-view">
+            <option value="rgb">RGB Cube</option>
+            <option value="hsv">HSV Cylinder</option>
+          </select>
+        </label>
+        <button onclick="updateColorPlot()">Update</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Color spaces deep dive</summary>
+          <h4>Color Space Overview</h4>
+          <ul>
+            <li><strong>RGB</strong>: 3 channels (Red, Green, Blue), each 0&ndash;255. Additive color model. Default in most cameras and displays. Not ideal for color-based segmentation because brightness is entangled with color.</li>
+            <li><strong>HSV</strong>: Hue (color type), Saturation (color purity), Value (brightness). Far better for color-based tasks (e.g., detecting "red objects") because hue is separated from brightness.</li>
+            <li><strong>Grayscale</strong>: Single channel, 0&ndash;255. Reduces computational cost 3x. Sufficient when color is not informative (e.g., OCR, edge detection).</li>
+            <li><strong>LAB</strong>: L (lightness), A (green-red), B (blue-yellow). Perceptually uniform &mdash; equal numerical differences correspond to equal perceived differences. Used in color transfer and image quality metrics.</li>
+            <li><strong>YCbCr</strong>: Y (luminance), Cb (blue-difference chroma), Cr (red-difference chroma). Used in JPEG and MPEG compression. Separates luminance from chrominance, allowing aggressive chroma subsampling (4:2:0) since human vision is less sensitive to color detail than brightness.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> Know when to use which color space. HSV for color-based filtering/segmentation, LAB for perceptual comparisons, grayscale for edge detection and classical CV features (SIFT, HOG).
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Preprocessing</span>
+            <span class="tag tag-fw">OpenCV: cv2.cvtColor</span>
+            <span class="tag tag-prop">3 channels (RGB/HSV)</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: Image as Tensor -->
+    <div class="card">
+      <div class="card-header"><h3>Image as Tensor</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Single image</span><span>$$\mathbf{X} \in \mathbb{R}^{H \times W \times C}$$</span></div>
+        <div><span class="eq-name">Batch (PyTorch)</span><span>$$\mathbf{B} \in \mathbb{R}^{N \times C \times H \times W}$$</span></div>
+        <div><span class="eq-name">Normalize</span><span>$$\hat{x}_c = \frac{x_c - \mu_c}{\sigma_c}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Pixel values can be stored as <code>uint8</code> (0&ndash;255) or <code>float32</code> (0.0&ndash;1.0). Neural networks typically expect float tensors normalized with dataset statistics.</p>
+        <div id="plot-tensor" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Batch size N: <input type="range" id="sl-batch" min="1" max="16" step="1" value="4"><span class="val" id="v-batch">4</span></label>
+        <label>H: <input type="range" id="sl-h" min="32" max="512" step="32" value="224"><span class="val" id="v-h">224</span></label>
+        <label>W: <input type="range" id="sl-w" min="32" max="512" step="32" value="224"><span class="val" id="v-w">224</span></label>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Image tensor conventions</summary>
+          <h4>Layout Conventions</h4>
+          <table>
+            <tr><th>Framework</th><th>Layout</th><th>Example (224x224 RGB, batch 4)</th></tr>
+            <tr><td>PyTorch</td><td>[N, C, H, W]</td><td>[4, 3, 224, 224]</td></tr>
+            <tr><td>TensorFlow</td><td>[N, H, W, C]</td><td>[4, 224, 224, 3]</td></tr>
+            <tr><td>OpenCV (single)</td><td>[H, W, C] (BGR)</td><td>[224, 224, 3]</td></tr>
+            <tr><td>PIL (single)</td><td>[H, W, C] (RGB)</td><td>[224, 224, 3]</td></tr>
+          </table>
+          <h4>ImageNet Normalization</h4>
+          <ul>
+            <li><strong>Mean</strong>: [0.485, 0.456, 0.406] (R, G, B)</li>
+            <li><strong>Std</strong>: [0.229, 0.224, 0.225] (R, G, B)</li>
+            <li>These values are computed from the ImageNet training set and are used as a de facto standard even for models trained on other datasets.</li>
+          </ul>
+          <div class="warning">
+            <strong>Gotcha:</strong> OpenCV loads images in BGR order, not RGB. Always convert with <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code> before feeding to PyTorch/TensorFlow models.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Data Loading</span>
+            <span class="tag tag-fw">PyTorch: torchvision.transforms</span>
+            <span class="tag tag-warn">BGR vs RGB</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 2: FILTERING & EDGES ===== -->
+<div class="section" id="sec-filtering">
+  <div class="grid-2">
+
+    <!-- Card 1: Image Filtering -->
+    <div class="card">
+      <div class="card-header"><h3>Image Filtering</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Convolution</span><span>$$(I * K)(x,y) = \sum_{i}\sum_{j} I(x-i, y-j) \cdot K(i,j)$$</span></div>
+        <div><span class="eq-name">Gaussian</span><span>$$G(x,y) = \frac{1}{2\pi\sigma^2} e^{-\frac{x^2+y^2}{2\sigma^2}}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Filtering applies a kernel (small matrix) over every pixel via convolution. The kernel determines the effect.</p>
+        <div class="kernel-group">
+          <div class="kernel-label">Gaussian Blur (3x3)</div>
+          <div class="kernel-grid">
+            <div class="kernel-cell">1/16</div><div class="kernel-cell">2/16</div><div class="kernel-cell">1/16</div>
+            <div class="kernel-cell">2/16</div><div class="kernel-cell">4/16</div><div class="kernel-cell">2/16</div>
+            <div class="kernel-cell">1/16</div><div class="kernel-cell">2/16</div><div class="kernel-cell">1/16</div>
+          </div>
+        </div>
+        <div class="kernel-group">
+          <div class="kernel-label">Sharpen</div>
+          <div class="kernel-grid">
+            <div class="kernel-cell">0</div><div class="kernel-cell">-1</div><div class="kernel-cell">0</div>
+            <div class="kernel-cell">-1</div><div class="kernel-cell">5</div><div class="kernel-cell">-1</div>
+            <div class="kernel-cell">0</div><div class="kernel-cell">-1</div><div class="kernel-cell">0</div>
+          </div>
+        </div>
+        <div class="kernel-group">
+          <div class="kernel-label">Mean Filter (3x3)</div>
+          <div class="kernel-grid">
+            <div class="kernel-cell">1/9</div><div class="kernel-cell">1/9</div><div class="kernel-cell">1/9</div>
+            <div class="kernel-cell">1/9</div><div class="kernel-cell">1/9</div><div class="kernel-cell">1/9</div>
+            <div class="kernel-cell">1/9</div><div class="kernel-cell">1/9</div><div class="kernel-cell">1/9</div>
+          </div>
+        </div>
+        <div id="plot-filter" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Kernel:
+          <select id="filter-kernel">
+            <option value="gaussian">Gaussian Blur</option>
+            <option value="sharpen">Sharpen</option>
+            <option value="mean">Mean Filter</option>
+          </select>
+        </label>
+        <button onclick="updateFilterPlot()">Apply</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Filtering concepts</summary>
+          <h4>Key Filters</h4>
+          <ul>
+            <li><strong>Gaussian blur</strong>: Smoothing / noise reduction. Weighted average giving more weight to center pixel. Controlled by $\sigma$ (larger = more blur).</li>
+            <li><strong>Mean filter</strong>: Simple average of neighbors. Fast but blurs edges more than Gaussian.</li>
+            <li><strong>Sharpen</strong>: Enhances edges by subtracting blurred version from original (unsharp masking principle).</li>
+            <li><strong>Median filter</strong>: Replaces pixel with median of neighborhood. Excellent for salt-and-pepper noise. Non-linear (cannot be expressed as convolution).</li>
+          </ul>
+          <h4>Padding and Stride</h4>
+          <ul>
+            <li><strong>Same padding</strong>: Output size = input size (pad borders with zeros).</li>
+            <li><strong>Valid padding</strong>: No padding, output shrinks by (kernel_size - 1).</li>
+          </ul>
+          <div class="highlight">
+            <strong>Mnemonic for Canny steps &mdash; "GGNNH":</strong> <strong>G</strong>aussian smooth, <strong>G</strong>radient compute, <strong>N</strong>on-max suppress, <strong>N</strong>on-max threshold (<strong>H</strong>ysteresis). Or remember: <em>"Good Graphs Need Nice Highlights."</em>
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Preprocessing</span>
+            <span class="tag tag-fw">OpenCV: cv2.filter2D</span>
+            <span class="tag tag-fw">scipy.ndimage</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: Edge Detection -->
+    <div class="card">
+      <div class="card-header"><h3>Edge Detection</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Gradient mag.</span><span>$$|\nabla I| = \sqrt{G_x^2 + G_y^2}$$</span></div>
+        <div><span class="eq-name">Gradient dir.</span><span>$$\theta = \arctan\!\left(\frac{G_y}{G_x}\right)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Edges correspond to regions of rapid intensity change. Detected via image gradient computation.</p>
+        <div class="kernel-group">
+          <div class="kernel-label">Sobel $G_x$ (horizontal)</div>
+          <div class="kernel-grid">
+            <div class="kernel-cell">-1</div><div class="kernel-cell">0</div><div class="kernel-cell">+1</div>
+            <div class="kernel-cell">-2</div><div class="kernel-cell">0</div><div class="kernel-cell">+2</div>
+            <div class="kernel-cell">-1</div><div class="kernel-cell">0</div><div class="kernel-cell">+1</div>
+          </div>
+        </div>
+        <div class="kernel-group">
+          <div class="kernel-label">Sobel $G_y$ (vertical)</div>
+          <div class="kernel-grid">
+            <div class="kernel-cell">-1</div><div class="kernel-cell">-2</div><div class="kernel-cell">-1</div>
+            <div class="kernel-cell">0</div><div class="kernel-cell">0</div><div class="kernel-cell">0</div>
+            <div class="kernel-cell">+1</div><div class="kernel-cell">+2</div><div class="kernel-cell">+1</div>
+          </div>
+        </div>
+        <div id="plot-edges" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Low threshold: <input type="range" id="sl-low" min="10" max="150" step="5" value="50"><span class="val" id="v-low">50</span></label>
+        <label>High threshold: <input type="range" id="sl-high" min="50" max="250" step="5" value="150"><span class="val" id="v-high">150</span></label>
+        <button onclick="updateEdgePlot()">Update</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Edge detection methods</summary>
+          <h4>Sobel Operator</h4>
+          <ul>
+            <li>Computes horizontal ($G_x$) and vertical ($G_y$) gradients separately using 3x3 kernels.</li>
+            <li>Gradient magnitude gives edge strength; direction gives edge orientation.</li>
+            <li>Sensitive to noise &mdash; often apply Gaussian blur first.</li>
+          </ul>
+          <h4>Canny Edge Detector</h4>
+          <p>Multi-step algorithm, considered the gold standard for edge detection:</p>
+          <ol style="margin: 4px 0 8px 20px;">
+            <li><strong>Gaussian blur</strong>: Smooth noise.</li>
+            <li><strong>Gradient computation</strong>: Sobel kernels for magnitude and direction.</li>
+            <li><strong>Non-maximum suppression</strong>: Thin edges to 1-pixel width by keeping only local maxima along gradient direction.</li>
+            <li><strong>Hysteresis thresholding</strong>: Two thresholds (low, high). Strong edges (above high) kept. Weak edges (between low and high) kept only if connected to strong edges.</li>
+          </ol>
+          <h4>Laplacian of Gaussian (LoG)</h4>
+          <ul>
+            <li>Second-derivative approach: applies Gaussian smoothing then the Laplacian operator.</li>
+            <li>Detects edges by finding <strong>zero-crossings</strong> of the result.</li>
+            <li>LoG kernel: $$\nabla^2 G = \frac{x^2 + y^2 - 2\sigma^2}{\sigma^4} e^{-\frac{x^2+y^2}{2\sigma^2}}$$</li>
+            <li>Less sensitive to noise than raw Laplacian, but produces closed contours (can be a pro or con).</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> The Canny detector's two thresholds control sensitivity. Low threshold catches more edges (including noise); high threshold keeps only strong edges. The hysteresis step makes Canny robust to noise while preserving edge continuity.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Feature Extraction</span>
+            <span class="tag tag-fw">cv2.Canny()</span>
+            <span class="tag tag-fw">cv2.Sobel()</span>
+            <span class="tag tag-fw">cv2.Laplacian()</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 3: Morphological Operations -->
+    <div class="card">
+      <div class="card-header"><h3>Morphological Operations</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Erosion</span><span>$$(I \ominus K)(x,y) = \min_{(i,j) \in K} I(x+i, y+j)$$</span></div>
+        <div><span class="eq-name">Dilation</span><span>$$(I \oplus K)(x,y) = \max_{(i,j) \in K} I(x+i, y+j)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-morph" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Operation:
+          <select id="morph-op">
+            <option value="erosion">Erosion</option>
+            <option value="dilation">Dilation</option>
+            <option value="opening">Opening</option>
+            <option value="closing">Closing</option>
+          </select>
+        </label>
+        <label>Kernel size: <input type="range" id="sl-morph-k" min="1" max="7" step="2" value="3"><span class="val" id="v-morph-k">3</span></label>
+        <button onclick="updateMorphPlot()">Apply</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Morphological operations guide</summary>
+          <h4>Basic Operations</h4>
+          <ul>
+            <li><strong>Erosion</strong>: Shrinks white (foreground) regions. Removes small noise, thins features. Uses minimum over structuring element.</li>
+            <li><strong>Dilation</strong>: Expands white regions. Fills small holes, thickens features. Uses maximum over structuring element.</li>
+          </ul>
+          <h4>Compound Operations</h4>
+          <ul>
+            <li><strong>Opening</strong> (erosion then dilation): Removes small noise while preserving object shape and size. Useful for cleaning up binary masks.</li>
+            <li><strong>Closing</strong> (dilation then erosion): Fills small holes and gaps while preserving shape and size. Useful for completing broken contours.</li>
+          </ul>
+          <h4>Top Hat / Black Hat</h4>
+          <ul>
+            <li><strong>Top Hat (white)</strong>: Original minus Opening. Extracts small bright spots on a dark background.</li>
+            <li><strong>Black Hat</strong>: Closing minus Original. Extracts small dark spots on a bright background.</li>
+          </ul>
+          <h4>Structuring Element</h4>
+          <ul>
+            <li>The kernel shape (square, cross, ellipse) determines the geometric effect.</li>
+            <li>Larger kernels produce stronger effects.</li>
+          </ul>
+          <div class="warning">
+            <strong>Gotcha:</strong> Morphological operations work on binary or grayscale images. Always threshold first if working with color images.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Noise Removal</span>
+            <span class="tag tag-use">Shape Analysis</span>
+            <span class="tag tag-fw">cv2.morphologyEx</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 3: HISTOGRAM & ENHANCEMENT ===== -->
+<div class="section" id="sec-histogram">
+  <div class="grid-2">
+
+    <!-- Card 1: Histogram Equalization -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <div class="card-header"><h3>Histogram Equalization</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">CDF mapping</span><span>$$s_k = (L-1) \cdot \text{CDF}(r_k) = (L-1) \sum_{j=0}^{k} p(r_j)$$</span></div>
+        <div><span class="eq-name">Probability</span><span>$$p(r_k) = \frac{n_k}{N}, \quad k = 0, 1, \ldots, L-1$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Histogram equalization spreads out the pixel intensity distribution to improve image contrast. It maps the CDF of the original histogram to a uniform distribution.</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div id="plot-hist-before" style="width:100%;height:350px;"></div>
+          <div id="plot-hist-after" style="width:100%;height:350px;"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <label>Distribution:
+          <select id="hist-dist">
+            <option value="dark">Dark (low contrast)</option>
+            <option value="bright">Bright (washed out)</option>
+            <option value="bimodal">Bimodal</option>
+          </select>
+        </label>
+        <button onclick="updateHistPlot()">Equalize</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Histogram equalization details</summary>
+          <h4>How It Works</h4>
+          <ol style="margin: 4px 0 8px 20px;">
+            <li>Compute the histogram: count of pixels at each intensity level.</li>
+            <li>Compute the cumulative distribution function (CDF).</li>
+            <li>Map each intensity $r_k$ to a new value $s_k$ using the CDF, scaled to the full range [0, L-1].</li>
+          </ol>
+          <h4>Variants</h4>
+          <ul>
+            <li><strong>Global</strong>: Apply to entire image. Can over-amplify noise in uniform regions.</li>
+            <li><strong>CLAHE</strong> (Contrast Limited Adaptive Histogram Equalization): Apply to local tiles independently, with contrast limiting to prevent over-amplification. Much better for real-world images.</li>
+          </ul>
+          <h4>Applications</h4>
+          <ul>
+            <li>Medical imaging (X-rays, CT scans with low contrast)</li>
+            <li>Satellite imagery enhancement</li>
+            <li>Preprocessing step before feature extraction</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> CLAHE (<code>cv2.createCLAHE</code>) is almost always preferred over global histogram equalization. It handles spatially varying lighting conditions much better.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Contrast Enhancement</span>
+            <span class="tag tag-fw">cv2.equalizeHist</span>
+            <span class="tag tag-fw">cv2.createCLAHE</span>
+            <span class="tag tag-prop">Non-parametric</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Slider value display
+document.querySelectorAll('input[type="range"]').forEach(sl => {
+  const vSpan = document.getElementById('v-' + sl.id.replace('sl-',''));
+  if (vSpan) {
+    sl.addEventListener('input', () => { vSpan.textContent = sl.value; });
+  }
+});
+
+const darkBg = '#0d1117';
+const surfaceBg = '#161b22';
+const gridColor = '#30363d';
+const textColor = '#e6edf3';
+const mutedColor = '#8b949e';
+const plotLayout = {
+  paper_bgcolor: surfaceBg,
+  plot_bgcolor: surfaceBg,
+  font: { color: textColor, size: 12 },
+  margin: { t: 40, r: 20, b: 40, l: 50 },
+  xaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  yaxis: { gridcolor: gridColor, zerolinecolor: gridColor }
+};
+
+// --- Color Space Plots ---
+function updateColorPlot() {
+  var view = document.getElementById('cs-view').value;
+  if (view === 'rgb') {
+    var n = 8;
+    var x = [], y = [], z = [], colors = [];
+    for (var r = 0; r < n; r++) {
+      for (var g = 0; g < n; g++) {
+        for (var b = 0; b < n; b++) {
+          var rv = r / (n-1), gv = g / (n-1), bv = b / (n-1);
+          x.push(rv); y.push(gv); z.push(bv);
+          colors.push('rgb(' + Math.round(rv*255) + ',' + Math.round(gv*255) + ',' + Math.round(bv*255) + ')');
+        }
+      }
+    }
+    Plotly.newPlot('plot-colorspace', [{
+      type: 'scatter3d', mode: 'markers',
+      x: x, y: y, z: z,
+      marker: { size: 4, color: colors, opacity: 0.8 }
+    }], Object.assign({}, plotLayout, {
+      title: { text: 'RGB Color Cube', font: { color: textColor } },
+      scene: {
+        xaxis: { title: 'R', color: textColor, gridcolor: gridColor },
+        yaxis: { title: 'G', color: textColor, gridcolor: gridColor },
+        zaxis: { title: 'B', color: textColor, gridcolor: gridColor },
+        bgcolor: surfaceBg
+      }
+    }), { responsive: true });
+  } else {
+    var x = [], y = [], z = [], colors = [];
+    for (var h = 0; h < 360; h += 10) {
+      for (var s = 0.1; s <= 1.0; s += 0.2) {
+        for (var v = 0.2; v <= 1.0; v += 0.2) {
+          var rad = h * Math.PI / 180;
+          x.push(s * Math.cos(rad));
+          y.push(s * Math.sin(rad));
+          z.push(v);
+          // HSV to RGB conversion
+          var c = v * s, xx = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c;
+          var rr, gg, bb;
+          if (h < 60) { rr=c; gg=xx; bb=0; }
+          else if (h < 120) { rr=xx; gg=c; bb=0; }
+          else if (h < 180) { rr=0; gg=c; bb=xx; }
+          else if (h < 240) { rr=0; gg=xx; bb=c; }
+          else if (h < 300) { rr=xx; gg=0; bb=c; }
+          else { rr=c; gg=0; bb=xx; }
+          colors.push('rgb('+Math.round((rr+m)*255)+','+Math.round((gg+m)*255)+','+Math.round((bb+m)*255)+')');
+        }
+      }
+    }
+    Plotly.newPlot('plot-colorspace', [{
+      type: 'scatter3d', mode: 'markers',
+      x: x, y: y, z: z,
+      marker: { size: 3, color: colors, opacity: 0.8 }
+    }], Object.assign({}, plotLayout, {
+      title: { text: 'HSV Color Cylinder', font: { color: textColor } },
+      scene: {
+        xaxis: { title: 'S*cos(H)', color: textColor, gridcolor: gridColor },
+        yaxis: { title: 'S*sin(H)', color: textColor, gridcolor: gridColor },
+        zaxis: { title: 'V', color: textColor, gridcolor: gridColor },
+        bgcolor: surfaceBg
+      }
+    }), { responsive: true });
+  }
+}
+
+// --- Tensor shape visualization ---
+function updateTensorPlot() {
+  var N = parseInt(document.getElementById('sl-batch').value);
+  var H = parseInt(document.getElementById('sl-h').value);
+  var W = parseInt(document.getElementById('sl-w').value);
+  var totalPixels = N * 3 * H * W;
+  var totalMB = (totalPixels * 4 / (1024 * 1024)).toFixed(1);
+
+  var labels = ['Batch (N)', 'Channels (C)', 'Height (H)', 'Width (W)', 'Total'];
+  var values = [N, 3, H, W, totalPixels];
+  var barColors = ['#58a6ff', '#3fb950', '#d29922', '#f85149', '#bc8cff'];
+
+  Plotly.newPlot('plot-tensor', [{
+    type: 'bar',
+    x: labels,
+    y: values,
+    marker: { color: barColors },
+    text: values.map(function(v, i) { return i === 4 ? v.toLocaleString() + ' (' + totalMB + ' MB)' : v.toString(); }),
+    textposition: 'outside',
+    textfont: { color: textColor }
+  }], Object.assign({}, plotLayout, {
+    title: { text: 'Tensor Shape: [' + N + ', 3, ' + H + ', ' + W + '] = ' + totalPixels.toLocaleString() + ' values (' + totalMB + ' MB float32)', font: { color: textColor, size: 13 } },
+    yaxis: { gridcolor: gridColor, zerolinecolor: gridColor, type: 'log', title: 'Count (log scale)' }
+  }), { responsive: true });
+}
+
+// --- Filter effect plot ---
+function updateFilterPlot() {
+  var kernel = document.getElementById('filter-kernel').value;
+  // Generate a synthetic 1D signal and apply the chosen filter
+  var n = 100;
+  var original = [];
+  for (var i = 0; i < n; i++) {
+    original.push(Math.sin(i * 0.1) * 50 + 128 + (Math.random() - 0.5) * 30);
+  }
+
+  var filtered = [];
+  if (kernel === 'gaussian') {
+    var k = [0.0625, 0.25, 0.375, 0.25, 0.0625];
+    for (var i = 0; i < n; i++) {
+      var sum = 0;
+      for (var j = -2; j <= 2; j++) {
+        var idx = Math.max(0, Math.min(n - 1, i + j));
+        sum += original[idx] * k[j + 2];
+      }
+      filtered.push(sum);
+    }
+  } else if (kernel === 'sharpen') {
+    for (var i = 0; i < n; i++) {
+      var prev = i > 0 ? original[i-1] : original[i];
+      var next = i < n-1 ? original[i+1] : original[i];
+      filtered.push(Math.max(0, Math.min(255, 3 * original[i] - prev - next)));
+    }
+  } else {
+    var kSize = 5;
+    for (var i = 0; i < n; i++) {
+      var sum = 0;
+      for (var j = -2; j <= 2; j++) {
+        var idx = Math.max(0, Math.min(n - 1, i + j));
+        sum += original[idx];
+      }
+      filtered.push(sum / kSize);
+    }
+  }
+
+  var xVals = Array.from({length: n}, function(_, i) { return i; });
+  Plotly.newPlot('plot-filter', [
+    { x: xVals, y: original, name: 'Original', line: { color: mutedColor, width: 1 } },
+    { x: xVals, y: filtered, name: 'Filtered', line: { color: '#58a6ff', width: 2 } }
+  ], Object.assign({}, plotLayout, {
+    title: { text: '1D Filter Effect: ' + kernel.charAt(0).toUpperCase() + kernel.slice(1), font: { color: textColor } },
+    xaxis: { title: 'Pixel position', gridcolor: gridColor, zerolinecolor: gridColor },
+    yaxis: { title: 'Intensity', gridcolor: gridColor, zerolinecolor: gridColor },
+    showlegend: true, legend: { font: { color: textColor } }
+  }), { responsive: true });
+}
+
+// --- Edge detection plot ---
+function updateEdgePlot() {
+  var lowT = parseInt(document.getElementById('sl-low').value);
+  var highT = parseInt(document.getElementById('sl-high').value);
+
+  // Simulate 1D gradient signal and thresholding
+  var n = 200;
+  var signal = [];
+  for (var i = 0; i < n; i++) {
+    // Create signal with clear edges
+    if (i > 30 && i < 35) signal.push(200);
+    else if (i > 80 && i < 85) signal.push(180);
+    else if (i > 130 && i < 140) signal.push(220);
+    else if (i > 170 && i < 175) signal.push(160);
+    else signal.push(50 + Math.random() * 30);
+  }
+
+  // Compute gradient magnitude
+  var gradient = [0];
+  for (var i = 1; i < n - 1; i++) {
+    gradient.push(Math.abs(signal[i+1] - signal[i-1]) / 2);
+  }
+  gradient.push(0);
+
+  // Apply thresholding
+  var strong = [], weak = [];
+  for (var i = 0; i < n; i++) {
+    strong.push(gradient[i] >= highT ? gradient[i] : null);
+    weak.push(gradient[i] >= lowT && gradient[i] < highT ? gradient[i] : null);
+  }
+
+  var xVals = Array.from({length: n}, function(_, i) { return i; });
+  Plotly.newPlot('plot-edges', [
+    { x: xVals, y: gradient, name: 'Gradient |G|', line: { color: mutedColor, width: 1 } },
+    { x: xVals, y: strong, name: 'Strong edges (>high)', mode: 'markers', marker: { color: '#3fb950', size: 6 } },
+    { x: xVals, y: weak, name: 'Weak edges (low<x<high)', mode: 'markers', marker: { color: '#d29922', size: 4 } },
+    { x: [0, n], y: [highT, highT], name: 'High threshold', line: { color: '#f85149', dash: 'dash', width: 1 } },
+    { x: [0, n], y: [lowT, lowT], name: 'Low threshold', line: { color: '#d29922', dash: 'dash', width: 1 } }
+  ], Object.assign({}, plotLayout, {
+    title: { text: 'Canny-style Hysteresis Thresholding', font: { color: textColor } },
+    xaxis: { title: 'Pixel position', gridcolor: gridColor, zerolinecolor: gridColor },
+    yaxis: { title: 'Gradient magnitude', gridcolor: gridColor, zerolinecolor: gridColor },
+    showlegend: true, legend: { font: { color: textColor, size: 10 } }
+  }), { responsive: true });
+}
+
+// --- Morphological operations plot ---
+function updateMorphPlot() {
+  var op = document.getElementById('morph-op').value;
+  var kSize = parseInt(document.getElementById('sl-morph-k').value);
+
+  // Create a 1D binary signal
+  var n = 100;
+  var original = [];
+  for (var i = 0; i < n; i++) {
+    if ((i > 15 && i < 35) || (i > 45 && i < 48) || (i > 55 && i < 80) || (i > 85 && i < 90)) {
+      original.push(1);
+    } else {
+      original.push(0);
+    }
+  }
+  // Add a small gap
+  original[65] = 0; original[66] = 0;
+
+  var halfK = Math.floor(kSize / 2);
+  var eroded = [], dilated = [], result = [];
+
+  // Erosion
+  for (var i = 0; i < n; i++) {
+    var minVal = 1;
+    for (var j = -halfK; j <= halfK; j++) {
+      var idx = Math.max(0, Math.min(n-1, i+j));
+      minVal = Math.min(minVal, original[idx]);
+    }
+    eroded.push(minVal);
+  }
+
+  // Dilation
+  for (var i = 0; i < n; i++) {
+    var maxVal = 0;
+    for (var j = -halfK; j <= halfK; j++) {
+      var idx = Math.max(0, Math.min(n-1, i+j));
+      maxVal = Math.max(maxVal, original[idx]);
+    }
+    dilated.push(maxVal);
+  }
+
+  if (op === 'erosion') result = eroded;
+  else if (op === 'dilation') result = dilated;
+  else if (op === 'opening') {
+    // Dilate the eroded signal
+    result = [];
+    for (var i = 0; i < n; i++) {
+      var maxVal = 0;
+      for (var j = -halfK; j <= halfK; j++) {
+        var idx = Math.max(0, Math.min(n-1, i+j));
+        maxVal = Math.max(maxVal, eroded[idx]);
+      }
+      result.push(maxVal);
+    }
+  } else {
+    // Closing: erode the dilated signal
+    result = [];
+    for (var i = 0; i < n; i++) {
+      var minVal = 1;
+      for (var j = -halfK; j <= halfK; j++) {
+        var idx = Math.max(0, Math.min(n-1, i+j));
+        minVal = Math.min(minVal, dilated[idx]);
+      }
+      result.push(minVal);
+    }
+  }
+
+  var xVals = Array.from({length: n}, function(_, i) { return i; });
+  Plotly.newPlot('plot-morph', [
+    { x: xVals, y: original, name: 'Original', line: { color: mutedColor, width: 1.5 }, fill: 'tozeroy', fillcolor: 'rgba(139,148,158,0.1)' },
+    { x: xVals, y: result, name: op.charAt(0).toUpperCase() + op.slice(1), line: { color: '#58a6ff', width: 2 } }
+  ], Object.assign({}, plotLayout, {
+    title: { text: 'Morphological ' + op.charAt(0).toUpperCase() + op.slice(1) + ' (kernel=' + kSize + ')', font: { color: textColor } },
+    xaxis: { title: 'Position', gridcolor: gridColor, zerolinecolor: gridColor },
+    yaxis: { title: 'Value', range: [-0.1, 1.2], gridcolor: gridColor, zerolinecolor: gridColor },
+    showlegend: true, legend: { font: { color: textColor } }
+  }), { responsive: true });
+}
+
+// --- Histogram Equalization plots ---
+function updateHistPlot() {
+  var dist = document.getElementById('hist-dist').value;
+  var n = 5000;
+  var original = [];
+
+  if (dist === 'dark') {
+    for (var i = 0; i < n; i++) original.push(Math.floor(Math.max(0, Math.min(255, 40 + (Math.random() + Math.random() + Math.random()) / 3 * 60))));
+  } else if (dist === 'bright') {
+    for (var i = 0; i < n; i++) original.push(Math.floor(Math.max(0, Math.min(255, 180 + (Math.random() + Math.random() + Math.random()) / 3 * 50))));
+  } else {
+    for (var i = 0; i < n; i++) {
+      if (Math.random() < 0.5) original.push(Math.floor(Math.max(0, Math.min(255, 50 + Math.random() * 40))));
+      else original.push(Math.floor(Math.max(0, Math.min(255, 180 + Math.random() * 40))));
+    }
+  }
+
+  // Compute histogram
+  var hist = new Array(256).fill(0);
+  for (var i = 0; i < n; i++) hist[original[i]]++;
+
+  // Compute CDF
+  var cdf = new Array(256).fill(0);
+  cdf[0] = hist[0];
+  for (var i = 1; i < 256; i++) cdf[i] = cdf[i-1] + hist[i];
+
+  // Normalize CDF
+  var cdfMin = cdf.find(function(v) { return v > 0; });
+  var equalized = [];
+  for (var i = 0; i < n; i++) {
+    equalized.push(Math.round((cdf[original[i]] - cdfMin) / (n - cdfMin) * 255));
+  }
+
+  // Compute equalized histogram
+  var histEq = new Array(256).fill(0);
+  for (var i = 0; i < n; i++) histEq[equalized[i]]++;
+
+  var xBins = Array.from({length: 256}, function(_, i) { return i; });
+
+  Plotly.newPlot('plot-hist-before', [{
+    x: original, type: 'histogram', nbinsx: 64,
+    marker: { color: 'rgba(139,148,158,0.6)', line: { color: mutedColor, width: 0.5 } },
+    name: 'Original'
+  }], Object.assign({}, plotLayout, {
+    title: { text: 'Before: Original Histogram', font: { color: textColor, size: 13 } },
+    xaxis: { title: 'Intensity', range: [0, 255], gridcolor: gridColor, zerolinecolor: gridColor },
+    yaxis: { title: 'Count', gridcolor: gridColor, zerolinecolor: gridColor },
+    showlegend: false
+  }), { responsive: true });
+
+  Plotly.newPlot('plot-hist-after', [{
+    x: equalized, type: 'histogram', nbinsx: 64,
+    marker: { color: 'rgba(88,166,255,0.6)', line: { color: '#58a6ff', width: 0.5 } },
+    name: 'Equalized'
+  }], Object.assign({}, plotLayout, {
+    title: { text: 'After: Equalized Histogram', font: { color: textColor, size: 13 } },
+    xaxis: { title: 'Intensity', range: [0, 255], gridcolor: gridColor, zerolinecolor: gridColor },
+    yaxis: { title: 'Count', gridcolor: gridColor, zerolinecolor: gridColor },
+    showlegend: false
+  }), { responsive: true });
+}
+
+// --- Init all visible plots ---
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+  updateColorPlot();
+  updateTensorPlot();
+  updateFilterPlot();
+  updateEdgePlot();
+  updateMorphPlot();
+  updateHistPlot();
+});
+
+// Update tensor plot on slider change
+['sl-batch','sl-h','sl-w'].forEach(function(id) {
+  document.getElementById(id).addEventListener('input', updateTensorPlot);
+});
+</script>
+
+</body>
+</html>

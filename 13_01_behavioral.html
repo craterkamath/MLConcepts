@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Behavioral &amp; Communication</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --accent: #58a6ff;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back-link { display: inline-block; margin-bottom: 1.5rem; font-size: 0.9rem; }
+  h1 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.75rem;
+  }
+  .subtitle {
+    color: #8b949e;
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  /* Tab navigation */
+  .tab-nav {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: transparent;
+    color: #8b949e;
+    border: none;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Two-column card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+    gap: 1.5rem;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+  }
+  .card h3 {
+    color: var(--accent);
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .card h4 {
+    color: #d2a8ff;
+    font-size: 0.95rem;
+    margin: 1rem 0 0.5rem 0;
+  }
+  .card h4:first-of-type { margin-top: 0.25rem; }
+  .card p {
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    color: #c9d1d9;
+  }
+  .card ul, .card ol {
+    margin: 0.5rem 0 0.75rem 1.5rem;
+    font-size: 0.9rem;
+    color: #c9d1d9;
+  }
+  .card li { margin-bottom: 0.35rem; }
+
+  /* Template boxes */
+  .template-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .template-box .label {
+    display: inline-block;
+    color: var(--accent);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+  .template-box p { margin-bottom: 0.5rem; }
+
+  /* Highlight / callout */
+  .callout {
+    background: rgba(88, 166, 255, 0.08);
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 1rem;
+    border-radius: 0 6px 6px 0;
+    margin: 0.75rem 0;
+    font-size: 0.88rem;
+  }
+
+  /* Key-value pairs */
+  .kv { display: flex; gap: 0.5rem; margin-bottom: 0.3rem; font-size: 0.9rem; }
+  .kv .k { color: var(--accent); font-weight: 600; min-width: 110px; }
+
+  .tag {
+    display: inline-block;
+    background: rgba(88, 166, 255, 0.15);
+    color: var(--accent);
+    padding: 0.15rem 0.6rem;
+    border-radius: 12px;
+    font-size: 0.78rem;
+    margin: 0.15rem 0.25rem 0.15rem 0;
+  }
+
+  .card .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 768px) {
+    body { padding: 1rem; }
+    .card-grid { grid-template-columns: 1fr; }
+    .card .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<a href="index.html" class="back-link">&#8592; Back to Index</a>
+<h1>Behavioral &amp; Communication</h1>
+<p class="subtitle">Frameworks for answering non-technical interview questions in ML roles: communication, decisions, ambiguity, and common templates.</p>
+
+<!-- Tab Navigation -->
+<div class="tab-nav">
+  <button class="tab-btn active" data-tab="communication">Communication</button>
+  <button class="tab-btn" data-tab="decisions">Decisions</button>
+  <button class="tab-btn" data-tab="ambiguity">Ambiguity</button>
+  <button class="tab-btn" data-tab="common">Common Questions</button>
+</div>
+
+<!-- ===================== TAB 1: Communication ===================== -->
+<div id="communication" class="tab-panel active">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Explaining ML to Non-Technical Stakeholders</h3>
+      <h4>Core Principles</h4>
+      <ul>
+        <li><strong>Lead with the "why"</strong> &mdash; start with the business problem being solved, not the algorithm.</li>
+        <li><strong>Use analogies from everyday life</strong> &mdash; compare model learning to recognizable processes.</li>
+        <li><strong>Quantify business impact</strong> &mdash; translate metrics into dollars, hours saved, or user outcomes.</li>
+        <li><strong>Eliminate jargon</strong> &mdash; replace "false positive rate" with "how often we incorrectly flag something."</li>
+      </ul>
+
+      <h4>Analogy Toolkit</h4>
+      <div class="template-box">
+        <p><span class="label">Supervised Learning:</span> "Like studying with an answer key &mdash; the model sees thousands of labeled examples and learns the pattern."</p>
+        <p><span class="label">Overfitting:</span> "Like memorizing test answers instead of understanding the subject &mdash; it does great on old data but fails on new."</p>
+        <p><span class="label">Gradient Descent:</span> "Imagine being blindfolded on a hill and finding the valley by always stepping in the steepest downhill direction."</p>
+        <p><span class="label">Ensemble Models:</span> "Like getting opinions from multiple specialists and taking a vote &mdash; the group is usually smarter than any one expert."</p>
+        <p><span class="label">Regularization:</span> "Like adding a penalty for overly complicated explanations &mdash; it forces the model to keep things simple and generalizable."</p>
+      </div>
+
+      <h4>Communication Anti-Patterns</h4>
+      <ul>
+        <li>Diving into architecture before establishing the problem</li>
+        <li>Using accuracy numbers without baseline comparisons</li>
+        <li>Assuming the audience knows what a "feature" means in ML context</li>
+        <li>Presenting model outputs without confidence levels or limitations</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Describing Projects with STAR Framework</h3>
+      <h4>The STAR Method</h4>
+      <div class="callout">
+        <strong>S</strong>ituation &rarr; <strong>T</strong>ask &rarr; <strong>A</strong>ction &rarr; <strong>R</strong>esult<br>
+        Every project description should follow this arc. Keep Situation and Task concise; expand on Action and Result.<br><br>
+        <strong>Mnemonic:</strong> "STAR stories <strong>S</strong>ell your <strong>T</strong>echnical <strong>A</strong>chievements with <strong>R</strong>esults"
+      </div>
+
+      <h4>Situation &amp; Task (Keep Brief)</h4>
+      <ul>
+        <li>Set context in 2&ndash;3 sentences: team, domain, business problem.</li>
+        <li>Define your specific responsibility vs. the team's broader goal.</li>
+        <li>State the success criteria that were defined upfront.</li>
+      </ul>
+
+      <h4>Action (The Core &mdash; Be Specific)</h4>
+      <ul>
+        <li>Describe <em>your</em> contributions, not the team's. Use "I" not "we."</li>
+        <li>Include technical decisions: why you chose approach X over Y.</li>
+        <li>Mention obstacles encountered and how you resolved them.</li>
+        <li>Highlight collaboration: who you worked with and how.</li>
+      </ul>
+
+      <h4>Result (Quantify Everything)</h4>
+      <ul>
+        <li>Metrics: "Reduced latency from 200ms to 45ms (77% improvement)."</li>
+        <li>Business impact: "Saved $2M/year in manual review costs."</li>
+        <li>Scale: "Deployed to 50M daily active users across 12 markets."</li>
+        <li>Learning: what you would do differently next time.</li>
+      </ul>
+
+      <h4>Quantification Cheat Sheet</h4>
+      <div class="template-box">
+        <p><span class="label">Speed:</span> latency (ms), throughput (QPS), training time reduction</p>
+        <p><span class="label">Quality:</span> AUC improvement, error reduction %, precision/recall gains</p>
+        <p><span class="label">Scale:</span> data volume, user count, number of models/features</p>
+        <p><span class="label">Business:</span> revenue impact, cost savings, time saved, adoption rate</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 2: Decisions ===================== -->
+<div id="decisions" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Classic ML Tradeoffs</h3>
+
+      <h4>Precision vs. Recall</h4>
+      <ul>
+        <li><strong>High precision priority:</strong> spam filtering (users hate false positives), content moderation (wrongly removing content erodes trust).</li>
+        <li><strong>High recall priority:</strong> fraud detection (missing fraud is costly), medical screening (missing a disease is dangerous).</li>
+        <li><strong>Framework:</strong> What is the cost of a false positive vs. a false negative? Let the business cost ratio guide your threshold.</li>
+      </ul>
+
+      <h4>Speed vs. Accuracy</h4>
+      <ul>
+        <li><strong>Latency-sensitive:</strong> ad serving (&lt;100ms), autocomplete, real-time recommendations &mdash; prefer lighter models (logistic regression, small neural nets, distilled models).</li>
+        <li><strong>Accuracy-sensitive:</strong> loan approval, medical diagnosis, legal review &mdash; can tolerate batch or longer inference.</li>
+        <li><strong>Techniques to get both:</strong> model distillation, caching, two-stage systems (fast filter + accurate re-ranker).</li>
+      </ul>
+
+      <h4>Build vs. Buy</h4>
+      <div class="template-box">
+        <p><span class="label">Build when:</span> the problem is core to your business, off-the-shelf solutions don't fit your data distribution, you need full control over iteration speed, or regulatory requirements demand transparency.</p>
+        <p><span class="label">Buy when:</span> the problem is solved and commoditized (OCR, speech-to-text), your team lacks specialized expertise, time-to-market is critical, or maintenance cost of a custom solution exceeds vendor fees.</p>
+        <p><span class="label">Hybrid:</span> Use a vendor API as v1 baseline, then build custom when you have data and understand the problem deeply.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>When ML vs. Not ML</h3>
+
+      <h4>Use ML When</h4>
+      <ul>
+        <li>The problem involves complex, non-linear patterns that rules can't capture.</li>
+        <li>You have sufficient labeled data (or can generate/proxy it).</li>
+        <li>The cost of errors is manageable and you can iterate.</li>
+        <li>Patterns change over time (ML can be retrained; rules must be manually updated).</li>
+        <li>Human-level performance is well-defined and measurable.</li>
+      </ul>
+
+      <h4>Don't Use ML When</h4>
+      <ul>
+        <li>Simple rules or heuristics achieve 90%+ of the desired outcome.</li>
+        <li>The decision logic must be fully explainable for legal/regulatory reasons and interpretable models are insufficient.</li>
+        <li>You lack training data and can't realistically acquire it.</li>
+        <li>The cost of getting it wrong is catastrophic with no human-in-the-loop.</li>
+        <li>A lookup table, threshold, or SQL query solves the problem.</li>
+      </ul>
+
+      <h4>Decision Checklist</h4>
+      <div class="callout">
+        1. Can I define the problem precisely?<br>
+        2. Do I have (or can I get) labeled data?<br>
+        3. Is there a clear metric to optimize?<br>
+        4. Would a simple baseline already be "good enough"?<br>
+        5. Can I tolerate some error rate in production?<br>
+        If answers to 1&ndash;3 are yes and 4 is no &rarr; ML is likely appropriate.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Prioritizing Improvements</h3>
+
+      <h4>The ML Improvement Hierarchy</h4>
+      <div class="callout">
+        <strong>Data &rarr; Features &rarr; Model &rarr; Hyperparameters</strong><br>
+        Always work from left to right. More/better data almost always beats a fancier model.
+      </div>
+
+      <h4>1. Data (Highest ROI)</h4>
+      <ul>
+        <li>Fix labeling errors and inconsistencies.</li>
+        <li>Collect more data for underperforming slices.</li>
+        <li>Address class imbalance (up/downsampling, synthetic data).</li>
+        <li>Remove noisy, duplicate, or leaked features.</li>
+      </ul>
+
+      <h4>2. Features</h4>
+      <ul>
+        <li>Engineer domain-specific features from raw data.</li>
+        <li>Add cross-features and interaction terms.</li>
+        <li>Proper encoding of categorical variables.</li>
+        <li>Feature selection to remove irrelevant signals.</li>
+      </ul>
+
+      <h4>3. Model Architecture</h4>
+      <ul>
+        <li>Try fundamentally different model families (linear &rarr; tree &rarr; neural).</li>
+        <li>Ensemble diverse models for complementary strengths.</li>
+        <li>Consider task-specific architectures (e.g., sequence models for time-series).</li>
+      </ul>
+
+      <h4>4. Hyperparameters (Lowest ROI)</h4>
+      <ul>
+        <li>Learning rate, batch size, regularization strength.</li>
+        <li>Use Bayesian optimization or random search, not grid search.</li>
+        <li>Diminishing returns &mdash; spend at most 10&ndash;15% of effort here.</li>
+      </ul>
+
+      <h4>Error Analysis Framework</h4>
+      <ul>
+        <li>Stratify errors by category, slice, or confidence level.</li>
+        <li>Find the largest error bucket &mdash; fix that first.</li>
+        <li>Check if the error is systematic (model limitation) or random (data noise).</li>
+        <li>Build a confusion matrix and inspect the worst-performing cells.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Decision Communication Framework</h3>
+
+      <h4>Presenting Tradeoffs to Stakeholders</h4>
+      <ul>
+        <li><strong>Frame as options, not ultimatums:</strong> "We have three paths: Option A optimizes for speed, Option B for accuracy, Option C balances both."</li>
+        <li><strong>Quantify each option:</strong> expected performance, cost, timeline, risk.</li>
+        <li><strong>State your recommendation and why</strong>, but let the stakeholder decide.</li>
+        <li><strong>Document assumptions</strong> that could invalidate your recommendation.</li>
+      </ul>
+
+      <h4>Technical Decision Records</h4>
+      <div class="template-box">
+        <p><span class="label">Context:</span> What is the problem and why does it need a decision now?</p>
+        <p><span class="label">Options:</span> What alternatives were considered?</p>
+        <p><span class="label">Decision:</span> Which option was chosen and why?</p>
+        <p><span class="label">Consequences:</span> What are the known tradeoffs and risks?</p>
+        <p><span class="label">Revisit Trigger:</span> Under what conditions should we reconsider?</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 3: Ambiguity ===================== -->
+<div id="ambiguity" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Handling Unclear Requirements</h3>
+
+      <h4>Clarifying Questions Framework</h4>
+      <p>When given an ambiguous ML problem, systematically ask questions across these dimensions:</p>
+      <ul>
+        <li><strong>Users:</strong> Who are the end users? What decisions will they make with this?</li>
+        <li><strong>Success Metrics:</strong> How will we measure success? What does "good enough" look like?</li>
+        <li><strong>Data:</strong> What data is available? How is it collected? Known biases?</li>
+        <li><strong>Constraints:</strong> Latency requirements? Budget? Timeline? Regulatory restrictions?</li>
+        <li><strong>Edge Cases:</strong> What happens when the model is wrong? Is there a human fallback?</li>
+        <li><strong>Existing Solutions:</strong> What exists today? Why isn't it sufficient?</li>
+      </ul>
+
+      <h4>Stating Assumptions Explicitly</h4>
+      <div class="callout">
+        When you can't get answers immediately, document assumptions clearly:<br><br>
+        "I'm assuming that [X]. If this is incorrect, it would change my approach because [Y]."<br><br>
+        This shows structured thinking and de-risks miscommunication.
+      </div>
+
+      <h4>MVP Approach</h4>
+      <ul>
+        <li><strong>Define the smallest useful version:</strong> What is the simplest model that provides value?</li>
+        <li><strong>Set a baseline first:</strong> Heuristic or simple model before complex approaches.</li>
+        <li><strong>Identify the riskiest assumption:</strong> Build the MVP to test that assumption.</li>
+        <li><strong>Plan iterations:</strong> MVP &rarr; v1 (better features) &rarr; v2 (better model) &rarr; v3 (production-hardened).</li>
+      </ul>
+
+      <h4>Sample Response to Ambiguous Problem</h4>
+      <div class="template-box">
+        <p>"Before diving into a solution, I'd want to understand a few things:</p>
+        <p>First, what's the business metric we're optimizing? Is it revenue, user engagement, cost reduction?</p>
+        <p>Second, what data do we have and how much of it is labeled?</p>
+        <p>Third, what are the latency and scale requirements?</p>
+        <p>Given those constraints, I'd propose starting with [simple approach] as an MVP to validate the concept, then iterating toward [more sophisticated approach] once we've confirmed the signal exists."</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Systematic Debugging</h3>
+
+      <h4>The ML Debugging Pipeline</h4>
+      <div class="callout">
+        <strong>Data &rarr; Features &rarr; Model &rarr; Serving</strong><br>
+        Debug from left to right. Most production ML issues are data problems, not model problems.
+      </div>
+
+      <h4>1. Data Layer</h4>
+      <ul>
+        <li>Check for data drift: has the input distribution shifted since training?</li>
+        <li>Inspect for missing values, NaN propagation, encoding errors.</li>
+        <li>Verify label quality: sample and manually inspect labels.</li>
+        <li>Check for data leakage: is future information leaking into training?</li>
+        <li>Compare train/validation/test distributions.</li>
+      </ul>
+
+      <h4>2. Feature Layer</h4>
+      <ul>
+        <li>Verify feature pipelines produce identical outputs in training and serving.</li>
+        <li>Check for training/serving skew (different code paths, stale caches).</li>
+        <li>Inspect feature importance: are the top features sensible?</li>
+        <li>Look for feature leakage or features that won't be available at inference time.</li>
+      </ul>
+
+      <h4>3. Model Layer</h4>
+      <ul>
+        <li>Verify the model can overfit a small batch (sanity check).</li>
+        <li>Check learning curves: is the model underfitting or overfitting?</li>
+        <li>Inspect predictions on known examples.</li>
+        <li>Compare model versions: did performance change after a specific change?</li>
+      </ul>
+
+      <h4>4. Serving Layer</h4>
+      <ul>
+        <li>Verify model version deployed matches expected version.</li>
+        <li>Check for preprocessing differences between training and serving.</li>
+        <li>Monitor prediction distributions: do live predictions look like offline eval?</li>
+        <li>Check for infrastructure issues: timeouts, caching, load balancing.</li>
+        <li>Verify that fallback/default behavior is correct when the model fails.</li>
+      </ul>
+
+      <h4>Debugging Communication</h4>
+      <p>When reporting issues, always include:</p>
+      <ul>
+        <li>What you observed vs. what you expected.</li>
+        <li>Steps to reproduce the issue.</li>
+        <li>What you've already tried and ruled out.</li>
+        <li>Your current hypothesis and proposed next step.</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===================== TAB 4: Common Questions ===================== -->
+<div id="common" class="tab-panel">
+  <div class="card-grid">
+
+    <div class="card">
+      <h3>Template: "Tell Me About a Challenging Project"</h3>
+
+      <h4>Structure</h4>
+      <p>Use STAR, but emphasize the <em>challenge</em> and your <em>problem-solving approach</em>.</p>
+
+      <div class="template-box">
+        <p><span class="label">Situation (2 sentences):</span> "At [Company], I was tasked with building [system] for [purpose]. The main challenge was [specific difficulty &mdash; data quality, scale, tight deadline, novel problem]."</p>
+        <p><span class="label">Task (1 sentence):</span> "My responsibility was to [your specific role], working with [team size/composition]."</p>
+        <p><span class="label">Action (3&ndash;5 sentences):</span> "I started by [investigation/analysis]. I discovered that [key insight]. I then [specific technical approach], choosing this over [alternative] because [reasoning]. When [obstacle] arose, I [how you adapted]. I collaborated with [who] to [what]."</p>
+        <p><span class="label">Result (2 sentences):</span> "This resulted in [quantified outcome]. The approach was later [adopted/extended/recognized] and I learned [key takeaway]."</p>
+      </div>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>Pick a project with genuine technical complexity, not just scale.</li>
+        <li>Show your reasoning process, not just the final solution.</li>
+        <li>Include at least one decision where you changed course.</li>
+        <li>End with a genuine learning, not a cliche.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Template: "Dealing with an Underperforming Model"</h3>
+
+      <h4>Structure</h4>
+      <p>Show systematic diagnosis and iterative improvement, not just "I tried a bigger model."</p>
+
+      <div class="template-box">
+        <p><span class="label">Discovery:</span> "We noticed [metric] was below target at [X] when we needed [Y]. I started by performing error analysis to understand <em>where</em> the model was failing."</p>
+        <p><span class="label">Diagnosis:</span> "I segmented errors by [category/slice] and found that [specific pattern]. The root cause was [data issue / feature gap / model limitation / distribution shift]."</p>
+        <p><span class="label">Action:</span> "I addressed this by [specific fix]. I also implemented [monitoring/alerting] to catch similar issues earlier. I considered [alternative approach] but chose [chosen approach] because [reason]."</p>
+        <p><span class="label">Result:</span> "[Metric] improved from [X] to [Y], a [Z%] improvement. More importantly, I established [process/infrastructure] that prevented recurrence."</p>
+      </div>
+
+      <h4>Key Points to Hit</h4>
+      <ul>
+        <li>Show you don't just reach for model complexity as the first lever.</li>
+        <li>Demonstrate error analysis skills (confusion matrix, slice analysis).</li>
+        <li>Show you consider the full pipeline, not just the model.</li>
+        <li>Emphasize prevention and monitoring, not just the fix.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Template: "How Do You Stay Current?"</h3>
+
+      <h4>Structure</h4>
+      <p>Demonstrate a systematic, multi-channel approach &mdash; not just "I read papers."</p>
+
+      <div class="template-box">
+        <p><span class="label">Research:</span> "I follow key conferences (NeurIPS, ICML, ACL) and read 2&ndash;3 papers per week, focusing on [your specific area]. I use tools like Semantic Scholar alerts and Twitter/X lists of researchers in [area]."</p>
+        <p><span class="label">Practice:</span> "I implement ideas from papers in side projects to build intuition beyond just reading. Recently, I [specific example of something you implemented or experimented with]."</p>
+        <p><span class="label">Community:</span> "I participate in [reading groups, meetups, internal tech talks]. I also [write blog posts / give presentations / mentor] to solidify my understanding."</p>
+        <p><span class="label">Application:</span> "I evaluate new techniques against our production systems. For example, when [technique] emerged, I benchmarked it against our existing approach and found [result]."</p>
+      </div>
+
+      <h4>Tips</h4>
+      <ul>
+        <li>Be specific: name actual papers, conferences, or tools.</li>
+        <li>Show application, not just consumption &mdash; interviewers want practitioners.</li>
+        <li>Include how you filter signal from noise (there's too much to read everything).</li>
+        <li>Mention how you bring learnings back to your team.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>ML-Specific Behavioral Questions</h3>
+      <p>These questions target ML practitioners specifically. Prepare a STAR story for each.</p>
+
+      <h4>Production &amp; Reliability</h4>
+      <div class="template-box">
+        <p><span class="label">Q:</span> "Tell me about a time your model failed in production."</p>
+        <p><span class="label">Focus on:</span> How you detected it, root-cause analysis, the fix, and what monitoring you added to prevent recurrence.</p>
+      </div>
+      <div class="template-box">
+        <p><span class="label">Q:</span> "Tell me about a time you dealt with bad data quality."</p>
+        <p><span class="label">Focus on:</span> How you discovered the issue, what was the downstream impact, how you fixed both the data and the pipeline, and what guardrails you put in place.</p>
+      </div>
+
+      <h4>Technical Tradeoffs</h4>
+      <div class="template-box">
+        <p><span class="label">Q:</span> "Describe a project where you had to trade off model accuracy for latency."</p>
+        <p><span class="label">Focus on:</span> How you quantified the tradeoff, what techniques you used (distillation, pruning, caching, two-stage systems), and how you communicated the tradeoff to stakeholders.</p>
+      </div>
+      <div class="template-box">
+        <p><span class="label">Q:</span> "How did you decide between building vs. buying an ML solution?"</p>
+        <p><span class="label">Focus on:</span> The evaluation criteria (cost, customization, data privacy, maintenance), how you prototyped with the vendor solution, and the long-term outcome of your decision.</p>
+      </div>
+
+      <h4>Collaboration &amp; Influence</h4>
+      <div class="template-box">
+        <p><span class="label">Q:</span> "How did you handle disagreement about model approach with your team?"</p>
+        <p><span class="label">Focus on:</span> Proposing an experiment or prototype rather than arguing opinions. Show you depersonalized the debate and let evidence guide the decision.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Additional Common Questions</h3>
+
+      <h4>"Tell Me About a Disagreement with a Colleague"</h4>
+      <div class="template-box">
+        <p><span class="label">Setup:</span> "[Colleague] advocated for [approach A] while I believed [approach B] was better because [reason]."</p>
+        <p><span class="label">Process:</span> "Rather than debating opinions, I proposed we [run an experiment / build a prototype / gather data]. We defined [specific criteria] for deciding."</p>
+        <p><span class="label">Resolution:</span> "The evidence showed [result]. [I was right and implemented my approach / They were right and I learned X / We found a hybrid was best]. The key was depersonalizing the disagreement and letting data decide."</p>
+      </div>
+
+      <h4>"Why This Company / Role?"</h4>
+      <div class="template-box">
+        <p><span class="label">Research:</span> Reference specific products, papers, or technical blog posts from the company.</p>
+        <p><span class="label">Alignment:</span> Connect your skills and interests to their specific challenges.</p>
+        <p><span class="label">Growth:</span> Explain what you'd learn and contribute &mdash; show it's a two-way fit.</p>
+      </div>
+
+      <h4>Company Research Framework for ML Roles</h4>
+      <ul>
+        <li><strong>Know their ML products and scale:</strong> How many users? What domains (ads, search, recommendations, vision)?</li>
+        <li><strong>Read their tech blog:</strong> Look for posts about ML infrastructure, feature stores, model serving, and experiment platforms.</li>
+        <li><strong>Map your experience to their challenges:</strong> "I saw your blog post on real-time feature serving &mdash; I solved a similar problem at [Company] by [approach]."</li>
+        <li><strong>Prepare a smart question to ask:</strong> "What does the ML development lifecycle look like here &mdash; from prototype to production?"</li>
+      </ul>
+
+      <h4>"What's Your Biggest Weakness?"</h4>
+      <div class="template-box">
+        <p><span class="label">Pattern:</span> Name a real, relevant area for growth (not a disguised strength). Then describe the concrete steps you're taking to improve.</p>
+        <p><span class="label">Example:</span> "I tend to over-engineer solutions when a simpler approach would work. I've been actively combating this by setting time-boxed prototyping phases and asking 'what's the simplest thing that could work?' before designing systems."</p>
+      </div>
+
+      <h4>General Interview Tips</h4>
+      <ul>
+        <li><strong>Prepare 5&ndash;7 project stories</strong> that cover: technical depth, leadership, conflict resolution, failure/learning, and cross-functional collaboration.</li>
+        <li><strong>Practice the 2-minute version</strong> of each story, with a 5-minute deep-dive ready.</li>
+        <li><strong>Ask clarifying questions</strong> at the start of every behavioral question to show structured thinking.</li>
+        <li><strong>End every answer</strong> with what you learned or what you'd do differently.</li>
+        <li><strong>Be authentic</strong> &mdash; interviewers can tell when stories are fabricated or embellished.</li>
+      </ul>
+
+      <h4>Common Pitfalls to Avoid</h4>
+      <ul>
+        <li><strong>Don't say "we" exclusively</strong> &mdash; interviewers want <em>your</em> contribution. Use "I led", "I decided", "I implemented."</li>
+        <li><strong>Always quantify results:</strong> say "improved accuracy by 15%" not "made it better." No number = no impact.</li>
+        <li><strong>Have at least one failure story ready</strong> &mdash; it shows self-awareness and growth. The best candidates talk openly about mistakes.</li>
+        <li><strong>For leadership questions, use:</strong> Challenge &rarr; Decision &rarr; Outcome &rarr; Learning (keeps answers tight and structured).</li>
+        <li><strong>Don't ramble past 3 minutes</strong> &mdash; if the interviewer wants more depth, they'll ask follow-ups.</li>
+      </ul>
+
+      <h4>Story Preparation: The "5F Framework"</h4>
+      <div class="callout">
+        Prepare five stories, one for each <strong>F</strong>:<br><br>
+        <strong>1. Failure</strong> &mdash; A time something went wrong and what you learned<br>
+        <strong>2. Feature</strong> &mdash; An ML feature or system you shipped end-to-end<br>
+        <strong>3. Fight</strong> &mdash; A disagreement about approach and how you resolved it<br>
+        <strong>4. Fast</strong> &mdash; A delivery under pressure or tight deadline<br>
+        <strong>5. Fascinating</strong> &mdash; A technically deep challenge that excited you<br><br>
+        These five stories can be adapted to cover virtually any behavioral question.
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Tab switching logic
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Render KaTeX (if any math expressions are added later)
+  document.addEventListener('DOMContentLoaded', () => {
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  });
+</script>
+
+</body>
+</html>

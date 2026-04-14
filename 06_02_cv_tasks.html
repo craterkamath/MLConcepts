@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Vision Tasks - Interview Prep</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+  :root {
+    --bg: #0d1117; --surface: #161b22; --border: #30363d;
+    --text: #e6edf3; --muted: #8b949e; --accent: #58a6ff;
+    --green: #3fb950; --orange: #d29922; --red: #f85149; --purple: #bc8cff;
+    --pink: #f778ba; --cyan: #39d2c0; --yellow: #e3b341;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.7; }
+  header { padding: 24px 32px; border-bottom: 1px solid var(--border); background: var(--surface); }
+  header .breadcrumb { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  header .breadcrumb a { color: var(--accent); text-decoration: none; }
+  header .breadcrumb a:hover { text-decoration: underline; }
+  header h1 { font-size: 28px; font-weight: 600; }
+  header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+  .tabs { display: flex; gap: 0; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .tab { padding: 12px 20px; cursor: pointer; color: var(--muted); font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .content { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .card-header h3 { font-size: 16px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+  .card-body p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .plot { width: 100%; height: 400px; }
+  .eq-block { padding: 16px 20px; border-bottom: 1px solid var(--border); background: rgba(13,17,23,0.6); font-size: 15px; overflow-x: auto; }
+  .eq-block .katex { font-size: 1.1em; }
+  .eq-block .eq-row { display: flex; flex-direction: column; gap: 10px; }
+  .eq-block .eq-row > div { display: flex; align-items: baseline; gap: 12px; }
+  .eq-block .eq-row .eq-name { color: var(--muted); font-size: 12px; min-width: 80px; font-weight: 500; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 1000px) { .grid-2 { grid-template-columns: 1fr; } }
+  .controls { display: flex; gap: 16px; padding: 12px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .controls label { font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .controls input[type="range"] { width: 120px; accent-color: var(--accent); }
+  .controls .val { color: var(--accent); font-weight: 600; font-size: 13px; min-width: 36px; }
+  .controls button { background: var(--accent); color: #0d1117; border: none; padding: 6px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-weight: 600; }
+  .controls button:hover { opacity: 0.85; }
+  .controls select { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 4px 8px; border-radius: 4px; font-size: 12px; }
+  .desc { border-top: 1px solid var(--border); padding: 16px 20px; font-size: 13.5px; line-height: 1.75; color: var(--muted); }
+  .desc h4 { color: var(--text); font-size: 14px; margin: 14px 0 6px; font-weight: 600; }
+  .desc h4:first-child { margin-top: 0; }
+  .desc ul, .desc ol { margin: 4px 0 8px 20px; }
+  .desc li { margin-bottom: 4px; }
+  .desc code { background: rgba(110,118,129,0.2); padding: 2px 6px; border-radius: 4px; font-size: 12px; color: var(--text); }
+  .desc strong { color: var(--text); }
+  .desc .highlight { background: rgba(88,166,255,0.1); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc .warning { background: rgba(210,153,34,0.1); border-left: 3px solid var(--orange); padding: 10px 14px; border-radius: 4px; margin: 10px 0; }
+  .desc table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 13px; }
+  .desc th, .desc td { padding: 8px 12px; border: 1px solid var(--border); text-align: left; }
+  .desc th { background: rgba(88,166,255,0.08); color: var(--text); font-weight: 600; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 500; }
+  .tag-use { background: rgba(88,166,255,0.15); color: var(--accent); }
+  .tag-prop { background: rgba(63,185,80,0.15); color: var(--green); }
+  .tag-warn { background: rgba(210,153,34,0.15); color: var(--orange); }
+  .tag-fw { background: rgba(188,140,255,0.15); color: var(--purple); }
+  nav.bottom-nav { display: flex; justify-content: space-between; padding: 20px 0; margin-top: 20px; border-top: 1px solid var(--border); }
+  nav.bottom-nav a { color: var(--accent); text-decoration: none; font-size: 14px; }
+  nav.bottom-nav a:hover { text-decoration: underline; }
+  details { cursor: pointer; }
+  details summary { color: var(--accent); font-size: 13px; font-weight: 500; margin-bottom: 8px; }
+  details summary:hover { text-decoration: underline; }
+  .arch-diagram { background: rgba(13,17,23,0.6); border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin: 12px 0; font-family: monospace; font-size: 12px; overflow-x: auto; }
+  .arch-diagram .arch-row { display: flex; align-items: center; gap: 8px; margin: 4px 0; flex-wrap: wrap; }
+  .arch-box { display: inline-block; padding: 6px 12px; border-radius: 4px; font-size: 11px; font-weight: 600; text-align: center; white-space: nowrap; }
+  .arch-arrow { color: var(--muted); font-size: 16px; }
+  .box-input { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+  .box-process { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+  .box-output { background: rgba(210,153,34,0.15); color: var(--orange); border: 1px solid rgba(210,153,34,0.3); }
+  .box-special { background: rgba(188,140,255,0.15); color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+  .box-loss { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb"><a href="index.html">&larr; Back to Index</a></div>
+  <h1>Computer Vision Tasks</h1>
+  <p>Detection, segmentation, and beyond &mdash; what CNNs and transformers can see</p>
+</header>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-tab="detection">Object Detection</div>
+  <div class="tab" data-tab="segmentation">Segmentation</div>
+  <div class="tab" data-tab="other">Other Tasks</div>
+  <div class="tab" data-tab="comparison">Comparison</div>
+</div>
+
+<div class="content">
+
+<!-- ===== TAB 1: OBJECT DETECTION ===== -->
+<div class="section active" id="sec-detection">
+  <div class="grid-2">
+
+    <!-- Card 1: R-CNN Family -->
+    <div class="card">
+      <div class="card-header"><h3>R-CNN Family</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">R-CNN</span><span>$$\text{Selective Search} \rightarrow \text{CNN features} \rightarrow \text{SVM classifier}$$</span></div>
+        <div><span class="eq-name">RPN</span><span>$$p^* = \begin{cases} 1 & \text{IoU}(a, g^*) \geq 0.7 \\ 0 & \text{IoU}(a, g^*) < 0.3 \end{cases}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">Faster R-CNN Architecture</p>
+          <div class="arch-row">
+            <span class="arch-box box-input">Input Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Backbone CNN</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-special">Feature Map</span>
+          </div>
+          <div class="arch-row" style="margin-left:40px;">
+            <span class="arch-arrow">&darr;</span>
+          </div>
+          <div class="arch-row">
+            <span class="arch-box box-special">Feature Map</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">RPN (Region Proposal Network)</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Region Proposals</span>
+          </div>
+          <div class="arch-row" style="margin-left:40px;">
+            <span class="arch-arrow">&darr;</span>
+          </div>
+          <div class="arch-row">
+            <span class="arch-box box-output">Region Proposals</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">ROI Pooling</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">FC Layers</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Class + BBox</span>
+          </div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: R-CNN evolution</summary>
+          <h4>Evolution</h4>
+          <table>
+            <tr><th>Model</th><th>Region Proposals</th><th>Feature Extraction</th><th>Speed</th></tr>
+            <tr><td>R-CNN (2014)</td><td>Selective Search (~2000)</td><td>Per-region CNN forward pass</td><td>~47s/image</td></tr>
+            <tr><td>Fast R-CNN (2015)</td><td>Selective Search</td><td>Single CNN pass + ROI pooling</td><td>~0.3s/image</td></tr>
+            <tr><td>Faster R-CNN (2016)</td><td>RPN (learned)</td><td>Shared CNN + ROI pooling</td><td>~0.06s/image</td></tr>
+          </table>
+          <h4>Key Components</h4>
+          <ul>
+            <li><strong>RPN</strong>: Small network sliding over feature map. At each position, predicts k anchor boxes (different scales/ratios) with objectness score + bbox regression.</li>
+            <li><strong>ROI Pooling</strong>: Crops + resizes feature map regions to fixed size for the classifier. ROI Align (Mask R-CNN) uses bilinear interpolation for sub-pixel accuracy.</li>
+            <li><strong>Two-stage</strong>: Stage 1 = propose regions, Stage 2 = classify + refine. More accurate but slower than single-stage detectors.</li>
+          </ul>
+          <h4>NMS (Non-Maximum Suppression)</h4>
+          <ol style="margin: 4px 0 8px 20px;">
+            <li>Sort detections by confidence score (descending).</li>
+            <li>Accept the highest-scoring detection.</li>
+            <li>Remove all remaining detections with IoU > threshold (typically 0.5) with the accepted one.</li>
+            <li>Repeat until no detections remain.</li>
+          </ol>
+          <p>Soft-NMS decays scores instead of hard removal, improving recall for overlapping objects.</p>
+          <div class="tags">
+            <span class="tag tag-use">Object Detection</span>
+            <span class="tag tag-prop">Two-stage</span>
+            <span class="tag tag-fw">Detectron2</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: YOLO -->
+    <div class="card">
+      <div class="card-header"><h3>YOLO (You Only Look Once)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Grid output</span><span>$$\text{Each cell predicts: } (x, y, w, h, \text{conf}, c_1, c_2, \ldots, c_K)$$</span></div>
+        <div><span class="eq-name">Confidence</span><span>$$\text{Conf} = P(\text{Object}) \times \text{IoU}_{\text{pred}}^{\text{truth}}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">YOLO Single-Pass Detection</p>
+          <div class="arch-row">
+            <span class="arch-box box-input">Input Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">CNN Backbone</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-special">S x S Grid</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">BBoxes + Classes (one pass)</span>
+          </div>
+          <div style="margin-top:10px; color:var(--muted); font-family:sans-serif; font-size:11px;">
+            Each grid cell: B bounding boxes x (5 + C classes) = S x S x (B*5 + C) tensor
+          </div>
+        </div>
+        <div id="plot-yolo" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Grid size S: <input type="range" id="sl-grid" min="3" max="13" step="1" value="7"><span class="val" id="v-grid">7</span></label>
+        <button onclick="updateYoloPlot()">Update Grid</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: YOLO deep dive</summary>
+          <h4>Key Ideas</h4>
+          <ul>
+            <li><strong>Single pass</strong>: Entire image processed once through a single CNN. No region proposal step. Extremely fast (30+ FPS real-time).</li>
+            <li><strong>Grid division</strong>: Image divided into S x S cells. Each cell responsible for detecting objects whose center falls within it.</li>
+            <li><strong>Direct regression</strong>: Predicts bounding box coordinates, objectness, and class probabilities directly from CNN features.</li>
+          </ul>
+          <h4>Evolution</h4>
+          <table>
+            <tr><th>Version</th><th>Key Innovation</th><th>mAP (COCO)</th></tr>
+            <tr><td>YOLOv1 (2016)</td><td>Single-pass grid detection</td><td>~63 (VOC)</td></tr>
+            <tr><td>YOLOv2 (2017)</td><td>Anchor boxes, batch norm, multi-scale</td><td>~21.6</td></tr>
+            <tr><td>YOLOv3 (2018)</td><td>Multi-scale predictions (FPN-like), Darknet-53</td><td>~33.0</td></tr>
+            <tr><td>YOLOv5 (2020)</td><td>PyTorch, mosaic augmentation, auto-anchor</td><td>~50.7</td></tr>
+            <tr><td>YOLOv8 (2023)</td><td>Anchor-free, decoupled head, C2f module</td><td>~53.9</td></tr>
+          </table>
+          <div class="highlight">
+            <strong>Interview tip:</strong> YOLO is the go-to answer for "real-time object detection." Know the speed/accuracy tradeoff: YOLO is faster but traditionally less accurate than two-stage detectors on small objects. Modern versions (v5-v8) have largely closed this gap.
+          </div>
+          <div class="warning">
+            <strong>Mnemonic — YOLO output per cell:</strong> "XYWH-C-Classes" — each box predicts (x, y) center, (w, h) size, Confidence, then C class probabilities. Remember: "eXactly Your Width Height, then Confidence per Class."
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Real-time Detection</span>
+            <span class="tag tag-prop">Single-stage</span>
+            <span class="tag tag-prop">30+ FPS</span>
+            <span class="tag tag-fw">Ultralytics</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 3: DETR -->
+    <div class="card">
+      <div class="card-header"><h3>DETR (Detection Transformer)</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Set prediction</span><span>$$\hat{\sigma} = \arg\min_{\sigma \in \mathfrak{S}_N} \sum_{i=1}^{N} \mathcal{L}_{\text{match}}(y_i, \hat{y}_{\sigma(i)})$$</span></div>
+        <div><span class="eq-name">Hungarian</span><span>$$\mathcal{L}_{\text{match}} = -\mathbf{1}_{c_i \neq \varnothing}\hat{p}_{\sigma(i)}(c_i) + \mathbf{1}_{c_i \neq \varnothing}\mathcal{L}_{\text{box}}(b_i, \hat{b}_{\sigma(i)})$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">DETR Architecture</p>
+          <div class="arch-row">
+            <span class="arch-box box-input">Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">CNN Backbone</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-special">Flatten + Pos Embed</span>
+          </div>
+          <div class="arch-row" style="margin-left:40px;">
+            <span class="arch-arrow">&darr;</span>
+          </div>
+          <div class="arch-row">
+            <span class="arch-box box-process">Transformer Encoder</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Transformer Decoder</span>
+            <span class="arch-arrow">&larr;</span>
+            <span class="arch-box box-special">N Object Queries</span>
+          </div>
+          <div class="arch-row" style="margin-left:40px;">
+            <span class="arch-arrow">&darr;</span>
+          </div>
+          <div class="arch-row">
+            <span class="arch-box box-output">N Predictions (class + bbox)</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-loss">Bipartite Matching Loss</span>
+          </div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: DETR details</summary>
+          <h4>Key Innovations</h4>
+          <ul>
+            <li><strong>End-to-end</strong>: No anchor boxes, no NMS (non-maximum suppression), no hand-crafted components. The transformer learns to avoid duplicate detections via self-attention.</li>
+            <li><strong>Set prediction</strong>: Predicts a fixed-size set of N objects (padded with "no object" class). Uses Hungarian algorithm for optimal bipartite matching between predictions and ground truth.</li>
+            <li><strong>Object queries</strong>: N learned embeddings fed to the decoder. Each query specializes in detecting objects in certain spatial locations or of certain types.</li>
+          </ul>
+          <h4>Strengths and Weaknesses</h4>
+          <ul>
+            <li>Excels at detecting large objects and reasoning about global context.</li>
+            <li>Struggles with small objects (addressed by Deformable DETR, which adds multi-scale deformable attention).</li>
+            <li>Slow to converge (500 epochs vs ~12 for Faster R-CNN).</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">End-to-end Detection</span>
+            <span class="tag tag-prop">No NMS needed</span>
+            <span class="tag tag-warn">Slow convergence</span>
+            <span class="tag tag-fw">HuggingFace</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 4: Metrics -->
+    <div class="card">
+      <div class="card-header"><h3>Detection Metrics</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">IoU</span><span>$$\text{IoU} = \frac{|B_{\text{pred}} \cap B_{\text{gt}}|}{|B_{\text{pred}} \cup B_{\text{gt}}|}$$</span></div>
+        <div><span class="eq-name">Precision</span><span>$$P = \frac{TP}{TP + FP}$$</span></div>
+        <div><span class="eq-name">Recall</span><span>$$R = \frac{TP}{TP + FN}$$</span></div>
+        <div><span class="eq-name">mAP</span><span>$$\text{mAP} = \frac{1}{|\mathcal{C}|}\sum_{c \in \mathcal{C}} \text{AP}_c$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div id="plot-iou" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Box overlap: <input type="range" id="sl-iou" min="0" max="100" step="1" value="50"><span class="val" id="v-iou">50</span>%</label>
+        <button onclick="updateIoUPlot()">Update</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Detection metrics explained</summary>
+          <h4>IoU (Intersection over Union)</h4>
+          <ul>
+            <li>Measures overlap between predicted and ground-truth bounding boxes.</li>
+            <li>A prediction is a True Positive if IoU with ground truth exceeds a threshold (typically 0.5).</li>
+          </ul>
+          <h4>AP and mAP</h4>
+          <ul>
+            <li><strong>AP</strong>: Area under the Precision-Recall curve for a single class.</li>
+            <li><strong>mAP</strong>: Mean AP over all classes.</li>
+            <li><strong>AP@50</strong>: AP computed with IoU threshold = 0.5 (lenient).</li>
+            <li><strong>AP@75</strong>: AP computed with IoU threshold = 0.75 (strict).</li>
+            <li><strong>COCO mAP</strong>: Average AP over IoU thresholds from 0.5 to 0.95 in steps of 0.05.</li>
+          </ul>
+          <h4>IoU Variants for Loss Functions</h4>
+          <ul>
+            <li><strong>GIoU</strong> (Generalized IoU): $$\text{GIoU} = \text{IoU} - \frac{|C \setminus (B_p \cup B_g)|}{|C|}$$ where C is the smallest enclosing box. Handles non-overlapping boxes (IoU=0 gives no gradient).</li>
+            <li><strong>DIoU</strong>: Adds center distance penalty for faster convergence.</li>
+            <li><strong>CIoU</strong>: Adds aspect ratio consistency term. Used in YOLOv5+.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> COCO mAP (AP@[.5:.05:.95]) is the standard benchmark metric. It is much stricter than Pascal VOC's AP@50. A model with 50+ COCO mAP is considered state-of-the-art.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Evaluation</span>
+            <span class="tag tag-prop">IoU threshold</span>
+            <span class="tag tag-fw">pycocotools</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 2: SEGMENTATION ===== -->
+<div class="section" id="sec-segmentation">
+  <div class="grid-2">
+
+    <!-- Card 1: Semantic Segmentation -->
+    <div class="card">
+      <div class="card-header"><h3>Semantic Segmentation</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Output</span><span>$$\hat{Y} \in \{0, 1, \ldots, C-1\}^{H \times W} \quad \text{(class per pixel)}$$</span></div>
+        <div><span class="eq-name">Loss</span><span>$$\mathcal{L} = -\frac{1}{HW}\sum_{i,j}\sum_{c} y_{ij}^c \log \hat{p}_{ij}^c$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Classify every pixel into a semantic class. No distinction between different instances of the same class (all "car" pixels get the same label).</p>
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">FCN (Fully Convolutional Network)</p>
+          <div class="arch-row">
+            <span class="arch-box box-input">Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Conv Layers</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">1x1 Conv (C classes)</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Upsample</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Dense Prediction</span>
+          </div>
+        </div>
+        <div class="arch-diagram" style="margin-top:8px;">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">DeepLab with ASPP</p>
+          <div class="arch-row">
+            <span class="arch-box box-input">Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Backbone (dilated)</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-special">ASPP (rates: 6,12,18)</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">1x1 Conv</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Segmentation Map</span>
+          </div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Semantic segmentation methods</summary>
+          <h4>FCN (Fully Convolutional Network)</h4>
+          <ul>
+            <li>Replace all FC layers with 1x1 convolutions to produce spatial output.</li>
+            <li>Upsample (transposed convolution or bilinear) back to input resolution.</li>
+            <li>Skip connections from earlier layers improve fine-grained spatial accuracy.</li>
+          </ul>
+          <h4>DeepLab</h4>
+          <ul>
+            <li><strong>Atrous/Dilated convolution</strong>: Increases receptive field without reducing spatial resolution. Inserts gaps in the kernel.</li>
+            <li><strong>ASPP</strong> (Atrous Spatial Pyramid Pooling): Parallel atrous convolutions at different rates (e.g., 6, 12, 18) to capture multi-scale context.</li>
+            <li><strong>CRF</strong>: Optional post-processing with Conditional Random Fields for sharper boundaries (DeepLabv1/v2).</li>
+          </ul>
+          <h4>Metrics</h4>
+          <ul>
+            <li><strong>mIoU</strong> (mean Intersection over Union): Standard metric. Average IoU per class.</li>
+            <li><strong>Pixel accuracy</strong>: Fraction of correctly classified pixels (biased toward large classes).</li>
+          </ul>
+          <h4>Common Losses</h4>
+          <ul>
+            <li><strong>Cross-Entropy</strong>: Standard pixel-wise classification loss (shown above).</li>
+            <li><strong>Dice Loss</strong>: $$\mathcal{L}_{\text{Dice}} = 1 - \frac{2|P \cap G|}{|P| + |G|}$$ Directly optimizes IoU-like metric. Handles class imbalance better than CE. Often used combined: $$\mathcal{L} = \alpha \cdot \mathcal{L}_{\text{CE}} + (1-\alpha) \cdot \mathcal{L}_{\text{Dice}}$$</li>
+            <li><strong>Focal Loss</strong>: Down-weights easy pixels. Useful when most pixels are background.</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Dense Prediction</span>
+            <span class="tag tag-prop">Per-pixel classification</span>
+            <span class="tag tag-fw">mmsegmentation</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: U-Net -->
+    <div class="card">
+      <div class="card-header"><h3>U-Net</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Skip connection</span><span>$$\mathbf{f}_{\text{dec}}^l = \text{UpConv}(\mathbf{f}_{\text{dec}}^{l+1}) \oplus \mathbf{f}_{\text{enc}}^l$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">U-Net Architecture (Encoder-Decoder with Skip Connections)</p>
+          <div style="text-align:center;line-height:1.4;font-size:11px;">
+            <div class="arch-row" style="justify-content:center;">
+              <span class="arch-box box-input" style="width:140px;">Input (572x572x1)</span>
+            </div>
+            <div style="display:flex;justify-content:center;gap:200px;margin-top:6px;">
+              <div style="text-align:center;">
+                <div class="arch-box box-process" style="width:120px;">Conv 64</div><br>
+                <span style="color:var(--muted);">&darr; MaxPool</span><br>
+                <div class="arch-box box-process" style="width:100px;">Conv 128</div><br>
+                <span style="color:var(--muted);">&darr; MaxPool</span><br>
+                <div class="arch-box box-process" style="width:80px;">Conv 256</div><br>
+                <span style="color:var(--muted);">&darr; MaxPool</span><br>
+                <div class="arch-box box-process" style="width:60px;">Conv 512</div><br>
+                <span style="color:var(--muted);">&darr; MaxPool</span><br>
+              </div>
+              <div style="text-align:center;">
+                <div class="arch-box box-output" style="width:120px;">UpConv 64</div><br>
+                <span style="color:var(--cyan);">&uarr; + skip</span><br>
+                <div class="arch-box box-output" style="width:100px;">UpConv 128</div><br>
+                <span style="color:var(--cyan);">&uarr; + skip</span><br>
+                <div class="arch-box box-output" style="width:80px;">UpConv 256</div><br>
+                <span style="color:var(--cyan);">&uarr; + skip</span><br>
+                <div class="arch-box box-output" style="width:60px;">UpConv 512</div><br>
+                <span style="color:var(--cyan);">&uarr; + skip</span><br>
+              </div>
+            </div>
+            <div class="arch-row" style="justify-content:center;margin-top:4px;">
+              <span style="color:var(--muted);">Encoder (contract) &darr;</span>
+              <span class="arch-box box-special" style="width:60px;">1024</span>
+              <span style="color:var(--muted);">&uarr; Decoder (expand)</span>
+            </div>
+            <div style="color:var(--cyan);margin-top:6px;">--- Skip connections at every level (concatenate) ---</div>
+          </div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: U-Net architecture details</summary>
+          <h4>Architecture</h4>
+          <ul>
+            <li><strong>Encoder (contracting path)</strong>: Repeated [3x3 conv + ReLU + 3x3 conv + ReLU + 2x2 max pool]. Doubles channels, halves spatial dimensions at each level.</li>
+            <li><strong>Decoder (expanding path)</strong>: Repeated [2x2 up-conv (halve channels) + concatenate skip + 3x3 conv + ReLU + 3x3 conv + ReLU].</li>
+            <li><strong>Skip connections</strong>: Concatenate encoder features with decoder features at each level. Preserves fine-grained spatial information lost during downsampling.</li>
+            <li><strong>Bottleneck</strong>: Deepest level, smallest spatial resolution, largest channel count.</li>
+          </ul>
+          <h4>Why U-Net Works</h4>
+          <ul>
+            <li>Originally designed for biomedical image segmentation with very few training images.</li>
+            <li>Skip connections allow the network to use both high-level semantic features (deep layers) and low-level spatial features (shallow layers).</li>
+            <li>Now the de facto architecture for any segmentation task. Variants: U-Net++, Attention U-Net, 3D U-Net.</li>
+          </ul>
+          <div class="highlight">
+            <strong>Interview tip:</strong> U-Net's key insight is that skip connections at every level solve the "where" vs "what" dilemma. Deep features know what the object is; shallow features know where the boundaries are.
+          </div>
+          <div class="tags">
+            <span class="tag tag-use">Medical Imaging</span>
+            <span class="tag tag-use">Segmentation</span>
+            <span class="tag tag-prop">Skip Connections</span>
+            <span class="tag tag-fw">segmentation_models_pytorch</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 3: Instance Segmentation -->
+    <div class="card">
+      <div class="card-header"><h3>Instance Segmentation</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Mask R-CNN</span><span>$$\mathcal{L} = \mathcal{L}_{\text{cls}} + \mathcal{L}_{\text{box}} + \mathcal{L}_{\text{mask}}$$</span></div>
+        <div><span class="eq-name">Mask loss</span><span>$$\mathcal{L}_{\text{mask}} = -\frac{1}{m^2}\sum_{i,j}\left[y_{ij}\log\hat{m}_{ij} + (1-y_{ij})\log(1-\hat{m}_{ij})\right]$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">Mask R-CNN = Faster R-CNN + Mask Branch</p>
+          <div class="arch-row">
+            <span class="arch-box box-special">ROI Align</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">FC Layers</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Class + BBox</span>
+          </div>
+          <div class="arch-row">
+            <span class="arch-box box-special">ROI Align</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Conv Layers</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Binary Mask (per class)</span>
+          </div>
+        </div>
+        <p>Each detected object gets its own binary segmentation mask in addition to class label and bounding box.</p>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Instance segmentation details</summary>
+          <h4>Mask R-CNN Key Ideas</h4>
+          <ul>
+            <li>Extends Faster R-CNN by adding a parallel mask prediction branch.</li>
+            <li><strong>ROI Align</strong> (not ROI Pool): Uses bilinear interpolation instead of quantization, crucial for pixel-accurate masks.</li>
+            <li>Mask branch predicts a binary mask per class (no competition between classes in the mask head).</li>
+            <li>Decouples classification from segmentation: class prediction and mask prediction are independent.</li>
+          </ul>
+          <h4>Output per Detection</h4>
+          <ul>
+            <li>Class label</li>
+            <li>Confidence score</li>
+            <li>Bounding box (x, y, w, h)</li>
+            <li>Binary mask (28x28, resized to bbox)</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Instance-level</span>
+            <span class="tag tag-prop">Per-object masks</span>
+            <span class="tag tag-fw">Detectron2</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 4: Panoptic Segmentation -->
+    <div class="card">
+      <div class="card-header"><h3>Panoptic Segmentation</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Panoptic</span><span>$$\text{PQ} = \frac{\sum_{(p,g) \in TP} \text{IoU}(p,g)}{|TP| + \frac{1}{2}|FP| + \frac{1}{2}|FN|}$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Unifies semantic segmentation and instance segmentation. Every pixel gets both a class label and an instance ID.</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;">
+          <tr style="border-bottom:1px solid var(--border);">
+            <th style="padding:8px;color:var(--text);">Category</th>
+            <th style="padding:8px;color:var(--text);">Type</th>
+            <th style="padding:8px;color:var(--text);">Examples</th>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:8px;color:var(--green);">Things</td>
+            <td style="padding:8px;color:var(--muted);">Countable, instances</td>
+            <td style="padding:8px;color:var(--muted);">Cars, people, dogs</td>
+          </tr>
+          <tr>
+            <td style="padding:8px;color:var(--accent);">Stuff</td>
+            <td style="padding:8px;color:var(--muted);">Amorphous, no instances</td>
+            <td style="padding:8px;color:var(--muted);">Sky, road, grass</td>
+          </tr>
+        </table>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Panoptic segmentation details</summary>
+          <h4>Why Panoptic?</h4>
+          <ul>
+            <li>Semantic segmentation ignores instances ("all cars are one blob").</li>
+            <li>Instance segmentation ignores stuff classes ("what is the background?").</li>
+            <li>Panoptic gives complete scene understanding: every pixel assigned to exactly one class + instance.</li>
+          </ul>
+          <h4>Approaches</h4>
+          <ul>
+            <li><strong>Top-down</strong>: Combine separate semantic and instance segmentation outputs with merging heuristics.</li>
+            <li><strong>Bottom-up</strong>: Predict all segments uniformly, then classify as thing or stuff.</li>
+            <li><strong>Panoptic FPN</strong>: Single backbone with FPN, separate heads for stuff and things.</li>
+            <li><strong>MaskFormer / Mask2Former</strong>: Unified transformer-based architecture that handles all segmentation types with mask classification.</li>
+          </ul>
+          <h4>Panoptic Quality (PQ)</h4>
+          <ul>
+            <li>PQ = SQ (Segmentation Quality) x RQ (Recognition Quality)</li>
+            <li>SQ: Average IoU of matched segments.</li>
+            <li>RQ: F1 score of detection (matching segments).</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Scene Understanding</span>
+            <span class="tag tag-prop">Things + Stuff</span>
+            <span class="tag tag-fw">Mask2Former</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 3: OTHER TASKS ===== -->
+<div class="section" id="sec-other">
+  <div class="grid-2">
+
+    <!-- Card 1: Pose Estimation -->
+    <div class="card">
+      <div class="card-header"><h3>Pose Estimation</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Keypoints</span><span>$$\hat{K} = \{(x_j, y_j, v_j)\}_{j=1}^{J} \quad \text{where } v_j \in \{0, 1, 2\}$$</span></div>
+        <div><span class="eq-name">Heatmap</span><span>$$H_j(x,y) = \exp\!\left(-\frac{(x-x_j)^2 + (y-y_j)^2}{2\sigma^2}\right)$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Detect body keypoints (joints): nose, shoulders, elbows, wrists, hips, knees, ankles, etc. Typically 17 keypoints for COCO format.</p>
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">Top-down vs Bottom-up Approaches</p>
+          <div class="arch-row">
+            <span style="color:var(--green);font-size:12px;font-weight:600;width:80px;">Top-down:</span>
+            <span class="arch-box box-input">Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Person Detector</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Pose Estimator (per crop)</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Keypoints</span>
+          </div>
+          <div class="arch-row" style="margin-top:6px;">
+            <span style="color:var(--orange);font-size:12px;font-weight:600;width:80px;">Bottom-up:</span>
+            <span class="arch-box box-input">Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">All Keypoints + PAFs</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">Group by Person</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">Poses</span>
+          </div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Pose estimation details</summary>
+          <h4>Approaches</h4>
+          <ul>
+            <li><strong>Top-down</strong>: Detect people first, then estimate pose per person. More accurate but slower (scales with number of people). Used by HRNet, SimpleBaseline.</li>
+            <li><strong>Bottom-up</strong>: Detect all keypoints at once, then group them into persons. Faster, constant-time regardless of people count. Used by OpenPose (Part Affinity Fields).</li>
+          </ul>
+          <h4>Key Models</h4>
+          <ul>
+            <li><strong>OpenPose</strong>: Pioneer bottom-up method. Predicts Part Affinity Fields (PAFs) for limb association.</li>
+            <li><strong>HRNet</strong>: Maintains high-resolution representations throughout the network (no downsample-then-upsample). State-of-the-art accuracy.</li>
+            <li><strong>ViTPose</strong>: Vision Transformer based, achieves top results with simple architecture.</li>
+          </ul>
+          <h4>Metric: OKS (Object Keypoint Similarity)</h4>
+          <p>Similar to IoU but for keypoints. Measures proximity of predicted keypoints to ground truth, normalized by object scale.</p>
+          <div class="tags">
+            <span class="tag tag-use">Human Understanding</span>
+            <span class="tag tag-fw">MMPose</span>
+            <span class="tag tag-fw">OpenPose</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 2: Image Captioning -->
+    <div class="card">
+      <div class="card-header"><h3>Image Captioning</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Encoder-Decoder</span><span>$$P(w_1, \ldots, w_T | I) = \prod_{t=1}^{T} P(w_t | w_{<t}, I)$$</span></div>
+        <div><span class="eq-name">Attention</span><span>$$\alpha_t = \text{softmax}(f_{\text{att}}(h_t, v_i)), \quad \hat{v}_t = \sum_i \alpha_{t,i} v_i$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <div class="arch-diagram">
+          <p style="color:var(--muted);margin-bottom:8px;font-family:sans-serif;font-weight:600;">Encoder-Decoder with Attention</p>
+          <div class="arch-row">
+            <span class="arch-box box-input">Image</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-process">CNN Encoder</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-special">Visual Features</span>
+          </div>
+          <div class="arch-row" style="margin-left:40px;">
+            <span class="arch-arrow">&darr;</span><span style="color:var(--cyan);font-size:11px;"> attention over regions</span>
+          </div>
+          <div class="arch-row">
+            <span class="arch-box box-process">RNN/Transformer Decoder</span>
+            <span class="arch-arrow">&rarr;</span>
+            <span class="arch-box box-output">"A dog playing in the park"</span>
+          </div>
+        </div>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Image captioning methods</summary>
+          <h4>Architecture Evolution</h4>
+          <ul>
+            <li><strong>Show and Tell (2015)</strong>: CNN encoder (Inception) + LSTM decoder. No attention.</li>
+            <li><strong>Show, Attend and Tell (2015)</strong>: Added spatial attention over CNN feature grid regions.</li>
+            <li><strong>Bottom-Up Top-Down (2018)</strong>: Attention over object-level features from Faster R-CNN.</li>
+            <li><strong>Modern</strong>: Replaced by large vision-language models (BLIP, CoCa, GPT-4V).</li>
+          </ul>
+          <h4>Metrics</h4>
+          <ul>
+            <li><strong>BLEU</strong>: N-gram precision. BLEU-4 is standard.</li>
+            <li><strong>CIDEr</strong>: TF-IDF weighted n-gram similarity. Designed for captioning evaluation.</li>
+            <li><strong>METEOR</strong>: Considers synonyms and stemming.</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Vision + Language</span>
+            <span class="tag tag-fw">BLIP</span>
+            <span class="tag tag-prop">Autoregressive</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <!-- Card 3: Optical Flow -->
+    <div class="card">
+      <div class="card-header"><h3>Optical Flow</h3></div>
+      <div class="eq-block"><div class="eq-row">
+        <div><span class="eq-name">Brightness</span><span>$$I(x, y, t) = I(x + u, y + v, t + 1)$$</span></div>
+        <div><span class="eq-name">Constraint</span><span>$$I_x u + I_y v + I_t = 0$$</span></div>
+      </div></div>
+      <div class="card-body">
+        <p>Pixel-wise motion field between consecutive video frames. Each pixel gets a 2D displacement vector $(u, v)$ representing its motion.</p>
+        <div id="plot-flow" class="plot"></div>
+      </div>
+      <div class="controls">
+        <label>Motion type:
+          <select id="flow-type">
+            <option value="translation">Translation</option>
+            <option value="rotation">Rotation</option>
+            <option value="divergence">Expansion</option>
+          </select>
+        </label>
+        <button onclick="updateFlowPlot()">Generate Flow</button>
+      </div>
+      <div class="desc">
+        <details>
+          <summary>Expand: Optical flow details</summary>
+          <h4>Classical Methods</h4>
+          <ul>
+            <li><strong>Lucas-Kanade</strong>: Assumes constant flow in a local neighborhood. Sparse flow (tracked features). Good for small motions.</li>
+            <li><strong>Horn-Schunck</strong>: Global optimization with smoothness constraint. Dense flow.</li>
+            <li><strong>Farneback</strong>: Polynomial expansion-based dense optical flow. Fast, available in OpenCV.</li>
+          </ul>
+          <h4>Deep Learning Methods</h4>
+          <ul>
+            <li><strong>FlowNet (2015)</strong>: First CNN for optical flow. FlowNetC (correlation layer) and FlowNetS (stacked frames).</li>
+            <li><strong>PWC-Net (2018)</strong>: Pyramid, warping, and cost volume. Efficient and accurate.</li>
+            <li><strong>RAFT (2020)</strong>: Recurrent All-Pairs Field Transforms. Builds 4D correlation volume of all pixel pairs. Iteratively refines flow with GRU-based update. State-of-the-art.</li>
+          </ul>
+          <h4>Applications</h4>
+          <ul>
+            <li>Video stabilization, action recognition, video interpolation, autonomous driving, video generation</li>
+          </ul>
+          <div class="tags">
+            <span class="tag tag-use">Video Understanding</span>
+            <span class="tag tag-fw">RAFT</span>
+            <span class="tag tag-fw">cv2.calcOpticalFlowFarneback</span>
+          </div>
+        </details>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== TAB 4: COMPARISON ===== -->
+<div class="section" id="sec-comparison">
+  <div class="card" style="overflow-x:auto;">
+    <div class="card-header"><h3>Computer Vision Tasks Comparison</h3></div>
+    <div class="card-body">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr>
+            <th style="padding:10px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Task</th>
+            <th style="padding:10px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Output</th>
+            <th style="padding:10px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Key Model</th>
+            <th style="padding:10px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Metric</th>
+            <th style="padding:10px 12px;border:1px solid var(--border);background:rgba(88,166,255,0.08);color:var(--text);">Real-time?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Image Classification</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Single class label per image</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">ViT, ConvNeXt</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Top-1/Top-5 Accuracy</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--green);">Yes</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Object Detection</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Bounding boxes + class labels</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">YOLOv8, DETR</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">mAP@[.5:.95]</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--green);">YOLO: Yes; DETR: No</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Semantic Segmentation</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Per-pixel class label</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">DeepLabv3+, SegFormer</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">mIoU</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--orange);">Depends on model</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Instance Segmentation</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Per-instance masks + class</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">Mask R-CNN, Mask2Former</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">mask mAP</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--red);">Generally no</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Panoptic Segmentation</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Class + instance ID per pixel</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">Mask2Former, OneFormer</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">PQ (Panoptic Quality)</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--red);">No</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Pose Estimation</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Body keypoints (x, y, v)</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">HRNet, ViTPose</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">AP (OKS-based)</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--orange);">Bottom-up: Yes</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Image Captioning</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Natural language description</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">BLIP-2, CoCa</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">CIDEr, BLEU-4</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--red);">No</td>
+          </tr>
+          <tr>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--text);font-weight:600;">Optical Flow</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">Per-pixel 2D motion vector</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--accent);">RAFT, FlowFormer</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--muted);">EPE (End-Point Error)</td>
+            <td style="padding:8px 12px;border:1px solid var(--border);color:var(--orange);">Near real-time</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="desc">
+      <div class="highlight">
+        <strong>Key Trend:</strong> Transformer-based architectures (DETR, Mask2Former, SegFormer, ViTPose) are increasingly unifying CV tasks under a single framework. Mask2Former can handle semantic, instance, and panoptic segmentation with the same architecture.
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+
+<script>
+// Tab switching
+document.querySelectorAll('.tab').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+    tab.classList.add('active');
+    document.getElementById('sec-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// Slider value display
+document.querySelectorAll('input[type="range"]').forEach(function(sl) {
+  var vSpan = document.getElementById('v-' + sl.id.replace('sl-',''));
+  if (vSpan) {
+    sl.addEventListener('input', function() { vSpan.textContent = sl.value; });
+  }
+});
+
+var darkBg = '#0d1117';
+var surfaceBg = '#161b22';
+var gridColor = '#30363d';
+var textColor = '#e6edf3';
+var mutedColor = '#8b949e';
+var plotLayout = {
+  paper_bgcolor: surfaceBg,
+  plot_bgcolor: surfaceBg,
+  font: { color: textColor, size: 12 },
+  margin: { t: 40, r: 20, b: 40, l: 50 },
+  xaxis: { gridcolor: gridColor, zerolinecolor: gridColor },
+  yaxis: { gridcolor: gridColor, zerolinecolor: gridColor }
+};
+
+// --- YOLO Grid Plot ---
+function updateYoloPlot() {
+  var S = parseInt(document.getElementById('sl-grid').value);
+  var shapes = [];
+  for (var i = 0; i <= S; i++) {
+    shapes.push({ type: 'line', x0: i/S, y0: 0, x1: i/S, y1: 1, line: { color: gridColor, width: 1 } });
+    shapes.push({ type: 'line', x0: 0, y0: i/S, x1: 1, y1: i/S, line: { color: gridColor, width: 1 } });
+  }
+  // Simulated bounding boxes
+  var bboxes = [
+    { x: 0.3, y: 0.4, w: 0.35, h: 0.5, cls: 'Dog', color: '#3fb950' },
+    { x: 0.7, y: 0.3, w: 0.2, h: 0.25, cls: 'Cat', color: '#58a6ff' }
+  ];
+  bboxes.forEach(function(bb) {
+    shapes.push({
+      type: 'rect',
+      x0: bb.x - bb.w/2, y0: bb.y - bb.h/2,
+      x1: bb.x + bb.w/2, y1: bb.y + bb.h/2,
+      line: { color: bb.color, width: 2 }
+    });
+    // Highlight responsible cell
+    var ci = Math.floor(bb.x * S), cj = Math.floor(bb.y * S);
+    shapes.push({
+      type: 'rect',
+      x0: ci/S, y0: cj/S, x1: (ci+1)/S, y1: (cj+1)/S,
+      fillcolor: bb.color.replace(')', ',0.15)').replace('rgb', 'rgba'),
+      line: { color: bb.color, width: 2, dash: 'dot' }
+    });
+  });
+
+  var annotations = bboxes.map(function(bb) {
+    return { x: bb.x, y: bb.y - bb.h/2 - 0.02, text: bb.cls, showarrow: false, font: { color: bb.color, size: 12 } };
+  });
+
+  Plotly.newPlot('plot-yolo', [{
+    type: 'scatter', x: bboxes.map(function(b){return b.x;}), y: bboxes.map(function(b){return b.y;}),
+    mode: 'markers', marker: { color: bboxes.map(function(b){return b.color;}), size: 8, symbol: 'cross' },
+    name: 'Object centers'
+  }], Object.assign({}, plotLayout, {
+    title: { text: 'YOLO ' + S + 'x' + S + ' Grid (center cell = responsible)', font: { color: textColor } },
+    xaxis: { range: [0, 1], gridcolor: 'rgba(0,0,0,0)', showgrid: false, title: '' },
+    yaxis: { range: [0, 1], gridcolor: 'rgba(0,0,0,0)', showgrid: false, scaleanchor: 'x', title: '' },
+    shapes: shapes, annotations: annotations, showlegend: false
+  }), { responsive: true });
+}
+
+// --- IoU Visualization ---
+function updateIoUPlot() {
+  var overlap = parseInt(document.getElementById('sl-iou').value) / 100;
+  var boxA = { x0: 0.1, y0: 0.2, x1: 0.55, y1: 0.7 };
+  var shift = 0.45 * (1 - overlap);
+  var boxB = { x0: 0.1 + shift, y0: 0.25, x1: 0.55 + shift, y1: 0.75 };
+
+  var intX0 = Math.max(boxA.x0, boxB.x0), intY0 = Math.max(boxA.y0, boxB.y0);
+  var intX1 = Math.min(boxA.x1, boxB.x1), intY1 = Math.min(boxA.y1, boxB.y1);
+  var intArea = Math.max(0, intX1 - intX0) * Math.max(0, intY1 - intY0);
+  var areaA = (boxA.x1 - boxA.x0) * (boxA.y1 - boxA.y0);
+  var areaB = (boxB.x1 - boxB.x0) * (boxB.y1 - boxB.y0);
+  var unionArea = areaA + areaB - intArea;
+  var iou = unionArea > 0 ? (intArea / unionArea) : 0;
+
+  var shapes = [
+    { type: 'rect', x0: boxA.x0, y0: boxA.y0, x1: boxA.x1, y1: boxA.y1, line: { color: '#3fb950', width: 2 }, fillcolor: 'rgba(63,185,80,0.1)' },
+    { type: 'rect', x0: boxB.x0, y0: boxB.y0, x1: boxB.x1, y1: boxB.y1, line: { color: '#f85149', width: 2 }, fillcolor: 'rgba(248,81,73,0.1)' }
+  ];
+  if (intArea > 0) {
+    shapes.push({ type: 'rect', x0: intX0, y0: intY0, x1: intX1, y1: intY1, fillcolor: 'rgba(88,166,255,0.3)', line: { color: '#58a6ff', width: 2 } });
+  }
+
+  Plotly.newPlot('plot-iou', [{
+    type: 'scatter', x: [], y: [], mode: 'markers', showlegend: false
+  }], Object.assign({}, plotLayout, {
+    title: { text: 'IoU = ' + iou.toFixed(3) + (iou >= 0.5 ? ' (TP at IoU@50)' : ' (FP at IoU@50)'), font: { color: iou >= 0.5 ? '#3fb950' : '#f85149' } },
+    xaxis: { range: [0, 1], showgrid: false },
+    yaxis: { range: [0, 1], showgrid: false, scaleanchor: 'x' },
+    shapes: shapes,
+    annotations: [
+      { x: (boxA.x0+boxA.x1)/2, y: boxA.y1+0.03, text: 'Ground Truth', showarrow: false, font: { color: '#3fb950', size: 11 } },
+      { x: (boxB.x0+boxB.x1)/2, y: boxB.y1+0.03, text: 'Prediction', showarrow: false, font: { color: '#f85149', size: 11 } }
+    ]
+  }), { responsive: true });
+}
+
+// --- Optical Flow Plot ---
+function updateFlowPlot() {
+  var type = document.getElementById('flow-type').value;
+  var n = 12;
+  var x = [], y = [], u = [], v = [];
+  for (var i = 0; i < n; i++) {
+    for (var j = 0; j < n; j++) {
+      var px = (i + 0.5) / n, py = (j + 0.5) / n;
+      x.push(px); y.push(py);
+      var cx = px - 0.5, cy = py - 0.5;
+      if (type === 'translation') { u.push(0.03); v.push(0.02); }
+      else if (type === 'rotation') { u.push(-cy * 0.06); v.push(cx * 0.06); }
+      else { u.push(cx * 0.06); v.push(cy * 0.06); }
+    }
+  }
+
+  // Create arrow annotations
+  var annotations = [];
+  for (var k = 0; k < x.length; k++) {
+    var mag = Math.sqrt(u[k]*u[k] + v[k]*v[k]);
+    var hue = Math.atan2(v[k], u[k]) * 180 / Math.PI;
+    if (hue < 0) hue += 360;
+    annotations.push({
+      x: x[k] + u[k] * 3, y: y[k] + v[k] * 3,
+      ax: x[k], ay: y[k],
+      xref: 'x', yref: 'y', axref: 'x', ayref: 'y',
+      showarrow: true,
+      arrowhead: 2, arrowsize: 1, arrowwidth: 1.5,
+      arrowcolor: 'hsl(' + hue + ',80%,60%)'
+    });
+  }
+
+  Plotly.newPlot('plot-flow', [{
+    type: 'scatter', x: x, y: y, mode: 'markers',
+    marker: { color: mutedColor, size: 3 }, showlegend: false
+  }], Object.assign({}, plotLayout, {
+    title: { text: 'Optical Flow Field: ' + type.charAt(0).toUpperCase() + type.slice(1), font: { color: textColor } },
+    xaxis: { range: [0, 1], showgrid: false, title: '' },
+    yaxis: { range: [0, 1], showgrid: false, scaleanchor: 'x', title: '' },
+    annotations: annotations
+  }), { responsive: true });
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', function() {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '$$', right: '$$', display: true},
+      {left: '$', right: '$', display: false}
+    ]
+  });
+  updateYoloPlot();
+  updateIoUPlot();
+  updateFlowPlot();
+});
+</script>
+
+</body>
+</html>
